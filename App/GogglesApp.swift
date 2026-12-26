@@ -1,0 +1,167 @@
+// Feasibility spike: does screen capture keep delivering frames while another app is frontmost,
+// and can the keyboard read what the app saw? No assessment yet.
+
+import AVFoundation
+@preconcurrency import ScreenCaptureKit
+import SwiftUI
+import UserNotifications
+import Vision
+
+@main
+struct GogglesApp: App {
+    @StateObject private var capture = Capture()
+
+    var body: some Scene {
+        WindowGroup {
+            VStack(spacing: 16) {
+                Text("Goggles spike").font(.title)
+                Text(capture.status).multilineTextAlignment(.center)
+                Text("Frames: \(capture.frames)").monospacedDigit()
+                Text("Last item: \(capture.lastItem)")
+                Button(capture.isCapturing ? "Stop capture" : "Start capture") {
+                    capture.isCapturing ? capture.stop() : capture.start()
+                }
+                .buttonStyle(.borderedProminent)
+                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .padding()
+        }
+    }
+}
+
+@MainActor
+final class Capture: NSObject, ObservableObject {
+    @Published var status = "Idle"
+    @Published var frames = 0
+    @Published var lastItem = "–"
+    @Published var isCapturing = false
+
+    private let picker = SCContentSharingPicker.shared
+    private let sink = FrameSink()
+    private var stream: SCStream?
+
+    func start() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        sink.onUpdate = { [weak self] frames, item in
+            Task { @MainActor in
+                self?.frames = frames
+                if let item { self?.lastItem = item }
+            }
+        }
+        var config = SCContentSharingPickerConfiguration()
+        config.showsMicrophoneControl = true  // lets us test with and without an audio session
+        picker.defaultConfiguration = config
+        if !picker.isActive {
+            picker.add(self)
+            picker.isActive = true
+        }
+        picker.present()
+    }
+
+    func stop() {
+        Task {
+            try? await stream?.stopCapture()
+            stream = nil
+            isCapturing = false
+            status = "Stopped"
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    fileprivate func begin(with filter: SCContentFilter) async {
+        try? await stream?.stopCapture()
+        var audio = "no audio session"
+        if filter.isMicrophoneEnabled {
+            // Same session setup as Apple's sample.
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playAndRecord, mode: .videoRecording, options: [.mixWithOthers])
+            try? session.setActive(true)
+            audio = "audio session active"
+        }
+        let config = SCStreamConfiguration()
+        do {
+            let new = SCStream(filter: filter, configuration: config, delegate: self)
+            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
+            try await new.startCapture()
+            stream = new
+            isCapturing = true
+            status = "Capturing (\(audio)). Switch to Orna."
+        } catch {
+            status = "Start failed: \(error.localizedDescription)"
+        }
+    }
+}
+
+extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
+    nonisolated func contentSharingPicker(
+        _ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?
+    ) {
+        Task { @MainActor in await begin(with: filter) }
+    }
+
+    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
+
+    nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
+        Task { @MainActor in status = "Picker failed: \(error.localizedDescription)" }
+    }
+
+    nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
+        SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
+        Task { @MainActor in
+            isCapturing = false
+            status = "Stopped by system: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
+final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
+    let queue = DispatchQueue(label: "goggles.frames")
+    var onUpdate: (@Sendable (Int, String?) -> Void)?
+
+    private var frames = 0
+    private var lastOCR = Date.distantPast
+    private var lastItem = ""
+
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
+        frames += 1
+        guard Date().timeIntervalSince(lastOCR) >= 2 else { return }
+        lastOCR = Date()
+
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+
+        // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
+        var changed: String?
+        if let item = Self.itemTitle(in: lines), item != lastItem {
+            lastItem = item
+            changed = item
+            notify(item)
+        }
+        let time = Date().formatted(date: .omitted, time: .standard)
+        SharedStore.write(
+            name: lastItem.isEmpty ? "" : "??% \(lastItem)",
+            status: "frame \(frames) at \(time), \(lines.count) text lines"
+        )
+        onUpdate?(frames, changed)
+    }
+
+    /// shortcut: takes the header line above "Inventory" on Orna's item screen; replace with the real
+    /// item parser when the assessment engine exists.
+    static func itemTitle(in lines: [String]) -> String? {
+        guard let index = lines.firstIndex(of: "Inventory"), index > 0 else { return nil }
+        return lines[index - 1]
+    }
+
+    private func notify(_ item: String) {
+        let content = UNMutableNotificationContent()
+        content.title = item
+        content.body = "Seen in frame \(frames)"
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "latest-scan", content: content, trigger: nil))
+    }
+}

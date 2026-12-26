@@ -1,0 +1,59 @@
+# Generate the Xcode project with: xcodegen generate
+# The signing team is passed on the command line (DEVELOPMENT_TEAM=...), not stored here.
+name: OrnaGoggles
+options:
+  bundleIdPrefix: io.github.krissen
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: 1
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Goggles:
+    type: application
+    platform: iOS
+    sources: [App, Shared]
+    dependencies:
+      - target: GogglesKeyboard
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Goggles
+        UILaunchScreen: {}
+        UIBackgroundModes: [audio, screen-capture]
+        NSMicrophoneUsageDescription: Only used to test whether an audio session keeps screen capture alive in the background.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    entitlements:
+      path: App/Goggles.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
+  GogglesKeyboard:
+    type: app-extension
+    platform: iOS
+    sources: [Keyboard, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles.keyboard
+    info:
+      path: Keyboard/Info.plist
+      properties:
+        CFBundleDisplayName: Goggles
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: true
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: false
+    entitlements:
+      path: Keyboard/GogglesKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
