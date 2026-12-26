@@ -94,7 +94,8 @@ public struct Scan: Equatable {
                         : .init(quality: min(max(result.quality, low), high), range: low...high, exact: true)
                 }
                 // A quality computed at the wrong level is wrong, however well it fits.
-                if !screen.levelCertain { result = .init(quality: result.quality, range: result.range, exact: false) }
+                // That includes a level the item cannot have: 13 is the top, 20 for a celestial weapon.
+                if !screen.levelCertain || screen.level > (item.celestial ? 20 : 13) { result = .init(quality: result.quality, range: result.range, exact: false) }
                 if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
             }
         }

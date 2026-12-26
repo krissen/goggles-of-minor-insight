@@ -244,6 +244,20 @@ final class LevelTests: XCTestCase {
         XCTAssertEqual(scan("Ornate Sword", level: "Level I0", attack: attack)?.result.exact, false)
     }
 
+    /// Ward -10 has grown to 0 at level 10, so a ward of 5 does not belong to the item.
+    func testStatThatGrowsToZeroMustReadZero() {
+        let base = ["attack": 100, "ward": -10]
+        let clean = Assessment.quality(stats: ["attack": 300, "ward": 0], baseStats: base, level: 10, bossScaling: false)
+        XCTAssertEqual(clean, .init(quality: 150, range: 150...150, exact: true))
+        let adorned = Assessment.quality(stats: ["attack": 300, "ward": 5], baseStats: base, level: 10, bossScaling: false)
+        XCTAssertEqual(adorned?.exact, false)
+    }
+
+    func testLevelTheItemCannotHaveIsNotExact() {
+        let misread = Assessment.stat(base: 175, level: 18, quality: 190, bossScaling: false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 18", attack: misread)?.result.exact, false)
+    }
+
     /// The estimate is far off for a small stat on a forged item; the search must still find the quality.
     func testSmallNegativeStatOnForgedItemRecoversItsQuality() {
         for base in [-5, -8, -10, -12] {
