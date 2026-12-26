@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// Build the reference table that pins our Swift port to YACO's own code.
+//
+// Runs the scaling and quality functions straight out of OrnaCodex's src/utils/assess.ts
+// (MIT, Copyright (c) 2024-2026 67au, https://github.com/67au/OrnaCodex) over a grid of inputs and
+// writes the results. Tests/GogglesCoreTests reads the table and checks every row against the port.
+//
+// Usage:
+//   gh api repos/67au/OrnaCodex/contents/src/utils/assess.ts -q .content | base64 -d > local/assess.ts
+//   tools/yaco_reference.mjs local/assess.ts [Tests/GogglesCoreTests/Fixtures/yaco_reference.json]
+//
+// Rows are [base, level, bossScaling (0/1), quality, stat, recoveredQuality].
+
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
+import { stripTypeScriptTypes } from 'node:module'
+
+const [source, output = 'Tests/GogglesCoreTests/Fixtures/yaco_reference.json'] = process.argv.slice(2)
+if (!source) {
+  console.error('usage: yaco_reference.mjs <assess.ts> [output.json]')
+  process.exit(2)
+}
+
+// Only the pure functions are needed; the rest of the file depends on the web app.
+function slice(text, from, to) {
+  const start = text.indexOf(from)
+  const end = text.indexOf(to, start)
+  if (start < 0 || end < 0) throw new Error(`cannot find "${from}" … "${to}" in ${source}`)
+  return text.slice(start, end)
+}
+const text = readFileSync(source, 'utf8')
+const code = stripTypeScriptTypes(
+  slice(text, 'function getBaseDelta', 'const anguishedSkipKeySet') +
+    slice(text, 'const APPROXIMATION_MAX_DEEP', 'export function getAdditionalSlots'),
+).replaceAll('export function', 'function')
+const { getUpgradedStat, getItemQuality } = new Function(`${code}; return { getUpgradedStat, getItemQuality }`)()
+
+const rows = []
+for (const base of [7, 43, 90, 131, 175, 216, 280, 1200, -20, -150]) {
+  for (const level of [1, 2, 5, 10, 11, 12, 13]) {
+    for (const boss of [0, 1]) {
+      for (let quality = 70; quality <= 200; quality += 5) {
+        const stat = getUpgradedStat(base, level, quality, boss === 1)
+        rows.push([base, level, boss, quality, stat, getItemQuality(stat, base, level, boss === 1)])
+      }
+    }
+  }
+}
+mkdirSync(dirname(output), { recursive: true })
+writeFileSync(output, JSON.stringify({ source: 'OrnaCodex src/utils/assess.ts, MIT, 67au', rows }) + '\n')
+console.log(`${rows.length} rows written to ${output}`)
