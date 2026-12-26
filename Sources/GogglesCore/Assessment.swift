@@ -68,9 +68,13 @@ public enum Assessment {
                 if observed != 0 { consistent = false }
                 continue
             }
+            // Nil means the stat has grown to exactly 0 at this level, so it must also read 0.
             guard let result = quality(
                 observed: observed, base: base, level: level, bossScaling: bossScaling, celestial: celestial)
-            else { continue }
+            else {
+                if observed != 0 { consistent = false }
+                continue
+            }
             if lead == nil || abs(observed) > abs(lead!.observed) { lead = (observed, base, result) }
             guard result.exact else { consistent = false; continue }
             let lower = max(overlap?.lowerBound ?? result.range.lowerBound, result.range.lowerBound)
