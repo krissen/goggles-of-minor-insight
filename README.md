@@ -65,7 +65,7 @@ Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au
 
 ## Credits
 
-- The scaling and quality formulas are ported from YACO's `src/utils/assess.ts` (MIT, © 67au). `tools/yaco_reference.mjs` runs YACO's own code to produce a table that the tests check the port against.
+- The scaling and quality formulas are ported from YACO's `src/utils/assess.ts` (MIT, © 67au). Its licence is reproduced in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). `tools/yaco_reference.mjs` runs YACO's own code to produce a table that the tests check the port against.
 - [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) showed that live assessment from the screen works, on Android.
 - The interaction model, notifications plus a keyboard, follows Poke Genie.
 
