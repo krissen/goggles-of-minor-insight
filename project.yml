@@ -12,6 +12,9 @@ settings:
     MARKETING_VERSION: "0.0.1"
     CURRENT_PROJECT_VERSION: 1
     TARGETED_DEVICE_FAMILY: "1"
+packages:
+  GogglesCore:
+    path: .
 targets:
   Goggles:
     type: application
@@ -19,6 +22,7 @@ targets:
     sources: [App, Shared]
     dependencies:
       - target: GogglesKeyboard
+      - package: GogglesCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles

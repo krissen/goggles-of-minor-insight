@@ -3,6 +3,7 @@
 
 import AVFoundation
 import CoreImage
+import GogglesCore
 @preconcurrency import ScreenCaptureKit
 import SwiftUI
 import UserNotifications
@@ -158,24 +159,23 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         var changed: String?
-        if let item = Self.itemTitle(in: lines), item != lastItem {
-            lastItem = item
-            changed = item
-            notify(item)
+        if let scan = Scan(lines: lines) {
+            // An item no single quality explains is adorned or misread: say so instead of guessing.
+            let name = scan.result.exact ? scan.generatedName : "?% \(scan.item.name)"
+            if name != lastItem {
+                lastItem = name
+                changed = name
+                notify(name, detail: scan.result.exact
+                    ? "\(scan.screen.displayName), level \(scan.screen.level)"
+                    : "No single quality fits: adorned, or misread")
+            }
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: lastItem.isEmpty ? "" : "??% \(lastItem)",
+            name: lastItem,
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
-    }
-
-    /// shortcut: takes the header line above "Inventory" on Orna's item screen; replace with the real
-    /// item parser when the assessment engine exists.
-    static func itemTitle(in lines: [String]) -> String? {
-        guard let index = lines.firstIndex(of: "Inventory"), index > 0 else { return nil }
-        return lines[index - 1]
     }
 
     /// Spike diagnostics, pulled from the device with `devicectl device copy from`:
@@ -201,10 +201,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    private func notify(_ item: String) {
+    private func notify(_ item: String, detail: String) {
         let content = UNMutableNotificationContent()
         content.title = item
-        content.body = "Seen in frame \(frames)"
+        content.body = detail
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: "latest-scan", content: content, trigger: nil))
     }
