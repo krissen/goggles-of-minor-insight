@@ -18,6 +18,8 @@ struct GogglesApp: App {
                 Text(capture.status).multilineTextAlignment(.center)
                 Text("Frames: \(capture.frames)").monospacedDigit()
                 Text("Last item: \(capture.lastItem)")
+                Text("Notifications: \(capture.notifications)")
+                Text("OCR saw: \(capture.seen)").font(.footnote).lineLimit(6)
                 Button(capture.isCapturing ? "Stop capture" : "Start capture") {
                     capture.isCapturing ? capture.stop() : capture.start()
                 }
@@ -26,6 +28,8 @@ struct GogglesApp: App {
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .padding()
+            // Asked at launch: asked together with the system picker, the prompt never appeared.
+            .task { await capture.requestNotifications() }
         }
     }
 }
@@ -36,16 +40,27 @@ final class Capture: NSObject, ObservableObject {
     @Published var frames = 0
     @Published var lastItem = "–"
     @Published var isCapturing = false
+    @Published var notifications = "not asked"
+    @Published var seen = "–"
+
+    func requestNotifications() async {
+        do {
+            let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+            notifications = granted ? "allowed" : "denied"
+        } catch {
+            notifications = "error: \(error.localizedDescription)"
+        }
+    }
 
     private let picker = SCContentSharingPicker.shared
     private let sink = FrameSink()
     private var stream: SCStream?
 
     func start() {
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-        sink.onUpdate = { [weak self] frames, item in
+        sink.onUpdate = { [weak self] frames, item, seen in
             Task { @MainActor in
                 self?.frames = frames
+                self?.seen = seen
                 if let item { self?.lastItem = item }
             }
         }
@@ -118,7 +133,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     let queue = DispatchQueue(label: "goggles.frames")
-    var onUpdate: (@Sendable (Int, String?) -> Void)?
+    var onUpdate: (@Sendable (Int, String?, String) -> Void)?
 
     private var frames = 0
     private var lastOCR = Date.distantPast
@@ -147,7 +162,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             name: lastItem.isEmpty ? "" : "??% \(lastItem)",
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
-        onUpdate?(frames, changed)
+        onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
     }
 
     /// shortcut: takes the header line above "Inventory" on Orna's item screen; replace with the real
