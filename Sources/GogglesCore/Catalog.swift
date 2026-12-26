@@ -45,11 +45,15 @@ public struct Scan: Equatable {
     public let screen: ItemScreen
     public let result: Assessment.Result
 
-    /// "188% Dokkalfar Sword", or "186–200% …" when the stat is too small to pin the quality down.
-    public var generatedName: String {
-        let quality = result.range.count > 1 ? "\(result.range.lowerBound)–\(result.range.upperBound)" : "\(result.quality)"
-        return "\(quality)% \(item.name)"
-    }
+    /// The name under the standard template, for example "188% Dokkalfar Sword".
+    public var generatedName: String { NameTemplate.render(NameTemplate.standard, scan: self) }
+
+    /// A fixed scan for previews of the name template.
+    public static let sample = Scan(
+        lines: ["Ornate Angelic Arisen Qatvanga", "Inventory", "Ornate Angelic Arisen Qatvanga", "Level 10", "STATS",
+                "Mag: 1 245 (+560) Mana: 608 (+120)", "Ward: 107% (+40)", "DETAILS"],
+        catalog: Catalog(items: [CatalogItem(
+            id: "arisen-qatvanga", name: "Arisen Qatvanga", stats: ["magic": 325, "mana": 160, "ward": 26], boss: -1)]))!
 
     /// Nil when the lines are not an item screen or the item is unknown. An item that no quality
     /// explains (adorned, misread) comes back with `result.exact == false`.

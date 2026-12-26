@@ -191,3 +191,38 @@ final class YacoReferenceTests: XCTestCase {
         XCTAssertEqual(mismatches, [])
     }
 }
+
+final class NameTemplateTests: XCTestCase {
+    func testSampleScanIsExactSoPreviewsShowARealName() {
+        XCTAssertTrue(Scan.sample.result.exact)
+        XCTAssertEqual(Scan.sample.generatedName, "190% Angelic Arisen Qatvanga")
+    }
+
+    func testVariables() {
+        let scan = Scan.sample
+        XCTAssertEqual(NameTemplate.render("{name} {quality}%", scan: scan), "Angelic Arisen Qatvanga 190%")
+        XCTAssertEqual(NameTemplate.render("{quality}% {base}", scan: scan), "190% Arisen Qatvanga")
+        XCTAssertEqual(NameTemplate.render("{rarity} L{level} M{mag} W{ward}", scan: scan), "Ornate L10 M1245 W107")
+    }
+
+    func testMissingStatLeavesNoGapAndUnknownVariableStays() {
+        XCTAssertEqual(NameTemplate.render("{quality}% {att} {name} {nope}", scan: .sample), "190% Angelic Arisen Qatvanga {nope}")
+    }
+
+    func testEveryListedVariableAndPresetRenders() {
+        for (variable, _) in NameTemplate.variables {
+            XCTAssertFalse(NameTemplate.render("{\(variable)}", scan: .sample).contains("{"), variable)
+        }
+        for preset in NameTemplate.presets {
+            XCTAssertFalse(NameTemplate.render(preset, scan: .sample).contains("{"), preset)
+        }
+    }
+
+    func testRangeAndUnknownQuality() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let small = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186–200% Ring")
+        let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
+    }
+}

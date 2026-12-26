@@ -1,0 +1,42 @@
+// The name inserted into Orna's rename field, built from a template the player chooses.
+
+import Foundation
+
+public enum NameTemplate {
+    /// Quality first, as players commonly name items: "190% Angelic Arisen Qatvanga".
+    public static let standard = "{quality}% {name}"
+    public static let presets = [standard, "{name} {quality}%", "{quality}% {base}", "{quality}% {name} L{level}"]
+
+    /// Every variable with a short explanation, in the order the editor lists them.
+    public static let variables: [(name: String, meaning: String)] = [
+        ("quality", "Quality in percent, a range such as 186–200 when the stats cannot tell, ? when nothing fits"),
+        ("name", "Name as shown, with element prefix, without the quality word"),
+        ("base", "Name of the base item, without element prefix"),
+        ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
+        ("level", "Upgrade level"),
+        ("att", "Attack"), ("mag", "Magic"), ("def", "Defense"), ("res", "Resistance"), ("dex", "Dexterity"),
+        ("ward", "Ward"), ("crit", "Crit"), ("hp", "HP"), ("mana", "Mana"), ("foresight", "Foresight"),
+    ]
+
+    private static let statKeys = [
+        "att": "attack", "mag": "magic", "def": "defense", "res": "resistance", "dex": "dexterity",
+        "ward": "ward", "crit": "crit", "hp": "hp", "mana": "mana", "foresight": "foresight",
+    ]
+
+    /// Replaces each `{variable}`. A stat the item lacks becomes empty; unknown variables are left as written.
+    public static func render(_ template: String, scan: Scan) -> String {
+        let range = scan.result.range
+        var values = [
+            "quality": !scan.result.exact ? "?" : range.count > 1 ? "\(range.lowerBound)–\(range.upperBound)" : "\(scan.result.quality)",
+            "name": scan.screen.name,
+            "base": scan.item.name,
+            "rarity": scan.screen.qualityWord?.capitalized ?? "",
+            "level": "\(scan.screen.level)",
+        ]
+        for (short, key) in statKeys { values[short] = scan.screen.stats[key].map(String.init) ?? "" }
+        var name = template
+        for (variable, value) in values { name = name.replacingOccurrences(of: "{\(variable)}", with: value) }
+        // An empty variable must not leave a double space or a stray one at the ends.
+        return name.split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
+    }
+}
