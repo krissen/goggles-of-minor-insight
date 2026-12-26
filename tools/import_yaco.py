@@ -10,7 +10,8 @@ Usage:
 
 DIR holds the downloaded files: manifest.json, extra.json (the extra manifest), codex.*.json,
 en.*.json and boss.json. The output keeps only what assessment needs: the English name, the base
-stats that scale with quality, and the boss-scaling flag (1 boss, -1 normal, 0 unknown).
+stats that scale with quality, the boss-scaling flag (1 boss, -1 normal, 0 unknown), and a
+celestial flag on celestial weapons, which scale by their own rule.
 """
 
 import argparse
@@ -39,7 +40,11 @@ def build(directory: Path) -> dict:
         stats = {k: v for k, v in (entry.get("stats") or {}).items() if k in ASSESS_STATS and v}
         if not stats:
             continue
-        items.append({"id": entry["id"], "name": names[entry["id"]], "stats": stats, "boss": boss.get(entry["id"], 0)})
+        item = {"id": entry["id"], "name": names[entry["id"]], "stats": stats, "boss": boss.get(entry["id"], 0)}
+        # Same test as YACO's isCelestialWeapon (src/utils/codex.ts).
+        if entry.get("item_type") == "weapon" and entry.get("rarity") == "celestial":
+            item["celestial"] = True
+        items.append(item)
     items.sort(key=lambda item: item["id"])
     return {
         "source": "OrnaCodex (YACO) by 67au, https://github.com/67au/OrnaCodex",

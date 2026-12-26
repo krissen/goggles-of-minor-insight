@@ -8,6 +8,22 @@ public struct CatalogItem: Decodable, Equatable {
     public let stats: [String: Int]
     /// 1 boss scaling, -1 normal scaling, 0 unknown.
     public let boss: Int
+    /// Celestial weapons scale normally, go to level 20 and get no forge bonus.
+    public let celestial: Bool
+
+    public init(id: String, name: String, stats: [String: Int], boss: Int, celestial: Bool = false) {
+        (self.id, self.name, self.stats, self.boss, self.celestial) = (id, name, stats, boss, celestial)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            id: values.decode(String.self, forKey: .id), name: values.decode(String.self, forKey: .name),
+            stats: values.decode([String: Int].self, forKey: .stats), boss: values.decode(Int.self, forKey: .boss),
+            celestial: values.decodeIfPresent(Bool.self, forKey: .celestial) ?? false)
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, name, stats, boss, celestial }
 }
 
 public struct Catalog {
@@ -62,9 +78,10 @@ public struct Scan: Equatable {
         var fallback: (CatalogItem, Assessment.Result)?
         for item in catalog.matches(name: screen.name) {
             // With unknown scaling, try normal first; at level 1 both give the same answer.
-            for bossScaling in item.boss == 0 ? [false, true] : [item.boss > 0] {
+            for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
                 guard let result = Assessment.quality(
-                    stats: screen.stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling)
+                    stats: screen.stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling,
+                    celestial: item.celestial)
                 else { continue }
                 if result.exact {
                     self.init(item: item, screen: screen, result: result)

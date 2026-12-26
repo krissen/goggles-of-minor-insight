@@ -9,7 +9,8 @@
 //   gh api repos/67au/OrnaCodex/contents/src/utils/assess.ts -q .content | base64 -d > local/assess.ts
 //   tools/yaco_reference.mjs local/assess.ts [Tests/GogglesCoreTests/Fixtures/yaco_reference.json]
 //
-// Rows are [base, level, bossScaling (0/1), quality, stat, recoveredQuality].
+// Rows are [base, level, bossScaling (0/1), quality, stat, recoveredQuality, celestial (0/1)].
+// YACO's getItemQuality has no celestial case, so celestial rows carry -1 as recoveredQuality.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -41,8 +42,15 @@ for (const base of [7, 43, 90, 131, 175, 216, 280, 1200, -20, -150]) {
     for (const boss of [0, 1]) {
       for (let quality = 70; quality <= 200; quality += 5) {
         const stat = getUpgradedStat(base, level, quality, boss === 1)
-        rows.push([base, level, boss, quality, stat, getItemQuality(stat, base, level, boss === 1)])
+        rows.push([base, level, boss, quality, stat, getItemQuality(stat, base, level, boss === 1), 0])
       }
+    }
+  }
+}
+for (const base of [43, 131, 280, 1200, -150]) {
+  for (const level of [1, 5, 10, 11, 13, 15, 20]) {
+    for (let quality = 70; quality <= 200; quality += 5) {
+      rows.push([base, level, 0, quality, getUpgradedStat(base, level, quality, false, true), -1, 1])
     }
   }
 }

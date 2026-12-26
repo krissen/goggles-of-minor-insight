@@ -15,12 +15,13 @@ public enum Assessment {
     }
 
     /// Masterforged, Demonforged and Godforged are levels 11, 12 and 13 and add 1, 2 and 3 to quality.
-    static func forgeBonus(level: Int) -> Int { level > 10 ? level - 10 : 0 }
+    /// Celestial weapons go to level 20 and get no such bonus.
+    static func forgeBonus(level: Int, celestial: Bool) -> Int { level > 10 && !celestial ? level - 10 : 0 }
 
     /// The value the game shows for a stat with this base at this level and quality.
-    public static func stat(base: Int, level: Int, quality: Int, bossScaling: Bool) -> Int {
+    public static func stat(base: Int, level: Int, quality: Int, bossScaling: Bool, celestial: Bool = false) -> Int {
         let grown = base + (level == 1 ? 0 : level * levelIncrement(base: base, bossScaling: bossScaling))
-        return Int((Double(grown * (quality + forgeBonus(level: level))) / 100).rounded(.up))
+        return Int((Double(grown * (quality + forgeBonus(level: level, celestial: celestial))) / 100).rounded(.up))
     }
 
     public struct Result: Equatable {
@@ -33,12 +34,14 @@ public enum Assessment {
     }
 
     /// The quality of an item, from one observed stat and that stat's base value.
-    public static func quality(observed: Int, base: Int, level: Int, bossScaling: Bool) -> Result? {
-        let at100 = stat(base: base, level: level, quality: 100, bossScaling: bossScaling)
+    public static func quality(observed: Int, base: Int, level: Int, bossScaling: Bool, celestial: Bool = false) -> Result? {
+        func value(_ quality: Int) -> Int {
+            stat(base: base, level: level, quality: quality, bossScaling: bossScaling, celestial: celestial)
+        }
+        let at100 = value(100)
         guard at100 != 0 else { return nil }
-        let bonus = forgeBonus(level: level)
+        let bonus = forgeBonus(level: level, celestial: celestial)
         let estimate = Int((Double(observed) / Double(at100) * Double(100 + bonus) - Double(bonus)).rounded())
-        func value(_ quality: Int) -> Int { stat(base: base, level: level, quality: quality, bossScaling: bossScaling) }
 
         // The estimate can be off by a few steps because of the rounding up; look around it.
         guard let hit = (0...10).lazy.flatMap({ [estimate + $0, estimate - $0] }).first(where: { value($0) == observed })
@@ -53,7 +56,9 @@ public enum Assessment {
     /// Assesses from everything read off the screen. Every stat must agree on the quality: the result
     /// is the overlap of what each stat allows, which also narrows the range that a small stat leaves.
     /// Stats that disagree, or a stat the item should not have, mean adornments or a wrong match.
-    public static func quality(stats: [String: Int], baseStats: [String: Int], level: Int, bossScaling: Bool) -> Result? {
+    public static func quality(
+        stats: [String: Int], baseStats: [String: Int], level: Int, bossScaling: Bool, celestial: Bool = false
+    ) -> Result? {
         var overlap: ClosedRange<Int>?
         var consistent = true
         var lead: (observed: Int, base: Int, result: Result)?
@@ -62,7 +67,9 @@ public enum Assessment {
                 if observed != 0 { consistent = false }
                 continue
             }
-            guard let result = quality(observed: observed, base: base, level: level, bossScaling: bossScaling) else { continue }
+            guard let result = quality(
+                observed: observed, base: base, level: level, bossScaling: bossScaling, celestial: celestial)
+            else { continue }
             if lead == nil || abs(observed) > abs(lead!.observed) { lead = (observed, base, result) }
             guard result.exact else { consistent = false; continue }
             let lower = max(overlap?.lowerBound ?? result.range.lowerBound, result.range.lowerBound)

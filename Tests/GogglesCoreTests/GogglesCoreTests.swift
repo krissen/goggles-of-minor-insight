@@ -162,6 +162,25 @@ final class ScanTests: XCTestCase {
     }
 }
 
+final class CelestialTests: XCTestCase {
+    /// A celestial weapon at level 20 and quality 100 shows base + 20 increments, with no forge bonus.
+    func testCelestialWeaponGetsNoForgeBonus() {
+        XCTAssertEqual(Assessment.stat(base: 100, level: 20, quality: 100, bossScaling: false, celestial: true), 300)
+        let lines = ["Staff", "Inventory", "Staff", "Level 20", "STATS", "Mag: 300", "DETAILS"]
+        let item = CatalogItem(id: "staff", name: "Staff", stats: ["magic": 100], boss: 0, celestial: true)
+        let scan = Scan(lines: lines, catalog: Catalog(items: [item]))
+        XCTAssertEqual(scan?.result.quality, 100)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+
+    func testCatalogReadsTheCelestialFlagAndDefaultsToFalse() throws {
+        let json = #"[{"id":"a","name":"A","stats":{"magic":1},"boss":0,"celestial":true},"# +
+            #"{"id":"b","name":"B","stats":{"magic":1},"boss":-1}]"#
+        let items = try JSONDecoder().decode([CatalogItem].self, from: Data(json.utf8))
+        XCTAssertEqual(items.map(\.celestial), [true, false])
+    }
+}
+
 final class YacoReferenceTests: XCTestCase {
     /// Every row was computed by YACO's own code (tools/yaco_reference.mjs). The port must give the
     /// same stat, and must recover a quality range that holds both the true quality and YACO's answer.
@@ -175,16 +194,21 @@ final class YacoReferenceTests: XCTestCase {
         var mismatches: [String] = []
         for row in rows {
             let (base, level, boss, quality, stat, yaco) = (row[0], row[1], row[2] == 1, row[3], row[4], row[5])
-            let context = "base \(base) level \(level) boss \(boss) quality \(quality)"
-            if Assessment.stat(base: base, level: level, quality: quality, bossScaling: boss) != stat {
+            let celestial = row[6] == 1
+            let context = "base \(base) level \(level) boss \(boss) quality \(quality) celestial \(celestial)"
+            func value(_ quality: Int) -> Int {
+                Assessment.stat(base: base, level: level, quality: quality, bossScaling: boss, celestial: celestial)
+            }
+            if value(quality) != stat {
                 mismatches.append("stat: \(context)")
                 continue
             }
-            guard let result = Assessment.quality(observed: stat, base: base, level: level, bossScaling: boss),
+            guard let result = Assessment.quality(
+                observed: stat, base: base, level: level, bossScaling: boss, celestial: celestial),
                   result.exact, result.range.contains(quality)
             else { mismatches.append("quality: \(context)"); continue }
             // YACO returns one quality; where its answer reproduces the stat it must lie in our range.
-            if Assessment.stat(base: base, level: level, quality: yaco, bossScaling: boss) == stat, !result.range.contains(yaco) {
+            if value(yaco) == stat, !result.range.contains(yaco) {
                 mismatches.append("yaco \(yaco) outside \(result.range): \(context)")
             }
         }
