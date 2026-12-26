@@ -196,7 +196,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 changed = name
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
-                    : "No single quality fits: adorned, or misread")
+                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%): adorned, unknown scaling, or misread")
             }
         }
         let time = Date().formatted(date: .omitted, time: .standard)

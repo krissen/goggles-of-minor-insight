@@ -162,6 +162,37 @@ final class ScanTests: XCTestCase {
     }
 }
 
+final class AmbiguityTests: XCTestCase {
+    private let lines = ["Axe", "Inventory", "Axe", "Level 10", "STATS", "Att: 317", "DETAILS"]
+
+    /// Base 80 at level 10 showing 317 is 198 % with normal scaling and 176 % with boss scaling.
+    func testUnknownScalingWithTwoAnswersIsNotExact() {
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 0)]))
+        XCTAssertEqual(scan?.result.exact, false)
+        XCTAssertEqual(scan?.result.range, 176...198)
+    }
+
+    func testKnownScalingIsExact() {
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 1)]))
+        XCTAssertEqual(scan?.result.quality, 176)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+
+    func testTwoItemsWithTheSameNameAndDifferentAnswersAreNotExact() {
+        let items = [CatalogItem(id: "a", name: "Axe", stats: ["attack": 80], boss: -1),
+                     CatalogItem(id: "b", name: "Axe", stats: ["attack": 80], boss: 1)]
+        XCTAssertEqual(Scan(lines: lines, catalog: Catalog(items: items))?.result.exact, false)
+    }
+
+    /// At level 1 the scaling does not matter, so unknown scaling still gives one answer.
+    func testUnknownScalingAtLevelOneIsExact() {
+        let lines = ["Axe", "Inventory", "Axe", "STATS", "Att: 141", "DETAILS"]
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 0)]))
+        XCTAssertEqual(scan?.result.quality, 176)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+}
+
 final class CelestialTests: XCTestCase {
     /// A celestial weapon at level 20 and quality 100 shows base + 20 increments, with no forge bonus.
     func testCelestialWeaponGetsNoForgeBonus() {

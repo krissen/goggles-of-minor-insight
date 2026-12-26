@@ -75,23 +75,26 @@ public struct Scan: Equatable {
     /// explains (adorned, misread) comes back with `result.exact == false`.
     public init?(lines: [String], catalog: Catalog = .bundled) {
         guard let screen = ItemScreen(lines: lines) else { return nil }
+        // A name can match more than one item, and an item's scaling can be unknown. Assess every
+        // reading: the scan is exact only when all readings that fit the screen give the same quality.
+        var exact: [(CatalogItem, Assessment.Result)] = []
         var fallback: (CatalogItem, Assessment.Result)?
         for item in catalog.matches(name: screen.name) {
-            // With unknown scaling, try normal first; at level 1 both give the same answer.
             for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
                 guard let result = Assessment.quality(
                     stats: screen.stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling,
                     celestial: item.celestial)
                 else { continue }
-                if result.exact {
-                    self.init(item: item, screen: screen, result: result)
-                    return
-                }
-                fallback = fallback ?? (item, result)
+                if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
             }
         }
-        guard let (item, result) = fallback else { return nil }
-        self.init(item: item, screen: screen, result: result)
+        guard let (item, first) = exact.first ?? fallback else { return nil }
+        if exact.contains(where: { $0.1 != first }) {
+            let low = exact.map(\.1.range.lowerBound).min()!, high = exact.map(\.1.range.upperBound).max()!
+            self.init(item: item, screen: screen, result: .init(quality: first.quality, range: low...high, exact: false))
+        } else {
+            self.init(item: item, screen: screen, result: first)
+        }
     }
 
     init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result) {
