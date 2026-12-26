@@ -71,7 +71,7 @@ public struct Scan: Equatable {
         catalog: Catalog(items: [CatalogItem(
             id: "arisen-qatvanga", name: "Arisen Qatvanga", stats: ["magic": 325, "mana": 160, "ward": 26], boss: -1)]))!
 
-    /// Nil when the lines are not an item screen or the item is unknown. An item that no quality
+    /// Nil when the lines are not an item screen (see `ItemScreen`) or the item is unknown. An item that no quality
     /// explains (adorned, misread) comes back with `result.exact == false`.
     public init?(lines: [String], catalog: Catalog = .bundled) {
         guard let screen = ItemScreen(lines: lines) else { return nil }
@@ -81,10 +81,18 @@ public struct Scan: Equatable {
         var fallback: (CatalogItem, Assessment.Result)?
         for item in catalog.matches(name: screen.name) {
             for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
-                guard let result = Assessment.quality(
+                guard var result = Assessment.quality(
                     stats: screen.stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling,
                     celestial: item.celestial)
                 else { continue }
+                // The quality must also lie in the class the game shows: "Famed" cannot be 180 %.
+                if result.exact, let shown = screen.qualityClass {
+                    let low = max(result.range.lowerBound, shown.lowerBound)
+                    let high = min(result.range.upperBound, shown.upperBound)
+                    result = low > high
+                        ? .init(quality: result.quality, range: result.range, exact: false)
+                        : .init(quality: min(max(result.quality, low), high), range: low...high, exact: true)
+                }
                 if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
             }
         }

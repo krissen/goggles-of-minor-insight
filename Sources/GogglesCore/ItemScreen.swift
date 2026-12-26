@@ -18,6 +18,20 @@ public struct ItemScreen: Equatable {
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
         "Ward": "ward", "Crit": "crit", "HP": "hp", "Mana": "mana", "Foresight": "foresight",
     ]
+    /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
+    /// Nil for the forge words, which name the level and not the quality, and for a bare name above level 10.
+    public var qualityClass: ClosedRange<Int>? {
+        switch qualityWord {
+        case "broken", "poor": return 0...99
+        case "superior": return 101...119
+        case "famed": return 120...139
+        case "legendary": return 140...169
+        case "ornate": return 170...Int.max
+        case nil: return level <= 10 ? 100...100 : nil
+        default: return nil
+        }
+    }
+
     static let qualityWords = [
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]

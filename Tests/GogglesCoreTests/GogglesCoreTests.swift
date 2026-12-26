@@ -163,7 +163,7 @@ final class ScanTests: XCTestCase {
 }
 
 final class AmbiguityTests: XCTestCase {
-    private let lines = ["Axe", "Inventory", "Axe", "Level 10", "STATS", "Att: 317", "DETAILS"]
+    private let lines = ["Ornate Axe", "Inventory", "Ornate Axe", "Level 10", "STATS", "Att: 317", "DETAILS"]
 
     /// Base 80 at level 10 showing 317 is 198 % with normal scaling and 176 % with boss scaling.
     func testUnknownScalingWithTwoAnswersIsNotExact() {
@@ -186,9 +186,37 @@ final class AmbiguityTests: XCTestCase {
 
     /// At level 1 the scaling does not matter, so unknown scaling still gives one answer.
     func testUnknownScalingAtLevelOneIsExact() {
-        let lines = ["Axe", "Inventory", "Axe", "STATS", "Att: 141", "DETAILS"]
+        let lines = ["Ornate Axe", "Inventory", "Ornate Axe", "STATS", "Att: 141", "DETAILS"]
         let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 0)]))
         XCTAssertEqual(scan?.result.quality, 176)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+}
+
+final class QualityClassTests: XCTestCase {
+    private let catalog = Catalog(items: [CatalogItem(id: "sword", name: "Sword", stats: ["attack": 100], boss: -1)])
+    private func scan(_ shown: String, attack: Int) -> Scan? {
+        Scan(lines: [shown, "Inventory", shown, "STATS", "Att: \(attack)", "DETAILS"], catalog: catalog)
+    }
+
+    func testQualityOutsideTheShownClassIsNotExact() {
+        XCTAssertEqual(scan("Famed Sword", attack: 180)?.result.exact, false)
+        XCTAssertEqual(scan("Sword", attack: 180)?.result.exact, false)
+        XCTAssertEqual(scan("Poor Sword", attack: 100)?.result.exact, false)
+    }
+
+    func testQualityInsideTheShownClassIsExact() {
+        for (shown, attack) in [("Famed Sword", 130), ("Sword", 100), ("Poor Sword", 90), ("Superior Sword", 101),
+                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 205)] {
+            XCTAssertEqual(scan(shown, attack: attack)?.result, .init(quality: attack, range: attack...attack, exact: true), shown)
+        }
+    }
+
+    /// A small stat leaves a range; the shown class cuts it down.
+    func testShownClassNarrowsTheRange() {
+        let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let scan = Scan(lines: ["Famed Ring", "Inventory", "Famed Ring", "STATS", "Def: 10", "DETAILS"], catalog: catalog)
+        XCTAssertEqual(scan?.result.range, 129...139)
         XCTAssertEqual(scan?.result.exact, true)
     }
 }
