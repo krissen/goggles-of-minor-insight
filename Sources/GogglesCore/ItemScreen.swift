@@ -10,6 +10,8 @@ public struct ItemScreen: Equatable {
     /// The name without the quality word. Element prefixes such as "Arisen" are still in it.
     public let name: String
     public let level: Int
+    /// False when the level line could not be read, or contradicts a forge word in the name.
+    public let levelCertain: Bool
     public let anguishLevel: Int
     /// Keys follow the codex: attack, magic, defense, resistance, dexterity, ward, crit, hp, mana, foresight.
     public let stats: [String: Int]
@@ -73,7 +75,13 @@ public struct ItemScreen: Equatable {
         displayName = shown
         qualityWord = word?.lowercased()
         name = word.map { String(shown.dropFirst($0.count + 1)) } ?? shown
-        level = number(after: "Level ") ?? 1
+        // "Level 13 Locked" still reads as 13; "Level l3" is a level line that could not be read.
+        let levelLine = between.first { $0.hasPrefix("Level") }
+        let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }
+        let forged = ["masterforged": 11, "demonforged": 12, "godforged": 13][qualityWord ?? ""]
+        level = read ?? forged ?? 1
+        // Above 13 only celestial weapons remain, and what word they carry is not known.
+        levelCertain = (levelLine == nil || read != nil) && (forged == nil || level == forged || level > 13)
         anguishLevel = number(after: "Anguished ") ?? 0
         self.stats = stats
     }

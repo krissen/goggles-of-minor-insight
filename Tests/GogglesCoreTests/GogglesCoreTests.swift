@@ -221,6 +221,48 @@ final class QualityClassTests: XCTestCase {
     }
 }
 
+final class LevelTests: XCTestCase {
+    private let catalog = Catalog(items: [CatalogItem(id: "sword", name: "Sword", stats: ["attack": 175], boss: -1)])
+    private func scan(_ shown: String, level: String?, attack: Int) -> Scan? {
+        Scan(lines: [shown, "Inventory", shown] + (level.map { [$0] } ?? []) + ["STATS", "Att: \(attack)", "DETAILS"],
+             catalog: catalog)
+    }
+    /// What a Godforged sword at quality 190 shows.
+    private let attack = Assessment.stat(base: 175, level: 13, quality: 190, bossScaling: false)
+
+    func testForgedItemIsAssessedAtItsLevel() {
+        for level in ["Level 13", "Level 13 Locked", nil, "Lv 13"] {
+            let result = scan("Godforged Sword", level: level, attack: attack)?.result
+            XCTAssertEqual(result?.exact, true, level ?? "no level line")
+            XCTAssertEqual(result?.range.contains(190), true, level ?? "no level line")
+        }
+    }
+
+    func testUnreadableOrContradictingLevelIsNotExact() {
+        XCTAssertEqual(scan("Godforged Sword", level: "Level l3", attack: attack)?.result.exact, false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 1", attack: attack)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", level: "Level I0", attack: attack)?.result.exact, false)
+    }
+
+    /// The estimate is far off for a small stat on a forged item; the search must still find the quality.
+    func testSmallNegativeStatOnForgedItemRecoversItsQuality() {
+        for base in [-5, -8, -10, -12] {
+            for level in [11, 12, 13] {
+                for boss in [false, true] {
+                    // Base -12 at level 12 grows to exactly 0: the stat says nothing and is skipped.
+                    guard Assessment.stat(base: base, level: level, quality: 100, bossScaling: boss) != 0 else { continue }
+                    for quality in stride(from: 70, through: 200, by: 5) {
+                        let stat = Assessment.stat(base: base, level: level, quality: quality, bossScaling: boss)
+                        let result = Assessment.quality(observed: stat, base: base, level: level, bossScaling: boss)
+                        XCTAssertEqual(result?.exact, true, "base \(base) level \(level) boss \(boss) quality \(quality)")
+                        XCTAssertEqual(result?.range.contains(quality), true)
+                    }
+                }
+            }
+        }
+    }
+}
+
 final class CelestialTests: XCTestCase {
     /// A celestial weapon at level 20 and quality 100 shows base + 20 increments, with no forge bonus.
     func testCelestialWeaponGetsNoForgeBonus() {
@@ -262,6 +304,8 @@ final class YacoReferenceTests: XCTestCase {
                 mismatches.append("stat: \(context)")
                 continue
             }
+            // A stat that has grown to exactly 0 is 0 at every quality and cannot be assessed.
+            if value(100) == 0 { continue }
             guard let result = Assessment.quality(
                 observed: stat, base: base, level: level, bossScaling: boss, celestial: celestial),
                   result.exact, result.range.contains(quality)

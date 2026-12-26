@@ -93,6 +93,8 @@ public struct Scan: Equatable {
                         ? .init(quality: result.quality, range: result.range, exact: false)
                         : .init(quality: min(max(result.quality, low), high), range: low...high, exact: true)
                 }
+                // A quality computed at the wrong level is wrong, however well it fits.
+                if !screen.levelCertain { result = .init(quality: result.quality, range: result.range, exact: false) }
                 if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
             }
         }
