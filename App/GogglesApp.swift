@@ -199,6 +199,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%): adorned, unknown scaling, or misread")
             }
         }
+        // An item screen that cannot be assessed must not leave the previous item's name to insert.
+        else if let screen = ItemScreen(lines: lines), !lastItem.isEmpty {
+            lastItem = ""
+            notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
+        }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
             name: lastItem,

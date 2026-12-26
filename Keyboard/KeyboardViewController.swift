@@ -18,9 +18,8 @@ final class KeyboardViewController: UIInputViewController {
         statusLabel.textAlignment = .center
 
         let insert = button("Insert name") { [weak self] in
-            // Falls back to a fixed text so insertion can be tested before the shared container works.
-            let name = SharedStore.read()?.name ?? ""
-            self?.textDocumentProxy.insertText(name.isEmpty ? "Goggles test" : name)
+            // No name means no assessed item on screen; inserting anything else would misname the item.
+            if let name = SharedStore.read()?.name, !name.isEmpty { self?.textDocumentProxy.insertText(name) }
         }
         let globe = button("🌐 Next keyboard") { [weak self] in self?.advanceToNextInputMode() }
         let delete = button("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
