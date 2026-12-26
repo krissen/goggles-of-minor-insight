@@ -1,0 +1,96 @@
+# Prior art
+
+This is the survey made on 2026-12-26, before and while the first version was built. Each claim links to its source. A claim marked *unverified* has not been tested on a device or read in the primary source.
+
+## Orna projects
+
+| Project | What it is | Licence | Use for us |
+|---|---|---|---|
+| [Pokrzywnik/Orna-Fight-Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) | Android companion app (Kotlin). Live item assess through MediaProjection and PaddleOCR (ONNX), overlay with quality, tap to copy "name + quality%". Active (pushed 2026-11-13). | None stated | Closest functional match. Read for how the item screen is detected and parsed (`ItemAssessmentPipeline.kt`, `ItemMatcher.kt`, `ItemAssessor.kt`). No code or data may be copied without the author's permission. |
+| [67au/OrnaCodex](https://github.com/67au/OrnaCodex) (YACO) | Web codex (Vue) with an assess view. | MIT | Assessment formula and types (`src/utils/assess.ts`, `src/types/assess.ts`). Reusable with attribution. |
+| [67au/OrnaCodexCrawler](https://github.com/67au/OrnaCodexCrawler), [OrnaCodexEntries](https://github.com/67au/OrnaCodexEntries) | Crawler and build scripts for the codex data. | None / MIT | How the item base stats are obtained. The data itself comes from playorna.com; see the section on Northern Forge's terms. |
+| [mauromaiodev/orna-item-quality](https://github.com/mauromaiodev/orna-item-quality) | Web app: screenshot in, quality out, reading done by Gemini. | None stated | Its README states the formula compactly and has tests for it. Shows the screenshot flow works, but with a cloud LLM, which we avoid. |
+| [Ethiraric/ornaguide-rs](https://github.com/Ethiraric/ornaguide-rs) | Rust client for the orna.guide API. | MIT | A reference if the app should ever call orna.guide. The API was not reached on the survey date (*unverified*). |
+
+No iOS app for Orna item assessment was found on the App Store (Swedish storefront) or on GitHub.
+
+## The formula, read in OrnaCodex `src/utils/assess.ts` (MIT, copyright 67au)
+
+- Per-level increment: `ceil(base / 10)` for normal items and `ceil(base / 8)` for boss-scaling items. Negative base stats use the divisors -75 and -600.
+- Stat at a level: `ceil((base + (level == 1 ? 0 : level * increment)) * (quality + forgeBonus) / 100)`. The forge bonus is `level - 10` for levels 11–13 (Masterforged, Demonforged, Godforged) and 0 otherwise. Celestial weapons have 20 levels and no forge bonus.
+- Quality from an observed stat: take the stat with the largest absolute value, excluding crit and dexterity, estimate `round(observed / statAt100 * (100 + forgeBonus) - forgeBonus)` and step by one until the computed stat matches. For stats below 100 several qualities give the same number, so the result is a range and the code marks whether it is exact.
+- Crit does not scale. Dexterity scales with level but not with quality. Each anguish level adds 3 to quality, except for ward and foresight.
+- Quality names: below 100 poor or broken, 100 regular, 101–119 superior, 120–139 famed, 140–169 legendary, 170 and above ornate.
+- Adornment slots: +1 above quality 100, +2 from 170, +3 at Masterforged and Demonforged, +4 at Godforged, for items with scaling slots.
+
+The function needs the item's base stats and whether it uses boss scaling. Both come from a codex database, not from the screen.
+
+## Platform, read in Apple's documentation
+
+- ScreenCaptureKit is available from iOS 27.0. The framework page says it "replaces ReplayKit for screen streaming and mirroring" and that "a broadcast extension is no longer necessary" ([ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit)).
+- Background capture is a documented feature. The framework page tells you to configure a background mode to capture while the app is in the background. Apple's sample declares two background modes "so ScreenCaptureKit continues to run while the app isn't frontmost", one so "the stream survives backgrounding for full-display capture" ([Capturing screen content on iOS](https://developer.apple.com/documentation/screencapturekit/capturing-screen-content-on-ios)). The extracted text dropped the key names; read them in the sample project.
+- The sample keeps a microphone session alive. Before a full-display capture it activates an `AVAudioSession` in the `playAndRecord` category so the microphone tap keeps producing samples in the background. Whether screen capture alone, without the audio session, keeps the app running is not stated. One project reports that its app was suspended despite the background mode ([LensLink #161](https://github.com/MyNamesEMurray/LensLink/pull/161)). The spike below shows that capture alone was enough.
+- The person starts capture through the system picker. `SCContentSharingPicker.present()` gives a full-display filter; there is no silent start. Frames arrive in an `SCStreamOutput` callback, so no recording file is needed.
+- The persistent capture entitlement is macOS only (VNC apps, macOS 14.4) and does not apply to us.
+- The sample requires a physical device running iOS 27. A beta-era note says the framework does not build for the simulator ([Kavsoft](https://x.com/_Kavsoft/status/2070998684192677965)).
+- Apple's article on custom keyboards says that a keyboard without open access has read-only access to the containing app's shared containers and no network ([Configuring open access for a custom keyboard](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard), read through a search summary, not in full). The keyboard can therefore show the latest scan, but it cannot write history or preferences back.
+- Poke Genie's App Store listing confirms a keyboard for checking values without leaving the game, and scanning from screenshots or screen recording ([listing](https://apps.apple.com/se/app/poke-genie/id1143920524)). A user review reports that live scanning breaks with an invalid broadcast session.
+
+## Northern Forge's terms, read at playorna.com/terms on 2026-12-26
+
+- Under section 7 (Fair play), service may be refused for "Using third-party software to interface with the product for the purpose of automation" and for "Contributing to or performing the development of tools made to automate use of the Service". Our app reads the screen and inserts a name when the person taps a key. It plays nothing on its own, but it is third-party software used alongside the game, and whether Northern Forge counts it as automation is their call.
+- Section 13 (i) prohibits using the site "to spam, phish, pharm, pretext, spider, crawl, or scrape". The item base stats live in the codex on playorna.com. Crawling it ourselves would break this clause, and the existing community datasets were built by crawlers.
+- Section 13 (d) prohibits infringing their intellectual property, which covers game art and the name.
+
+## App Store name
+
+Guideline 5.2.1 covers third-party trademarks in names and metadata. Forum threads report rejections of "X for [game]" titles, in one case despite a letter from the publisher ([thread 84709](https://developer.apple.com/forums/thread/84709)). Northern Forge Studios publishes its own "The Codex: Official Orna Guide". No published policy on third-party tools was found. The repository is named `orna-goggles`; the app can fall back to "Goggles" with Orna named in the subtitle.
+
+## Feasibility spike, 2026-12-26
+
+Run on an iPhone 16 Pro with iOS 27.3, built with Xcode 27.3 and a free Personal Team. The diagnostic log and frames are kept locally under `local/spike-2026-12-26/`.
+
+- Capture survives with Orna frontmost, without an audio session. The app received 3 482 frames in 71 seconds, about 49 per second, at the full 1206 × 2622 pixels. Only the `screen-capture` background mode was needed. The `com.apple.developer.screen-recording` entitlement from Apple's sample could not be provisioned for the Personal Team, and capture worked without it.
+- Vision reads the item screen correctly. `.accurate` recognition took 300–450 ms per frame and returned the stat lines verbatim, for example `Att: 329 (+316) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9)`. A new item was picked up on the next two-second pass.
+- Orna accepts a third-party keyboard in its rename dialog, and `textDocumentProxy.insertText` fills the field.
+- The keyboard reads the App Group container without Full Access. It showed the item and a frame counter that the app wrote.
+- The App Group must be registered once in Xcode's Signing & Capabilities pane. `xcodebuild -allowProvisioningUpdates` did not register it for the Personal Team.
+- `SCStreamConfiguration.minimumFrameInterval` is unavailable on iOS, so the app cannot ask for fewer frames and has to drop them itself.
+
+The spike also showed what the parser has to handle:
+
+- Our own notification banner covers the header line of the item screen. The item name must be taken from the body of the screen, not the header.
+- Behind the rename dialog the item screen is dimmed and reads as garbage (`AlL: 241(7234)`). The last valid scan must be kept, as planned.
+- The capture also sees the keyboard, the screenshot sheet and other apps' notifications. Only a frame that parses as an item screen may update the result.
+- Once, after returning from the screenshot sheet, the keyboard area was blank until the dialog was reopened. Not reproduced.
+
+Two decisions were made on 2026-12-26. Item base stats are taken from the community datasets, with origin and licence stated. Reading the screen and inserting a name on a key press is not considered automation under section 7.
+
+## Item data
+
+- YACO serves its data as static files: `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`. On 2026-12-26 the codex was dated 2026-09-03 and held 2 759 items, of which 2 337 have a stat that scales with quality.
+- Boss scaling is a hand-maintained table in [67au/OrnaCodexExtra](https://github.com/67au/OrnaCodexExtra) with the values 1 (boss scaling), -1 (normal) and 0 (unknown). That repository states no licence.
+- Arisen variants are separate items; element prefixes are not. "Arisen Deathbringer" has its own entry and base stats. "Wild", "Icy" or "Angelic" do not occur in the data, so the lookup takes the longest known name at the end of the name on screen.
+- Neither is kept in git. The catalog and the reference table are built locally by `tools/import_yaco.py` and `tools/yaco_reference.mjs`. The repository holds the tools and our own code, not other people's data.
+
+## Assessment, verified
+
+- Checked against the game, five items read on device come out in the quality class the game shows: Fail-not 177 % and Dokkalfar Sword 188 % (Ornate), Arisen Deathbringer 181 % (Ornate), Boulderbold 127 % (Famed), Annwn Rapier 115 % (Superior). All five were level 1.
+- Checked against YACO, the Swift port gives the same stat as YACO's own functions on 3 780 combinations of base, level, scaling and quality, and recovers a range that holds YACO's answer on every one.
+- All stats must agree. YACO assesses from the largest stat alone. That gave an adorned item an exact-looking 222 %. We take the overlap of what every stat allows and report "no single quality fits" when they disagree or when the item shows a stat it should not have.
+- Upgraded items (levels 2–13), boss scaling, negative stats and celestial weapons have not been verified against the game.
+
+## Naming
+
+- Players put quality first. Names seen in a real inventory: "193% Swansong", "190% Angelic Arisen Qatvanga", "129% Icy Swansong". The element prefix stays, the quality word goes.
+- Fight Tracker copies "name quality%", with a range such as "186–200%" when the quality is not unique, and "Unknown" when it cannot assess.
+- Poke Genie has a name generator with presets and a format of your own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)). Its exact variables were not found in any public source.
+- Orna Goggles uses a free-text template with variables, `{quality}% {name}` by default, a few presets and a live preview.
+
+## Open questions
+
+1. Does capture hold over a long session (battery, heat, memory), and what happens when the phone locks?
+2. Does the formula hold for upgraded and boss-scaling items in the game?
+3. How is the catalog delivered to players, if it is not in the repository: downloaded by the app from YACO, or built into a release?
+4. Will the Fight Tracker author grant a licence?
+5. Is the app name acceptable to Apple and to Northern Forge?
