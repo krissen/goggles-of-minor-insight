@@ -12,11 +12,13 @@ import Vision
 @main
 struct GogglesApp: App {
     @StateObject private var capture = Capture()
+    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
 
     var body: some Scene {
         WindowGroup {
+            ScrollView {
             VStack(spacing: 16) {
-                Text("Goggles spike").font(.title)
+                Text("Orna Goggles").font(.title)
                 Text(capture.status).multilineTextAlignment(.center)
                 Text("Frames: \(capture.frames)").monospacedDigit()
                 Text("Last item: \(capture.lastItem)")
@@ -26,12 +28,37 @@ struct GogglesApp: App {
                     capture.isCapturing ? capture.stop() : capture.start()
                 }
                 .buttonStyle(.borderedProminent)
+                templateEditor
                 Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .padding()
+            }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+        }
+    }
+}
+
+extension GogglesApp {
+    /// The name template: free text with variables, presets to start from, and a live preview.
+    private var templateEditor: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Name template").font(.headline)
+            HStack {
+                TextField("Name template", text: $template)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                Menu("Presets") {
+                    ForEach(NameTemplate.presets, id: \.self) { preset in
+                        Button(preset) { template = preset }
+                    }
+                }
+            }
+            Text("Preview: \(NameTemplate.render(template, scan: .sample))")
+            Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
+                .font(.footnote).foregroundStyle(.secondary)
         }
     }
 }
@@ -134,6 +161,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
+    static let templateKey = "nameTemplate"
     let queue = DispatchQueue(label: "goggles.frames")
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
 
@@ -160,8 +188,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         var changed: String?
         if let scan = Scan(lines: lines) {
-            // An item no single quality explains is adorned or misread: say so instead of guessing.
-            let name = scan.result.exact ? scan.generatedName : "?% \(scan.item.name)"
+            // An item no single quality explains is adorned or misread: the template shows "?" for it.
+            let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
+            let name = NameTemplate.render(template, scan: scan)
             if name != lastItem {
                 lastItem = name
                 changed = name
