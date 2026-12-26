@@ -13,6 +13,7 @@ import Vision
 struct GogglesApp: App {
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
 
     var body: some Scene {
         WindowGroup {
@@ -29,6 +30,9 @@ struct GogglesApp: App {
                 }
                 .buttonStyle(.borderedProminent)
                 templateEditor
+                Toggle("Save diagnostics", isOn: $saveDiagnostics)
+                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
                     .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
@@ -162,6 +166,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
+    static let diagnosticsKey = "saveDiagnostics"
     let queue = DispatchQueue(label: "goggles.frames")
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
 
@@ -183,7 +188,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         request.recognitionLevel = .accurate
         try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
         let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
+        }
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         var changed: String?
@@ -212,7 +219,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
     }
 
-    /// Spike diagnostics, pulled from the device with `devicectl device copy from`:
+    /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
     /// a log line per OCR pass and the five most recent frames as JPEG.
     private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double) {
         ticks += 1

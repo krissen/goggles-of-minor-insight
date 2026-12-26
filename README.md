@@ -20,6 +20,8 @@ The stats on screen are then compared with the item's base stats. All stats must
 
 A custom keyboard shows the latest item and inserts a name built from a template you choose, such as `{quality}% {name}`.
 
+The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder.
+
 Everything happens on the phone. The app has no account, no server and no network access of its own, and the keyboard runs without Full Access. It reads the screen and types a name when you tap a key. It does not play the game for you.
 
 ## Requirements
