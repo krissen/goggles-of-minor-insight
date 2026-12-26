@@ -76,7 +76,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 ## Assessment, verified
 
 - Checked against the game, five items read on device come out in the quality class the game shows: Fail-not 177 % and Dokkalfar Sword 188 % (Ornate), Arisen Deathbringer 181 % (Ornate), Boulderbold 127 % (Famed), Annwn Rapier 115 % (Superior). All five were level 1.
-- Checked against YACO, the Swift port gives the same stat as YACO's own functions on 3 780 combinations of base, level, scaling and quality, and recovers a range that holds YACO's answer on every one.
+- Checked against YACO, the Swift port gives the same stat as YACO's own functions on 6 237 combinations of base, level, scaling and quality, and recovers a range that holds YACO's answer on every one.
 - All stats must agree. YACO assesses from the largest stat alone. That gave an adorned item an exact-looking 222 %. We take the overlap of what every stat allows and report "no single quality fits" when they disagree or when the item shows a stat it should not have.
 - Upgraded items (levels 2–13), boss scaling, negative stats and celestial weapons have not been verified against the game.
 
