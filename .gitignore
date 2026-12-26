@@ -9,3 +9,6 @@ build/
 DerivedData/
 .DS_Store
 xcuserdata/
+
+# Device logs, frames and screenshots: contain game art and private notifications
+local/

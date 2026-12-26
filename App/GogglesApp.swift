@@ -2,6 +2,7 @@
 // and can the keyboard read what the app saw? No assessment yet.
 
 import AVFoundation
+import CoreImage
 @preconcurrency import ScreenCaptureKit
 import SwiftUI
 import UserNotifications
@@ -138,6 +139,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var lastItem = ""
+    private var ticks = 0
+    private let ciContext = CIContext()
+    private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
@@ -145,10 +149,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard Date().timeIntervalSince(lastOCR) >= 2 else { return }
         lastOCR = Date()
 
+        let started = Date()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
         let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         var changed: String?
@@ -170,6 +176,29 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static func itemTitle(in lines: [String]) -> String? {
         guard let index = lines.firstIndex(of: "Inventory"), index > 0 else { return nil }
         return lines[index - 1]
+    }
+
+    /// Spike diagnostics, pulled from the device with `devicectl device copy from`:
+    /// a log line per OCR pass and the five most recent frames as JPEG.
+    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double) {
+        ticks += 1
+        let time = Date().formatted(date: .omitted, time: .standard)
+        let size = "\(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))"
+        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms: "
+            + lines.joined(separator: " | ") + "\n"
+        let log = documents.appendingPathComponent("log.txt")
+        if let handle = try? FileHandle(forWritingTo: log) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? Data(line.utf8).write(to: log)
+        }
+        if let space = CGColorSpace(name: CGColorSpace.sRGB) {
+            try? ciContext.writeJPEGRepresentation(
+                of: CIImage(cvPixelBuffer: pixels),
+                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
+        }
     }
 
     private func notify(_ item: String) {
