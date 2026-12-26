@@ -1,0 +1,76 @@
+// Stat scaling and quality assessment.
+// Ported from OrnaCodex (YACO), src/utils/assess.ts, MIT License, Copyright (c) 2024-2026 67au.
+// https://github.com/67au/OrnaCodex
+
+import Foundation
+
+public enum Assessment {
+    /// Stats that never decide the quality: crit does not scale, dexterity ignores quality.
+    static let skippedStats: Set<String> = ["crit", "dexterity"]
+
+    /// How much a stat grows per upgrade level.
+    static func levelIncrement(base: Int, bossScaling: Bool) -> Int {
+        let divisor: Double = base > 0 ? (bossScaling ? 8 : 10) : (bossScaling ? -600 : -75)
+        return Int((Double(base) / divisor).rounded(.up))
+    }
+
+    /// Masterforged, Demonforged and Godforged are levels 11, 12 and 13 and add 1, 2 and 3 to quality.
+    static func forgeBonus(level: Int) -> Int { level > 10 ? level - 10 : 0 }
+
+    /// The value the game shows for a stat with this base at this level and quality.
+    public static func stat(base: Int, level: Int, quality: Int, bossScaling: Bool) -> Int {
+        let grown = base + (level == 1 ? 0 : level * levelIncrement(base: base, bossScaling: bossScaling))
+        return Int((Double(grown * (quality + forgeBonus(level: level))) / 100).rounded(.up))
+    }
+
+    public struct Result: Equatable {
+        /// The quality to show. For a positive stat this is the top of `range`, as in YACO.
+        public let quality: Int
+        /// Every quality that produces the observed number. Small stats cannot tell neighbours apart.
+        public let range: ClosedRange<Int>
+        /// False when no quality reproduces the observed number: wrong item, wrong level, or adorned.
+        public let exact: Bool
+    }
+
+    /// The quality of an item, from one observed stat and that stat's base value.
+    public static func quality(observed: Int, base: Int, level: Int, bossScaling: Bool) -> Result? {
+        let at100 = stat(base: base, level: level, quality: 100, bossScaling: bossScaling)
+        guard at100 != 0 else { return nil }
+        let bonus = forgeBonus(level: level)
+        let estimate = Int((Double(observed) / Double(at100) * Double(100 + bonus) - Double(bonus)).rounded())
+        func value(_ quality: Int) -> Int { stat(base: base, level: level, quality: quality, bossScaling: bossScaling) }
+
+        // The estimate can be off by a few steps because of the rounding up; look around it.
+        guard let hit = (0...10).lazy.flatMap({ [estimate + $0, estimate - $0] }).first(where: { value($0) == observed })
+        else { return Result(quality: estimate, range: estimate...estimate, exact: false) }
+
+        var low = hit, high = hit
+        while value(low - 1) == observed { low -= 1 }
+        while value(high + 1) == observed { high += 1 }
+        return Result(quality: at100 > 0 ? high : low, range: low...high, exact: true)
+    }
+
+    /// Assesses from everything read off the screen. Every stat must agree on the quality: the result
+    /// is the overlap of what each stat allows, which also narrows the range that a small stat leaves.
+    /// Stats that disagree, or a stat the item should not have, mean adornments or a wrong match.
+    public static func quality(stats: [String: Int], baseStats: [String: Int], level: Int, bossScaling: Bool) -> Result? {
+        var overlap: ClosedRange<Int>?
+        var consistent = true
+        var lead: (observed: Int, base: Int, result: Result)?
+        for (key, observed) in stats where !skippedStats.contains(key) {
+            guard let base = baseStats[key], base != 0 else {
+                if observed != 0 { consistent = false }
+                continue
+            }
+            guard let result = quality(observed: observed, base: base, level: level, bossScaling: bossScaling) else { continue }
+            if lead == nil || abs(observed) > abs(lead!.observed) { lead = (observed, base, result) }
+            guard result.exact else { consistent = false; continue }
+            let lower = max(overlap?.lowerBound ?? result.range.lowerBound, result.range.lowerBound)
+            let upper = min(overlap?.upperBound ?? result.range.upperBound, result.range.upperBound)
+            if lower > upper { consistent = false } else { overlap = lower...upper }
+        }
+        guard let lead else { return nil }
+        guard consistent, let overlap else { return Result(quality: lead.result.quality, range: lead.result.range, exact: false) }
+        return Result(quality: lead.base > 0 ? overlap.upperBound : overlap.lowerBound, range: overlap, exact: true)
+    }
+}
