@@ -86,7 +86,8 @@ public struct Scan: Equatable {
                     celestial: item.celestial)
                 else { continue }
                 // The quality must also lie in the class the game shows: "Famed" cannot be 180 %.
-                if result.exact, let shown = screen.qualityClass {
+                if result.exact {
+                    let shown = screen.qualityClass
                     let low = max(result.range.lowerBound, shown.lowerBound)
                     let high = min(result.range.upperBound, shown.upperBound)
                     result = low > high

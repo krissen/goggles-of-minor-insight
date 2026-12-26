@@ -261,6 +261,19 @@ final class LevelTests: XCTestCase {
         XCTAssertEqual(scan("Ornate Sword", level: "Level 10", attack: upgraded)?.result.exact, true)
     }
 
+    /// The cap of 200 holds for forged items and for celestial weapons too.
+    func testQualityAboveTheCapIsNotExactOnForgedAndCelestialItems() {
+        let forged = Assessment.stat(base: 175, level: 13, quality: 230, bossScaling: false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 13", attack: forged)?.result.exact, false)
+        let staff = Catalog(items: [CatalogItem(id: "staff", name: "Staff", stats: ["magic": 100], boss: 0, celestial: true)])
+        func celestial(_ quality: Int) -> Bool? {
+            let magic = Assessment.stat(base: 100, level: 20, quality: quality, bossScaling: false, celestial: true)
+            return Scan(lines: ["Staff", "Inventory", "Staff", "Level 20", "STATS", "Mag: \(magic)", "DETAILS"], catalog: staff)?.result.exact
+        }
+        XCTAssertEqual(celestial(230), false)
+        XCTAssertEqual(celestial(200), true)
+    }
+
     func testLevelTheItemCannotHaveIsNotExact() {
         let misread = Assessment.stat(base: 175, level: 18, quality: 190, bossScaling: false)
         XCTAssertEqual(scan("Godforged Sword", level: "Level 18", attack: misread)?.result.exact, false)
