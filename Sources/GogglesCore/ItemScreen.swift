@@ -21,16 +21,17 @@ public struct ItemScreen: Equatable {
         "Ward": "ward", "Crit": "crit", "HP": "hp", "Mana": "mana", "Foresight": "foresight",
     ]
     /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
-    /// Nil for the forge words, which name the level and not the quality, and for a bare name above level 10.
-    public var qualityClass: ClosedRange<Int>? {
+    /// The forge words name the level and not the quality, and what a bare name means above level 10 is
+    /// not known, so those two only get the game's cap of 200.
+    public var qualityClass: ClosedRange<Int> {
         switch qualityWord {
         case "broken", "poor": return 0...99
         case "superior": return 101...119
         case "famed": return 120...139
         case "legendary": return 140...169
-        case "ornate": return 170...Int.max
-        case nil: return level <= 10 ? 100...100 : nil
-        default: return nil
+        case "ornate": return 170...200
+        case nil where level <= 10: return 100...100
+        default: return 0...200
         }
     }
 

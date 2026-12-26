@@ -203,11 +203,12 @@ final class QualityClassTests: XCTestCase {
         XCTAssertEqual(scan("Famed Sword", attack: 180)?.result.exact, false)
         XCTAssertEqual(scan("Sword", attack: 180)?.result.exact, false)
         XCTAssertEqual(scan("Poor Sword", attack: 100)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", attack: 205)?.result.exact, false)
     }
 
     func testQualityInsideTheShownClassIsExact() {
         for (shown, attack) in [("Famed Sword", 130), ("Sword", 100), ("Poor Sword", 90), ("Superior Sword", 101),
-                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 205)] {
+                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 200)] {
             XCTAssertEqual(scan(shown, attack: attack)?.result, .init(quality: attack, range: attack...attack, exact: true), shown)
         }
     }
@@ -251,6 +252,26 @@ final class LevelTests: XCTestCase {
         XCTAssertEqual(clean, .init(quality: 150, range: 150...150, exact: true))
         let adorned = Assessment.quality(stats: ["attack": 300, "ward": 5], baseStats: base, level: 10, bossScaling: false)
         XCTAssertEqual(adorned?.exact, false)
+    }
+
+    /// With the level line missing, a level 10 sword reads as level 1 and far above the cap of 200.
+    func testOrnateItemWithoutItsLevelLineIsNotExact() {
+        let upgraded = Assessment.stat(base: 175, level: 10, quality: 180, bossScaling: false)
+        XCTAssertEqual(scan("Ornate Sword", level: nil, attack: upgraded)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", level: "Level 10", attack: upgraded)?.result.exact, true)
+    }
+
+    /// The cap of 200 holds for forged items and for celestial weapons too.
+    func testQualityAboveTheCapIsNotExactOnForgedAndCelestialItems() {
+        let forged = Assessment.stat(base: 175, level: 13, quality: 230, bossScaling: false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 13", attack: forged)?.result.exact, false)
+        let staff = Catalog(items: [CatalogItem(id: "staff", name: "Staff", stats: ["magic": 100], boss: 0, celestial: true)])
+        func celestial(_ quality: Int) -> Bool? {
+            let magic = Assessment.stat(base: 100, level: 20, quality: quality, bossScaling: false, celestial: true)
+            return Scan(lines: ["Staff", "Inventory", "Staff", "Level 20", "STATS", "Mag: \(magic)", "DETAILS"], catalog: staff)?.result.exact
+        }
+        XCTAssertEqual(celestial(230), false)
+        XCTAssertEqual(celestial(200), true)
     }
 
     func testLevelTheItemCannotHaveIsNotExact() {
