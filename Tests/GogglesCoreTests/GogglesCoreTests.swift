@@ -1,0 +1,369 @@
+import XCTest
+@testable import GogglesCore
+
+/// OCR output recorded on device during the feasibility spike, 2026-12-26, split on " | ".
+private func lines(_ recorded: String) -> [String] { recorded.components(separatedBy: " | ") }
+
+final class ItemScreenTests: XCTestCase {
+    func testAnguishedItemUsesTheStatBlockNotTheAnguishedBlock() throws {
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(
+            "19:23 | •0 | ·1 | 804 | Ornate Dokkalfar Sword | Inventory | 00 | Ornate Dokkalfar Sword | Anguished 4 | An ebony blade of a Dokkalfar warrior. | STATS | Att: 329 (+316) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 0 (-13) Ward: 0% (-20) Crit: 0% (-1) | DARK | ANGUISHED STATS- | Att: 350 | + Crit Chance: +10% | DETAILS | Equip place Weapon")))
+        XCTAssertEqual(screen.displayName, "Ornate Dokkalfar Sword")
+        XCTAssertEqual(screen.qualityWord, "ornate")
+        XCTAssertEqual(screen.name, "Dokkalfar Sword")
+        XCTAssertEqual(screen.level, 1)
+        XCTAssertEqual(screen.anguishLevel, 4)
+        XCTAssertEqual(screen.stats, [
+            "attack": 329, "magic": 0, "defense": 0, "resistance": 0, "dexterity": 0, "ward": 0, "crit": 0,
+        ])
+    }
+
+    func testMisreadZeroAndStatsSplitOverLines() throws {
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(
+            "19:23 | Ornate Arisen Deathbringer | Inventory | 000000 | Ornate Arisen Deathbringer | Anguished 4 | STATS | Att: 391 (+378) | Mag: 120 (-559) | Def: o (-9) Res: 0 (-9) | Dex: 15 (+2) Ward: 0% (-20) Crit: 0% (-1) | EXP Bonus: +29% | DARK | ANGUISHED STATS | Att: 417 Mag: 128 | Dex: 15 | DETAILS")))
+        XCTAssertEqual(screen.name, "Arisen Deathbringer")
+        XCTAssertEqual(screen.stats["attack"], 391)
+        XCTAssertEqual(screen.stats["magic"], 120)
+        XCTAssertEqual(screen.stats["defense"], 0)
+        XCTAssertEqual(screen.stats["dexterity"], 15)
+    }
+
+    func testThousandsSpacesLevelAndRenamedItem() throws {
+        // Transcribed from a screenshot: a renamed, upgraded item. The header keeps the original name.
+        let screen = try XCTUnwrap(ItemScreen(lines: [
+            "18:35", "Godforged Wild Swansong", "Inventory", "Godforged Wild Swansong", "193% Swansong", "Level 13",
+            "Anguished 3", "Locked", "10", "Golden harp of Medea.", "STATS",
+            "Att: 1 654 (+1 641) Mag: 1 654 (+975) Def: 135 (+126)", "Res: 135 (+126) Dex: 96 (+83) Ward: 202% (+182)",
+            "Crit: 24% (+23) Two handed", "DRAGON", "ABILITY", "Swansong", "ANGUISHED STATS", "Att: 1 720 Mag: 1 720",
+        ]))
+        XCTAssertEqual(screen.name, "Wild Swansong")
+        XCTAssertEqual(screen.qualityWord, "godforged")
+        XCTAssertEqual(screen.level, 13)
+        XCTAssertEqual(screen.anguishLevel, 3)
+        XCTAssertEqual(screen.stats["attack"], 1654)
+        XCTAssertEqual(screen.stats["ward"], 202)
+        XCTAssertEqual(screen.stats["crit"], 24)
+    }
+
+    func testRegularItemHasNoQualityWord() throws {
+        let screen = try XCTUnwrap(ItemScreen(lines: ["Boulderbold", "Inventory", "Boulderbold", "STATS", "Att: 100 (+87)", "DETAILS"]))
+        XCTAssertNil(screen.qualityWord)
+        XCTAssertEqual(screen.name, "Boulderbold")
+    }
+
+    func testDimmedScreenBehindRenameDialogIsRejected() {
+        XCTAssertNil(ItemScreen(lines: lines(
+            "19:23 | •0 | ·1 | 804 | AlL: 241(7234) | 1ag.0(019) | ет: 0 (-9) kes: 0 (-9) | Dex: 30 (+17) Ward: 0% (-20) | Crit: 0% (-1) | ARCANE | DETAILS | Equip place Weapon | RENAME ITEM | Please enter a new name for this item: | Superior Annwn Rapier | CANCEL | SAVE")))
+    }
+
+    func testHeaderCoveredByNotificationIsRejected() {
+        XCTAssertNil(ItemScreen(lines: lines(
+            "19:23 | •0 | · 1 | 804 | Famed Boulderbold | Seen in frame 1059 | nu | Famed Boulderbold | STATS | Att: 115 (+102) Mag: 0 (-679) | DETAILS")))
+    }
+
+    func testOtherScreensAreRejected() {
+        XCTAssertNil(ItemScreen(lines: ["Status", "Inventory", "Runeshop", "Search...", "193% Swansong", "Level 13"]))
+        XCTAssertNil(ItemScreen(lines: []))
+    }
+}
+
+final class AssessmentTests: XCTestCase {
+    func testStatFollowsTheFormula() {
+        XCTAssertEqual(Assessment.stat(base: 100, level: 1, quality: 196, bossScaling: false), 196)
+        XCTAssertEqual(Assessment.stat(base: 100, level: 10, quality: 150, bossScaling: false), 300)   // (100 + 10·10) · 1.5
+        XCTAssertEqual(Assessment.stat(base: 100, level: 13, quality: 190, bossScaling: false), 444)   // 230 · 193 / 100, up
+        XCTAssertEqual(Assessment.stat(base: 100, level: 5, quality: 100, bossScaling: true), 165)     // increment ceil(100/8) = 13
+        XCTAssertEqual(Assessment.stat(base: -150, level: 10, quality: 100, bossScaling: false), -130) // increment ceil(-150/-75) = 2
+        XCTAssertEqual(Assessment.stat(base: 131, level: 1, quality: 200, bossScaling: false), 262)
+    }
+
+    func testQualityIsRecoveredForEveryCombination() {
+        for base in [7, 43, 131, 250, 1200, -20, -150] {
+            for level in [1, 2, 7, 10, 11, 13] {
+                for bossScaling in [false, true] {
+                    for quality in stride(from: 70, through: 200, by: 1) {
+                        let observed = Assessment.stat(base: base, level: level, quality: quality, bossScaling: bossScaling)
+                        guard observed != 0 else { continue }
+                        let result = Assessment.quality(observed: observed, base: base, level: level, bossScaling: bossScaling)
+                        let context = "base \(base) level \(level) boss \(bossScaling) quality \(quality)"
+                        XCTAssertEqual(result?.exact, true, context)
+                        XCTAssertEqual(result?.range.contains(quality), true, context)
+                    }
+                }
+            }
+        }
+    }
+
+    func testLargeStatsGiveASingleQualityAndSmallOnesARange() throws {
+        let large = try XCTUnwrap(Assessment.quality(observed: 2352, base: 1200, level: 1, bossScaling: false))
+        XCTAssertEqual(large.range, 196...196)
+        let small = try XCTUnwrap(Assessment.quality(observed: 14, base: 7, level: 1, bossScaling: false))
+        XCTAssertEqual(small.range, 186...200)   // ceil(7q/100) = 14 for q in 186...200
+        XCTAssertEqual(small.quality, 200)
+    }
+
+    func testAStatNoQualityExplainsIsNotExact() throws {
+        // With base 1200 each quality step is 12, so 2353 lies between 196 % (2352) and 197 % (2364).
+        let result = try XCTUnwrap(Assessment.quality(observed: 2353, base: 1200, level: 1, bossScaling: false))
+        XCTAssertFalse(result.exact)
+    }
+
+    func testAssessmentPicksTheLargestStatAndSkipsCritAndDexterity() throws {
+        let result = try XCTUnwrap(Assessment.quality(
+            stats: ["attack": 262, "dexterity": 900, "crit": 3, "magic": 0],
+            baseStats: ["attack": 131, "dexterity": 13, "crit": 3], level: 1, bossScaling: false))
+        XCTAssertEqual(result.range, 200...200)
+        XCTAssertNil(Assessment.quality(stats: ["crit": 3], baseStats: ["crit": 3], level: 1, bossScaling: false))
+    }
+}
+
+final class ScanTests: XCTestCase {
+    /// The five items seen on device, with the quality class the game showed for each.
+    func testRecordedScreensAssessWithinTheQualityClassTheGameShows() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let cases: [(String, String, ClosedRange<Int>)] = [
+            ("Ornate Fail-not | Inventory | Ornate Fail-not | STATS | Att: 275 (+262) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 33 (+20) Ward: 0% (-20) Crit: 3% (+2) | Accuracy: +50% | DETAILS", "177% Fail-not", 170...200),
+            ("Ornate Dokkalfar Sword | Inventory | 00 | Ornate Dokkalfar Sword | Anguished 4 | STATS | Att: 329 (+316) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | DARK | ANGUISHED STATS- | Att: 350 | DETAILS", "188% Dokkalfar Sword", 170...200),
+            ("Famed Boulderbold | Inventory | Famed Boulderbold | STATS | Att: 115 (+102) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | EARTHEN | DETAILS", "127% Boulderbold", 120...139),
+            ("Ornate Arisen Deathbringer | Inventory | 000000 | Ornate Arisen Deathbringer | Anguished 4 | STATS | Att: 391 (+378) | Mag: 120 (-559) | Def: o (-9) Res: 0 (-9) | Dex: 15 (+2) Ward: 0% (-20) Crit: 0% (-1) | DARK | ANGUISHED STATS | Att: 417 Mag: 128 | DETAILS", "181% Arisen Deathbringer", 170...200),
+            ("Superior Annwn Rapier | Inventory | Superior Annwn Rapier | * 9 | STATS | Att: 247 (+234) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 30 (+17) Ward: 0% (-20) Crit: 0% (-1) | ARCANE | DETAILS", "115% Annwn Rapier", 101...119),
+        ]
+        for (recorded, name, qualityClass) in cases {
+            let scan = try XCTUnwrap(Scan(lines: lines(recorded)), name)
+            XCTAssertEqual(scan.generatedName, name)
+            XCTAssertTrue(scan.result.exact, name)
+            XCTAssertTrue(qualityClass.contains(scan.result.quality), name)
+        }
+    }
+
+    func testElementPrefixFallsBackToTheLongestKnownName() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        XCTAssertEqual(Catalog.bundled.matches(name: "Angelic Arisen Qatvanga").map(\.id), ["arisen-qatvanga"])
+        XCTAssertEqual(Catalog.bundled.matches(name: "Wild Swansong").map(\.id), ["swansong"])
+        XCTAssertEqual(Catalog.bundled.matches(name: "No Such Thing"), [])
+    }
+
+    func testAdornedItemIsReportedAsNotExact() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        // The adorned Swansong: its stats include adornments that the screen does not show.
+        let scan = try XCTUnwrap(Scan(lines: [
+            "Godforged Wild Swansong", "Inventory", "Godforged Wild Swansong", "193% Swansong", "Level 13", "Anguished 3",
+            "STATS", "Att: 1 654 (+1 641) Mag: 1 654 (+975) Def: 135 (+126)", "Res: 135 (+126) Dex: 96 (+83) Ward: 202% (+182)",
+            "ABILITY",
+        ]))
+        XCTAssertEqual(scan.item.id, "swansong")
+        XCTAssertFalse(scan.result.exact)
+    }
+
+    func testSmallStatGivesARangeInTheName() {
+        let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let scan = Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog)
+        XCTAssertEqual(scan?.generatedName, "186–200% Ring")
+    }
+}
+
+final class AmbiguityTests: XCTestCase {
+    private let lines = ["Ornate Axe", "Inventory", "Ornate Axe", "Level 10", "STATS", "Att: 317", "DETAILS"]
+
+    /// Base 80 at level 10 showing 317 is 198 % with normal scaling and 176 % with boss scaling.
+    func testUnknownScalingWithTwoAnswersIsNotExact() {
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 0)]))
+        XCTAssertEqual(scan?.result.exact, false)
+        XCTAssertEqual(scan?.result.range, 176...198)
+    }
+
+    func testKnownScalingIsExact() {
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 1)]))
+        XCTAssertEqual(scan?.result.quality, 176)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+
+    func testTwoItemsWithTheSameNameAndDifferentAnswersAreNotExact() {
+        let items = [CatalogItem(id: "a", name: "Axe", stats: ["attack": 80], boss: -1),
+                     CatalogItem(id: "b", name: "Axe", stats: ["attack": 80], boss: 1)]
+        XCTAssertEqual(Scan(lines: lines, catalog: Catalog(items: items))?.result.exact, false)
+    }
+
+    /// At level 1 the scaling does not matter, so unknown scaling still gives one answer.
+    func testUnknownScalingAtLevelOneIsExact() {
+        let lines = ["Ornate Axe", "Inventory", "Ornate Axe", "STATS", "Att: 141", "DETAILS"]
+        let scan = Scan(lines: lines, catalog: Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: 0)]))
+        XCTAssertEqual(scan?.result.quality, 176)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+}
+
+final class QualityClassTests: XCTestCase {
+    private let catalog = Catalog(items: [CatalogItem(id: "sword", name: "Sword", stats: ["attack": 100], boss: -1)])
+    private func scan(_ shown: String, attack: Int) -> Scan? {
+        Scan(lines: [shown, "Inventory", shown, "STATS", "Att: \(attack)", "DETAILS"], catalog: catalog)
+    }
+
+    func testQualityOutsideTheShownClassIsNotExact() {
+        XCTAssertEqual(scan("Famed Sword", attack: 180)?.result.exact, false)
+        XCTAssertEqual(scan("Sword", attack: 180)?.result.exact, false)
+        XCTAssertEqual(scan("Poor Sword", attack: 100)?.result.exact, false)
+    }
+
+    func testQualityInsideTheShownClassIsExact() {
+        for (shown, attack) in [("Famed Sword", 130), ("Sword", 100), ("Poor Sword", 90), ("Superior Sword", 101),
+                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 205)] {
+            XCTAssertEqual(scan(shown, attack: attack)?.result, .init(quality: attack, range: attack...attack, exact: true), shown)
+        }
+    }
+
+    /// A small stat leaves a range; the shown class cuts it down.
+    func testShownClassNarrowsTheRange() {
+        let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let scan = Scan(lines: ["Famed Ring", "Inventory", "Famed Ring", "STATS", "Def: 10", "DETAILS"], catalog: catalog)
+        XCTAssertEqual(scan?.result.range, 129...139)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+}
+
+final class LevelTests: XCTestCase {
+    private let catalog = Catalog(items: [CatalogItem(id: "sword", name: "Sword", stats: ["attack": 175], boss: -1)])
+    private func scan(_ shown: String, level: String?, attack: Int) -> Scan? {
+        Scan(lines: [shown, "Inventory", shown] + (level.map { [$0] } ?? []) + ["STATS", "Att: \(attack)", "DETAILS"],
+             catalog: catalog)
+    }
+    /// What a Godforged sword at quality 190 shows.
+    private let attack = Assessment.stat(base: 175, level: 13, quality: 190, bossScaling: false)
+
+    func testForgedItemIsAssessedAtItsLevel() {
+        for level in ["Level 13", "Level 13 Locked", nil, "Lv 13"] {
+            let result = scan("Godforged Sword", level: level, attack: attack)?.result
+            XCTAssertEqual(result?.exact, true, level ?? "no level line")
+            XCTAssertEqual(result?.range.contains(190), true, level ?? "no level line")
+        }
+    }
+
+    func testUnreadableOrContradictingLevelIsNotExact() {
+        XCTAssertEqual(scan("Godforged Sword", level: "Level l3", attack: attack)?.result.exact, false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 1", attack: attack)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", level: "Level I0", attack: attack)?.result.exact, false)
+    }
+
+    /// Ward -10 has grown to 0 at level 10, so a ward of 5 does not belong to the item.
+    func testStatThatGrowsToZeroMustReadZero() {
+        let base = ["attack": 100, "ward": -10]
+        let clean = Assessment.quality(stats: ["attack": 300, "ward": 0], baseStats: base, level: 10, bossScaling: false)
+        XCTAssertEqual(clean, .init(quality: 150, range: 150...150, exact: true))
+        let adorned = Assessment.quality(stats: ["attack": 300, "ward": 5], baseStats: base, level: 10, bossScaling: false)
+        XCTAssertEqual(adorned?.exact, false)
+    }
+
+    func testLevelTheItemCannotHaveIsNotExact() {
+        let misread = Assessment.stat(base: 175, level: 18, quality: 190, bossScaling: false)
+        XCTAssertEqual(scan("Godforged Sword", level: "Level 18", attack: misread)?.result.exact, false)
+    }
+
+    /// The estimate is far off for a small stat on a forged item; the search must still find the quality.
+    func testSmallNegativeStatOnForgedItemRecoversItsQuality() {
+        for base in [-5, -8, -10, -12] {
+            for level in [11, 12, 13] {
+                for boss in [false, true] {
+                    // Base -12 at level 12 grows to exactly 0: the stat says nothing and is skipped.
+                    guard Assessment.stat(base: base, level: level, quality: 100, bossScaling: boss) != 0 else { continue }
+                    for quality in stride(from: 70, through: 200, by: 5) {
+                        let stat = Assessment.stat(base: base, level: level, quality: quality, bossScaling: boss)
+                        let result = Assessment.quality(observed: stat, base: base, level: level, bossScaling: boss)
+                        XCTAssertEqual(result?.exact, true, "base \(base) level \(level) boss \(boss) quality \(quality)")
+                        XCTAssertEqual(result?.range.contains(quality), true)
+                    }
+                }
+            }
+        }
+    }
+}
+
+final class CelestialTests: XCTestCase {
+    /// A celestial weapon at level 20 and quality 100 shows base + 20 increments, with no forge bonus.
+    func testCelestialWeaponGetsNoForgeBonus() {
+        XCTAssertEqual(Assessment.stat(base: 100, level: 20, quality: 100, bossScaling: false, celestial: true), 300)
+        let lines = ["Staff", "Inventory", "Staff", "Level 20", "STATS", "Mag: 300", "DETAILS"]
+        let item = CatalogItem(id: "staff", name: "Staff", stats: ["magic": 100], boss: 0, celestial: true)
+        let scan = Scan(lines: lines, catalog: Catalog(items: [item]))
+        XCTAssertEqual(scan?.result.quality, 100)
+        XCTAssertEqual(scan?.result.exact, true)
+    }
+
+    func testCatalogReadsTheCelestialFlagAndDefaultsToFalse() throws {
+        let json = #"[{"id":"a","name":"A","stats":{"magic":1},"boss":0,"celestial":true},"# +
+            #"{"id":"b","name":"B","stats":{"magic":1},"boss":-1}]"#
+        let items = try JSONDecoder().decode([CatalogItem].self, from: Data(json.utf8))
+        XCTAssertEqual(items.map(\.celestial), [true, false])
+    }
+}
+
+final class YacoReferenceTests: XCTestCase {
+    /// Every row was computed by YACO's own code (tools/yaco_reference.mjs). The port must give the
+    /// same stat, and must recover a quality range that holds both the true quality and YACO's answer.
+    func testPortMatchesYacoOnEveryReferenceRow() throws {
+        struct Table: Decodable { let rows: [[Int]] }
+        guard let url = Bundle.module.url(forResource: "yaco_reference", withExtension: "json") else {
+            throw XCTSkip("no reference table: run tools/yaco_reference.mjs")
+        }
+        let rows = try JSONDecoder().decode(Table.self, from: Data(contentsOf: url)).rows
+        XCTAssertGreaterThan(rows.count, 3000)
+        var mismatches: [String] = []
+        for row in rows {
+            let (base, level, boss, quality, stat, yaco) = (row[0], row[1], row[2] == 1, row[3], row[4], row[5])
+            let celestial = row[6] == 1
+            let context = "base \(base) level \(level) boss \(boss) quality \(quality) celestial \(celestial)"
+            func value(_ quality: Int) -> Int {
+                Assessment.stat(base: base, level: level, quality: quality, bossScaling: boss, celestial: celestial)
+            }
+            if value(quality) != stat {
+                mismatches.append("stat: \(context)")
+                continue
+            }
+            // A stat that has grown to exactly 0 is 0 at every quality and cannot be assessed.
+            if value(100) == 0 { continue }
+            guard let result = Assessment.quality(
+                observed: stat, base: base, level: level, bossScaling: boss, celestial: celestial),
+                  result.exact, result.range.contains(quality)
+            else { mismatches.append("quality: \(context)"); continue }
+            // YACO returns one quality; where its answer reproduces the stat it must lie in our range.
+            if value(yaco) == stat, !result.range.contains(yaco) {
+                mismatches.append("yaco \(yaco) outside \(result.range): \(context)")
+            }
+        }
+        XCTAssertEqual(mismatches, [])
+    }
+}
+
+final class NameTemplateTests: XCTestCase {
+    func testSampleScanIsExactSoPreviewsShowARealName() {
+        XCTAssertTrue(Scan.sample.result.exact)
+        XCTAssertEqual(Scan.sample.generatedName, "190% Angelic Arisen Qatvanga")
+    }
+
+    func testVariables() {
+        let scan = Scan.sample
+        XCTAssertEqual(NameTemplate.render("{name} {quality}%", scan: scan), "Angelic Arisen Qatvanga 190%")
+        XCTAssertEqual(NameTemplate.render("{quality}% {base}", scan: scan), "190% Arisen Qatvanga")
+        XCTAssertEqual(NameTemplate.render("{rarity} L{level} M{mag} W{ward}", scan: scan), "Ornate L10 M1245 W107")
+    }
+
+    func testMissingStatLeavesNoGapAndUnknownVariableStays() {
+        XCTAssertEqual(NameTemplate.render("{quality}% {att} {name} {nope}", scan: .sample), "190% Angelic Arisen Qatvanga {nope}")
+    }
+
+    func testEveryListedVariableAndPresetRenders() {
+        for (variable, _) in NameTemplate.variables {
+            XCTAssertFalse(NameTemplate.render("{\(variable)}", scan: .sample).contains("{"), variable)
+        }
+        for preset in NameTemplate.presets {
+            XCTAssertFalse(NameTemplate.render(preset, scan: .sample).contains("{"), preset)
+        }
+    }
+
+    func testRangeAndUnknownQuality() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let small = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186–200% Ring")
+        let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
+    }
+}

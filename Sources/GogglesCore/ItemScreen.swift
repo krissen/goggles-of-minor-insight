@@ -1,0 +1,88 @@
+// Reads Orna's item screen from the text lines that OCR returns.
+
+import Foundation
+
+public struct ItemScreen: Equatable {
+    /// The name as the game shows it in the header, with its quality word: "Ornate Arisen Deathbringer".
+    public let displayName: String
+    /// The quality word in front of the name, lowercased, or nil for a regular item.
+    public let qualityWord: String?
+    /// The name without the quality word. Element prefixes such as "Arisen" are still in it.
+    public let name: String
+    public let level: Int
+    /// False when the level line could not be read, or contradicts a forge word in the name.
+    public let levelCertain: Bool
+    public let anguishLevel: Int
+    /// Keys follow the codex: attack, magic, defense, resistance, dexterity, ward, crit, hp, mana, foresight.
+    public let stats: [String: Int]
+
+    static let statKeys = [
+        "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
+        "Ward": "ward", "Crit": "crit", "HP": "hp", "Mana": "mana", "Foresight": "foresight",
+    ]
+    /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
+    /// Nil for the forge words, which name the level and not the quality, and for a bare name above level 10.
+    public var qualityClass: ClosedRange<Int>? {
+        switch qualityWord {
+        case "broken", "poor": return 0...99
+        case "superior": return 101...119
+        case "famed": return 120...139
+        case "legendary": return 140...169
+        case "ornate": return 170...Int.max
+        case nil: return level <= 10 ? 100...100 : nil
+        default: return nil
+        }
+    }
+
+    static let qualityWords = [
+        "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
+    ]
+    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands spaces. OCR reads a lone 0 as "o".
+    /// The parenthesis is the difference to the equipped item and is not matched.
+    static let statPattern = try! NSRegularExpression(
+        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
+
+    /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
+    /// a covered header or another app must not replace the last good scan.
+    public init?(lines: [String]) {
+        guard !lines.contains(where: { $0.hasPrefix("RENAME ITEM") }),
+              let header = lines.firstIndex(of: "Inventory"), header > 0,
+              let statsStart = lines.firstIndex(of: "STATS"), statsStart > header
+        else { return nil }
+
+        // The stat block ends where the next section starts; the anguished block repeats the labels.
+        let statsEnd = lines[statsStart...].firstIndex { $0.hasPrefix("ANGUISHED") || $0 == "DETAILS" || $0 == "ABILITY" }
+            ?? lines.endIndex
+        var stats: [String: Int] = [:]
+        for line in lines[statsStart..<statsEnd] {
+            let range = NSRange(line.startIndex..., in: line)
+            for match in Self.statPattern.matches(in: line, range: range) {
+                guard let label = Range(match.range(at: 1), in: line), let number = Range(match.range(at: 2), in: line),
+                      let key = Self.statKeys[String(line[label])]
+                else { continue }
+                let digits = line[number].replacingOccurrences(of: " ", with: "")
+                if stats[key] == nil { stats[key] = Int(digits) ?? 0 }  // "o" is a misread zero
+            }
+        }
+        guard !stats.isEmpty else { return nil }
+
+        let between = lines[header..<statsStart]
+        func number(after prefix: String) -> Int? {
+            between.first { $0.hasPrefix(prefix) }.flatMap { Int($0.dropFirst(prefix.count)) }
+        }
+        let shown = lines[header - 1]
+        let word = Self.qualityWords.first { shown.hasPrefix($0 + " ") }
+        displayName = shown
+        qualityWord = word?.lowercased()
+        name = word.map { String(shown.dropFirst($0.count + 1)) } ?? shown
+        // "Level 13 Locked" still reads as 13; "Level l3" is a level line that could not be read.
+        let levelLine = between.first { $0.hasPrefix("Level") }
+        let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }
+        let forged = ["masterforged": 11, "demonforged": 12, "godforged": 13][qualityWord ?? ""]
+        level = read ?? forged ?? 1
+        // Above 13 only celestial weapons remain, and what word they carry is not known.
+        levelCertain = (levelLine == nil || read != nil) && (forged == nil || level == forged || level > 13)
+        anguishLevel = number(after: "Anguished ") ?? 0
+        self.stats = stats
+    }
+}

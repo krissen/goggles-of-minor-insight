@@ -1,0 +1,252 @@
+// Feasibility spike: does screen capture keep delivering frames while another app is frontmost,
+// and can the keyboard read what the app saw? No assessment yet.
+
+import AVFoundation
+import CoreImage
+import GogglesCore
+@preconcurrency import ScreenCaptureKit
+import SwiftUI
+import UserNotifications
+import Vision
+
+@main
+struct GogglesApp: App {
+    @StateObject private var capture = Capture()
+    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+
+    var body: some Scene {
+        WindowGroup {
+            ScrollView {
+            VStack(spacing: 16) {
+                Text("Orna Goggles").font(.title)
+                Text(capture.status).multilineTextAlignment(.center)
+                Text("Frames: \(capture.frames)").monospacedDigit()
+                Text("Last item: \(capture.lastItem)")
+                Text("Notifications: \(capture.notifications)")
+                Text("OCR saw: \(capture.seen)").font(.footnote).lineLimit(6)
+                Button(capture.isCapturing ? "Stop capture" : "Start capture") {
+                    capture.isCapturing ? capture.stop() : capture.start()
+                }
+                .buttonStyle(.borderedProminent)
+                templateEditor
+                Toggle("Save diagnostics", isOn: $saveDiagnostics)
+                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .padding()
+            }
+            // Asked at launch: asked together with the system picker, the prompt never appeared.
+            .task { await capture.requestNotifications() }
+        }
+    }
+}
+
+extension GogglesApp {
+    /// The name template: free text with variables, presets to start from, and a live preview.
+    private var templateEditor: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Name template").font(.headline)
+            HStack {
+                TextField("Name template", text: $template)
+                    .textFieldStyle(.roundedBorder)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.never)
+                Menu("Presets") {
+                    ForEach(NameTemplate.presets, id: \.self) { preset in
+                        Button(preset) { template = preset }
+                    }
+                }
+            }
+            Text("Preview: \(NameTemplate.render(template, scan: .sample))")
+            Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
+@MainActor
+final class Capture: NSObject, ObservableObject {
+    @Published var status = "Idle"
+    @Published var frames = 0
+    @Published var lastItem = "–"
+    @Published var isCapturing = false
+    @Published var notifications = "not asked"
+    @Published var seen = "–"
+
+    func requestNotifications() async {
+        do {
+            let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+            notifications = granted ? "allowed" : "denied"
+        } catch {
+            notifications = "error: \(error.localizedDescription)"
+        }
+    }
+
+    private let picker = SCContentSharingPicker.shared
+    private let sink = FrameSink()
+    private var stream: SCStream?
+
+    func start() {
+        sink.onUpdate = { [weak self] frames, item, seen in
+            Task { @MainActor in
+                self?.frames = frames
+                self?.seen = seen
+                if let item { self?.lastItem = item }
+            }
+        }
+        var config = SCContentSharingPickerConfiguration()
+        config.showsMicrophoneControl = true  // lets us test with and without an audio session
+        picker.defaultConfiguration = config
+        if !picker.isActive {
+            picker.add(self)
+            picker.isActive = true
+        }
+        picker.present()
+    }
+
+    func stop() {
+        Task {
+            try? await stream?.stopCapture()
+            stream = nil
+            isCapturing = false
+            status = "Stopped"
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+    }
+
+    fileprivate func begin(with filter: SCContentFilter) async {
+        try? await stream?.stopCapture()
+        var audio = "no audio session"
+        if filter.isMicrophoneEnabled {
+            // Same session setup as Apple's sample.
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playAndRecord, mode: .videoRecording, options: [.mixWithOthers])
+            try? session.setActive(true)
+            audio = "audio session active"
+        }
+        let config = SCStreamConfiguration()
+        do {
+            let new = SCStream(filter: filter, configuration: config, delegate: self)
+            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
+            try await new.startCapture()
+            stream = new
+            isCapturing = true
+            status = "Capturing (\(audio)). Switch to Orna."
+        } catch {
+            status = "Start failed: \(error.localizedDescription)"
+        }
+    }
+}
+
+extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
+    nonisolated func contentSharingPicker(
+        _ picker: SCContentSharingPicker, didUpdateWith filter: SCContentFilter, for stream: SCStream?
+    ) {
+        Task { @MainActor in await begin(with: filter) }
+    }
+
+    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
+
+    nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
+        Task { @MainActor in status = "Picker failed: \(error.localizedDescription)" }
+    }
+
+    nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
+        SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
+        Task { @MainActor in
+            isCapturing = false
+            status = "Stopped by system: \(error.localizedDescription)"
+        }
+    }
+}
+
+/// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
+final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
+    static let templateKey = "nameTemplate"
+    static let diagnosticsKey = "saveDiagnostics"
+    let queue = DispatchQueue(label: "goggles.frames")
+    var onUpdate: (@Sendable (Int, String?, String) -> Void)?
+
+    private var frames = 0
+    private var lastOCR = Date.distantPast
+    private var lastItem = ""
+    private var ticks = 0
+    private let ciContext = CIContext()
+    private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+
+    func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
+        guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
+        frames += 1
+        guard Date().timeIntervalSince(lastOCR) >= 2 else { return }
+        lastOCR = Date()
+
+        let started = Date()
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
+        }
+
+        // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
+        var changed: String?
+        if let scan = Scan(lines: lines) {
+            // An item no single quality explains is adorned or misread: the template shows "?" for it.
+            let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
+            let name = NameTemplate.render(template, scan: scan)
+            if name != lastItem {
+                lastItem = name
+                changed = name
+                notify(name, detail: scan.result.exact
+                    ? "\(scan.screen.displayName), level \(scan.screen.level)"
+                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%): adorned, unknown scaling, or misread")
+            }
+        }
+        // An item screen that cannot be assessed must not leave the previous item's name to insert.
+        else if let screen = ItemScreen(lines: lines), !lastItem.isEmpty {
+            lastItem = ""
+            notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
+        }
+        let time = Date().formatted(date: .omitted, time: .standard)
+        SharedStore.write(
+            name: lastItem,
+            status: "frame \(frames) at \(time), \(lines.count) text lines"
+        )
+        onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
+    }
+
+    /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
+    /// a log line per OCR pass and the five most recent frames as JPEG.
+    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double) {
+        ticks += 1
+        let time = Date().formatted(date: .omitted, time: .standard)
+        let size = "\(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))"
+        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms: "
+            + lines.joined(separator: " | ") + "\n"
+        let log = documents.appendingPathComponent("log.txt")
+        if let handle = try? FileHandle(forWritingTo: log) {
+            handle.seekToEndOfFile()
+            handle.write(Data(line.utf8))
+            try? handle.close()
+        } else {
+            try? Data(line.utf8).write(to: log)
+        }
+        if let space = CGColorSpace(name: CGColorSpace.sRGB) {
+            try? ciContext.writeJPEGRepresentation(
+                of: CIImage(cvPixelBuffer: pixels),
+                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
+        }
+    }
+
+    private func notify(_ item: String, detail: String) {
+        let content = UNMutableNotificationContent()
+        content.title = item
+        content.body = detail
+        UNUserNotificationCenter.current().add(
+            UNNotificationRequest(identifier: "latest-scan", content: content, trigger: nil))
+    }
+}
