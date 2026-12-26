@@ -28,7 +28,7 @@ public struct ItemScreen: Equatable {
         case "superior": return 101...119
         case "famed": return 120...139
         case "legendary": return 140...169
-        case "ornate": return 170...Int.max
+        case "ornate": return 170...200  // 200 is the cap in the game
         case nil: return level <= 10 ? 100...100 : nil
         default: return nil
         }

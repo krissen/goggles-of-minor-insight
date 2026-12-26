@@ -203,11 +203,12 @@ final class QualityClassTests: XCTestCase {
         XCTAssertEqual(scan("Famed Sword", attack: 180)?.result.exact, false)
         XCTAssertEqual(scan("Sword", attack: 180)?.result.exact, false)
         XCTAssertEqual(scan("Poor Sword", attack: 100)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", attack: 205)?.result.exact, false)
     }
 
     func testQualityInsideTheShownClassIsExact() {
         for (shown, attack) in [("Famed Sword", 130), ("Sword", 100), ("Poor Sword", 90), ("Superior Sword", 101),
-                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 205)] {
+                                ("Legendary Sword", 169), ("Ornate Sword", 170), ("Ornate Sword", 200)] {
             XCTAssertEqual(scan(shown, attack: attack)?.result, .init(quality: attack, range: attack...attack, exact: true), shown)
         }
     }
@@ -251,6 +252,13 @@ final class LevelTests: XCTestCase {
         XCTAssertEqual(clean, .init(quality: 150, range: 150...150, exact: true))
         let adorned = Assessment.quality(stats: ["attack": 300, "ward": 5], baseStats: base, level: 10, bossScaling: false)
         XCTAssertEqual(adorned?.exact, false)
+    }
+
+    /// With the level line missing, a level 10 sword reads as level 1 and far above the cap of 200.
+    func testOrnateItemWithoutItsLevelLineIsNotExact() {
+        let upgraded = Assessment.stat(base: 175, level: 10, quality: 180, bossScaling: false)
+        XCTAssertEqual(scan("Ornate Sword", level: nil, attack: upgraded)?.result.exact, false)
+        XCTAssertEqual(scan("Ornate Sword", level: "Level 10", attack: upgraded)?.result.exact, true)
     }
 
     func testLevelTheItemCannotHaveIsNotExact() {
