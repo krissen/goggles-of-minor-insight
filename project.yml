@@ -25,7 +25,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Goggles
+        CFBundleDisplayName: Orna Goggles
         UILaunchScreen: {}
         UIBackgroundModes: [audio, screen-capture]
         NSMicrophoneUsageDescription: Only used to test whether an audio session keeps screen capture alive in the background.
@@ -44,7 +44,7 @@ targets:
     info:
       path: Keyboard/Info.plist
       properties:
-        CFBundleDisplayName: Goggles
+        CFBundleDisplayName: Orna Goggles
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
