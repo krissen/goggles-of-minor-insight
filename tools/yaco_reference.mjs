@@ -37,7 +37,7 @@ const code = stripTypeScriptTypes(
 const { getUpgradedStat, getItemQuality } = new Function(`${code}; return { getUpgradedStat, getItemQuality }`)()
 
 const rows = []
-for (const base of [7, 43, 90, 131, 175, 216, 280, 1200, -20, -150]) {
+for (const base of [7, 43, 90, 131, 175, 216, 280, 1200, -5, -8, -10, -12, -20, -150]) {
   for (const level of [1, 2, 5, 10, 11, 12, 13]) {
     for (const boss of [0, 1]) {
       for (let quality = 70; quality <= 200; quality += 5) {

@@ -43,8 +43,9 @@ public enum Assessment {
         let bonus = forgeBonus(level: level, celestial: celestial)
         let estimate = Int((Double(observed) / Double(at100) * Double(100 + bonus) - Double(bonus)).rounded())
 
-        // The estimate can be off by a few steps because of the rounding up; look around it.
-        guard let hit = (0...10).lazy.flatMap({ [estimate + $0, estimate - $0] }).first(where: { value($0) == observed })
+        // The estimate divides by a rounded-up stat. For a small stat on a forged item that puts it
+        // far off: over every catalog item, level and quality from 70 to 200 the largest miss fits in 110.
+        guard let hit = (0...110).lazy.flatMap({ [estimate + $0, estimate - $0] }).first(where: { value($0) == observed })
         else { return Result(quality: estimate, range: estimate...estimate, exact: false) }
 
         var low = hit, high = hit
