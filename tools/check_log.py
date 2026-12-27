@@ -54,14 +54,6 @@ KNOWN_GAPS = {
         "SharedStore.write(name: \"\", status: status)": "the capture ended",
         "let log = WarStore.update { log in": "save the pairs of a war",
     },
-    "App/KeyboardSettings.swift": {
-        ".onChange(of: keyboardLayout) { SharedStore.layout = keyboardLayout }": "setting: keyboard letters",
-        ".onChange(of: typesOnTouch) { SharedStore.typesOnTouch = typesOnTouch }": "setting: keys type at the touch",
-        ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "setting: aim above the touch",
-        ".onChange(of: autocorrect) { SharedStore.autocorrect = autocorrect }": "setting: correct misspelt words",
-        ".onChange(of: sounds) { SharedStore.sounds = sounds }": "setting: key clicks",
-        ".onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }": "setting: keyboard haptics",
-    },
     "App/Rank.swift": {
         "DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }": "export all data",
         "if let rank { RankStore.update { $0.merge(rank) } }": "restore: the record",
