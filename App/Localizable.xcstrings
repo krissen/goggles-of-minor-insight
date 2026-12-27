@@ -29,7 +29,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll på en rad för att ta bort ett felläst värde.%2$@"
+            "value" : "%1$@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll in en rad för att ta bort ett felläst värde.%2$@"
           }
         }
       }
@@ -1089,7 +1089,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Haptik kräver också Tillåt full åtkomst för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Inget annat gör det, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+            "value" : "Haptik kräver också Tillåt full åtkomst för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Inget annat kräver det, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
           }
         }
       }
@@ -1570,7 +1570,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Player Record för %1$@: %#@n@."
+            "value" : "Spelarstatistik för %1$@: %#@n@."
           },
           "substitutions" : {
             "n" : {
@@ -2152,7 +2152,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvaliteten är osäker (fick %@)."
+            "value" : "Kvaliteten är osäker (hittade %@)."
           }
         }
       }
@@ -2272,7 +2272,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med detta på ersätter namntangenten det som står i fältet, och tangenten Rensa tas bort så att namnet får mer plats."
+            "value" : "Med detta på ersätter namntangenten det som står i fältet, och tangenten Rensa visas inte, så att namnet får mer plats."
           }
         }
       }
