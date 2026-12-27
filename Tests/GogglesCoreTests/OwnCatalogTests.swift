@@ -42,7 +42,9 @@ final class OwnCatalogTests: XCTestCase {
         let (att, mag) = (shown(500, level: 20, quality: 100, celestial: true), shown(400, level: 20, quality: 100, celestial: true))
         let scan = try XCTUnwrap(Scan(lines: lines("Test Lyre | Inventory | Test Lyre | Level 20 | STATS | Att: \(att) Mag: \(mag) | DETAILS | Slots 0/5"), catalog: catalog))
         XCTAssertTrue(scan.result.exact)
-        XCTAssertEqual(scan.generatedName, "100% Test Lyre")
+        XCTAssertEqual(scan.result.quality, 100)
+        XCTAssertEqual(scan.generatedName, "Test Lyre")
+        XCTAssertEqual(NameTemplate.render("{base} {quality.range}% [{forged}] L{level}", scan: scan), "Test Lyre [] L20")
     }
 
     /// A small stat cannot tell neighbouring qualities apart: the name carries the lowest that fits.

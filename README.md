@@ -34,7 +34,7 @@ The stats on screen are then compared with the item's base stats. All stats must
 
 The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on).
 
-When the stats allow more than one quality, the name takes the lowest. `{quality.max}` and `{quality.range}` give the other readings.
+When the stats allow more than one quality, the name takes the lowest. `{quality.max}` and `{quality.range}` give the other readings. A celestial weapon has no quality of its own, so its name carries none.
 
 ## The keyboard
 

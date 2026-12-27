@@ -246,7 +246,8 @@ final class AdornmentTests: XCTestCase {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
         let staff = try XCTUnwrap(Scan(lines: lines("Celestial Staff | Inventory | 0000 | Celestial Staff | Celestial Staff of Oceanus | Level 20 | Locked | STATS | Att: 0 (-13) Mag: 1 230 (+551) Def: 0 (-9) | Res: 210 (+201) Dex: 0 (-13) Ward: 22% (+2) | Foresight: 120 (+120) Crit: 2% (+1) | DETAILS | Slots 0/5 g")))
         XCTAssertTrue(staff.result.exact)
-        XCTAssertEqual(staff.generatedName, "100% Celestial Staff")
+        XCTAssertEqual(staff.result.quality, 100)
+        XCTAssertEqual(staff.generatedName, "Celestial Staff")  // a celestial weapon has no quality to name
 
         var tracker = Tracker()
         let top = lines("Celestial Lute | Inventory | Celestial Lute | Celestial Lute of Prometheus | Level 20 | Equipped | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608) | Def: 210 (+201) Res: -345 (-354) Dex: 0 (-13) | Ward: 22% (+2) Crit: 32% (+31) | Follower Stats: +7% | ADORNMENTS | Legendary Steady Hands of Prometheus | Att: 65 Res: -129 Crit: 8%")
@@ -259,7 +260,8 @@ final class AdornmentTests: XCTestCase {
         let reading = tracker.read(lines: rest, whole: rest)
         XCTAssertTrue(reading.slotsRead)
         XCTAssertEqual(reading.scan?.result.exact, true)
-        XCTAssertEqual(reading.scan?.generatedName, "100% Celestial Lute")
+        XCTAssertEqual(reading.scan?.result.quality, 100)
+        XCTAssertEqual(reading.scan?.generatedName, "Celestial Lute")
     }
 
     /// From the app's log on 2026-12-27: the anguished row was read as two lines, and the second was taken
@@ -450,10 +452,7 @@ final class ReplayTests: XCTestCase {
     func testCelestialWeaponsRecordedOn20261227() throws {
         // Three weapons in turn, with attack in brackets to tell the two lutes apart.
         let names = try names(in: "recording-2026-12-27")
-        XCTAssertEqual(names, [
-            "?% Celestial Lute [1625]", "100% Celestial Lute [1625]", "100% Celestial Staff [0]",
-            "?% Celestial Lute [1567]", "100% Celestial Lute [1567]",
-        ])
+        XCTAssertEqual(names, ["Celestial Lute [1625]", "Celestial Staff [0]", "Celestial Lute [1567]"])
     }
 }
 

@@ -51,6 +51,10 @@ public enum NameTemplate {
         ]
         for (short, key) in statKeys { values[short] = scan.screen.stats[key].map(String.init) ?? "" }
         var name = template
+        // A celestial weapon has no quality of its own, so its name carries none, and no "%" is left behind.
+        if scan.item.celestial {
+            name = name.replacingOccurrences(of: #"\{(quality(\.max|\.range)?|rating|forged)\}%?"#, with: "", options: .regularExpression)
+        }
         // Longest first, so that {quality.max} is not taken for {quality}.
         for (variable, value) in values.sorted(by: { $0.key.count > $1.key.count }) { name = name.replacingOccurrences(of: "{\(variable)}", with: value) }
         // An empty variable must not leave a double space or a stray one at the ends.

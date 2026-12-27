@@ -18,16 +18,20 @@ public struct Announcer {
     /// `items` is the tracker's count of held items. Nil when there is nothing new to tell.
     public mutating func take(_ reading: Tracker.Reading, items: Int, template: String) -> Notice? {
         if let scan = reading.scan {
-            searching = !scan.result.exact
+            // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
+            let open = !scan.result.exact && !scan.item.celestial
+            searching = open
             lastUnknown = ""
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let new = NameTemplate.render(template, scan: scan)
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
             // Another item with the same name is announced too: without that it looks unread.
-            guard new != name || items != lastHeld || (slotsRead && !scan.result.exact) else { return nil }
+            guard new != name || items != lastHeld || (slotsRead && open) else { return nil }
             (name, lastHeld) = (new, items)
-            return Notice(title: new, detail: scan.result.exact
+            return Notice(title: new, detail: scan.item.celestial
+                ? "Level \(scan.screen.level). Celestial weapons have no quality."
+                : scan.result.exact
                 ? "\(scan.screen.displayName), level \(scan.screen.level)"
                     + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
                         ? ", from the game's rating. The stats give another quality." : ", from the game's rating")
