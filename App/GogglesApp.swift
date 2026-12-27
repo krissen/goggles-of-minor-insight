@@ -379,8 +379,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
-    /// The war screens among the screenshots being read. They are filed when all are read, so that one that
-    /// names the kingdoms comes first. Nil during a capture, when each screen is filed as it comes.
+    /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
+    /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
     private var warScreens: [[War.Row]]?
     /// How many pairs of the war the player has been told are read.
     private var warTold = 0
@@ -428,8 +428,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 // Asked only when one of them is evidently of the record; others only look like it.
                 let log = RankStore.load()
                 if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
-                let named = (warScreens ?? []).filter { $0.contains { $0.text == "KINGDOM WAR" } }
-                let pairs = file(named + (warScreens ?? []).filter { screen in !screen.contains { $0.text == "KINGDOM WAR" } }).pairs
+                let pairs = file(War.filingOrder(warScreens ?? [])).pairs
                 warScreens = nil
                 done.resume(returning: (names, recordDays, undated.count, pairs))
             }

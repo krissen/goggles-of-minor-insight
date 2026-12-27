@@ -45,6 +45,15 @@ public struct War: Equatable, Codable {
     /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
     private static let dimmed = 0.7
 
+    /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
+    /// one it follows, since it is read into the newest war; those before the first named one go with that one.
+    public static func filingOrder(_ screens: [[Row]]) -> [[Row]] {
+        guard let first = screens.firstIndex(where: { $0.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
+        var screens = screens
+        screens.insert(screens.remove(at: first), at: 0)
+        return screens
+    }
+
     /// Takes in one screen of the page. Returns how many pairs it read.
     @discardableResult public mutating func read(_ rows: [Row]) -> Int {
         settle()

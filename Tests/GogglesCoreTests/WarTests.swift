@@ -233,6 +233,18 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .defence])
     }
 
+    func testAScreenWithoutNamesIsFiledWithTheNamedScreenItFollows() {
+        let other = top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) } as [War.Row]
+        // Another list than war A's, so that the pairs tell which war they ended up in.
+        for screens in [[top, further, other], [further, top, other]] {
+            var log = WarLog()
+            for rows in War.filingOrder(screens) { log.read(rows, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27") }
+            XCTAssertEqual(log.wars.map(\.war.theirs), ["SOUTHMARCH", "EASTFOLD"])
+            XCTAssertEqual(log.wars.map(\.war.battles.count), [3, 2])
+        }
+        XCTAssertEqual(War.filingOrder([further, defence]).map(\.count), [further.count, defence.count])
+    }
+
     func testALineUnderANameIsNotTakenForAName() {
         var war = War()
         war.read(top)
