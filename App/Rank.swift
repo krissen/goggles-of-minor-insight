@@ -97,6 +97,10 @@ struct RankView: View {
     @AppStorage(Place.key) private var savePlace = false
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
     @AppStorage("chartScale") private var scale = "auto"
+    @AppStorage("chartRange") private var range = "1Y"
+    /// The times the chart can show, back from today. A year is the default: long enough for a trend, short
+    /// enough to leave out a step from an old change in how the game counts.
+    private static let ranges: [(tag: String, days: Int?)] = [("1M", 31), ("3M", 92), ("6M", 183), ("1Y", 366), ("All", nil)]
     /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
     @State private var open: Set<String> = []
     @State private var folded: Set<String> = []
@@ -132,8 +136,11 @@ struct RankView: View {
         let numbers = Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
         let groups = Dictionary(grouping: numbers.sorted()) { heading($0) }
         let lines = lines.filter(numbers.contains)
+        // The chart's days: those within the chosen time back from today.
+        let from = Self.ranges.first { $0.tag == range }?.days.map { Date().addingTimeInterval(-86400 * Double($0)) }
+        let ranged = days.filter { day in from.map { start in Self.days.date(from: day.day).map { $0 >= start } ?? false } ?? true }
         let series = lines.map { label in
-            (label: label, points: days.compactMap { day in
+            (label: label, points: ranged.compactMap { day in
                 Self.days.date(from: day.day).flatMap { date in day.number(label).map { (date: date, value: Double($0), region: day.region) } }
             })
         }
@@ -173,7 +180,11 @@ struct RankView: View {
                         }
                         .buttonStyle(.bordered).controlSize(.small)
                     }
-                    if points.isEmpty {
+                    if points.isEmpty, !lines.isEmpty, !ranged.isEmpty || from == nil {
+                        Text("None of the chosen lines has a number in this time.").font(.footnote).foregroundStyle(.secondary)
+                    } else if points.isEmpty, !lines.isEmpty {
+                        Text("No measurements in this time. Choose a longer one below.").font(.footnote).foregroundStyle(.secondary)
+                    } else if points.isEmpty {
                         Text("Tap a preset above, or a line in the lists below, to draw it.").font(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
@@ -196,6 +207,10 @@ struct RankView: View {
                         .chartYAxisLabel(asChange ? "Change since the first measurement, %" : "")
                         .frame(height: 240)
                     }
+                    Picker("Time", selection: $range) {
+                        ForEach(Self.ranges, id: \.tag) { Text($0.tag).tag($0.tag) }
+                    }
+                    .pickerStyle(.segmented)
                     Picker("Scale", selection: $scale) {
                         Text("Auto").tag("auto")
                         Text("Values").tag("values")
@@ -205,7 +220,7 @@ struct RankView: View {
                 } header: {
                     Text("Over time")
                 } footer: {
-                    Text("\(days.count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.")
+                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.")
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
