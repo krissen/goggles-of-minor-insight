@@ -54,7 +54,6 @@ struct GogglesApp: App {
 struct AssessView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
-    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
     @State private var screenshots: [PhotosPickerItem] = []
 
     var body: some View {
@@ -107,12 +106,6 @@ struct AssessView: View {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
                     Text("The quality of an item is told in a notification.")
-                }
-            }
-            if saveDiagnostics {
-                Section("Diagnostics") {
-                    LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
-                    Text("OCR saw: \(capture.seen)").font(.footnote).lineLimit(6)
                 }
             }
         }

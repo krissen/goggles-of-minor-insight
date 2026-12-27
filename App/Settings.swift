@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
-    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
     @State private var importing = false
     @State private var message = ""
 
@@ -32,9 +31,7 @@ struct SettingsView: View {
                 Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.")
             }
             Section {
-                Toggle("Save diagnostics", isOn: $saveDiagnostics)
-            } footer: {
-                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
             }
         }
         .navigationTitle("Settings")
@@ -55,5 +52,31 @@ struct SettingsView: View {
                     + (unread.isEmpty ? "" : " First: \(unread[0])")
             }
         }
+    }
+}
+
+/// What the reader is doing, for when something goes wrong: nothing here is needed to use the app.
+struct DiagnosticsPage: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Save diagnostics", isOn: $saveDiagnostics)
+            } footer: {
+                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+            }
+            Section("Now") {
+                LabeledContent("Status", value: capture.status)
+                LabeledContent("Notifications", value: capture.notifications)
+                LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
+                LabeledContent("Last item", value: capture.lastItem)
+            }
+            Section("Text last read") {
+                Text(capture.seen).font(.footnote.monospaced())
+            }
+        }
+        .navigationTitle("Diagnostics")
     }
 }
