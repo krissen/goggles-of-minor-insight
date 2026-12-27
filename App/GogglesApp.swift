@@ -1,6 +1,5 @@
 // The app: starts the screen capture, reads each frame, assesses the item and shares its name with the keyboard.
 
-import AVFoundation
 import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
@@ -10,24 +9,17 @@ import Vision
 
 @main
 struct GogglesApp: App {
-    #if DEBUG
-    /// Debug builds only: brings the keyboard's record of where touches land to Documents, where it can be fetched.
+    /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
-        let files = FileManager.default
-        guard let from = files.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?.appendingPathComponent("landings.txt") else { return }
-        let to = files.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("landings.txt")
-        try? files.removeItem(at: to)
-        try? files.copyItem(at: from, to: to)
+        let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
+        if words != SharedStore.names { SharedStore.names = words }
     }
-    #endif
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
 
     var body: some Scene {
         WindowGroup {
-            // A launch argument opens straight on the calibration, to look at it in the simulator.
-            if ProcessInfo.processInfo.arguments.contains("-calibrate") { Calibration() } else {
             NavigationStack {
             ScrollView {
             VStack(spacing: 16) {
@@ -59,7 +51,6 @@ struct GogglesApp: App {
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
             }
-            }
         }
     }
 }
@@ -90,7 +81,9 @@ extension GogglesApp {
 
 @MainActor
 final class Capture: NSObject, ObservableObject {
-    @Published var status = "Idle"
+    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : "Idle"
+    /// Without the catalog nothing can be assessed, and the player must be told why nothing happens.
+    static let noCatalog = "No item catalog in this build. See Building in the README."
     @Published var frames = 0
     @Published var lastItem = "–"
     @Published var lastScan: Scan?
@@ -120,9 +113,6 @@ final class Capture: NSObject, ObservableObject {
                 if let item { self?.lastItem = item }
             }
         }
-        var config = SCContentSharingPickerConfiguration()
-        config.showsMicrophoneControl = true  // lets us test with and without an audio session
-        picker.defaultConfiguration = config
         if !picker.isActive {
             picker.add(self)
             picker.isActive = true
@@ -136,20 +126,14 @@ final class Capture: NSObject, ObservableObject {
             stream = nil
             isCapturing = false
             status = "Stopped"
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            // Nothing is on screen to name any more.
+            SharedStore.write(name: "", status: "capture stopped")
         }
     }
 
     fileprivate func begin(with filter: SCContentFilter) async {
         try? await stream?.stopCapture()
-        var audio = "no audio session"
-        if filter.isMicrophoneEnabled {
-            // Same session setup as Apple's sample.
-            let session = AVAudioSession.sharedInstance()
-            try? session.setCategory(.playAndRecord, mode: .videoRecording, options: [.mixWithOthers])
-            try? session.setActive(true)
-            audio = "audio session active"
-        }
+        sink.reset()
         let config = SCStreamConfiguration()
         do {
             let new = SCStream(filter: filter, configuration: config, delegate: self)
@@ -157,7 +141,7 @@ final class Capture: NSObject, ObservableObject {
             try await new.startCapture()
             stream = new
             isCapturing = true
-            status = "Capturing (\(audio)). Switch to Orna."
+            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : "Capturing. Switch to Orna."
         } catch {
             status = "Start failed: \(error.localizedDescription)"
         }
@@ -178,8 +162,11 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
-        SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
         Task { @MainActor in
+            // A late word about a stream that has since been replaced says nothing about the one running.
+            guard stream === self.stream else { return }
+            SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
+            self.stream = nil
             isCapturing = false
             status = "Stopped by system: \(error.localizedDescription)"
         }
@@ -199,16 +186,51 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var lastItem = ""
+    private var lastUnknown = ""
+    private var lastHeld = 0
+    private var lastSeen = Date.distantPast
     private var tracker = Tracker()
     private var searching = false
+    private var waiting: CMSampleBuffer?
+    private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
+    /// A new capture starts with nothing held, so that the item on screen is announced again, and with a new log.
+    func reset() {
+        queue.async { [self] in
+            (lastItem, lastUnknown, lastHeld, tracker, searching, waiting) = ("", "", 0, Tracker(), false, nil)
+            try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
+        }
+    }
+
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
+        guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
         frames += 1
-        guard Date().timeIntervalSince(lastOCR) >= (searching ? 0.5 : 2) else { return }
+        consider(sampleBuffer)
+    }
+
+    /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
+    /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
+    private func consider(_ frame: CMSampleBuffer) {
+        // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
+        let pace: TimeInterval = searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
+        let wait = pace - Date().timeIntervalSince(lastOCR)
+        guard wait > 0 else { return read(frame) }
+        waiting = frame
+        guard !scheduled else { return }
+        scheduled = true
+        queue.asyncAfter(deadline: .now() + wait) { [weak self] in
+            guard let self else { return }
+            scheduled = false
+            if let frame = waiting { consider(frame) }
+        }
+    }
+
+    private func read(_ sampleBuffer: CMSampleBuffer) {
+        guard let pixels = sampleBuffer.imageBuffer else { return }
+        waiting = nil
         lastOCR = Date()
 
         let started = Date()
@@ -227,13 +249,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
         if let scan = reading.scan {
             searching = !scan.result.exact
+            (lastSeen, lastUnknown) = (Date(), "")
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
             let name = NameTemplate.render(template, scan: scan)
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
-            if name != lastItem || (slotsRead && !scan.result.exact) {
-                lastItem = name
+            // Another item with the same name is announced too: without that it looks unread.
+            if name != lastItem || tracker.items != lastHeld || (slotsRead && !scan.result.exact) {
+                (lastItem, lastHeld) = (name, tracker.items)
                 changed = name
                 onScan?(scan)
                 notify(name, detail: scan.result.exact
@@ -249,9 +273,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             searching = false
             lastItem = ""
         }
-        else if let screen = reading.screen, !lastItem.isEmpty {
+        else if let screen = reading.screen, screen.displayName != lastUnknown {
             searching = false
-            lastItem = ""
+            (lastItem, lastUnknown) = ("", screen.displayName)
             notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {

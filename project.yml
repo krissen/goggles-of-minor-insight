@@ -34,8 +34,7 @@ targets:
       properties:
         CFBundleDisplayName: Orna Goggles
         UILaunchScreen: {}
-        UIBackgroundModes: [audio, screen-capture]
-        NSMicrophoneUsageDescription: Only used to test whether an audio session keeps screen capture alive in the background.
+        UIBackgroundModes: [screen-capture]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     entitlements:
       path: App/Goggles.entitlements

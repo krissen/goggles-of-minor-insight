@@ -15,7 +15,7 @@ Assessment has been checked against eleven item screens from the game, at level 
 ## Using it
 
 1. Open Orna Goggles and allow notifications.
-2. Tap Start capture and choose to share the screen. Leave the microphone off in the system's dialog; the app does not need it. Then switch to Orna.
+2. Tap Start capture and choose to share the screen. Then switch to Orna.
 3. Open an item in your inventory. A notification shows its quality.
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
@@ -57,7 +57,7 @@ Everything happens on the phone. The app has no account, no server and no networ
 
 The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. A debug build, which is what you get when you run the app from Xcode, also keeps the touches of that text in a file in the app. All of it stays on the phone.
 
-The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder. The log grows as long as the switch is on. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
+The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder. The log starts anew with each capture. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
 
@@ -77,7 +77,7 @@ The app reads the screen and types a name when you tap a key. It does not play t
    tools/import_yaco.py local/yaco
    ```
 
-   Without the catalog the project still builds, but the app knows no items and the tests that need the catalog are skipped.
+   Without the catalog the project still builds, but the app knows no items and says so, and the tests that need the catalog are skipped. The same goes for the tests that replay recordings of the game, which are not in the repository.
 
 2. Run the tests of the assessment engine. To also check the port against YACO's own code, save `src/utils/assess.ts` from [YACO's repository](https://github.com/67au/OrnaCodex) as `local/assess.ts` and run `tools/yaco_reference.mjs local/assess.ts` first.
 
