@@ -91,6 +91,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - An item the loupe has been used on shows "Rating: 100.0/100" on its own screen. The app reads it, takes the quality from it and logs whether the stats agree, so every such item the player opens is a check of the formula at no cost.
 - "Natural" in a name is an element prefix: the app's log shows the element tag EARTHEN on a Natural Fallen Sky Helmet and none on a plain one, and the game's codex lists only "Fallen Sky Helmet".
 - Two more loupes on 2026-12-27: a Demonforged Arisen Surtr's Cuirass that solved to exactly 100 % got 51.0, and an Ornate Tarnished King's Crown whose stats allow 182 and 183 got 91.0, the lower of the two.
+- A seventh loupe did not confirm the formula: a Superior Carl's Ring with HP 225, Att 81 and Def 41 over base values of 200, 72 and 36 got 56.0, which is quality 112, but 112 % gives HP 224. All three stats fit 112.5 %. Either the game keeps a finer quality than whole percent and the rating rounds it down, or the base values are off. The app shows no quality for such an item until the rating is on the screen.
 - Levels 2–9 have not been verified against the game.
 
 ## Naming
