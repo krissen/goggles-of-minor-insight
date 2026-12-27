@@ -33,7 +33,7 @@ import Vision
             // Each argument is replayed as one capture, so that the notices it would give are said as well.
             var (log, teller) = (WarLog(), WarTeller())
             let paths = (try? files.contentsOfDirectory(atPath: argument))?.sorted().filter { $0.hasSuffix(".jpg") || $0.hasSuffix(".png") }.map { "\(argument)/\($0)" } ?? [argument]
-            for path in paths {
+            for (index, path) in paths.enumerated() {
                 guard let image = CIImage(contentsOf: URL(fileURLWithPath: path)) else { print("\(path): not an image"); continue }
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
@@ -61,7 +61,9 @@ import Vision
                 // As in the app: only screens that look like the war page are read.
                 guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                 let all = rows + lines.map(War.frameLine)
-                let taken = log.read(all, at: Date(), day: "")
+                // Four frames a second, so that the countdown gives the same end in every frame.
+                let shown = Date(timeIntervalSince1970: Double(index) / 4)
+                let taken = log.read(all, at: shown, day: "", taken: shown)
                 if let entry = log.wars.last, taken > 0 || rows.contains(where: { $0.text == "KINGDOM WAR" }),
                    let notice = teller.notice(for: entry, end: log.end(of: all)) {
                     print("\(path) NOTICE \(notice), war \(log.wars.count) against \(entry.war.theirs ?? "?"), \(entry.war.battles.count) pairs")
