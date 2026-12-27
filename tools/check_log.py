@@ -54,9 +54,6 @@ KNOWN_GAPS = {
         "SharedStore.write(name: \"\", status: status)": "the capture ended",
         "let log = WarStore.update { log in": "save the pairs of a war",
     },
-    "App/TemplatePage.swift": {
-        "@AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard": "change the name template",
-    },
     "App/War.swift": {
         "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "share a war as a picture",
         'ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }': "share a war as a table",

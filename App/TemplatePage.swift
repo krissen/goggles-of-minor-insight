@@ -95,7 +95,12 @@ struct TemplatePage: View {
         .sensoryFeedback(.selection, trigger: template)
         .environment(\.editMode, $editing)
         // Also when the template is set from elsewhere: a preset, or an import while this page stays open.
-        .onChange(of: template, initial: true) { if name.template != template { name = NameBlocks(template) } }
+        .onChange(of: template, initial: true) { old, new in
+            // The first call, as the page appears, is no change.
+            // shortcut: a line for each letter of a text being typed, until the log folds repeats.
+            if old != new { FrameSink.note("setting name template changed") }
+            if name.template != template { name = NameBlocks(template) }
+        }
         .onChange(of: name) { template = name.template }
     }
 }
