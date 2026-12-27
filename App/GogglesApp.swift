@@ -87,8 +87,15 @@ struct AssessView: View {
                 // A card gives the button its margin; without cards the row has to.
                 .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
-                PhotosPicker("Read screenshots", selection: $screenshots, matching: .screenshots)
+                PhotosPicker(selection: $screenshots, matching: .screenshots) {
+                    Text("Read screenshots").frame(maxWidth: .infinity)
+                }
+                    .secondaryButton().controlSize(.large)
+                    .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .onChange(of: screenshots) { _, chosen in
                         guard !chosen.isEmpty else { return }
                         Task {

@@ -23,8 +23,8 @@ struct Calibration: View {
                     Text(run.result).lookFont(.footnote).frame(maxWidth: .infinity, alignment: .leading)
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
-                        if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
-                        if !run.saved.offsets.isEmpty { Button("Remove calibration") { run.remove() } }
+                        if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() }.secondaryButton() }
+                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { run.remove() }.secondaryButton() }
                         Button("Done") { dismiss() }.prominentButton()
                     }
                 }

@@ -1,0 +1,35 @@
+# Style
+
+How the app's pages are put together, so that a new page looks like the others. The rules are few, and each one is a modifier or a view in `App/Theme.swift`. A page uses those and does not style a control itself.
+
+## Looks
+
+The app has the game's look, which is the default, and the system's look. Every page is made for both. `tools/preview_pages.sh local/preview` draws each page in both looks, and `APP_LANGUAGE=sv` in front of it draws them in Swedish.
+
+## Buttons
+
+A button has one of five roles. The role decides how it looks, and the text of a button is centred in all of them except the row action.
+
+| Role | When | In code |
+|---|---|---|
+| Main button | The one thing most visits to the page are for. One on a page at most. Filled, with centred text. | `.prominentButton()` |
+| Second button | Another action of the page, beside or under the main button. Same shape and centred text, outlined and not filled. | `.secondaryButton()` |
+| Row action | An action that belongs to a list of settings, such as Import data. A row of the list, with the text at the leading edge in the tint colour, as in iOS Settings. | a plain `Button` in a `ThemedForm` |
+| Chip | One choice among several in a row, such as the presets of the chart. | `.chipButton()` |
+| Destructive | Something that removes or replaces what the player has. Red. | `Button(role: .destructive)` |
+
+Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
+
+`tools/check_style.sh` fails when a page under `App/` sets a button style itself.
+
+## Type
+
+The heading typeface, Cinzel Decorative, is for short headings in the game's look: the name of the app, the title of a page and the heading of a section. It is not used for a line with digits or with mixed upper and lower case, which it makes hard to read. Everything else is set in Merriweather Sans, and names of variables in the system's monospaced face. In code these are `Heading`, `.themedTitle()`, `.lookFont()` and `.footerFont()`.
+
+## Lists
+
+A page is a `ThemedForm`. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
+
+## Words
+
+The game's own words stay as the game writes them, in every language: Slots, DETAILS, Player Record, the names of the stats and the quality words. The app's own words are translated, one word for one thing. The texts are in the String Catalogs, and `tools/check_strings.py` fails when one lacks a translation.

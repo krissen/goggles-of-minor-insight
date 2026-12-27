@@ -149,6 +149,32 @@ private struct Prominent: ViewModifier {
     }
 }
 
+/// A page's second action, beside or under its main button: the same shape and centred text, outlined and not filled.
+private struct Secondary: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        if look == .system {
+            content.buttonStyle(.bordered)
+        } else {
+            content.buttonStyle(Outlined())
+        }
+    }
+
+    private struct Outlined: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .padding(.vertical, 12).padding(.horizontal, 16)
+                .foregroundStyle(.tint)
+                .background(Capsule().strokeBorder(.tint))
+                .contentShape(Capsule())
+                .opacity(configuration.isPressed ? 0.45 : 1)
+                .scaleEffect(configuration.isPressed ? 0.93 : 1)
+                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        }
+    }
+}
+
 /// A form in the system's look. A form keeps its cards whatever the list style, so the other looks use a list.
 struct ThemedForm<Content: View>: View {
     @Environment(\.look) private var look
@@ -213,6 +239,9 @@ private struct FooterFont: ViewModifier {
 extension View {
     func footerFont() -> some View { modifier(FooterFont()) }
     func prominentButton() -> some View { modifier(Prominent()) }
+    func secondaryButton() -> some View { modifier(Secondary()) }
+    /// A small choice among several in a row, such as the chart's presets.
+    func chipButton() -> some View { buttonStyle(.bordered).controlSize(.small) }
     func themed() -> some View {
         #if DEBUG
         // A misnamed font is replaced without a word, so a debug build says so.

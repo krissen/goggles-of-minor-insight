@@ -250,7 +250,7 @@ struct RankView: View {
                             if !moved.isEmpty { Button("Changed") { choose(moved) } }
                             Button("Clear") { choose([]) }
                         }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .chipButton()
                     }
                     if points.isEmpty, !lines.isEmpty, !ranged.isEmpty || from == nil {
                         Text("None of the chosen lines has a number in this time.").lookFont(.footnote).foregroundStyle(.secondary)
