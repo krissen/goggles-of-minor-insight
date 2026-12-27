@@ -8,7 +8,7 @@ Orna Goggles is a fan project. It is not affiliated with or endorsed by Northern
 
 ## Status
 
-Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Four forged and adorned items, two weapons and two pieces of armour, have been assessed from what the screen shows, and the game's Appraiser's Loupe confirmed all four. An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. An item with no stats, as some accessories are, can only be assessed that way. When the stats allow more than one quality, the name takes the lowest; `{quality.max}` and `{quality.range}` give the other readings. Three celestial weapons from a screen recording come out at 100 %, which their unadorned stats give exactly.
+Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Six items, five of them forged and adorned, have been assessed from what the screen shows, and the game's Appraiser's Loupe confirmed all six. An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. An item with no stats, as some accessories are, can only be assessed that way. When the stats allow more than one quality, the name takes the lowest; `{quality.max}` and `{quality.range}` give the other readings. Three celestial weapons from a screen recording come out at 100 %, which their unadorned stats give exactly.
 
 ## How it works
 
