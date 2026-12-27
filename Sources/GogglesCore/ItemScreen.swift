@@ -43,9 +43,12 @@ public struct ItemScreen: Equatable {
     static let statPattern = try! NSRegularExpression(
         pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
 
-    /// The rename dialog dims the item screen behind it, and what is read through it is not to be trusted.
+    /// The rename dialog and the loupe's result dim the item screen behind them, and what is read through them
+    /// is not to be trusted. The loupe's result also lists the item's stats in a row of its own.
     public static func isRenaming(_ lines: [String]) -> Bool {
-        lines.contains { $0.hasPrefix("RENAME ITEM") || $0.hasPrefix("Please enter a new name") }
+        lines.contains {
+            $0.hasPrefix("RENAME ITEM") || $0.hasPrefix("Please enter a new name") || $0.hasPrefix("You have found")
+        }
     }
 
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".

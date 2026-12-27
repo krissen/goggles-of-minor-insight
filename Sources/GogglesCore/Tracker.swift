@@ -4,6 +4,8 @@
 public struct Tracker {
     public private(set) var held: ItemScreen?
     public private(set) var adornments = Adornments()
+    /// True once the slot count is read and a single quality fits: later rows can only come from elsewhere.
+    private var settled = false
 
     public init() {}
 
@@ -25,6 +27,7 @@ public struct Tracker {
         if let screen, screen != held {
             held = screen
             adornments = Adornments()
+            settled = false
         }
         // A header can be hidden (a "Renamed" banner covers it) while the stats below it are another item's.
         // One differing stat can be a misread, two are another item.
@@ -39,8 +42,9 @@ public struct Tracker {
         }
         let before = adornments
         // The rename dialog covers parts of rows, and half a row would count as a kind of its own.
-        if held != nil, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole) }
+        if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
+        if let scan, scan.result.exact, adornments.used != nil { settled = true }
         return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && !adornments.isEmpty)
     }
 }

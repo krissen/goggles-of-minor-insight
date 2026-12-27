@@ -320,7 +320,13 @@ final class AdornmentTests: XCTestCase {
         let rest = lines("Jewel of the End | It. | HP: 16 Mana: 16 Def: 8 Res: 8 Ward: 1% | Saturn's Eye | it. | HP: 8 Mana: 8 Att: 6 Mag: 6 Def: 6 Res: 6 Ward: 1% | DETAILS | Slots 6/6 g")
         let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
         XCTAssertEqual(scan.generatedName, "174% Arisen Plagued Cuirass Diabolus")
-        XCTAssertEqual(NameTemplate.render("{rating}", scan: scan), "88.0")
+        XCTAssertEqual(NameTemplate.render("{rating}", scan: scan), "88.0")  // the loupe gave 88.0
+        // The loupe's result lists the stats in a row, and once solved nothing more is collected.
+        let loupe = lines("HP: 8 Mana: 8 Att: 6 | You have found... | Rating: 88.0/100 | HP: -434 Mana: -482 Att: 6 Mag: 6 Def: 1 547 Res: 591 | Dex: 48 Ward: 29%")
+        _ = tracker.read(lines: loupe, whole: loupe)
+        let elsewhere = lines("Some other app | HP: 3 Def: 3")
+        _ = tracker.read(lines: elsewhere, whole: elsewhere)
+        XCTAssertEqual(tracker.adornments.kinds.count, 3)
     }
 
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
