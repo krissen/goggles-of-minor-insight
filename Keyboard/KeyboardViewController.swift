@@ -23,6 +23,8 @@ final class KeyboardViewController: UIInputViewController {
     private var lastSpace = Date.distantPast
     private var lastShift = Date.distantPast
     private var capsLock = false
+    private var shiftImage = "shift"
+    private var haptics = false
     private let picker = UIStackView()
     private var picked = 0
 
@@ -151,8 +153,18 @@ final class KeyboardViewController: UIInputViewController {
         // crashed the keyboard here every second time it came up, leaving it empty.
         let rows = KeyboardLayout.rows(named: SharedStore.layout)
         if rows != built { build(rows); built = rows }
+        // Read once per showing: reading the setting from its file at every key press made typing lag.
+        haptics = SharedStore.haptics
+        if haptics { haptic.prepare() }
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // The system holds back touches near the screen's edges to tell them from its own gestures,
+        // which makes the outer keys slow. A keyboard has no use for that wait.
+        view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -162,8 +174,12 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The letter keys show what they will type, and shift is lit while it is on, as on the system keyboard.
     private func setShift(_ on: Bool) {
+        // Called after every letter: redrawing all the keys when nothing changes made typing lag.
+        let image = capsLock ? "capslock.fill" : on ? "shift.fill" : "shift"
+        guard shift.isSelected != on || shiftImage != image else { return }
+        shiftImage = image
         shift.isSelected = on
-        shift.configuration?.image = UIImage(systemName: capsLock ? "capslock.fill" : on ? "shift.fill" : "shift")
+        shift.configuration?.image = UIImage(systemName: image)
         for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
     }
 
@@ -259,12 +275,16 @@ final class KeyboardViewController: UIInputViewController {
         button.accessibilityLabel = title
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
-            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray2 : Self.raised) : acting ? Self.acting : Self.typing
-            key.configuration?.baseForegroundColor = key.isSelected ? .black : .label
+            var config = key.configuration
+            config?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray2 : Self.raised) : acting ? Self.acting : Self.typing
+            config?.baseForegroundColor = key.isSelected ? .black : .label
+            key.configuration = config
         }
         // Felt when the finger lands, not when it lifts. Off unless the player turns it on in the app.
         button.addAction(UIAction { [weak self] _ in
-            if SharedStore.haptics { self?.haptic.impactOccurred() }
+            guard let self, haptics else { return }
+            haptic.impactOccurred()
+            haptic.prepare()
         }, for: .touchDown)
         return button
     }
