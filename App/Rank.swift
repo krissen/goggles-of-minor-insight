@@ -202,10 +202,10 @@ struct RankView: View {
                                     .foregroundStyle(by: .value("Line", point.line))
                             }
                         }
-                        // The lines have the colours of their marks in the lists below, which are the chart's legend.
+                        // The lines have the colours of their marks in the lists below; the legend names them here too.
                         .chartForegroundStyleScale(domain: byRegion ? Array(Set(points.map(\.line))).sorted() : lines,
                                                    range: Array(Self.colours.prefix(max(byRegion ? Set(points.map(\.line)).count : lines.count, 1))))
-                        .chartLegend(byRegion && Set(points.map(\.line)).count > 1 ? .visible : .hidden)
+                        .chartLegend(.visible)
                         // A rank is better the lower it is, so ranks rise towards the top of the chart.
                         .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }))
                         .chartYAxisLabel(asChange ? "Change since the first measurement, %" : "")
