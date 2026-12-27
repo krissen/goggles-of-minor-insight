@@ -1,5 +1,6 @@
-// Feasibility spike keyboard: shows what the app last saw and inserts it into the active text field.
-// Runs without Full Access; it only reads the App Group container.
+// The keyboard shows the name of the item the app last assessed and inserts it into the active text field.
+// It needs no Full Access: it only reads the App Group container. Full Access is asked for so that those
+// who want haptics can turn it on; iOS gives a keyboard no haptics without it.
 
 import UIKit
 
@@ -9,84 +10,105 @@ final class KeyboardViewController: UIInputViewController {
     private var shift = UIButton()
     private var letterKeys: [(key: UIButton, letter: Character)] = []
     private let haptic = UIImpactFeedbackGenerator(style: .light)
+    private let bubble = UILabel()
+
+    // The system keyboard's two greys: one for the keys that type, a darker one for the keys that do something.
+    private static let typing = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.42, alpha: 1) : .white }
+    private static let acting = UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.27 : 0.70, alpha: 1) }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         // The top row stands where the system keyboard has its suggestions: the name itself is the key that inserts it.
-        insert = button("") { [weak self] in
+        insert = button("", acting: true) { [weak self] in
             // No name means no assessed item on screen; inserting anything else would misname the item.
             if let name = SharedStore.read()?.name, !name.isEmpty { self?.textDocumentProxy.insertText(name) }
         }
         insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
-        let clear = button("Clear") { [weak self] in self?.clearField() }
-        clear.setContentHuggingPriority(.required, for: .horizontal)
+        let clear = button("Clear", acting: true) { [weak self] in self?.clearField() }
+        clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
         let top = UIStackView(arrangedSubviews: [clear, insert])
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
-        // shortcut: English letters and a few signs, with no autocorrect or long-press; add a layout per language if that is asked for
-        func row(_ keys: String, _ leading: UIButton? = nil, _ trailing: UIButton? = nil) -> UIStackView {
-            let row = UIStackView(arrangedSubviews: [leading].compactMap { $0 } + keys.map { key in
+        // shortcut: English letters and a few signs, with no autocorrect, long-press or caps lock; add a layout per language if that is asked for
+        func row(_ keys: String) -> UIStackView {
+            let row = UIStackView(arrangedSubviews: keys.map { key in
                 let made = button(String(key)) { [weak self] in
                     guard let self else { return }
                     textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
                     setShift(false)
                 }
+                // While the finger is down the key shows enlarged above it, since the finger hides the key itself.
+                made.addAction(UIAction { [weak self] _ in self?.showBubble(over: made) }, for: [.touchDown, .touchDragEnter])
+                made.addAction(UIAction { [weak self] _ in self?.bubble.isHidden = true },
+                               for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
                 if key.isLetter { letterKeys.append((made, key)) }
                 return made
-            } + [trailing].compactMap { $0 })
+            })
             row.distribution = .fillEqually
-            row.spacing = 4
+            row.spacing = 6
+            return row
+        }
+        func flanked(_ keys: String, by sides: [UIButton?]) -> UIStackView {
+            let row = UIStackView(arrangedSubviews: [sides[0], row(keys), sides[1]].compactMap { $0 })
+            row.spacing = 14
+            for side in sides { side?.widthAnchor.constraint(equalToConstant: 44).isActive = true }
             return row
         }
         func delete() -> UIButton {
-            let key = button("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
-            key.accessibilityLabel = "Delete"
-            return key
+            button("Delete", symbol: "delete.left", acting: true) { [weak self] in self?.textDocumentProxy.deleteBackward() }
         }
-        shift = button("⇧") { [weak self] in self.map { $0.setShift(!$0.shift.isSelected) } }
-        shift.accessibilityLabel = "Shift"
+        shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self.map { $0.setShift(!$0.shift.isSelected) } }
         shift.changesSelectionAsPrimaryAction = false
         let middle = row("asdfghjkl")
         middle.isLayoutMarginsRelativeArrangement = true
-        middle.directionalLayoutMargins = .init(top: 0, leading: 18, bottom: 0, trailing: 18)
-        let letters = UIStackView(arrangedSubviews: [row("qwertyuiop"), middle, row("zxcvbnm", shift, delete())])
-        let signs = UIStackView(arrangedSubviews: [row("1234567890"), row("-/:;()&@\"+"), row(".,?!'%", nil, delete())])
+        middle.directionalLayoutMargins = .init(top: 0, leading: 19, bottom: 0, trailing: 19)
+        let letters = UIStackView(arrangedSubviews: [row("qwertyuiop"), middle, flanked("zxcvbnm", by: [shift, delete()])])
+        let signs = UIStackView(arrangedSubviews: [row("1234567890"), row("-/:;()&@\"+"), flanked(".,?!'%", by: [nil, delete()])])
         signs.isHidden = true
         for panel in [letters, signs] {
             panel.axis = .vertical
-            panel.spacing = 6
+            panel.spacing = 11
             panel.distribution = .fillEqually
         }
 
         var other = UIButton()
-        other = button("123") { [weak letters, weak signs] in
+        other = button("123", acting: true) { [weak letters, weak signs] in
             letters?.isHidden.toggle()
             signs?.isHidden.toggle()
             other.configuration?.title = letters?.isHidden == true ? "ABC" : "123"
         }
         let space = button("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
-        let enter = button("return") { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        let enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
-        bottom.spacing = 4
-        space.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        bottom.spacing = 6
+        other.widthAnchor.constraint(equalToConstant: 92).isActive = true
+        enter.widthAnchor.constraint(equalToConstant: 92).isActive = true
 
         let stack = UIStackView(arrangedSubviews: [top, letters, signs, bottom])
         stack.axis = .vertical
-        stack.spacing = 6
+        stack.spacing = 11
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
             stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),
-            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
             stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
-            letters.heightAnchor.constraint(equalToConstant: 138),
+            letters.heightAnchor.constraint(equalToConstant: 151),
             signs.heightAnchor.constraint(equalTo: letters.heightAnchor),
-            top.heightAnchor.constraint(equalToConstant: 40),
-            bottom.heightAnchor.constraint(equalToConstant: 42),
+            top.heightAnchor.constraint(equalToConstant: 38),
+            bottom.heightAnchor.constraint(equalToConstant: 43),
         ])
+
+        bubble.font = .systemFont(ofSize: 34)
+        bubble.textAlignment = .center
+        bubble.backgroundColor = Self.typing
+        bubble.layer.cornerRadius = 9
+        bubble.layer.masksToBounds = true
+        bubble.isHidden = true
+        view.addSubview(bubble)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -102,10 +124,19 @@ final class KeyboardViewController: UIInputViewController {
         timer?.invalidate()
     }
 
-    /// The letter keys show what they will type, as on the system keyboard.
+    /// The letter keys show what they will type, and shift is lit while it is on, as on the system keyboard.
     private func setShift(_ on: Bool) {
         shift.isSelected = on
+        shift.configuration?.image = UIImage(systemName: on ? "shift.fill" : "shift")
         for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
+    }
+
+    private func showBubble(over key: UIButton) {
+        let frame = key.convert(key.bounds, to: view)
+        bubble.text = key.configuration?.title
+        // Kept inside the keyboard's own view: a keyboard cannot draw outside it.
+        bubble.frame = CGRect(x: min(max(frame.midX - 28, 2), view.bounds.width - 58), y: max(frame.minY - 54, 0), width: 56, height: 50)
+        bubble.isHidden = false
     }
 
     private func clearField() {
@@ -121,17 +152,22 @@ final class KeyboardViewController: UIInputViewController {
         if insert.configuration?.title != name { insert.configuration?.title = name }
     }
 
-    private func button(_ title: String, action: @escaping () -> Void) -> UIButton {
-        var config = UIButton.Configuration.gray()
-        config.title = title
+    private func button(_ title: String, symbol: String? = nil, acting: Bool = false, action: @escaping () -> Void) -> UIButton {
+        var config = UIButton.Configuration.filled()
+        if let symbol { config.image = UIImage(systemName: symbol) } else { config.title = title }
+        config.contentInsets = .zero
+        config.background.cornerRadius = 6
+        config.cornerStyle = .fixed
+        let size: CGFloat = title.count == 1 ? 24 : 16
+        config.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: size); return text }
         let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
         button.accessibilityLabel = title
-        // A pressed key lights up, and shift stays lit while it is on.
+        // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
-            key.configuration?.baseBackgroundColor = key.isHighlighted ? .label : key.isSelected ? .systemGray : nil
-            key.configuration?.baseForegroundColor = key.isHighlighted ? .systemBackground : .label
+            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? .systemGray : acting ? Self.acting : Self.typing
+            key.configuration?.baseForegroundColor = key.isSelected ? .black : .label
         }
-        // Felt when the finger lands, not when it lifts. The app's setting turns it off.
+        // Felt when the finger lands, not when it lifts. Off unless the player turns it on in the app.
         button.addAction(UIAction { [weak self] _ in
             if SharedStore.haptics { self?.haptic.impactOccurred() }
         }, for: .touchDown)
