@@ -25,6 +25,12 @@ public struct ItemScreen: Equatable {
     /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
     /// The forge words name the level and not the quality, and what a bare name means above level 10 is
     /// not known, so those two only get the game's cap of 200.
+    /// True when the two are readings of one item's screen with at most one stat missing or different.
+    func differsInOneValue(from other: ItemScreen) -> Bool {
+        guard name == other.name, qualityWord == other.qualityWord, level == other.level, levelCertain == other.levelCertain, rating == other.rating else { return false }
+        return Set(stats.keys).union(other.stats.keys).filter { stats[$0] != other.stats[$0] }.count <= 1
+    }
+
     public var qualityClass: ClosedRange<Int> {
         switch qualityWord {
         case "broken", "poor": return 0...99
@@ -85,8 +91,8 @@ public struct ItemScreen: Equatable {
         let stats = Self.statBlock(lines) ?? [:]
         // The rating shares a row with "Locked" on screen, and OCR may read the two as one line.
         rating = lines[header..<statsStart].lazy.compactMap { line in
-            line.range(of: "Rating: ").flatMap { Double(line[$0.upperBound...].prefix { $0.isNumber || $0 == "." }) }
-        }.first
+            line.range(of: "Rating: ").flatMap { Double(line[$0.upperBound...].prefix { $0.isNumber || $0 == "." || $0 == "," }.replacingOccurrences(of: ",", with: ".")) }
+        }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
         func number(after prefix: String) -> Int? {

@@ -6,6 +6,10 @@ public struct Tracker {
     public private(set) var adornments = Adornments()
     /// True once the slot count is read and a single quality fits: later rows can only come from elsewhere.
     private var settled = false
+    /// A reading of the held item's screen that differs from it in one value, seen once.
+    private var doubted: ItemScreen?
+    /// Counts the items held so far, so that the same name twice in a row can be told from one item.
+    public private(set) var items = 0
 
     public init() {}
 
@@ -25,10 +29,22 @@ public struct Tracker {
     public mutating func read(lines: [String], whole: [String], catalog: Catalog = .bundled) -> Reading {
         let screen = ItemScreen(lines: lines)
         if let screen, screen != held {
-            held = screen
+            // One value missed or misread at the top is still the same item, and what was collected for it
+            // stays. The same differing reading twice is another item of the same name.
+            if let held, held.differsInOneValue(from: screen), screen != doubted {
+                doubted = screen
+            } else {
+                held = screen
+                adornments = Adornments()
+                (settled, doubted) = (false, nil)
+                items += 1
+            }
+        } else if screen != nil, !settled, adornments.used != nil {
+            // Back at the top with the slots read and no quality found: a row was misread on the way down.
+            // The rows are collected afresh, so that scrolling through them again can give another outcome.
             adornments = Adornments()
-            settled = false
         }
+        if screen != nil, screen == held { doubted = nil }
         // A header can be hidden (a "Renamed" banner covers it) while the stats below it are another item's.
         // One differing stat can be a misread, two are another item.
         // An item with an empty STATS box (some accessories) has nothing to assess, and is not the held item either.
@@ -45,6 +61,6 @@ public struct Tracker {
         if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
-        return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && !adornments.isEmpty)
+        return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && adornments.used != 0)
     }
 }

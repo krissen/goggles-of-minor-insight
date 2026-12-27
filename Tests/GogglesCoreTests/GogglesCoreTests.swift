@@ -429,18 +429,21 @@ final class ReplayTests: XCTestCase {
     }
 
     func testAdornedCoatRecordedOn20261227() throws {
-        XCTAssertEqual(try names(in: "recording-2026-12-27b"), ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
+        let names = try names(in: "recording-2026-12-27b")
+        XCTAssertEqual(names, ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
         // The loupe gave 82.0 for this coat: (161 + 3) / 2.
     }
 
     func testLongNameLoggedOn20261227() throws {
-        XCTAssertEqual(try names(inLog: "diag-2026-12-27e", from: "7:35:50"),
+        let names = try names(inLog: "diag-2026-12-27e", from: "7:35:50")
+        XCTAssertEqual(names,
                        ["?% Arisen Plagued Cuirass Diabolus", "174% Arisen Plagued Cuirass Diabolus"])
     }
 
     func testItemsLoggedOn20261227() throws {
         // The empty name is the pass where a "Renamed" banner hid the next item's header.
-        XCTAssertEqual(try names(inLog: "diag-2026-12-27c", from: "7:19:01"), [
+        let names = try names(inLog: "diag-2026-12-27c", from: "7:19:01")
+        XCTAssertEqual(names, [
             "180% Arisen Stone Dagger", "100% Grand Summoner's Robe", "100% Ortanite Armor", "?% Bulwark", "194% Bulwark",
             "200% Ymir Cliffside Cuirass", "173% Ymir Cliffside Cuirass", "", "?% Fey Yeti Coat", "161% Fey Yeti Coat",
         ])
@@ -448,7 +451,8 @@ final class ReplayTests: XCTestCase {
 
     func testCelestialWeaponsRecordedOn20261227() throws {
         // Three weapons in turn, with attack in brackets to tell the two lutes apart.
-        XCTAssertEqual(try names(in: "recording-2026-12-27"), [
+        let names = try names(in: "recording-2026-12-27")
+        XCTAssertEqual(names, [
             "?% Celestial Lute [1625]", "100% Celestial Lute [1625]", "100% Celestial Staff [0]",
             "?% Celestial Lute [1567]", "100% Celestial Lute [1567]",
         ])

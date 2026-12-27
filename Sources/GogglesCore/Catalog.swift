@@ -32,8 +32,11 @@ public struct Catalog {
 
     public init(items: [CatalogItem]) {
         self.items = items
-        byName = Dictionary(grouping: items) { $0.name.lowercased() }
+        byName = Dictionary(grouping: items) { Self.key($0.name) }
     }
+
+    /// Names are looked up without regard to case or to which apostrophe is used.
+    private static func key(_ name: some StringProtocol) -> String { name.lowercased().replacingOccurrences(of: "’", with: "'") }
 
     /// The catalog built by tools/import_yaco.py.
     public static let bundled: Catalog = {
@@ -48,7 +51,7 @@ public struct Catalog {
     /// "Arisen Qatvanga" before "Qatvanga": element prefixes are not in the catalog, Arisen variants are.
     /// A few names occur twice in the catalog, so the result can hold more than one item.
     public func matches(name: String) -> [CatalogItem] {
-        let words = name.lowercased().split(separator: " ")
+        let words = Self.key(name).split(separator: " ")
         for start in words.indices {
             if let found = byName[words[start...].joined(separator: " ")] { return found }
         }
@@ -98,7 +101,7 @@ public struct Scan: Equatable {
                     stats: screen.stats.merging(sum) { $0 - $1 }, baseStats: item.stats, level: screen.level,
                     bossScaling: bossScaling, celestial: item.celestial)
                 else { continue }
-                if sum.isEmpty && !adornments.isEmpty { result = .init(quality: result.quality, range: result.range, exact: false) }
+                if sum.isEmpty && (!adornments.isEmpty || adornments.unread) { result = .init(quality: result.quality, range: result.range, exact: false) }
                 // The quality must also lie in the class the game shows: "Famed" cannot be 180 %.
                 if result.exact {
                     let shown = screen.qualityClass
@@ -123,10 +126,12 @@ public struct Scan: Equatable {
         }
         // The game's rating is (quality + forge bonus) / 2, so it gives the quality outright, also for an item
         // the catalog does not have.
-        if let rating = screen.rating, screen.levelCertain {
-            let item = found?.0 ?? catalog.matches(name: screen.name).first
-                ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
-            let quality = Int((rating * 2).rounded()) - Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
+        let known = found?.0 ?? catalog.matches(name: screen.name).first
+        // Above level 13 only celestial weapons remain, which get no forge bonus, in the catalog or not.
+        let quality = screen.rating.map { Int(($0 * 2).rounded()) - Assessment.forgeBonus(level: screen.level, celestial: known?.celestial ?? (screen.level > 13)) }
+        // A rating that gives a quality outside the class the game shows is a misread, and the stats decide.
+        if let quality, screen.levelCertain, screen.qualityClass.contains(quality) {
+            let item = known ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
             self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
                       ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
             return

@@ -40,6 +40,8 @@ public enum Assessment {
         }
         let at100 = value(100)
         guard at100 != 0 else { return nil }
+        // No stat in the game comes near this; a longer number is a misread, and would overflow below.
+        guard abs(observed) < 10_000_000 else { return Result(quality: 0, range: 0...0, exact: false) }
         let bonus = forgeBonus(level: level, celestial: celestial)
         let estimate = Int((Double(observed) / Double(at100) * Double(100 + bonus) - Double(bonus)).rounded())
 

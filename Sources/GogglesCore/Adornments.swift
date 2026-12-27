@@ -17,6 +17,8 @@ public struct Adornments: Equatable {
     public init() {}
     /// An item with no slot filled has no adornments, whatever rows were taken for some.
     public var isEmpty: Bool { kinds.isEmpty || used == 0 }
+    /// True when slots are filled but no row has been read: the stats shown are then not the item's own.
+    public var unread: Bool { kinds.isEmpty && (used ?? 0) > 0 }
 
     /// Takes the adornment rows and the slot count out of one frame's lines.
     public mutating func add(lines: [String]) {
@@ -24,8 +26,12 @@ public struct Adornments: Equatable {
         // The anguished box ends with a text that starts "This item": rows above that text are the box's own,
         // also when the box's header is out of sight or its row is read as two lines.
         var inAnguished = lines.contains { $0.hasPrefix("This item") }
+        // Rows above the ABILITY or ADORNMENTS header are the item's own stats, also when the STATS header
+        // has scrolled out of sight.
+        let firstHeader = lines.firstIndex { $0 == "ABILITY" || $0.hasPrefix("ADORN") } ?? 0
         for (index, line) in lines.enumerated() {
-            if line.hasPrefix("Slots ") { used = Int(line.dropFirst(6).prefix(while: \.isNumber)) ?? used }
+            if line.hasPrefix("Slots ") { used = Self.slots(line) ?? used }
+            if index < firstHeader { continue }
             if line == "DETAILS" { inDetails = true }
             if line.hasPrefix("STATS") { inStats = true }
             if line.hasPrefix("ANGUIS") { inAnguished = true }
@@ -47,6 +53,16 @@ public struct Adornments: Equatable {
             if index > 0, continues(lines[index - 1], line) != nil { continue }
             if let row = continues(line, next) ?? Self.row(line) { kinds.insert(row) }
         }
+    }
+
+    /// The filled slots of "Slots 5/8". A line that is not "filled/all" with a believable number of slots is
+    /// a misread: with the slash read as a digit, the count would run to thousands.
+    static func slots(_ line: String) -> Int? {
+        let parts = line.dropFirst(6).split(separator: "/", maxSplits: 1).map { part in
+            Int(part.drop { $0 == " " }.prefix(while: \.isNumber))
+        }
+        guard parts.count == 2, let filled = parts[0], let all = parts[1], filled <= all, all <= 30 else { return nil }
+        return filled
     }
 
     /// The stats of a line that holds nothing but stats, which is what an adornment's row looks like.
