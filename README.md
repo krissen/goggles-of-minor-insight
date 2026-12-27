@@ -8,7 +8,7 @@ Orna Goggles is a fan project. It is not affiliated with or endorsed by Northern
 
 ## Status
 
-Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Forged items, celestial weapons and adorned items need more testing.
+Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. One forged and adorned item has been assessed from screenshots, but its quality has not been confirmed in the game. Celestial weapons are untested.
 
 ## How it works
 
@@ -17,6 +17,8 @@ The app reads the screen through ScreenCaptureKit while Orna is in the foregroun
 Apple's Vision framework reads the text on each frame. Only a frame that is clearly an item screen counts, so the rename dialog, the keyboard and other apps do not replace the latest item.
 
 The stats on screen are then compared with the item's base stats. All stats must agree on the quality. When they do not, usually because the item is adorned, the app shows a question mark where the quality would be.
+
+An adorned item can still be assessed. Scroll down its screen, past the adornments, to the line "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit.
 
 A custom keyboard shows the latest item and inserts a name built from a template you choose, such as `{quality}% {name}`.
 
