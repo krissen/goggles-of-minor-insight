@@ -175,8 +175,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var lastItem = ""
-    private var held: ItemScreen?
-    private var adornments = Adornments()
+    private var tracker = Tracker()
     private var searching = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -203,20 +202,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        let screen = ItemScreen(lines: lines)
-        if let screen, screen != held {
-            held = screen
-            adornments = Adornments()
-        }
-        let before = adornments
-        if held != nil { adornments.add(lines: read.filter { Adornments.readable.contains($0.0) }.map(\.1)) }
-        if let held, screen != nil || adornments != before, let scan = Scan(screen: held, adornments: adornments) {
+        let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
+        if let scan = reading.scan {
             searching = !scan.result.exact
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
             let name = NameTemplate.render(template, scan: scan)
             // Reading the slot count ends the scroll: the player is told the outcome either way.
-            let slotsRead = adornments.used != before.used && !adornments.isEmpty
+            let slotsRead = reading.slotsRead
             if name != lastItem || (slotsRead && !scan.result.exact) {
                 lastItem = name
                 changed = name
@@ -227,7 +220,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
-        else if let screen, !lastItem.isEmpty {
+        else if let screen = reading.screen, !lastItem.isEmpty {
             searching = false
             lastItem = ""
             notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
