@@ -15,6 +15,8 @@ public struct Tracker {
         public let scan: Scan?
         /// True when this frame gave the number of filled slots, which ends a scroll through the adornments.
         public let slotsRead: Bool
+        /// True when another item's stats are on screen and the item itself could not be read.
+        public var lost = false
     }
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
@@ -24,8 +26,17 @@ public struct Tracker {
             held = screen
             adornments = Adornments()
         }
+        // A header can be hidden (a "Renamed" banner covers it) while the stats below it are another item's.
+        // One differing stat can be a misread, two are another item.
+        if screen == nil, let held, !ItemScreen.isRenaming(lines), let shown = ItemScreen.statBlock(lines),
+           shown.filter({ held.stats[$0.key] != nil && held.stats[$0.key] != $0.value }).count > 1 {
+            self.held = nil
+            adornments = Adornments()
+            return Reading(screen: nil, scan: nil, slotsRead: false, lost: true)
+        }
         let before = adornments
-        if held != nil { adornments.add(lines: whole) }
+        // The rename dialog covers parts of rows, and half a row would count as a kind of its own.
+        if held != nil, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && !adornments.isEmpty)
     }

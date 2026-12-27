@@ -43,17 +43,17 @@ public struct ItemScreen: Equatable {
     static let statPattern = try! NSRegularExpression(
         pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
 
-    /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
-    /// a covered header or another app must not replace the last good scan.
-    public init?(lines: [String]) {
-        guard !lines.contains(where: { $0.hasPrefix("RENAME ITEM") }),
-              let header = lines.firstIndex(of: "Inventory"), header > 0,
-              let statsStart = lines.firstIndex(of: "STATS"), statsStart > header
-        else { return nil }
+    /// The rename dialog dims the item screen behind it, and what is read through it is not to be trusted.
+    public static func isRenaming(_ lines: [String]) -> Bool {
+        lines.contains { $0.hasPrefix("RENAME ITEM") || $0.hasPrefix("Please enter a new name") }
+    }
 
+    /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
+    public static func statBlock(_ lines: [String]) -> [String: Int]? {
+        guard let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
         // The stat block ends where the next section starts; the anguished block repeats the labels.
         // OCR also reads that header as "ANGUISIED STATS-".
-        let statsEnd = lines[statsStart...].firstIndex { $0.hasPrefix("ANGUIS") || $0 == "DETAILS" || $0 == "ABILITY" }
+        let statsEnd = lines[statsStart...].firstIndex { $0.hasPrefix("ANGUIS") || $0.hasPrefix("ADORN") || $0 == "DETAILS" || $0 == "ABILITY" }
             ?? lines.endIndex
         var stats: [String: Int] = [:]
         for line in lines[statsStart..<statsEnd] {
@@ -66,8 +66,17 @@ public struct ItemScreen: Equatable {
                 if stats[key] == nil { stats[key] = Int(digits) ?? 0 }  // "o" is a misread zero
             }
         }
-        guard !stats.isEmpty else { return nil }
+        return stats.isEmpty ? nil : stats
+    }
 
+    /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
+    /// a covered header or another app must not replace the last good scan.
+    public init?(lines: [String]) {
+        guard !Self.isRenaming(lines),
+              let header = lines.firstIndex(of: "Inventory"), header > 0,
+              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }), statsStart > header,
+              let stats = Self.statBlock(lines)
+        else { return nil }
         let between = lines[header..<statsStart]
         func number(after prefix: String) -> Int? {
             between.first { $0.hasPrefix(prefix) }.flatMap { Int($0.dropFirst(prefix.count)) }

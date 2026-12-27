@@ -27,7 +27,7 @@ public struct Adornments: Equatable {
         for (index, line) in lines.enumerated() {
             if line.hasPrefix("Slots ") { used = Int(line.dropFirst(6).prefix(while: \.isNumber)) ?? used }
             if line == "DETAILS" { inDetails = true }
-            if line == "STATS" { inStats = true }
+            if line.hasPrefix("STATS") { inStats = true }
             if line.hasPrefix("ANGUIS") { inAnguished = true }
             if line.hasPrefix("This item") || line.hasPrefix("ADORN") || line == "DETAILS" { inAnguished = false }
             if line.hasPrefix("ANGUIS") || line == "ABILITY" || line.hasPrefix("ADORN") { inStats = false }
@@ -37,7 +37,15 @@ public struct Adornments: Equatable {
             if inStats || inDetails || inAnguished || (index > 0 && lines[index - 1].hasPrefix("ANGUIS")) || next.hasPrefix("+") || next.hasPrefix("This item") {
                 continue
             }
-            if let row = Self.row(line) { kinds.insert(row) }
+            // A long row wraps: "HP: 9 Mana: 9 ... Dex: 2" and then "Ward: 2%" are one adornment.
+            // The next adornment's row would repeat a stat; the rest of a wrapped row does not.
+            func continues(_ first: String, _ second: String) -> [String: Int]? {
+                guard let head = Self.row(first), let tail = Self.row(second), Set(head.keys).isDisjoint(with: tail.keys)
+                else { return nil }
+                return head.merging(tail) { first, _ in first }
+            }
+            if index > 0, continues(lines[index - 1], line) != nil { continue }
+            if let row = continues(line, next) ?? Self.row(line) { kinds.insert(row) }
         }
     }
 
@@ -59,7 +67,12 @@ public struct Adornments: Equatable {
     /// of each kind. Empty until the slot count is read, and when there are more kinds than slots.
     func totals() -> Set<[String: Int]> {
         guard let used else { return [] }
-        let kinds = Array(kinds)
+        // A row cut off by the screen's edge or read in two pieces leaves a part of itself: "Def: 26" beside
+        // "Def: 26 Res: 26 Ward: 2%".
+        // shortcut: a real adornment whose whole row is part of another's is dropped too and leaves the item at "?", count them apart if that shows up
+        let kinds = Array(kinds.filter { kind in
+            !self.kinds.contains { other in other != kind && kind.allSatisfy { other[$0.key] == $0.value } }
+        })
         var totals: Set<[String: Int]> = []
         func fill(_ index: Int, _ left: Int, _ sum: [String: Int]) {
             guard index < kinds.count else {
