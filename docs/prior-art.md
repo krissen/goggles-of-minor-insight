@@ -86,6 +86,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - Celestial weapons follow YACO's rule: level 20, normal scaling and no forge bonus. A screen recording from 2026-12-27 shows a Celestial Staff without adornments whose magic, resistance, ward and foresight are exactly the catalog's values at level 20 and quality 100, and two Celestial Lutes that also give 100 % once their five Titan pieces are taken off. Four of the pieces on one lute lower resistance.
 - The recording is replayed through the same code as the app runs (`Tracker`), at two frames a second. It showed a header that slides under the status bar and reads as "07:00 | Inventory", which made the clock the item's name. An item screen now counts only when the name above "Inventory" is repeated under the picture.
 - The app's diagnostics log can be replayed in the same way. A log from 2026-12-27 with nine items showed five more ways a reading goes wrong: an anguished row read as two lines, a long adornment row that wraps, a row cut off at the screen's edge, the header read as "STATS-", and a "Renamed" banner over the next item's header, which left the previous item held while the new item's rows were collected. Each has a test built from the log's lines.
+- A third loupe, on armour: a Godforged Fey Yeti Coat with eight adornments of six kinds, two of them twice, solved to 161 %, and the loupe gave 82.0, which is (161 + 3) / 2.
 - Levels 2–9, forge level 12 and items with negative base stats have not been verified against the game.
 
 ## Naming
