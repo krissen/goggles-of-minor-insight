@@ -264,6 +264,25 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(reading.scan?.generatedName, "100% Celestial Lute")
     }
 
+    /// From the app's log on 2026-12-27: the anguished row was read as two lines, and the second was taken
+    /// for an adornment. The slot count then said that nothing was filled.
+    func testASplitAnguishedRowIsNotAnAdornment() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let top = lines("Ornate Arisen Deathbringer | Inventory | 000000 | Ornate Arisen Deathbringer | Anguished 4 | STATS | Att: 391 (+378) | Mag: 120 (-559) | Def: o (-9) Res: 0 (-9) | Dex: 15 (+2) Ward: 0% (-20) Crit: 0% (-1) | EXP Bonus: +29% | DARK | ANGUISHED STATS | Att: 417 Mag: 128 | Dex: 15 | EXP Bonus: +29% | + Faction Element Damage: +7% | This item receives alternate stats when equipped in its")
+        let reading = tracker.read(lines: top, whole: top)
+        XCTAssertTrue(tracker.adornments.kinds.isEmpty)
+        XCTAssertEqual(reading.scan?.generatedName, "181% Arisen Deathbringer")
+        // The header has scrolled away and only the second half of the row is left above the text.
+        var rows = Adornments()
+        rows.add(lines: lines("Dex: 15 | EXP Bonus: +29% | This item receives alternate stats when equipped in its | ANGUISHED CRUCIBLE"))
+        XCTAssertTrue(rows.kinds.isEmpty)
+        // A row taken by mistake does not count once the slots say that none is filled.
+        var wrong = Adornments()
+        wrong.add(lines: lines("Dex: 15 | DETAILS | Slots 0/6 3"))
+        XCTAssertTrue(wrong.isEmpty)
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))

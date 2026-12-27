@@ -15,20 +15,26 @@ public struct Adornments: Equatable {
     public static let readable = 0.09...0.85
 
     public init() {}
-    public var isEmpty: Bool { kinds.isEmpty }
+    /// An item with no slot filled has no adornments, whatever rows were taken for some.
+    public var isEmpty: Bool { kinds.isEmpty || used == 0 }
 
     /// Takes the adornment rows and the slot count out of one frame's lines.
     public mutating func add(lines: [String]) {
         var inStats = false, inDetails = false
+        // The anguished box ends with a text that starts "This item": rows above that text are the box's own,
+        // also when the box's header is out of sight or its row is read as two lines.
+        var inAnguished = lines.contains { $0.hasPrefix("This item") }
         for (index, line) in lines.enumerated() {
             if line.hasPrefix("Slots ") { used = Int(line.dropFirst(6).prefix(while: \.isNumber)) ?? used }
             if line == "DETAILS" { inDetails = true }
             if line == "STATS" { inStats = true }
+            if line.hasPrefix("ANGUIS") { inAnguished = true }
+            if line.hasPrefix("This item") || line.hasPrefix("ADORN") || line == "DETAILS" { inAnguished = false }
             if line.hasPrefix("ANGUIS") || line == "ABILITY" || line.hasPrefix("ADORN") { inStats = false }
             // The anguished stats look like a row. They follow their header, and what follows them
             // is the bonus ("+Crit Chance: +8%") or the explanation ("This item receives ...").
             let next = index + 1 < lines.count ? lines[index + 1] : ""
-            if inStats || inDetails || (index > 0 && lines[index - 1].hasPrefix("ANGUIS")) || next.hasPrefix("+") || next.hasPrefix("This item") {
+            if inStats || inDetails || inAnguished || (index > 0 && lines[index - 1].hasPrefix("ANGUIS")) || next.hasPrefix("+") || next.hasPrefix("This item") {
                 continue
             }
             if let row = Self.row(line) { kinds.insert(row) }
