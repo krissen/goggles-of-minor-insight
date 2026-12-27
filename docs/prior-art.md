@@ -99,7 +99,11 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - Players put quality first. Names seen in a real inventory: "193% Swansong", "190% Angelic Arisen Qatvanga", "129% Icy Swansong". In these names the element prefix stays and the quality word goes. Our standard template leaves the element word out as well, and `{element}` puts it back.
 - Fight Tracker copies "name quality%", with a range such as "186–200%" when the quality is not unique, and "Unknown" when it cannot assess.
 - Poke Genie has a name generator with presets and a format of your own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)). Its exact variables were not found in any public source.
-- Orna Goggles uses a free-text template with variables, a few presets and a live preview. The default template is `{quality}% {base}`.
+- In posts on r/OrnaRPG the habit reported most often is the quality in per cent in the name, since the quality word is gone after masterforging. Some players add an emoji for the element or for an effect. Amities are named after what they do, as in "40% crit / bb1", so that the search in the inventory finds them. That name is the only one with a separator in a player's own words. The posts are a handful, most of them from 2019 to 2022, read on 2026-12-27 through an archive that refused part of the queries. Discord and names seen only in screenshots were not read.
+- No name in those posts had an abbreviation for a forge tier, a mark for PvP, raid, keep or sell, or the level.
+- The game's rename field takes 64 characters, and an emoji counts as two or more. Measured in the game on 2026-12-27: 64 letters fitted, and 27 emoji that make 63 units fitted with no room for one more. Emoji are accepted.
+- YACO has a button that copies the name followed by the quality, in the same order as Fight Tracker.
+- Orna Goggles builds the name from blocks, with a few presets and a live preview. The default template is `{quality}% {base}`.
 
 ## Keyboard, surveyed on 2026-12-27
 
