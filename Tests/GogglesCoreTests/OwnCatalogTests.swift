@@ -10,6 +10,7 @@ final class OwnCatalogTests: XCTestCase {
         CatalogItem(id: "arisen-plate", name: "Arisen Test Plate", stats: ["defense": 400, "resistance": 160, "hp": -120], boss: -1),
         CatalogItem(id: "lyre", name: "Test Lyre", stats: ["attack": 500, "magic": 400], boss: -1, celestial: true),
         CatalogItem(id: "idol", name: "Test Idol", stats: ["ward": 9], boss: 1),
+        CatalogItem(id: "charm", name: "Test Charm", stats: [:], boss: 0, place: "accessory"),
     ])
     private func lines(_ text: String) -> [String] { text.components(separatedBy: " | ") }
     private func shown(_ base: Int, level: Int, quality: Int, boss: Bool = false, celestial: Bool = false) -> Int {
@@ -54,6 +55,30 @@ final class OwnCatalogTests: XCTestCase {
         XCTAssertTrue(scan.result.range.contains(185))
         XCTAssertGreaterThan(scan.result.range.count, 1)
         XCTAssertTrue(scan.generatedName.hasPrefix("\(scan.result.range.lowerBound)"), scan.generatedName)
+    }
+
+    /// An item without assessable stats gets its quality from the game's rating, and is known by its catalog name.
+    func testAnItemWithoutStatsIsAssessedFromTheRating() throws {
+        let scan = try XCTUnwrap(Scan(lines: lines("Ornate Angelic Test Charm | Inventory | Ornate Angelic Test Charm | Level 10 | Rating: 90.0 | STATS | DETAILS"), catalog: catalog))
+        XCTAssertEqual(scan.item.id, "charm")
+        XCTAssertEqual(scan.item.place, "accessory")
+        XCTAssertEqual(scan.result, .init(quality: 180, range: 180...180, exact: true))
+        XCTAssertNil(scan.ratingAgrees)
+        XCTAssertEqual(NameTemplate.render("{quality}% {element} {base}", scan: scan), "180% Angelic Test Charm")
+    }
+
+    /// Without a rating there is nothing to assess it from: no scan, with or without a stat on the screen.
+    func testAnItemWithoutStatsAndWithoutARatingGivesNoScan() {
+        for stats in ["STATS", "STATS | Def: 5"] {
+            XCTAssertNil(Scan(lines: lines("Ornate Test Charm | Inventory | Ornate Test Charm | Level 10 | \(stats) | DETAILS"), catalog: catalog), stats)
+        }
+    }
+
+    func testCatalogReadsWithAndWithoutAPlace() throws {
+        let json = #"[{"id":"a","name":"A","stats":{},"boss":0,"place":"accessory"},{"id":"b","name":"B","stats":{"magic":1},"boss":-1}]"#
+        let items = try JSONDecoder().decode([CatalogItem].self, from: Data(json.utf8))
+        XCTAssertEqual(items.map(\.place), ["accessory", nil])
+        XCTAssertEqual(items[0].stats, [:])
     }
 
     /// The quality word in the name bounds the answer: stats that only fit outside its class fit nothing.

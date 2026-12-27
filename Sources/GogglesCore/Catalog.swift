@@ -10,9 +10,11 @@ public struct CatalogItem: Decodable, Equatable {
     public let boss: Int
     /// Celestial weapons scale normally, go to level 20 and get no forge bonus.
     public let celestial: Bool
+    /// Where the item goes, in the source's words ("weapon", "off_hand", "accessory", …). Nil when the catalog does not say.
+    public let place: String?
 
-    public init(id: String, name: String, stats: [String: Int], boss: Int, celestial: Bool = false) {
-        (self.id, self.name, self.stats, self.boss, self.celestial) = (id, name, stats, boss, celestial)
+    public init(id: String, name: String, stats: [String: Int], boss: Int, celestial: Bool = false, place: String? = nil) {
+        (self.id, self.name, self.stats, self.boss, self.celestial, self.place) = (id, name, stats, boss, celestial, place)
     }
 
     public init(from decoder: Decoder) throws {
@@ -20,10 +22,11 @@ public struct CatalogItem: Decodable, Equatable {
         try self.init(
             id: values.decode(String.self, forKey: .id), name: values.decode(String.self, forKey: .name),
             stats: values.decode([String: Int].self, forKey: .stats), boss: values.decode(Int.self, forKey: .boss),
-            celestial: values.decodeIfPresent(Bool.self, forKey: .celestial) ?? false)
+            celestial: values.decodeIfPresent(Bool.self, forKey: .celestial) ?? false,
+            place: values.decodeIfPresent(String.self, forKey: .place))
     }
 
-    private enum CodingKeys: String, CodingKey { case id, name, stats, boss, celestial }
+    private enum CodingKeys: String, CodingKey { case id, name, stats, boss, celestial, place }
 }
 
 public struct Catalog {
