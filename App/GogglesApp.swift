@@ -110,6 +110,8 @@ struct AssessView: View {
                 NavigationLink("Change the template") { TemplatePage(capture: capture) }
                 Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
                     .onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
+                    // An import behind the gear may have changed it while this page was underneath.
+                    .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
             } header: {
                 Heading("Name template")
             } footer: {
