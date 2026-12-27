@@ -89,6 +89,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - A third loupe, on armour: a Godforged Fey Yeti Coat with eight adornments of six kinds, two of them twice, solved to 161 %, and the loupe gave 82.0, which is (161 + 3) / 2.
 - A fourth loupe covers forge level 12 and negative base stats: a Demonforged Arisen Plagued Cuirass Diabolus with HP −434 and mana −482 solved to 174 %, and the loupe gave 88.0, which is (174 + 2) / 2.
 - An item the loupe has been used on shows "Rating: 100.0/100" on its own screen. The app reads it, takes the quality from it and logs whether the stats agree, so every such item the player opens is a check of the formula at no cost.
+- "Natural" in a name is an element prefix: the app's log shows the element tag EARTHEN on a Natural Fallen Sky Helmet and none on a plain one, and the game's codex lists only "Fallen Sky Helmet".
 - Levels 2–9 have not been verified against the game.
 
 ## Naming

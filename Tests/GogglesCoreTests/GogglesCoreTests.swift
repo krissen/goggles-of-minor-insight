@@ -672,11 +672,11 @@ final class NameTemplateTests: XCTestCase {
         let small = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog))
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186% Ring")
         XCTAssertEqual(NameTemplate.render("{quality.range} {quality.max} {rating}", scan: small), "186–200 200 93.0")
-        // The game marks some items "Natural". The word is left out of the name unless the template asks for it,
-        // and a quality word with one misread letter is still the quality word.
+        // "Natural" is the prefix of an earthen item, like "Fey" or "Angelic": in {name}, not in {base}.
+        // A quality word with one misread letter is still the quality word.
         let natural = try XCTUnwrap(Scan(lines: ["Demontorged Natural Ring", "Inventory", "Demontorged Natural Ring", "Level 10", "STATS", "Def: 26 (+5)", "DETAILS"], catalog: catalog))
         XCTAssertEqual(natural.screen.displayName, "Demonforged Natural Ring")
-        XCTAssertEqual(NameTemplate.render("{name}|{natural} {base}", scan: natural), "Ring|Natural Ring")
+        XCTAssertEqual(NameTemplate.render("{name}|{base}", scan: natural), "Natural Ring|Ring")
         let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
     }

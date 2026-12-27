@@ -9,8 +9,6 @@ public struct ItemScreen: Equatable {
     public let qualityWord: String?
     /// The name without the quality word. Element prefixes such as "Arisen" are still in it.
     public let name: String
-    /// True for an item the game marks "Natural" after the quality word. The word is not part of the name.
-    public let natural: Bool
     public let level: Int
     /// False when the level line could not be read, or contradicts a forge word in the name.
     public let levelCertain: Bool
@@ -111,9 +109,7 @@ public struct ItemScreen: Equatable {
         }
         displayName = word.map { $0 + shown.dropFirst($0.count) } ?? shown
         qualityWord = word?.lowercased()
-        let rest = word.map { String(shown.dropFirst($0.count + 1)) } ?? shown
-        natural = rest.hasPrefix("Natural ")
-        name = natural ? String(rest.dropFirst(8)) : rest
+        name = word.map { String(shown.dropFirst($0.count + 1)) } ?? shown
         // "Level 13 Locked" still reads as 13; "Level l3" is a level line that could not be read.
         let levelLine = between.first { $0.hasPrefix("Level") }
         let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }
