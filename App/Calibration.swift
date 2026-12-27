@@ -38,9 +38,7 @@ struct Calibration: View {
 }
 
 final class CalibrationRun: ObservableObject {
-    // shortcut: English pangrams, so letters such as å, ä and ö get the mean of all keys; add a text per layout if that proves too coarse
-    let text = "the quick brown fox jumps over the lazy dog. pack my box with five dozen liquor jugs. how vexingly quick daft zebras jump. sphinx of black quartz judge my vow. the five boxing wizards jump quickly."
-        .replacingOccurrences(of: ".", with: "")
+    let text = CalibrationText.text(for: KeyboardLayout.named(SharedStore.layout).language)
     @Published var at = 0
     @Published var result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
     @Published var exists = !SharedStore.calibration.isEmpty

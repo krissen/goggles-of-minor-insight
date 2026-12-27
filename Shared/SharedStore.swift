@@ -88,7 +88,7 @@ enum SharedStore {
 }
 
 /// What the keyboard takes from the language chosen in the app: the letter rows, and the currency signs on the
-/// number and symbol layers. Adding a language is adding a line here.
+/// number and symbol layers. Adding a language is adding a line here, and its calibration text in CalibrationText.
 struct KeyboardLayout: Equatable {
     let name: String
     let rows: [String]
