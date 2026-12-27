@@ -28,7 +28,7 @@ final class AnnouncerTests: XCTestCase {
     }
 
     func testAQualityAboveTheCapIsToldAsSuch() {
-        XCTAssertEqual(see(axe(170))?.detail, "Found 212%, above the cap of 200%. If it is adorned, scroll slowly down to Slots under DETAILS.")
+        XCTAssertEqual(see(axe(170))?.detail, "The stats give 212%, more than any item has, so it is adorned. Scroll slowly down to Slots under DETAILS.")
     }
 
     func testOneValueOutsideTheClassIsNotToldAsSeveral() {

@@ -32,7 +32,8 @@ public struct Announcer {
             // A rejected reading can hold one value, and one above the cap says more than that nothing fits.
             let range = scan.result.range
             let found = range.count == 1 ? "\(range.lowerBound)%" : "\(range.lowerBound)–\(range.upperBound)%"
-            let problem = range.lowerBound > ItemScreen.qualityCap ? "Found \(found), above the cap of \(ItemScreen.qualityCap)%."
+            // Stats above the cap are those of an adorned item: what it wears is counted in them.
+            let problem = range.lowerBound > ItemScreen.qualityCap ? "The stats give \(found), more than any item has, so it is adorned."
                 : range.count == 1 ? "The quality is not certain (found \(found))."
                 : "No single quality fits (\(found))."
             return Notice(title: new, detail: scan.item.celestial
@@ -42,6 +43,7 @@ public struct Announcer {
                     + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
                         ? ", from the game's rating. The stats give another quality." : ", from the game's rating")
                 : slotsRead ? "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly."
+                : range.lowerBound > ItemScreen.qualityCap ? "\(problem) Scroll slowly down to Slots under DETAILS."
                 : "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
