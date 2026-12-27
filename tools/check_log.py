@@ -54,13 +54,6 @@ KNOWN_GAPS = {
         "SharedStore.write(name: \"\", status: status)": "the capture ended",
         "let log = WarStore.update { log in": "save the pairs of a war",
     },
-    "App/Settings.swift": {
-        "@AppStorage(Place.key) private var savePlace = false": "setting: save place",
-        "@AppStorage(Appearance.key) private var appearance = Appearance.game": "setting: appearance",
-        "capture.rank = RankStore.update { $0.placeUnplaced() }": "set the region of measurements without one",
-        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "tap Export all data",
-        "@AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false": "setting: save diagnostics",
-    },
     "App/TemplatePage.swift": {
         "@AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard": "change the name template",
     },
@@ -84,6 +77,9 @@ NOT_LOGGED = {
         '@AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\\n")': "what the chart shows",
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
         '@AppStorage("chartRange") private var range = "1Y"': "what the chart shows",
+    },
+    "App/Settings.swift": {
+        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
