@@ -1,0 +1,193 @@
+import Foundation
+
+/// One look at the game's Player Record screen: every line that has a label at the left and a value at the
+/// right, whatever the label is. The game adds statistics now and then, and none of them needs to be known here.
+public struct PlayerScreen: Equatable {
+    public static let headers: Set<String> = ["PLAYER", "RANKINGS", "EQUIPMENT", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS"]
+    public var stats: [String: String] = [:]
+    /// The heading each label stood under, for the labels that had one in view.
+    public var under: [String: String] = [:]
+    /// The section headings in view. Without one the lines could be from any screen.
+    public var sections: Set<String> = []
+    public var headed: Bool { !sections.isEmpty }
+
+    /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
+    /// with y counted from the top.
+    public init(rows: [(left: Double, right: Double, y: Double, text: String)]) {
+        // In capitals only: the app's own page has a "Rankings" too, and must not be read as the game.
+        let tops = rows.filter { Self.headers.contains($0.text) }.sorted { $0.y < $1.y }
+        sections = Set(tops.map(\.text))
+        // The player's own details are words; everywhere else a value has a digit in it.
+        let player = tops.firstIndex { $0.text == "PLAYER" }
+            .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
+        // A value stands on its label's line, at the right edge: it is paired by height, not by order.
+        for value in rows where value.right > 0.85 && value.left > 0.5 && value.y > (tops.first?.y ?? 0) {
+            // The question mark in a ring after a value is read as a character of its own: "84 3", "2 ?".
+            var words = value.text.split(separator: " ")
+            if words.count > 1, words.last!.count < 3, words[words.count - 2].last?.isNumber == true { words.removeLast() }
+            let text = words.joined(separator: " ")
+            // A row half hidden at the edge of the list is read as nonsense, "Rank 1.I.".
+            guard RankLog.number(text) != nil || player?.contains(value.y) == true else { continue }
+            // A label starts at the left edge. What the close button cuts a heading into does not, and an icon
+            // read as letters is shorter than the label beside it.
+            let label = rows.filter { $0.left < 0.15 && $0.right < 0.6 && abs($0.y - value.y) < 0.012 }
+                .map { String($0.text.drop { !$0.isLetter }) }.max { $0.count < $1.count }
+            // While the record slides in or out, the screen behind it shows through. Its labels are in capitals
+            // (ATTACK, DEFENSE), which no label of the record is.
+            if let label, label.count > 2, label != label.uppercased() {
+                stats[label] = text
+                under[label] = tops.last { $0.y < value.y }?.text
+            }
+        }
+    }
+}
+
+/// The player's record over time, one measurement a day.
+public struct RankLog: Equatable, Codable {
+    public static let global = "Global Rank", regional = "Regional rank", competitive = "Competitive rank"
+
+    public struct Measurement: Equatable, Codable {
+        /// The day, as "2026-12-27".
+        public var day: String
+        /// Label and value as the game writes them, "Global Rank" and "#2 516".
+        public var stats: [String: String]
+        /// Where the phone was, when the player has let the app know.
+        public var latitude, longitude: Double?
+        /// How many times each spelling of a label was read that day. The text reader misspells now and then,
+        /// and the spelling read most often is the one kept.
+        var seen: [String: Int]?
+        public init(day: String, stats: [String: String], latitude: Double? = nil, longitude: Double? = nil) {
+            (self.day, self.stats, self.latitude, self.longitude) = (day, stats, latitude, longitude)
+        }
+        /// The square of the map that the place is in, as "50–60°N 10–20°E"; nil without a place. A community guide
+        /// from 2020 says that the regional board takes players by squares of ten degrees. That the squares
+        /// start at whole tens is assumed here, and the game has not confirmed either.
+        public var region: String? {
+            guard let latitude, let longitude else { return nil }
+            func band(_ degrees: Double, _ plus: String, _ minus: String) -> String {
+                let low = Int((abs(degrees) / 10).rounded(.down)) * 10
+                return "\(low)–\(low + 10)°\(degrees < 0 ? minus : plus)"
+            }
+            return band(latitude, "N", "S") + " " + band(longitude, "E", "W")
+        }
+
+        /// The value as a number, when it is one: "#2 516" is 2516, "Rank 65" is 65 and "2 464 687m" is 2464687.
+        /// "84d, 5h" and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
+        /// last part is not of the number: it is the question mark beside it, read as a digit.
+        public func number(_ label: String) -> Int? { stats[label].flatMap(RankLog.number) }
+    }
+
+    static func number(_ text: String) -> Int? {
+        let groups = text.drop { !$0.isNumber }.split(separator: " ")
+        guard let first = groups.first else { return nil }
+        var digits = String(first)
+        for group in groups.dropFirst() {
+            guard group.prefix(3).allSatisfy(\.isNumber), group.count >= 3, group.dropFirst(3).allSatisfy(\.isLetter) else { break }
+            digits += group.prefix(3)
+        }
+        if groups.count == 1 { digits = String(digits.prefix { $0.isNumber }) + digits.drop { $0.isNumber }.filter { !$0.isLetter } }
+        return digits.count < 12 && digits.allSatisfy(\.isNumber) ? Int(digits) : nil
+    }
+
+    /// The game's heading for each label that has been read under one, so that the values can be shown in the game's order.
+    public private(set) var sections: [String: String]?
+
+    public private(set) var measurements: [Measurement] = []
+    public init() {}
+
+    /// Takes what one screen showed. The boards change once a day, so the day has one measurement, which grows
+    /// as the player scrolls. A screen without a heading counts only when it continues what the day already has,
+    /// with two values the same: the end of a long list has no heading above it, and neither has any other screen.
+    /// Returns whether anything was added or changed.
+    @discardableResult
+    public mutating func take(_ screen: PlayerScreen, day: String, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
+        let at = measurements.firstIndex { $0.day == day }
+        var today = at.map { measurements[$0] } ?? Measurement(day: day, stats: [:], latitude: latitude, longitude: longitude)
+        let before = today.stats, headed = sections
+        // A day first read without a place, as from a screenshot, takes the place of a later reading.
+        let placed = today.latitude == nil && latitude != nil && longitude != nil
+        if placed { (today.latitude, today.longitude) = (latitude, longitude) }
+        // A statistic stays one series over time: a label is first looked for among those of earlier days.
+        let earlier = Set(measurements.filter { $0.day != day }.flatMap(\.stats.keys))
+        let read = screen.stats.map { label, value in
+            let known = before[label] != nil || earlier.contains(label) ? label
+                : (earlier.sorted() + before.keys.sorted()).first { Self.near($0, label, sameValue: before[$0] == value) }
+            return (known: known ?? label, label: label, value: value)
+        }
+        guard !read.isEmpty, screen.headed || read.filter({ before[$0.known] == $0.value }).count >= 2 else { return false }
+        var seen = today.seen ?? [:]
+        // A spelling counts for the times it was read, and for the times another label was read with one of its
+        // long words: "Frosttallen" may be read more often than "Frostfallen", but not "Frostfallen: Chapter 4".
+        func weight(_ label: String) -> Int {
+            let words = Set(label.split { !$0.isLetter }.filter { $0.count >= 6 })
+            return seen.reduce(0) { sum, other in
+                other.key == label ? sum + other.value : words.isDisjoint(with: other.key.split { !$0.isLetter }) ? sum : sum + 2 * other.value
+            }
+        }
+        for (known, label, value) in read {
+            seen[label, default: 0] += 1
+            var key = known
+            if key != label, !earlier.contains(key), weight(label) > weight(key) {
+                today.stats[key] = nil
+                key = label
+            }
+            today.stats[key] = value
+            if let heading = screen.under[label] { sections = (sections ?? [:]).merging([key: heading]) { $1 } }
+        }
+        today.seen = seen
+        if let at { measurements[at] = today } else { measurements.append(today) }
+        measurements.sort { $0.day < $1.day }
+        // A heading learnt for a known line moves it on the page, so that counts as a change too.
+        return today.stats != before || placed || sections != headed
+    }
+
+    /// Whether two labels are one, misread: a few letters apart, and a letter more when their values are the same.
+    static func near(_ a: String, _ b: String, sameValue: Bool) -> Bool {
+        let (a, b) = (Array(a.lowercased()), Array(b.lowercased()))
+        guard min(a.count, b.count) >= 6 else { return a == b }
+        var row = Array(0...b.count)
+        for (i, letter) in a.enumerated() {
+            var last = row[0]
+            row[0] = i + 1
+            for (j, other) in b.enumerated() {
+                (last, row[j + 1]) = (row[j + 1], min(row[j + 1] + 1, row[j] + 1, last + (letter == other ? 0 : 1)))
+            }
+        }
+        return row[b.count] <= min(sameValue ? 3 : 2, min(a.count, b.count) / 4)
+    }
+
+    /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.
+    /// A day the log already has is kept as it is: what the app read itself holds more than the file does.
+    public mutating func importCSV(_ text: String) -> [String] {
+        var unread: [String] = []
+        for line in text.split(whereSeparator: \.isNewline).map(String.init) {
+            let fields = line.split(separator: ";", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
+            if fields.first?.lowercased() == "date" { continue }
+            let day = fields.first ?? ""
+            let numbers = fields.dropFirst().prefix(3).compactMap { Int($0) }
+            let isDay = day.count == 10 && day.split(separator: "-").map(\.count) == [4, 2, 2] && day.allSatisfy { $0.isNumber || $0 == "-" }
+            guard isDay, numbers.count == 3 else { unread.append(line); continue }
+            guard !measurements.contains(where: { $0.day == day }) else { continue }
+            let labels = [Self.global, Self.regional, Self.competitive]
+            measurements.append(Measurement(day: day, stats: Dictionary(uniqueKeysWithValues: zip(labels, numbers.map { "#\($0)" }))))
+            measurements.sort { $0.day < $1.day }
+        }
+        return unread
+    }
+
+    /// Takes a value out of a day: for a line the text reader got wrong.
+    public mutating func remove(_ label: String, day: String) {
+        guard let at = measurements.firstIndex(where: { $0.day == day }) else { return }
+        measurements[at].stats[label] = nil
+        measurements[at].seen?[label] = nil
+        if !measurements.contains(where: { $0.stats[label] != nil }) { sections?[label] = nil }
+    }
+
+    /// Adds another log's days, as from a file the player exported. A day this log already has is kept.
+    public mutating func merge(_ other: RankLog) {
+        measurements += other.measurements.filter { new in !measurements.contains { $0.day == new.day } }
+        measurements.sort { $0.day < $1.day }
+        // The headings come along, so that a restored record is not all under Other. This log's own are kept.
+        if let theirs = other.sections { sections = theirs.merging(sections ?? [:]) { _, own in own } }
+    }
+}

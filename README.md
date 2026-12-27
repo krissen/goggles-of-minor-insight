@@ -1,8 +1,13 @@
 # Orna Goggles
 
+[![License][license-shield]](LICENSE)
+[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
+
 An iPhone app that reads the quality of an item in Orna while you look at it, and helps you rename the item so that the quality is in its name.
 
 Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name.
+
+The app also keeps your player record. When you look at Player Record in the game, it saves your ranks and statistics for the day and shows how they change over time.
 
 Orna Goggles is a fan project and is not affiliated with Northern Forge Studios. See the [disclaimer](#disclaimer).
 
@@ -11,6 +16,8 @@ Orna Goggles is a fan project and is not affiliated with Northern Forge Studios.
 Early and experimental. It runs on the developer's phone and is not on the App Store.
 
 Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Levels 2 to 9 have not been checked against the game. The game's Appraiser's Loupe has confirmed six assessments. Five of those six items were forged and adorned. The loupe disagreed about a ring whose stats fit 112.5 %. The app now leaves that ring without a quality until its rating is on the screen. Three celestial weapons from a screen recording come out at 100 %. The app first had to take the Titan pieces off two of them.
+
+The player record has been checked against two screen recordings of the same record, one scrolled calmly and one that visits other screens and scrolls fast. All 54 values were read correctly from both. Reading from screenshots, the banner and import of an older rank log have been tried on a phone. Export followed by import on another phone has not.
 
 ## Using it
 
@@ -23,6 +30,32 @@ Assessment has been checked against eleven item screens from the game, at level 
 An adorned item needs one more step. The app shows a question mark where the quality would be, and the notification asks you to scroll. Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit.
 
 An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. Some accessories show no stats and can only be assessed that way. A forged item whose level line is not on the screen also stays at a question mark, because its stats fit more than one level.
+
+### From screenshots
+
+You do not have to share the screen. Tap Read screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
+
+## The player record
+
+Start a capture. In the game, tap Achievements in the menu and then the Player Record tab. Scroll slowly to the bottom. A notification tells you when your ranks are saved and asks you to keep scrolling. A second one tells you how many values were read when you reach the end.
+
+The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
+
+The Player record page in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
+
+A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken.
+
+### Regional rank
+
+A regional rank is your place among the players of one region. A community guide from 2020 says that a region is a square of ten degrees of latitude and longitude, and that your origin town decides which square you are in. The game has not confirmed this.
+
+The app can save where the phone is with each measurement. The switch is off until you turn it on. The chart then draws the regional rank as one line for each square, so that a move to another region does not look like a jump in rank. The app assumes that the squares start at whole tens of degrees. If you read your record far from your origin town, the square may be the wrong one.
+
+### Moving your data
+
+Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
+
+Deleting the app deletes its data, so export first if you want to keep it.
 
 ## How it works
 
@@ -57,6 +90,10 @@ Everything happens on the phone. The app has no account, no server and no networ
 
 The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone.
 
+The player record and the banner are files in the app. The place of a measurement is saved only if you turn that on. It is rounded to a hundredth of a degree, about a kilometre, and is taken when the capture starts. The place is also in the file you export, so look at who you send that file to.
+
+Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
+
 Save diagnostics is a switch in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log starts anew with each capture. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
@@ -64,6 +101,7 @@ The app reads the screen and types a name when you tap a key. It does not play t
 ## Requirements
 
 - A physical iPhone with iOS 27 or later. ScreenCaptureKit does not build for the simulator.
+- The game set to English. The app finds an item by its English name and reads the English words on the item screen.
 - Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 - Python 3 for the catalog tool, and Node 22.13 or later for the reference table (tested with Node 26).
 
@@ -117,6 +155,12 @@ Orna Goggles is built by a player for other players. It is a fan project and is 
 
 All faults in the app are mine. I will gladly fix them if I hear of them, so please [open an issue](https://github.com/krissen/orna-goggles/issues).
 
+Like it? [Buy me a coffee!](https://coff.ee/krissen)
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+[license-shield]: https://img.shields.io/github/license/krissen/orna-goggles.svg
+[buymecoffee]: https://coff.ee/krissen
+[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg

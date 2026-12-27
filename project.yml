@@ -33,9 +33,12 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Orna Goggles
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UIBackgroundModes: [screen-capture]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone.
     entitlements:
       path: App/Goggles.entitlements
       properties:
@@ -52,6 +55,8 @@ targets:
       path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: Orna Goggles
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController

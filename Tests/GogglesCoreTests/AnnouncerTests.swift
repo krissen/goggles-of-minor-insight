@@ -27,6 +27,15 @@ final class AnnouncerTests: XCTestCase {
         XCTAssertEqual(see("Maul | Inventory | Maul | STATS | Att: 9 | DETAILS")?.title, "Maul")
     }
 
+    func testAQualityAboveTheCapIsToldAsSuch() {
+        XCTAssertEqual(see(axe(170))?.detail, "The stats give 212%, more than any item has, so it is adorned. Scroll slowly down to Slots under DETAILS.")
+    }
+
+    func testOneValueOutsideTheClassIsNotToldAsSeveral() {
+        XCTAssertEqual(see("Axe | Inventory | Axe | STATS | Att: 90 | DETAILS")?.detail,
+                       "The quality is not certain (found 112%). If it is adorned, scroll slowly down to Slots under DETAILS.")
+    }
+
     func testSearchingLastsWhileNoQualityFits() {
         _ = see(axe(999))
         XCTAssertTrue(announcer.searching)
