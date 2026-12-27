@@ -195,9 +195,9 @@ def unlogged(source):
         if stored:
             name = stored[1]
             written = re.search(rf"\${name}\b|(?<![\w.])(?<!let )(?<!var ){name} = ", source)
-            changes = [
-                span for span in spans if f".onChange(of: {name})" in text[text.rfind("\n", 0, span[0]) + 1 : span[0]]
-            ]
+            # Its handlers: the call may go on over lines and take initial:, with no other brace before its closure.
+            handler = re.compile(rf"\.onChange\(\s*of:\s*{name}\s*[,)][^{{}}]*$")
+            changes = [span for span in spans if handler.search(text, 0, span[0])]
             if written and not any(LOG.search(body(*span)) for span in changes):
                 found.append(line.strip())
         for site in SITE.finditer(plain):
@@ -267,6 +267,13 @@ def self_test():
         'var body: some View {\n    ShareLink(item: file)\n    Button("b") {\n        note("b")\n    }\n    log("x")\n}': 1,
         # A local of the same name is not a write of the setting.
         'struct A {\n    @AppStorage("k") private var on = false\n    func f() {\n        let on = true\n    }\n}': 0,
+        # Every form of onChange a setting has: initial:, parameters, a call over several lines.
+        'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n            .onChange(of: on, initial: true) { note("on") }\n    }\n}': 0,
+        'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n            .onChange(of: on) { old, new in\n                note("on")\n            }\n    }\n}': 0,
+        'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n            .onChange(\n                of: on,\n                initial: true\n            ) {\n                note("on")\n            }\n    }\n}': 0,
+        # The handler of another value, or of a part of this one, is not the setting's.
+        'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n            .onChange(of: on) { other = on }\n            .onChange(of: other) { note("other") }\n    }\n}': 1,
+        'struct A {\n    @AppStorage("k") private var on = ""\n    var body: some View {\n        TextField("t", text: $on)\n            .onChange(of: on.count) { note("length") }\n    }\n}': 1,
         # Reading a store is no action.
         "func f() {\n    let log = RankStore.load()\n}": 0,
     }
