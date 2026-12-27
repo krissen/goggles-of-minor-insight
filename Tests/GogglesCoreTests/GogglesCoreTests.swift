@@ -377,7 +377,7 @@ final class AdornmentTests: XCTestCase {
     }
 
     /// A row that was never read leaves no way to fill the slots that a quality explains.
-    func testAMissedKindOfAdornmentLeavesTheItemInexact() throws {
+    func testALeftOutKindLeavesThisLargeStatItemInexact() throws {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
         let screen = try XCTUnwrap(ItemScreen(lines: lines(Self.top)))
         var adornments = Adornments()
