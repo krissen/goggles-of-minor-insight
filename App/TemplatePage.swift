@@ -93,14 +93,15 @@ private struct Flow: Layout {
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         for (view, at) in zip(subviews, place(subviews, width: bounds.width).points) {
-            view.place(at: CGPoint(x: bounds.minX + at.x, y: bounds.minY + at.y), proposal: .unspecified)
+            view.place(at: CGPoint(x: bounds.minX + at.x, y: bounds.minY + at.y), proposal: ProposedViewSize(width: bounds.width, height: nil))
         }
     }
 
     private func place(_ subviews: Subviews, width: CGFloat) -> (points: [CGPoint], width: CGFloat, height: CGFloat) {
         var points: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
         for view in subviews {
-            let size = view.sizeThatFits(.unspecified)
+            // A block wider than the row, as a long text or at a large text size, is held to the row and wraps inside.
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
             if x > 0, x + size.width > width { (x, y, row) = (0, y + row + spacing, 0) }
             points.append(CGPoint(x: x, y: y))
             (x, row, widest) = (x + size.width + spacing, max(row, size.height), max(widest, x + size.width))
