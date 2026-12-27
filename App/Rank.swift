@@ -95,7 +95,11 @@ struct Backup: Codable, Transferable {
 struct RankView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
-    @State private var shown = "\u{1}RANKINGS"
+    @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
+    @AppStorage("chartScale") private var scale = "auto"
+    /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
+    @State private var open: Set<String> = []
+    @State private var folded: Set<String> = []
     @State private var importing = false
     @State private var message = ""
 
@@ -109,11 +113,17 @@ struct RankView: View {
 
     /// The game's headings, in its order. What was read without a heading in view comes last, under none.
     private static let headings = ["PLAYER", "RANKINGS", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS", ""]
-    /// A whole heading in the menu of what the chart shows, told from a label by its first character.
-    private static let all = "\u{1}"
+    private static let colours: [Color] = [.blue, .orange, .green, .pink, .purple, .teal, .yellow, .red, .indigo, .brown, .mint, .cyan]
 
     private func heading(_ label: String) -> String {
         Self.ranks.contains(label) ? "RANKINGS" : capture.rank.sections?[label] ?? ""
+    }
+
+    /// The lines of the chart, as the player chose them. Kept between visits.
+    private var lines: [String] { chosen.split(separator: "\n").map(String.init) }
+    private func choose(_ labels: [String]) { chosen = labels.joined(separator: "\n") }
+    private func colour(_ label: String) -> Color {
+        lines.firstIndex(of: label).map { Self.colours[$0 % Self.colours.count] } ?? .clear
     }
 
     var body: some View {
@@ -121,14 +131,29 @@ struct RankView: View {
         // Every statistic that has been a number, under its heading.
         let numbers = Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
         let groups = Dictionary(grouping: numbers.sorted()) { heading($0) }
-        let lines = shown.hasPrefix(Self.all) ? groups[String(shown.dropFirst())] ?? [] : [shown]
-        let points = lines.flatMap { label in
-            days.compactMap { day in
-                Self.days.date(from: day.day).flatMap { date in
-                    // A regional rank alone is drawn as a line for each region: it is a place on that region's board.
-                    day.number(label).map { (date: date, value: $0, line: lines.count == 1 && label == RankLog.regional ? day.region ?? "Region not saved" : label) }
-                }
+        let lines = lines.filter(numbers.contains)
+        let series = lines.map { label in
+            (label: label, points: days.compactMap { day in
+                Self.days.date(from: day.day).flatMap { date in day.number(label).map { (date: date, value: Double($0), region: day.region) } }
+            })
+        }
+        // Lines of one size share a scale of values. Lines of different sizes (a rank of a hundred beside one of
+        // thousands, two wins beside a million monsters) are drawn as change since their first measurement.
+        let sizes = series.compactMap { $0.points.map(\.value).max() }.filter { $0 > 0 }
+        let apart = (sizes.max() ?? 1) / (sizes.min() ?? 1) > 20
+        let asChange = scale == "change" || scale == "auto" && apart
+        // A regional rank alone is drawn as a line for each region: it is a place on that region's board.
+        let byRegion = lines == [RankLog.regional]
+        let points = series.flatMap { line in
+            line.points.map { point in
+                (date: point.date, line: byRegion ? point.region ?? "Region not saved" : line.label,
+                 value: asChange ? (point.value / (line.points.first { $0.value != 0 }?.value ?? 1) - 1) * 100 : point.value)
             }
+        }
+        // What differs from the measurement before, for the preset that shows what moved.
+        let moved = numbers.sorted().filter { label in
+            let values = days.compactMap { $0.number(label) }
+            return values.count > 1 && values[values.count - 1] != values[values.count - 2]
         }
         List {
             if let banner = UIImage(contentsOfFile: RankStore.banner.path) {
@@ -137,74 +162,104 @@ struct RankView: View {
             if days.isEmpty {
                 Text("Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it.")
             } else {
-                Section("Rankings") {
-                    ForEach(Self.ranks, id: \.self) { label in
-                        // A rank is compared with the measurement before the latest one that has it.
-                        let values = days.compactMap { $0.number(label) }
-                        LabeledContent(label) {
-                            HStack {
-                                if values.count > 1, let last = values.last {
-                                    let change = values[values.count - 2] - last
-                                    Text(change == 0 ? "±0" : change > 0 ? "▲\(change)" : "▼\(-change)")
-                                        .foregroundStyle(change == 0 ? Color.secondary : change > 0 ? .green : .red).monospacedDigit()
-                                }
-                                Text(values.last.map { "#\($0)" } ?? "–").monospacedDigit()
+                Section {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(Self.headings.filter { groups[$0] != nil }, id: \.self) { heading in
+                                Button(heading.isEmpty ? "Other" : heading.capitalized) { choose(groups[heading]!) }
                             }
+                            if !moved.isEmpty { Button("Changed") { choose(moved) } }
+                            Button("Clear") { choose([]) }
                         }
+                        .buttonStyle(.bordered).controlSize(.small)
                     }
-                }
-                Section("Over time") {
-                    Picker("Show", selection: $shown) {
-                        ForEach(Self.headings.filter { groups[$0] != nil }, id: \.self) { heading in
-                            Section(heading.isEmpty ? "Other" : heading.capitalized) {
-                                if groups[heading]!.count > 1 { Text("All of \(heading.isEmpty ? "the others" : heading.lowercased())").tag(Self.all + heading) }
-                                ForEach(groups[heading]!, id: \.self) { Text($0).tag($0) }
-                            }
-                        }
-                    }
-                    Chart(points, id: \.date) { point in
-                        LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
-                            .interpolationMethod(.monotone)
-                            .foregroundStyle(by: .value("Line", point.line))
-                        // With few measurements each one is marked; with many, the marks would be the whole line.
-                        if points.count <= 40 {
-                            PointMark(x: .value("Day", point.date), y: .value("Value", point.value)).symbolSize(20)
+                    if points.isEmpty {
+                        Text("Tap a preset above, or a line in the lists below, to draw it.").font(.footnote).foregroundStyle(.secondary)
+                    } else {
+                        Chart(points.indices, id: \.self) { at in
+                            let point = points[at]
+                            LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                                .interpolationMethod(.monotone)
                                 .foregroundStyle(by: .value("Line", point.line))
+                            // With few measurements each one is marked; with many, the marks would be the whole line.
+                            if points.count <= 40 * max(lines.count, 1) / 2 || series.contains(where: { $0.points.count == 1 }) {
+                                PointMark(x: .value("Day", point.date), y: .value("Value", point.value)).symbolSize(20)
+                                    .foregroundStyle(by: .value("Line", point.line))
+                            }
                         }
+                        // The lines have the colours of their marks in the lists below, which are the chart's legend.
+                        .chartForegroundStyleScale(domain: byRegion ? Array(Set(points.map(\.line))).sorted() : lines,
+                                                   range: Array(Self.colours.prefix(max(byRegion ? Set(points.map(\.line)).count : lines.count, 1))))
+                        .chartLegend(byRegion && Set(points.map(\.line)).count > 1 ? .visible : .hidden)
+                        // A rank is better the lower it is, so ranks rise towards the top of the chart.
+                        .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }))
+                        .chartYAxisLabel(asChange ? "Change since the first measurement, %" : "")
+                        .frame(height: 240)
                     }
-                    // A rank is better the lower it is, so ranks rise towards the top of the chart. Several lines
-                    // share a scale of ratios, so that a rank of a hundred and one of thousands can both be seen moving.
-                    .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }),
-                                 type: lines.count > 1 && points.allSatisfy { $0.value > 0 } ? .log : .linear)
-                    .chartLegend(Set(points.map(\.line)).count > 1 ? .visible : .hidden)
-                    .frame(height: 240)
-                    Text("\(Set(points.map(\.date)).count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? "")").font(.footnote).foregroundStyle(.secondary)
+                    Picker("Scale", selection: $scale) {
+                        Text("Auto").tag("auto")
+                        Text("Values").tag("values")
+                        Text("Change").tag("change")
+                    }
+                    .pickerStyle(.segmented)
+                } header: {
+                    Text("Over time")
+                } footer: {
+                    Text("\(days.count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.")
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
                     Section {
                         ForEach(Self.headings.filter { grouped[$0] != nil }, id: \.self) { heading in
-                            DisclosureGroup("\(heading.isEmpty ? "Other" : heading.capitalized) (\(grouped[heading]!.count))") {
-                                Grid(alignment: .leading, verticalSpacing: 4) {
-                                    ForEach(grouped[heading]!, id: \.key) { stat in
-                                        GridRow {
+                            DisclosureGroup(isExpanded: Binding(
+                                get: { heading == "RANKINGS" ? !folded.contains(heading) : open.contains(heading) },
+                                set: { isOpen in
+                                    if heading == "RANKINGS" { if isOpen { folded.remove(heading) } else { folded.insert(heading) } }
+                                    else if isOpen { open.insert(heading) } else { open.remove(heading) }
+                                })) {
+                                ForEach(grouped[heading]!, id: \.key) { stat in
+                                    let values = days.compactMap { $0.number(stat.key) }
+                                    Button {
+                                        choose(self.lines.contains(stat.key) ? self.lines.filter { $0 != stat.key } : self.lines + [stat.key])
+                                    } label: {
+                                        HStack(spacing: 6) {
+                                            // The line's colour when it is in the chart; an empty ring when it can be, nothing when it is not a number.
+                                            Circle().fill(colour(stat.key))
+                                                .overlay(Circle().stroke(.secondary, lineWidth: numbers.contains(stat.key) && !self.lines.contains(stat.key) ? 1 : 0))
+                                                .frame(width: 9, height: 9)
                                             Text(stat.key)
-                                            Text(stat.value).monospacedDigit().foregroundStyle(.secondary).gridColumnAlignment(.trailing)
-                                        }
-                                        .contextMenu {
-                                            Button("Remove \(stat.key)", role: .destructive) {
-                                                capture.rank = RankStore.update { $0.remove(stat.key, day: latest.day) }
+                                            Spacer()
+                                            if values.count > 1 {
+                                                // For a rank down is better; for everything else the sign is all that is said.
+                                                let change = values[values.count - 1] - values[values.count - 2]
+                                                let better = heading == "RANKINGS" ? change < 0 : change > 0
+                                                if change != 0 {
+                                                    Text((change > 0 ? "+" : "−") + "\(abs(change))").foregroundStyle(better ? .green : .red)
+                                                }
                                             }
+                                            Text(stat.value).foregroundStyle(.secondary)
+                                        }
+                                        .monospacedDigit()
+                                    }
+                                    .disabled(!numbers.contains(stat.key))
+                                    .foregroundStyle(.primary)
+                                    .contextMenu {
+                                        Button("Remove \(stat.key)", role: .destructive) {
+                                            capture.rank = RankStore.update { $0.remove(stat.key, day: latest.day) }
                                         }
                                     }
                                 }
-                                .font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
+                                .font(.footnote)
+                                .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 0, trailing: 16))
+                            } label: {
+                                Text(heading.isEmpty ? "Other" : heading.capitalized)
+                                + Text("  \(grouped[heading]!.count)").foregroundStyle(.secondary)
                             }
                         }
                     } header: {
                         Text("Read \(latest.day)" + (latest.region.map { ", in \($0)" } ?? ""))
                     } footer: {
-                        Text("Hold a line to remove it, if it was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
+                        Text("Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
                     }
                 }
             }
@@ -223,6 +278,8 @@ struct RankView: View {
             }
         }
         .navigationTitle("Player record")
+        // The values are many and short: their lines are lower than a list's usual ones.
+        .environment(\.defaultMinListRowHeight, 26)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
