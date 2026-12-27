@@ -187,4 +187,21 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertFalse(RankLog.near("Path of Agony", "Path of Anguish", sameValue: true))
         XCTAssertTrue(RankLog.near("Caliseurn wins", "Coliseum wins", sameValue: true))
     }
+
+    func testARestoredLogKeepsItsHeadingsAndALaterReadingGivesThePlace() {
+        func events(_ value: String) -> PlayerScreen {
+            PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, "Frostfallen"), (0.8, 0.96, 0.2, value)])
+        }
+        var saved = RankLog()
+        saved.take(events("Rank 44"), day: "2026-01-01")
+        var fresh = RankLog()
+        fresh.merge(saved)
+        XCTAssertEqual(fresh.sections?["Frostfallen"], "EVENTS")
+        // The same values again, now with a place: the day takes it and the page is told.
+        XCTAssertNil(fresh.measurements[0].latitude)
+        XCTAssertTrue(fresh.take(events("Rank 44"), day: "2026-01-01", latitude: 59.4, longitude: 13.5))
+        XCTAssertEqual(fresh.measurements[0].latitude, 59.4)
+        XCTAssertFalse(fresh.take(events("Rank 44"), day: "2026-01-01", latitude: 10, longitude: 10))
+        XCTAssertEqual(fresh.measurements[0].latitude, 59.4)
+    }
 }

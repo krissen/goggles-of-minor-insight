@@ -104,6 +104,9 @@ public struct RankLog: Equatable, Codable {
         let at = measurements.firstIndex { $0.day == day }
         var today = at.map { measurements[$0] } ?? Measurement(day: day, stats: [:], latitude: latitude, longitude: longitude)
         let before = today.stats
+        // A day first read without a place, as from a screenshot, takes the place of a later reading.
+        let placed = today.latitude == nil && latitude != nil && longitude != nil
+        if placed { (today.latitude, today.longitude) = (latitude, longitude) }
         // A statistic stays one series over time: a label is first looked for among those of earlier days.
         let earlier = Set(measurements.filter { $0.day != day }.flatMap(\.stats.keys))
         let read = screen.stats.map { label, value in
@@ -134,7 +137,7 @@ public struct RankLog: Equatable, Codable {
         today.seen = seen
         if let at { measurements[at] = today } else { measurements.append(today) }
         measurements.sort { $0.day < $1.day }
-        return today.stats != before
+        return today.stats != before || placed
     }
 
     /// Whether two labels are one, misread: a few letters apart, and a letter more when their values are the same.
