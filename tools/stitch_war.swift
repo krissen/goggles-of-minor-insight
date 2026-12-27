@@ -1,9 +1,12 @@
 // Joins the frames of a screen recording of the game's Kingdom War page into one long picture of each list.
 //
-//   swift tools/stitch_war.swift [--fps 6] [--frames] [--thin] local/war/fought.mp4 local/stitch/fought
+//   swift tools/stitch_war.swift [--fps 10 [--thin]] [--frames] local/war/fought.mp4 local/stitch/fought
 //
 // The first argument is a recording, or a folder of frames in the order of their names. The second is the folder
 // that gets attack.png and defence.png, each from the row with the tabs to the last line read.
+//
+// From a recording it takes one frame for each time the page stands still, from the middle of it, which ffmpeg's
+// freezedetect finds (ffmpeg has to be installed). With --fps it takes that many frames a second instead, moving or not.
 //
 // How it works: Vision reads each frame. The shift between two frames is the median of how far the lines that both
 // hold have moved, among the lines that agree, and is then set to the pixel where the overlap of the two differs
@@ -19,10 +22,11 @@
 //   astray     frames where the median of all common lines is more than 10 off the median of those that agree
 //   correction how far the pixels moved the shift that the lines gave: median and largest
 //   closure    how far a placed frame is off by the pixels against another placed frame than its own: median and largest
-//   lost       the frames that could not be placed, by their time in seconds or by their number in the folder
+//   lost       the frames that could not be placed, by their time in seconds or by their number in the folder: the rows
+//              between them and the rest were in no frame, so the page was scrolled too far there, and a list may end early
 // and for each list the size of the picture, the strips in it and what they take in memory at four bytes a pixel.
 // With --frames, one row is also printed for each frame: its time, list, place on the page, lines and spread.
-// With --thin, the reading is placed again with every 2nd, 3rd, 5th, 10th and 20th frame, once for each frame it can begin with:
+// With --thin, the reading of a recording is placed again with every 2nd, 3rd, 5th, 10th and 20th frame, once for each frame it can begin with:
 // how many of the lists come out without a gap or a misplaced frame, and how many frames are lost or end up more than 10 off their place.
 
 import Accelerate
@@ -108,18 +112,38 @@ func settle(_ b: Frame, near guess: Int, on a: Frame, _ aPlace: Int) -> Int? {
     }.min { $0.1 < $1.1 }?.0
 }
 
+/// The middle of each time the picture stands still, in seconds. The limits are measured on four recordings, by where the page
+/// was in every tenth of a second: they find all 36 stops. With freezedetect's usual limit of 0.001 the moving characters
+/// of the page count as movement and half the stops are lost; from 0.01 slow scrolling counts as standing still.
+func stills(in source: URL, length: Double) throws -> [Double] {
+    let process = Process(), pipe = Pipe()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    process.arguments = ["ffmpeg", "-hide_banner", "-nostdin", "-nostats", "-i", source.path, "-an", "-vf", "freezedetect=n=0.003:d=0.25", "-f", "null", "-"]
+    process.standardError = pipe
+    try process.run()
+    let log = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    process.waitUntilExit()
+    guard process.terminationStatus == 0 else {
+        print("ffmpeg could not read the recording:\n\(log.suffix(500))")
+        exit(1)
+    }
+    func times(_ name: String) -> [Double] { log.matches(of: #/freeze_(start|end): ([0-9.]+)/#).filter { $0.1 == name }.compactMap { Double($0.2) } }
+    // A picture that stands still to the end of the recording has no end of its own.
+    return zip(times("start"), times("end") + [length]).map { ($0 + $1) / 2 }
+}
+
 // The frames.
 
 var arguments = Array(CommandLine.arguments.dropFirst())
-var fps = 6.0, each = false, thin = false
+var fps: Double?, each = false, thin = false
 if let at = arguments.firstIndex(of: "--fps"), at + 1 < arguments.count, let value = Double(arguments[at + 1]), value > 0 {
     fps = value
     arguments.removeSubrange(at...at + 1)
 }
 if let at = arguments.firstIndex(of: "--frames") { each = true; arguments.remove(at: at) }
 if let at = arguments.firstIndex(of: "--thin") { thin = true; arguments.remove(at: at) }
-guard arguments.count == 2 else {
-    print("usage: swift tools/stitch_war.swift [--fps 6] [--frames] [--thin] <recording or folder of frames> <folder for the pictures>")
+guard arguments.count == 2, !thin || fps != nil else {
+    print("usage: swift tools/stitch_war.swift [--fps 10 [--thin]] [--frames] <recording or folder of frames> <folder for the pictures>")
     exit(2)
 }
 let source = URL(fileURLWithPath: arguments[0]), target = URL(fileURLWithPath: arguments[1])
@@ -143,7 +167,7 @@ if (try? source.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
     generator.dynamicRangePolicy = .forceSDR
     picture = { try await generator.image(at: CMTime(seconds: $0, preferredTimescale: 6000)).image }
     let length = try await asset.load(.duration).seconds
-    for time in stride(from: 0, to: length - 0.05, by: 1 / fps) {
+    for time in try fps.map({ Array(stride(from: 0, to: length - 0.05, by: 1 / $0)) }) ?? stills(in: source, length: length) {
         guard let image = try await picture(time) else { continue }
         frames.append(try frame(image, at: time))
     }
@@ -276,7 +300,7 @@ if thin {
             }
             lost += read.filter { $0 % step == phase }.count - found.count
         }
-        print(String(format: "thinned    %5.2f a second: %d of %d lists whole, %d frames lost, %d misplaced", (source.hasDirectoryPath ? 1 : fps) / Double(step), whole, all, lost, astray))
+        print(String(format: "thinned    %5.2f a second: %d of %d lists whole, %d frames lost, %d misplaced", (fps ?? 1) / Double(step), whole, all, lost, astray))
     }
 }
 
