@@ -272,6 +272,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
+        // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
+        if tracker.doubtful, waiting == nil { consider(sampleBuffer) }
     }
 
     /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:

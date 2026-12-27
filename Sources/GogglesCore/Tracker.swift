@@ -8,6 +8,8 @@ public struct Tracker {
     private var settled = false
     /// A reading of the held item's screen that differs from it in one value, seen once.
     private var doubted: ItemScreen?
+    /// A reading differed from the held item in one value and awaits a second look.
+    public var doubtful: Bool { doubted != nil }
     /// Counts the items held so far, so that the same name twice in a row can be told from one item.
     public private(set) var items = 0
 
