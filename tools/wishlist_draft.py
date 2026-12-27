@@ -3,16 +3,19 @@
 
 A draft is a starting point that the player edits: the sheet is someone's build as they wrote it, names are matched only when they are exactly a catalog name, and the rest is listed under "unmatched" to be fixed by hand (with the catalog names found inside it, if any). The order of the entries is the order of the sheet and says nothing sure about preference, so no rank is written.
 
-Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [--sheet NAME ...] -o DIR
+Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [--sheet NAME ...] -o DIR [--overview FILE] [--force]
        python3 -I tools/wishlist_draft.py --self-test
 
-A wishlist is JSON: name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note and rank. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
+--overview writes all the drafted lists as one page to read, in Swedish, in the order the sheets were given, with the items that most lists name at the top. A draft that differs from the file already there is not written over without --force, since that file may hold the player's edits.
+
+A wishlist is JSON: format (1), name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note and rank. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
 """
 import argparse
 import json
 import pathlib
 import re
 import sys
+from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
@@ -66,6 +69,7 @@ def drafts(sheet, items, source):
                     inside = [by_name[n][0]["name"] for n in longest if f" {n} " in f" {key} "]
                     unmatched.setdefault((slot, key), {"slot": slot, "text": clean(written), **({"suggestions": inside} if inside else {})})
         yield {
+            "format": 1,
             "name": name or f"{sheet['name']}, column {column}",
             **({"class": cls} if cls else {}),
             "purpose": ", ".join(filter(None, (clean(sheet["name"]), spec))),
@@ -81,6 +85,32 @@ def outside(sheet):
     return [v for _, col, _, v in slot_cells(sheet) if col not in columns and entries(v)]
 
 
+SLOT_NAMES = {"weapon": "weapon", "off_hand": "off-hand", "head": "head", "torso": "armor", "legs": "legs", "accessory": "accessory"}
+
+
+def overview(lists):
+    """The lists as one Markdown page in Swedish. The game's own words stay in English."""
+    counts = Counter(key for draft in lists for key in {(e["name"], e["slot"]) for e in draft["entries"]})
+    common = sorted(((n, key) for key, n in counts.items() if n > 1), key=lambda c: (-c[0], c[1]))
+    out = ["# Önskelistor: översikt", "",
+           f"{len(lists)} listor. Utkasten kommer ur ett kalkylblad och är inte kontrollerade för hand. \"Omatchat\" är text som inte är exakt ett föremålsnamn.",
+           "", "## Jaga först", "", "Föremål som står i flest listor (minst två).", "",
+           "| Föremål | Slot | Antal listor |", "|---|---|---|"]
+    out += [f"| {name} | {SLOT_NAMES[slot]} | {n} |" for n, (name, slot) in common]
+    for draft in lists:
+        who = f" ({draft['class']})" if "class" in draft else ""
+        out += ["", f"## {draft['purpose']}: {draft['name']}{who}", ""]
+        for slot, title in SLOT_NAMES.items():
+            have = list(dict.fromkeys(e["name"] for e in draft["entries"] if e["slot"] == slot))
+            missing = [u["text"] for u in draft["unmatched"] if u["slot"] == slot]
+            parts = [", ".join(have)] if have else []
+            if missing:
+                parts.append("*omatchat:* " + "; ".join(missing))
+            if parts:
+                out.append(f"- **{title}:** " + " · ".join(parts))
+    return "\n".join(out) + "\n"
+
+
 def self_test():
     cells = [(1, 1, "BUILD"), (1, 4, "Test run"), (2, 1, "CLASS"), (2, 5, "Mage"), (2, 8, "Thief"), (3, 1, "WEAPON"),
              (3, 5, "Iron Bow, any lute"), (4, 5, "Iron Bow"), (4, 8, "best Oak Bow you have"), (5, 1, "Adorns"), (5, 5, "Oak Bow"),
@@ -92,7 +122,10 @@ def self_test():
     assert first["entries"] == [{"slot": "weapon", "item": "iron-bow", "name": "Iron Bow"}]
     assert first["unmatched"] == [{"slot": "weapon", "text": "any lute"}]
     assert second["entries"] == [] and second["unmatched"] == [{"slot": "weapon", "text": "best Oak Bow you have", "suggestions": ["Oak Bow"]}]
-    assert outside(sheet) == ["Iron Bow"]
+    assert outside(sheet) == ["Iron Bow"] and first["format"] == 1
+    page = overview([first, second, first])
+    assert "| Iron Bow | weapon | 2 |" in page and "- **weapon:** Iron Bow · *omatchat:* any lute" in page
+    assert page.index("Test run") < page.index("(Thief)")
     print("ok")
 
 
@@ -102,6 +135,8 @@ def main():
     ap.add_argument("file", nargs="?", type=pathlib.Path)
     ap.add_argument("--sheet", action="append", help="a sheet with a build grid; may be given more than once")
     ap.add_argument("-o", "--output", type=pathlib.Path, help="directory for the drafts")
+    ap.add_argument("--overview", type=pathlib.Path, help="also write the lists as one page to read")
+    ap.add_argument("--force", action="store_true", help="write over drafts that have changed")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -114,17 +149,25 @@ def main():
     if missing := [n for n in a.sheet if n not in sheets]:
         sys.exit(f"no sheet {missing} in {a.file}")
     a.output.mkdir(parents=True, exist_ok=True)
+    lists = []
     for name in a.sheet:
         sheet = sheets[name]
         slug = re.sub(r"[^a-z0-9]+", "-", f"{a.file.stem}-{name}".lower()).strip("-")
         for number, draft in enumerate(drafts(sheet, items, f"{a.file.name}, sheet {name}"), 1):
             path = a.output / f"{slug}-{number}.json"
-            path.write_text(json.dumps(draft, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            text = json.dumps(draft, ensure_ascii=False, indent=2) + "\n"
+            if not a.force and path.exists() and path.read_text(encoding="utf-8") != text:
+                sys.exit(f"{path} has changed; give --force to write over it")
+            path.write_text(text, encoding="utf-8")
+            lists.append(draft)
             print(f"{path.name}: {draft.get('class', '?')} | {draft['name']} | entries {len(draft['entries'])}, unmatched {len(draft['unmatched'])}")
             if draft["unmatched"]:
                 print("    " + "; ".join(f"{u['slot']}: {u['text']}" for u in draft["unmatched"]))
         for value in outside(sheet):
             print(f"  in no build column of {name}: {xlsx_dump.one_line(value)}")
+    if a.overview:
+        a.overview.write_text(overview(lists), encoding="utf-8")
+        print(f"overview of {len(lists)} lists: {a.overview}")
 
 
 if __name__ == "__main__":
