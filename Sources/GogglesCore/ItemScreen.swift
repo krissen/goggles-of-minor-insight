@@ -36,15 +36,18 @@ public struct ItemScreen: Equatable {
         return stats + (lostLevel ? 1 : 0) + (rating != other.rating ? 1 : 0) <= 1
     }
 
+    /// The highest quality the game gives any item.
+    public static let qualityCap = 200
+
     public var qualityClass: ClosedRange<Int> {
         switch qualityWord {
         case "broken", "poor": return 0...99
         case "superior": return 101...119
         case "famed": return 120...139
         case "legendary": return 140...169
-        case "ornate": return 170...200
+        case "ornate": return 170...Self.qualityCap
         case nil where level <= 10: return 100...100
-        default: return 0...200
+        default: return 0...Self.qualityCap
         }
     }
 
