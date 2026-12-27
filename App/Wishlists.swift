@@ -93,8 +93,14 @@ struct WishlistsPage: View {
     private func take(_ data: Data?) {
         imports += 1
         messageFailed = true
-        guard let data else { return message = String(localized: "The file could not be read.") }
-        guard let list = Wishlist.read(data) else { return message = String(localized: "This file is not a wishlist.") }
+        guard let data else {
+            FrameSink.note("wishlist import: the file could not be read")
+            return message = String(localized: "The file could not be read.")
+        }
+        guard let list = Wishlist.read(data) else {
+            FrameSink.note("wishlist import: not a wishlist")
+            return message = String(localized: "This file is not a wishlist.")
+        }
         var added = false
         lists = WishlistStore.update { added = $0.add([list]) > 0 }
         messageFailed = false
