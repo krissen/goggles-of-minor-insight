@@ -23,14 +23,18 @@ public enum TouchModel {
     public static func fit(_ touches: [Touch], keys: [String: Key], weight: Double = 5) -> [String: Offset] {
         let offsets = touches.compactMap { touch in keys[touch.aimed].map { (key: touch.aimed, dx: touch.x - $0.x, dy: touch.y - $0.y) } }
         guard !offsets.isEmpty else { return [:] }
-        let all = Offset(dx: offsets.map(\.dx).reduce(0, +) / Double(offsets.count), dy: offsets.map(\.dy).reduce(0, +) / Double(offsets.count))
+        // No key is moved further than half its size: more than that is a stray touch, not a habit.
+        func capped(_ dx: Double, _ dy: Double, width: Double, height: Double) -> Offset {
+            Offset(dx: min(max(dx, -width / 2), width / 2), dy: min(max(dy, -height / 2), height / 2))
+        }
+        // The mean also moves the keys without touches, so the smallest key bounds it.
+        let all = capped(offsets.map(\.dx).reduce(0, +) / Double(offsets.count), offsets.map(\.dy).reduce(0, +) / Double(offsets.count),
+                         width: keys.values.map(\.width).min() ?? 0, height: keys.values.map(\.height).min() ?? 0)
         var fitted = [every: all]
         for (key, group) in Dictionary(grouping: offsets, by: \.key) {
             let count = Double(group.count) + weight
-            // No key is moved further than half its own size: more than that is a stray touch, not a habit.
-            let half = keys[key].map { (x: $0.width / 2, y: $0.height / 2) } ?? (x: 0, y: 0)
-            fitted[key] = Offset(dx: min(max((group.map(\.dx).reduce(0, +) + weight * all.dx) / count, -half.x), half.x),
-                                 dy: min(max((group.map(\.dy).reduce(0, +) + weight * all.dy) / count, -half.y), half.y))
+            fitted[key] = capped((group.map(\.dx).reduce(0, +) + weight * all.dx) / count, (group.map(\.dy).reduce(0, +) + weight * all.dy) / count,
+                                 width: keys[key]?.width ?? 0, height: keys[key]?.height ?? 0)
         }
         return fitted
     }

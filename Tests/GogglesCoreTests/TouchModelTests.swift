@@ -9,7 +9,8 @@ final class TouchModelTests: XCTestCase {
         let touches = (0..<10).flatMap { _ in [TouchModel.Touch(aimed: "a", x: 0, y: 27), TouchModel.Touch(aimed: "z", x: 0, y: 77)] }
         XCTAssertEqual(TouchModel.wrong(touches, keys: keys, offsets: [:]), 10)
         let fitted = TouchModel.fit(touches, keys: keys)
-        XCTAssertEqual(fitted[TouchModel.every], TouchModel.Offset(dx: 0, dy: 27))
+        // The mean stops at half a key's height.
+        XCTAssertEqual(fitted[TouchModel.every], TouchModel.Offset(dx: 0, dy: 20))
         XCTAssertEqual(TouchModel.wrong(touches, keys: keys, offsets: fitted), 0)
         XCTAssertEqual(TouchModel.wrongCrossChecked(touches, keys: keys), 0)
     }
@@ -34,5 +35,6 @@ final class TouchModelTests: XCTestCase {
         let keys = ["a": TouchModel.Key(x: 20, y: 20, width: 30, height: 40)]
         let fitted = TouchModel.fit([.init(aimed: "a", x: 120, y: 20)], keys: keys, weight: 0)
         XCTAssertEqual(fitted["a"], TouchModel.Offset(dx: 15, dy: 0))
+        XCTAssertEqual(fitted[TouchModel.every], TouchModel.Offset(dx: 15, dy: 0))
     }
 }
