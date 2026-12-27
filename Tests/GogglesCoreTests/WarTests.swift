@@ -306,6 +306,40 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map(\.defender), ["Dogwood", "Fir"])
     }
 
+    /// The two players of a pair stand a little apart in height, in either direction, and their lines are close.
+    func testEachLineIsMatchedOnceAndInOrder() {
+        for (left, right) in [(0.300, 0.307), (0.307, 0.300)] {
+            var war = War()
+            let level: [War.Row] = [(0.25, 0.30, 0.9, "Alder"), (0.75, 0.30, 0.9, "Birch"), (0.25, 0.31, 0.7, "Deity Ursa"), (0.75, 0.31, 0.7, "Beowulf Hydrus")]
+            let apart: [War.Row] = [(0.25, left, 0.9, "Alder"), (0.25, left + 0.010, 0.7, "Deity Ursa"), (0.75, right, 0.9, "Birch"), (0.75, right + 0.010, 0.7, "Beowulf Hydrus")]
+            for rows in [apart, level] {
+                war.read(rows)
+                XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }, [["Alder", "Birch"]], "\(left) \(right)")
+            }
+        }
+        // The text of a picture close above a name, within reach of the other player's name: the nearer one is the name.
+        var war = War()
+        war.read([(0.25, 0.300, 0.9, "Alder"), (0.25, 0.316, 0.7, "Deity Ursa"), (0.75, 0.293, 0.6, "packete"), (0.75, 0.302, 0.9, "Birch"), (0.75, 0.318, 0.7, "Beowulf Hydrus")])
+        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }, [["Alder", "Birch"]])
+    }
+
+    func testANameTakenForALineUnderANameComesBack() {
+        let screen: [War.Row] = [
+            (0.25, 0.300, 0.9, "Alder"), (0.75, 0.300, 0.9, "Birch"), (0.25, 0.316, 0.7, "Deity Ursa"), (0.75, 0.316, 0.7, "Beowulf Hydrus"),
+            (0.25, 0.390, 0.9, "Cedar"), (0.75, 0.390, 0.9, "Dogwood"), (0.25, 0.406, 0.7, "Hera Ara"), (0.75, 0.406, 0.7, "Deity Ursa"),
+        ]
+        var war = War()
+        war.read(screen)
+        // Both pictures of a pair read as text, at one height: the names under them are taken for lines under names.
+        war.read([(0.25, 0.285, 0.6, "packete"), (0.75, 0.285, 0.6, "• -2E00")] + screen)
+        XCTAssertFalse(war.battles.contains { $0.attacker == "Alder" })
+        war.read(screen)
+        XCTAssertTrue(war.battles.contains { $0.attacker == "Alder" && $0.defender == "Birch" })
+        // Class lines heading the only pair of a screen are still no names.
+        war.read([(0.25, 0.300, 0.9, "Hera Ara"), (0.75, 0.300, 0.9, "Deity Ursa"), (0.25, 0.313, 0.9, "Ascension Level 5"), (0.75, 0.313, 0.9, "Ascension Level 6")])
+        XCTAssertFalse(war.battles.contains { $0.attacker == "Hera Ara" })
+    }
+
     func testANameReadInTwoPiecesIsOneName() {
         var war = War()
         let pieces = top.flatMap { row in row.text == "Birch the Tall" ? [(0.76, 0.714, 0.85, "the Tall"), (0.66, 0.715, 0.85, "Birch")] : [row] } as [War.Row]

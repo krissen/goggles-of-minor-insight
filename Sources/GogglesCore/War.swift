@@ -58,6 +58,27 @@ public struct War: Equatable, Codable {
         return screens
     }
 
+    /// and in order, or a name could be matched to a class line: as many as can be, and of those the nearest.
+    private static func matched(_ left: [Row], _ right: [Row]) -> [(left: Row, right: Row)] {
+        // The best that can be had from each line on, filled in from the bottom.
+        var best = Array(repeating: Array(repeating: (count: 0, apart: 0.0), count: right.count + 1), count: left.count + 1)
+        for i in left.indices.reversed() {
+            for j in right.indices.reversed() {
+                let apart = abs(left[i].y - right[j].y), rest = best[i + 1][j + 1]
+                best[i][j] = [best[i + 1][j], best[i][j + 1], apart < level ? (rest.count + 1, rest.apart + apart) : rest]
+                    .max { ($0.count, -$0.apart) < ($1.count, -$1.apart) }!
+            }
+        }
+        var (i, j, pairs) = (0, 0, [(left: Row, right: Row)]())
+        while i < left.count, j < right.count {
+            if best[i][j] == best[i + 1][j] { i += 1 } else if best[i][j] == best[i][j + 1] { j += 1 } else {
+                pairs.append((left[i], right[j]))
+                (i, j) = (i + 1, j + 1)
+            }
+        }
+        return pairs
+    }
+
     /// Takes in one screen of the page. Returns how many pairs it read.
     @discardableResult public mutating func read(_ rows: [Row]) -> Int {
         settle()
@@ -87,16 +108,17 @@ public struct War: Equatable, Codable {
                 lines[lines.count - 1].text = last.x < row.x ? last.text + row.text : row.text + last.text
             }
         }
-        let right = lines(players.filter { $0.x > 0.6 })
-        var blocks: [[(left: Row, right: Row)]] = []
-        for line in lines(players.filter { $0.x < 0.4 }) {
-            guard let other = right.min(by: { abs($0.y - line.y) < abs($1.y - line.y) }), abs(other.y - line.y) < Self.level else { continue }
-            if let last = blocks.last?.last, line.y - last.left.y < 0.03 { blocks[blocks.count - 1].append((line, other)) } else { blocks.append([(line, other)]) }
+        let matched = Self.matched(lines(players.filter { $0.x < 0.4 }), lines(players.filter { $0.x > 0.6 }))
+        var blocks = matched.reduce(into: [[(left: Row, right: Row)]]()) { blocks, line in
+            if let last = blocks.last?.last, line.left.y - last.left.y < 0.03 { blocks[blocks.count - 1].append(line) } else { blocks.append([line]) }
         }
         // A block at the top with fewer lines than the others has its names above the edge of the screen.
         let sizes = Dictionary(grouping: blocks, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
         if let first = blocks.first, first.count < sizes { blocks.removeFirst() }
         var seen = under ?? []
+        // A line that heads a whole pair is a name after all, when the screen has more such pairs to tell what a whole one is.
+        let whole = blocks.filter { $0.count == sizes }
+        if sizes > 1, whole.count > 1 { seen.subtract(whole.flatMap { [Self.letters($0[0].left.text), Self.letters($0[0].right.text)] }) }
         seen.formUnion(blocks.flatMap { $0.dropFirst().flatMap { [Self.letters($0.left.text), Self.letters($0.right.text)] } })
         under = seen
         battles.removeAll { seen.contains(Self.letters($0.attacker)) || seen.contains(Self.letters($0.defender)) }
