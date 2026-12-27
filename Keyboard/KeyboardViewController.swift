@@ -180,7 +180,22 @@ final class KeyboardViewController: UIInputViewController {
         shiftImage = image
         shift.isSelected = on
         shift.configuration?.image = UIImage(systemName: image)
-        for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
+        // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
+        UIView.performWithoutAnimation {
+            for (key, letter) in letterKeys {
+                key.configuration?.title = on ? letter.uppercased() : String(letter)
+                key.layoutIfNeeded()
+            }
+        }
+    }
+
+    /// A sentence starts with a capital where the text field asks for that, as on the system keyboard.
+    override func textDidChange(_ textInput: UITextInput?) {
+        super.textDidChange(textInput)
+        guard !capsLock, textDocumentProxy.autocapitalizationType == .sentences else { return }
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let starts = before.isEmpty || [". ", "! ", "? ", "\n"].contains { before.hasSuffix($0) }
+        if starts != shift.isSelected, starts || before.last?.isLetter != true { setShift(starts) }
     }
 
     /// One tap is for the next letter only; two quick taps lock the capitals until the next tap.
