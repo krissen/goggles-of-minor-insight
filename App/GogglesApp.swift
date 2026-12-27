@@ -218,6 +218,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
+        else if reading.lost {
+            searching = false
+            lastItem = ""
+        }
         else if let screen = reading.screen, !lastItem.isEmpty {
             searching = false
             lastItem = ""
@@ -225,7 +229,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
-            diagnose(pixels, lines: lines, ocrSeconds: ocrSeconds,
+            // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
+            diagnose(pixels, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
                      outcome: "name '\(lastItem)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
