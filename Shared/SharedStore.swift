@@ -37,6 +37,16 @@ enum SharedStore {
         }
         set { set(newValue.map { "\($0.key) \($0.value.x) \($0.value.y)" }.sorted().joined(separator: "\n"), for: "calibration") }
     }
+    /// The layout the calibration was typed on; nil for one saved before this was kept.
+    static var calibrationLayout: String? {
+        get { setting("calibrationLayout") }
+        set { set(newValue ?? "", for: "calibrationLayout") }
+    }
+    /// The words of the game's item names, in lower case, written by the app. Autocorrection leaves them alone.
+    static var names: Set<String> {
+        get { Set((setting("names") ?? "").split(separator: "\n").map(String.init)) }
+        set { set(newValue.sorted().joined(separator: "\n"), for: "names") }
+    }
     /// Whether a misspelt word is replaced when the word ends. On unless the player turns it off.
     static var autocorrect: Bool {
         get { setting("autocorrect") != "off" }
@@ -48,7 +58,7 @@ enum SharedStore {
         set { set(newValue ? "on" : "off", for: "sounds") }
     }
     static var layout: String {
-        get { setting("layout") ?? KeyboardLayout.all[0].name }
+        get { KeyboardLayout.named(setting("layout") ?? "").name }
         set { set(newValue, for: "layout") }
     }
 
@@ -64,7 +74,7 @@ enum SharedStore {
             .appendingPathComponent("latest.txt")
     }
 
-    /// Line 1: text to insert. Line 2: status shown in the keyboard.
+    /// Line 1: text to insert. Line 2: a status line, kept for reading the file by hand; the keyboard does not show it.
     static func write(name: String, status: String) {
         guard let url else { return }
         try? "\(name)\n\(status)".write(to: url, atomically: true, encoding: .utf8)
@@ -90,10 +100,12 @@ struct KeyboardLayout: Equatable {
 
     static let all = [
         KeyboardLayout(name: "English", rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], currency: "$", currencies: ["€", "£", "¥"], language: "en"),
-        KeyboardLayout(name: "Svenska / Suomi", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "sv"),
+        KeyboardLayout(name: "Svenska", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "sv"),
+        KeyboardLayout(name: "Suomi", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "€", currencies: ["$", "£", "kr"], language: "fi"),
         KeyboardLayout(name: "Norsk", rows: ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "nb"),
         KeyboardLayout(name: "Dansk", rows: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "da"),
         KeyboardLayout(name: "Deutsch", rows: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"], currency: "€", currencies: ["$", "£", "¥"], language: "de"),
     ]
-    static func named(_ name: String) -> KeyboardLayout { all.first { $0.name == name } ?? all[0] }
+    /// Swedish and Finnish were one choice at first; that choice now means Swedish, whose spelling it followed.
+    static func named(_ name: String) -> KeyboardLayout { all.first { $0.name == (name == "Svenska / Suomi" ? "Svenska" : name) } ?? all[0] }
 }

@@ -31,7 +31,7 @@ struct KeyboardSettings: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Correct misspelt words", isOn: $autocorrect)
                     .onChange(of: autocorrect) { SharedStore.autocorrect = autocorrect }
-                Text("A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back and remembers it. Words with a capital inside a sentence are taken as names and left alone.")
+                Text("A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Key clicks", isOn: $sounds)
                     .onChange(of: sounds) { SharedStore.sounds = sounds }

@@ -67,12 +67,18 @@ final class CalibrationRun: ObservableObject {
     private func finish(_ frames: [String: CGRect]) {
         let keys = frames.mapValues { TouchModel.Key(x: $0.midX, y: $0.midY, width: $0.width, height: $0.height) }
         let fitted = TouchModel.fit(touches, keys: keys)
-        SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
-        exists = true
         let plain = TouchModel.wrong(touches, keys: keys, offsets: [:])
         let lifted = TouchModel.wrong(touches, keys: keys, offsets: [:], fallback: .init(dx: 0, dy: Double(SharedStore.touchLift)))
         let checked = TouchModel.wrongCrossChecked(touches, keys: keys)
         let mean = fitted[TouchModel.every] ?? .init(dx: 0, dy: 0)
+        // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
+        guard checked <= plain else {
+            result = "Not saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result."
+            return
+        }
+        SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
+        SharedStore.calibrationLayout = SharedStore.layout
+        exists = true
         result = "Saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction, \(lifted) with the fixed \(SharedStore.touchLift) pt, and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.

@@ -21,4 +21,18 @@ final class TouchModelTests: XCTestCase {
         XCTAssertEqual(fitted["z"]!.dx, (12 + 5 * 12.0 / 21) / 6, accuracy: 0.001)
         XCTAssertTrue(TouchModel.fit([], keys: keys).isEmpty)
     }
+
+    func testOverlappingKeysGoToTheNearerCentre() {
+        let keys = ["a": TouchModel.Key(x: 20, y: 20, width: 30, height: 40), "s": TouchModel.Key(x: 56, y: 20, width: 30, height: 40)]
+        let offsets = ["a": TouchModel.Offset(dx: 10, dy: 0), "s": TouchModel.Offset(dx: -6, dy: 0)]
+        // Both moved keys cover x 35...45; the touch at 43 is nearer the centre of s (50) than of a (30).
+        XCTAssertEqual(TouchModel.key(atX: 43, y: 20, keys: keys, offsets: offsets), "s")
+        XCTAssertEqual(TouchModel.key(atX: 37, y: 20, keys: keys, offsets: offsets), "a")
+    }
+
+    func testAStrayTouchCannotMoveAKeyFar() {
+        let keys = ["a": TouchModel.Key(x: 20, y: 20, width: 30, height: 40)]
+        let fitted = TouchModel.fit([.init(aimed: "a", x: 120, y: 20)], keys: keys, weight: 0)
+        XCTAssertEqual(fitted["a"], TouchModel.Offset(dx: 15, dy: 0))
+    }
 }

@@ -27,17 +27,22 @@ public enum TouchModel {
         var fitted = [every: all]
         for (key, group) in Dictionary(grouping: offsets, by: \.key) {
             let count = Double(group.count) + weight
-            fitted[key] = Offset(dx: (group.map(\.dx).reduce(0, +) + weight * all.dx) / count, dy: (group.map(\.dy).reduce(0, +) + weight * all.dy) / count)
+            // No key is moved further than half its own size: more than that is a stray touch, not a habit.
+            let half = keys[key].map { (x: $0.width / 2, y: $0.height / 2) } ?? (x: 0, y: 0)
+            fitted[key] = Offset(dx: min(max((group.map(\.dx).reduce(0, +) + weight * all.dx) / count, -half.x), half.x),
+                                 dy: min(max((group.map(\.dy).reduce(0, +) + weight * all.dy) / count, -half.y), half.y))
         }
         return fitted
     }
 
     /// The key nearest to a touch once every key is moved to where its touches land.
     public static func key(atX x: Double, y: Double, keys: [String: Key], offsets: [String: Offset], fallback: Offset = Offset(dx: 0, dy: 0)) -> String? {
-        func distance(_ name: String, _ key: Key) -> Double {
+        // Two moved keys can overlap; then the one whose centre is nearer wins, as in the keyboard.
+        func distance(_ name: String, _ key: Key) -> (Double, Double) {
             let offset = offsets[name] ?? offsets[every] ?? fallback
-            let dx = abs(x - key.x - offset.dx) - key.width / 2, dy = abs(y - key.y - offset.dy) - key.height / 2
-            return (max(dx, 0) * max(dx, 0) + max(dy, 0) * max(dy, 0)).squareRoot()
+            let fromX = abs(x - key.x - offset.dx), fromY = abs(y - key.y - offset.dy)
+            let dx = max(fromX - key.width / 2, 0), dy = max(fromY - key.height / 2, 0)
+            return ((dx * dx + dy * dy).squareRoot(), (fromX * fromX + fromY * fromY).squareRoot())
         }
         // Sorted so that a tie always goes the same way.
         return keys.sorted { $0.key < $1.key }.min { distance($0.key, $0.value) < distance($1.key, $1.value) }?.key

@@ -38,14 +38,14 @@ When the stats allow more than one quality, the name takes the lowest. `{quality
 
 ## The keyboard
 
-Besides the name, the keyboard has plain keys for searching and small edits, so that you do not have to switch keyboards in Orna. The letters are English unless you choose another language in the app: Swedish and Finnish, Norwegian, Danish or German.
+Besides the name, the keyboard has plain keys for searching and small edits, so that you do not have to switch keyboards in Orna. The letters are English unless you choose another language in the app: Swedish, Finnish, Norwegian, Danish or German.
 
 The keyboard's settings are on a page of their own in the app:
 
 - Keys type at the touch, and not when the finger lifts.
 - Aim a number of points above the touch, for fingers that land below where they aim.
 - Calibrate keyboard to your touch. You type a short English text, and the keyboard learns where your touches land on each key.
-- Correct misspelt words. A word is corrected when it ends, in the chosen language. Deleting straight afterwards puts your own word back, and the system's dictionary learns it.
+- Correct misspelt words. A word is corrected when it ends, in the chosen language. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
 - Key clicks.
 - Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
 
@@ -55,7 +55,7 @@ Not built yet: word suggestions, swipe typing, an emoji layer and a layout for l
 
 Everything happens on the phone. The app has no account, no server and no network access of its own, and the keyboard works without Full Access.
 
-The keyboard does not record what you type. The calibration records your touches on its own text, and that stays on the phone. A debug build, which is what you get when you run the app from Xcode, also records where on a key each touch lands, never which key, if the keyboard has Full Access. That file stays on the phone as well.
+The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. A debug build, which is what you get when you run the app from Xcode, also keeps the touches of that text in a file in the app. All of it stays on the phone.
 
 The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder. The log grows as long as the switch is on. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
 
