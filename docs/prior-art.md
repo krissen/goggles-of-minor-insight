@@ -83,7 +83,9 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - One adorned item has been run through this, from seven screenshots read with `tools/ocr.swift` on 2026-12-27: a Godforged Swansong at level 13 with twelve adornments of six kinds. Attack, magic and ward all give 195 % once the adornments are off, and defense, resistance and dexterity, which the item lacks, come out at zero. Its ANGUISHED STATS box gives 204 % at Anguished 3, again 3 per level. A second adorned item, a Masterforged Ymir Brilliant Feathers at level 11 with three of fifteen slots filled, gives 172 % from attack and ward.
 - The Appraiser's Loupe confirmed both on 2026-12-27. It rates the Feathers 86.5 and the Swansong 99.0 out of 100, which is half of the quality with the forge bonus: (172 + 1) / 2 and (195 + 3) / 2. The second rating was predicted before the loupe was used. Another tool had given their owner 188 % and 193 %.
 - OCR misreads adornment rows that the close button covers ("Att: 14 Mag: 14 Def: 1"), so rows are only taken from the part of the frame above the button.
-- Levels 2–9, forge level 12, negative stats and celestial weapons have not been verified against the game.
+- Celestial weapons follow YACO's rule: level 20, normal scaling and no forge bonus. A screen recording from 2026-12-27 shows a Celestial Staff without adornments whose magic, resistance, ward and foresight are exactly the catalog's values at level 20 and quality 100, and two Celestial Lutes that also give 100 % once their five Titan pieces are taken off. Four of the pieces on one lute lower resistance.
+- The recording is replayed through the same code as the app runs (`Tracker`), at two frames a second. It showed a header that slides under the status bar and reads as "07:00 | Inventory", which made the clock the item's name. An item screen now counts only when the name above "Inventory" is repeated under the picture.
+- Levels 2–9, forge level 12 and items with negative base stats have not been verified against the game.
 
 ## Naming
 
