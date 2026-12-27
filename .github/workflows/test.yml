@@ -1,0 +1,24 @@
+name: test
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift-test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      # The item catalog and the recordings are not in the repository, so the tests that need them
+      # are skipped here. The tests in OwnCatalogTests.swift run the same paths on invented items.
+      - run: swift test
