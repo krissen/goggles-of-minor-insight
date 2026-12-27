@@ -1187,6 +1187,16 @@
         }
       }
     },
+    "Hold a block to drag it to another place. Tap Edit to remove a block or change its text." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll in ett block för att dra det till en annan plats. Tryck på Ändra för att ta bort ett block eller ändra dess text."
+          }
+        }
+      }
+    },
     "Idle" : {
       "localizations" : {
         "sv" : {
@@ -2126,16 +2136,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "System"
-          }
-        }
-      }
-    },
-    "Tap Edit to move a block, remove it or change its text." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tryck på Ändra för att flytta ett block, ta bort det eller ändra dess text."
           }
         }
       }

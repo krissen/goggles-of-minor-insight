@@ -43,6 +43,14 @@ struct TemplatePage: View {
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
                                 .accessibilityLabel(block.kind == .space ? String(localized: "Space") : block.text)
+                                // Held, a block can be dragged onto another and takes its place.
+                                .draggable(String(block.id))
+                                .dropDestination(for: String.self) { ids, _ in
+                                    guard let from = name.blocks.firstIndex(where: { String($0.id) == ids.first }),
+                                          let to = name.blocks.firstIndex(where: { $0.id == block.id }), from != to else { return false }
+                                    name.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+                                    return true
+                                }
                         }
                     }
                     .padding(.vertical, 4)
@@ -50,7 +58,7 @@ struct TemplatePage: View {
             } header: {
                 Heading("Name")
             } footer: {
-                Text("Tap Edit to move a block, remove it or change its text.").footerFont()
+                Text("Hold a block to drag it to another place. Tap Edit to remove a block or change its text.").footerFont()
             }
             Section {
                 // Not among the blocks: there they looked like blocks that would not move.
