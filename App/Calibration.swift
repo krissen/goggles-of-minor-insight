@@ -20,7 +20,7 @@ struct Calibration: View {
                         .padding(10)
                         .frame(maxWidth: .infinity)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
-                    Text(run.result).font(.footnote)
+                    Text(run.result).font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
@@ -81,6 +81,11 @@ final class CalibrationRun: ObservableObject {
         if at == characters.count { finish(frames) }
     }
 
+    /// "3 pt below", or "2 pt above" for a negative distance.
+    private func side(_ distance: Double, _ positive: String, _ negative: String) -> String {
+        "\(Int(abs(distance).rounded())) pt \(distance < 0 ? negative : positive)"
+    }
+
     private func finish(_ frames: [String: CGRect]) {
         let keys = frames.mapValues { TouchModel.Key(x: $0.midX, y: $0.midY, width: $0.width, height: $0.height) }
         // Earlier rounds count too, if they were typed on the same letters.
@@ -102,7 +107,7 @@ final class CalibrationRun: ObservableObject {
         SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }
         SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1
         saved = SavedCalibration()
-        result = "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
+        result = "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(side(mean.dx, "to the right of", "to the left of")) and \(side(mean.dy, "below", "above")) the key's centre."
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
@@ -126,6 +131,7 @@ private struct CalibrationSummary: View {
         VStack(spacing: 4) {
             if saved.rounds > 0 {
                 Text("Rests on \(saved.rounds) \(saved.rounds == 1 ? "round" : "rounds") and \(kept.count) touches\(kept.count == saved.touches.count ? "" : ", with \(saved.touches.count - kept.count) stray ones left out").")
+                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(saved.layout.rows, id: \.self) { row in
                 HStack(spacing: 1) {
@@ -135,10 +141,10 @@ private struct CalibrationSummary: View {
                 }
             }
             Text("The dot shows where each key has been moved from its centre, drawn twice as far.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             if saved.rounds > 0, !few.isEmpty {
                 Text("Too few touches for an offset of their own, so moved mostly or wholly by the average (dashed): \(few.joined(separator: " "))")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .font(.footnote)
