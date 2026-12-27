@@ -32,6 +32,7 @@
 import Accelerate
 import AppKit
 import AVFoundation
+import CoreImage
 import Vision
 
 /// The part of a screen that shows the page: under the status bar and above the round buttons, as in War.swift.
@@ -112,6 +113,15 @@ func settle(_ b: Frame, near guess: Int, on a: Frame, _ aPlace: Int) -> Int? {
     }.min { $0.1 < $1.1 }?.0
 }
 
+let context = CIContext()
+/// A frame of an HDR recording as light as the game draws it. The phone records the game's white at 100 nits, while the
+/// conversion to SDR counts 203 nits as white, so that everything comes out at half the light. Measured against
+/// screenshots of the same page: white and the green of the chosen tab both come out right with this.
+func lightened(_ image: CGImage) -> CGImage? {
+    let light = CIImage(cgImage: image).applyingFilter("CIExposureAdjust", parameters: [kCIInputEVKey: log2(203.0 / 100)])
+    return context.createCGImage(light, from: light.extent, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+}
+
 /// The middle of each time the picture stands still, in seconds. The limits are measured on four recordings, by where the page
 /// was in every tenth of a second: they find all 36 stops. With freezedetect's usual limit of 0.001 the moving characters
 /// of the page count as movement and half the stops are lost; from 0.01 two stops can run together into one.
@@ -166,7 +176,11 @@ if (try? source.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true
     generator.requestedTimeToleranceBefore = .zero
     generator.requestedTimeToleranceAfter = .zero
     generator.dynamicRangePolicy = .forceSDR
-    picture = { try await generator.image(at: CMTime(seconds: $0, preferredTimescale: 6000)).image }
+    let hdr = try await !asset.loadTracks(withMediaCharacteristic: .containsHDRVideo).isEmpty
+    picture = {
+        let image = try await generator.image(at: CMTime(seconds: $0, preferredTimescale: 6000)).image
+        return hdr ? lightened(image) : image
+    }
     let length = try await asset.load(.duration).seconds
     for time in try fps.map({ Array(stride(from: 0, to: length - 0.05, by: 1 / $0)) }) ?? stills(in: source, length: length) {
         guard let image = try await picture(time) else { continue }
