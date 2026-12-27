@@ -30,7 +30,8 @@ public struct War: Equatable, Codable {
     public private(set) var battles: [Battle] = []
     /// The lines read under a name, class and levels, by their letters. When a name is too dim to be read, the
     /// line under it stands first in its block, and what has been seen under a name is not taken for a name.
-    private var details: Set<String>?
+    /// Wars saved with an earlier build have such a set under another name, "details", with names of players in it.
+    private var under: Set<String>?
 
     public init() {}
 
@@ -44,6 +45,9 @@ public struct War: Equatable, Codable {
     /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
     /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
     private static let dimmed = 0.7
+    /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
+    /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
+    private static let level = 0.008
 
     /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
     /// one it follows, since it is read into the newest war; those before the first named one go with that one.
@@ -71,31 +75,38 @@ public struct War: Equatable, Codable {
         if top != nil, tabs == nil { return 0 }
         // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
         let list = rows.filter { $0.y > (tabs ?? 0.09) && $0.text != "Attack" && $0.text != "Defense" }
-        // A player is a block of lines in one half of the width: the name, then class and levels close under it.
-        // The "VS" between two players is not always read, so the pairs are made from the names.
-        func blocks(_ side: [Row]) -> [[Row]] {
-            side.sorted { $0.y < $1.y }.reduce(into: []) { blocks, row in
-                if let last = blocks.last?.last, row.y - last.y < 0.03 { blocks[blocks.count - 1].append(row) } else { blocks.append([row]) }
+        // A player is a few lines on one side: the name, then class and levels close under it. Measured, their
+        // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
+        // text too, so the lines of a pair are those that both players have at the same height. The "VS" between
+        // them is not always read, or is misread, and is not relied on.
+        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 && $0.text.contains(where: \.isLetter) }
+        func lines(_ side: [Row]) -> [Row] {
+            side.sorted { $0.y < $1.y }.reduce(into: []) { lines, row in
+                guard let last = lines.last, row.y - last.y < Self.level else { return lines.append(row) }
+                // A line read in two pieces. Without a space it is no longer than the whole line, which `take` then prefers.
+                lines[lines.count - 1].text = last.x < row.x ? last.text + row.text : row.text + last.text
             }
         }
-        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 && $0.text.contains(where: \.isLetter) }
-        var left = blocks(players.filter { $0.x < 0.5 }), right = blocks(players.filter { $0.x >= 0.5 })
-        // A block at the top with fewer lines than the others has its name above the edge of the screen.
-        let sizes = Dictionary(grouping: left + right, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
-        if let first = left.first, first.count < sizes { left.removeFirst() }
-        if let first = right.first, first.count < sizes { right.removeFirst() }
-        var seen = details ?? []
-        seen.formUnion((left + right).flatMap { $0.dropFirst().map { Self.letters($0.text) } })
-        details = seen
+        let right = lines(players.filter { $0.x > 0.6 })
+        var blocks: [[(left: Row, right: Row)]] = []
+        for line in lines(players.filter { $0.x < 0.4 }) {
+            guard let other = right.min(by: { abs($0.y - line.y) < abs($1.y - line.y) }), abs(other.y - line.y) < Self.level else { continue }
+            if let last = blocks.last?.last, line.y - last.left.y < 0.03 { blocks[blocks.count - 1].append((line, other)) } else { blocks.append([(line, other)]) }
+        }
+        // A block at the top with fewer lines than the others has its names above the edge of the screen.
+        let sizes = Dictionary(grouping: blocks, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
+        if let first = blocks.first, first.count < sizes { blocks.removeFirst() }
+        var seen = under ?? []
+        seen.formUnion(blocks.flatMap { $0.dropFirst().flatMap { [Self.letters($0.left.text), Self.letters($0.right.text)] } })
+        under = seen
         battles.removeAll { seen.contains(Self.letters($0.attacker)) || seen.contains(Self.letters($0.defender)) }
         var pairs: [Battle] = []
         var title: String?
-        for block in left {
-            let name = block[0]
-            guard let other = right.first(where: { abs($0[0].y - name.y) < 0.02 })?[0] else { continue }
+        for block in blocks {
+            let (name, other) = block[0]
             if seen.contains(Self.letters(name.text)) || seen.contains(Self.letters(other.text)) { continue }
             if pairs.isEmpty, let tabs {
-                title = list.first { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }?.text
+                title = list.filter { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }.min { $0.y < $1.y }?.text
             }
             var battle = Battle(attacker: name.text, defender: other.text)
             if name.light < other.light * Self.dimmed { battle.winner = .defender }

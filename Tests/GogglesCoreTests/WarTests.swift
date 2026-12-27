@@ -158,14 +158,14 @@ final class WarTests: XCTestCase {
     }
 
     /// A second recording of the same war, scrolled fast: 13 pairs in each list, 6 attacks won and 3 defences lost.
-    /// In the frames of the recording one dimmed name of the Attack list is never read, so that pair is left out
-    /// here; the line under the name used to be taken for the name, and a pair of two such lines was added.
+    /// In one frame the "VS" is misread and stands above a name; that name was then taken for a line under a name,
+    /// and its pair was left out of the Attack list.
     func testOwnSecondRecording() throws {
         let war = try own("missed.txt")
-        XCTAssertEqual([War.List.attack, .defence].map { list in war.lines.filter { $0.list == list }.count }, [12, 13])
-        XCTAssertEqual(war.lines.count, 25)
+        XCTAssertEqual([War.List.attack, .defence].map { list in war.lines.filter { $0.list == list }.count }, [13, 13])
+        XCTAssertEqual(war.lines.count, 26)
         XCTAssertFalse(war.lines.contains { $0.own.hasPrefix("Level") || $0.foe.hasPrefix("Level") })
-        XCTAssertEqual(war.lines.filter { $0.list == .attack && $0.won == true }.count, 5)
+        XCTAssertEqual(war.lines.filter { $0.list == .attack && $0.won == true }.count, 6)
         XCTAssertEqual(war.lines.filter { $0.list == .defence && $0.won == false }.count, 3)
     }
 
@@ -253,6 +253,61 @@ final class WarTests: XCTestCase {
         war.read([(0.25, 0.30, 0.9, "Level 250 Deity Ursa."), (0.75, 0.30, 0.9, "Level 250 Beowulf Hydrus"), (0.25, 0.32, 0.9, "Ascension Level 5"), (0.75, 0.32, 0.9, "Ascension Level 6")])
         XCTAssertEqual(war.battles.count, pairs)
         XCTAssertTrue(War.same("HORA BLANÍK ICZ/SKI", "Hora Blanik [CZ/SK]", cut: false))
+    }
+
+    /// The first pair of each list is the two monarchs, with their titles around the "VS". The picture above a
+    /// name is read as text in some looks, on either side and before the heading in the order of reading.
+    func testTheTextOfAPictureIsNotTakenForAName() throws {
+        let expected = [
+            War.Line(list: .attack, own: "Alder", foe: "Birch the Tall", won: false, fought: true),
+            War.Line(list: .attack, own: "Cedar", foe: "Dogwood", won: nil, fought: false),
+            War.Line(list: .defence, own: "Alder", foe: "Birch the Tall", won: false, fought: true),
+            War.Line(list: .defence, own: "Cedar", foe: "Dogwood", won: true, fought: true),
+        ]
+        for x in [0.20, 0.84] {
+            // Heights within the picture: right above the name, and higher up.
+            for above in [0.012, 0.018, 0.028, 0.045] {
+                for text in ["• -2E00", "packete"] {
+                    let attack = [(x, 0.714 - above, 0.6, text)] + top, other = [(x, 0.413 - above, 0.6, text)] + defence
+                    var war = War()
+                    for rows in [top, defence, other, attack, defence, top] {
+                        XCTAssertEqual(war.read(rows), 2, "\(text) \(above) over \(x)")
+                    }
+                    XCTAssertEqual(war.lines, expected, "\(text) \(above) over \(x)")
+                    var first = War()
+                    first.read(attack)
+                    first.read(other)
+                    XCTAssertEqual(first.lines, expected, "\(text) \(above) over \(x), read first")
+                }
+            }
+        }
+    }
+
+    func testAMisreadVersusIsNotTakenForAName() {
+        // The "VS" of the second pair, read as another text a little above the names; and the price of a new war under the list.
+        let misread = further.map { ($0.x, $0.y, $0.light, $0.text == "VS" ? "VSI" : $0.text) } as [War.Row]
+        var war = War()
+        war.read(misread + [(0.36, 0.755, 0.80, "Costs:"), (0.58, 0.755, 0.94, "36 000 gold")])
+        XCTAssertEqual(war.battles.map(\.attacker), ["Cedar", "Elm"])
+        XCTAssertEqual(war.battles.map(\.defender), ["Dogwood", "Fir"])
+    }
+
+    func testANameReadInTwoPiecesIsOneName() {
+        var war = War()
+        let pieces = top.flatMap { row in row.text == "Birch the Tall" ? [(0.76, 0.714, 0.85, "the Tall"), (0.66, 0.715, 0.85, "Birch")] : [row] } as [War.Row]
+        war.read(pieces)
+        XCTAssertEqual(war.battles.map(\.defender), ["Birchthe Tall", "Dogwood"])
+        war.read(top)
+        XCTAssertEqual(war.battles.map(\.defender), ["Birch the Tall", "Dogwood"])
+    }
+
+    /// The form of wars.json with a player's name among the lines read under names, which kept the pair out.
+    func testAPairLostInASavedWarIsReadAgain() throws {
+        let saved = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-12-27","read":0,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","details":["birchthetall","deityursa"],"battles":[{"attacker":"Alder","defender":"• -2E00","title":"NORTHREACH","list":"attack","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        var log = try JSONDecoder().decode(WarLog.self, from: Data(saved.utf8))
+        log.log(top, defence, at: Date(timeIntervalSinceReferenceDate: 60))
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch the Tall", "Dogwood", "Birch the Tall", "Dogwood"])
     }
 
     /// The owner's screenshots spelt by the page of the kingdom's own tracker (local/war/tracker.html):
