@@ -7,6 +7,8 @@ struct TemplatePage: View {
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @State private var name = NameBlocks("")
     @State private var editing = EditMode.inactive
+    /// Whether a text of the player's own is being typed.
+    @FocusState private var typing: Bool
 
     var body: some View {
         ThemedForm {
@@ -27,6 +29,7 @@ struct TemplatePage: View {
                         case .space: Text("Space").foregroundStyle(.secondary)
                         case .text:
                             TextField("Your text", text: $block.text)
+                                .focused($typing)
                                 .autocorrectionDisabled()
                                 .textInputAutocapitalization(.never)
                         }
@@ -97,11 +100,12 @@ struct TemplatePage: View {
         // Also when the template is set from elsewhere: a preset, or an import while this page stays open.
         .onChange(of: template, initial: true) { old, new in
             // The first call, as the page appears, is no change.
-            // shortcut: a line for each letter of a text being typed, until the log folds repeats.
-            if old != new { FrameSink.note("setting name template changed") }
+            // What is typed gets one line when it is over, not one for each letter.
+            if old != new, !typing { FrameSink.note("setting name template changed") }
             if name.template != template { name = NameBlocks(template) }
         }
         .onChange(of: name) { template = name.template }
+        .noteEdit("setting name template changed", of: template, editing: typing)
     }
 }
 

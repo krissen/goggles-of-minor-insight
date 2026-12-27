@@ -25,7 +25,7 @@ PACKAGE = "Sources/GogglesCore/*.swift"
 # Arguments that name a picture, never a text.
 PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
 # A line for the diagnostics log, in English whatever the language of the app.
-LOGGED = re.compile(r"\bnote\(")
+LOGGED = re.compile(r"\b(note|noteEdit)\(")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
