@@ -39,7 +39,7 @@ enum SharedStore {
     }
     /// The layout the calibration was typed on; nil for one saved before this was kept.
     static var calibrationLayout: String? {
-        get { setting("calibrationLayout") }
+        get { setting("calibrationLayout").flatMap { $0.isEmpty ? nil : $0 } }
         set { set(newValue ?? "", for: "calibrationLayout") }
     }
     /// The words of the game's item names, in lower case, written by the app. Autocorrection leaves them alone.
