@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Draws the app icon: a corked vial under a magnifying glass, as pixel art on a 32 by 32 grid.
+"""Draws the app icon: a corked vial behind a pair of goggles, as pixel art on a 32 by 32 grid.
 
 The picture is our own drawing, made from the shapes below, and no game art goes into it.
-The glass shows the flask enlarged, most in the middle, so that it bulges.
+The glass over the flask shows it enlarged, most in the middle, so that it bulges.
 
 There are two icons, for the phone's light and dark appearance. Only the background differs.
 
@@ -22,7 +22,12 @@ GLASS, SHINE = (190, 214, 200), (236, 246, 238)
 SWIRL = ((58, 178, 84), (52, 120, 222), (218, 62, 50))  # three arms of a vortex, in the game's colours for superior, famed and ornate
 CORK, CORK_DARK = (176, 126, 70), (128, 86, 44)
 BRASS, BRASS_LIGHT, BRASS_DARK = (214, 170, 60), (246, 214, 120), (140, 104, 30)
-LENS = (14.5, 16.5, 5.5, 7.2)  # centre x, centre y, radius of the glass, radius with the rim
+LENSES = ((9.5, 19.5), (22.5, 19.5))  # the centres of the two glasses
+GLASS_RADIUS, RIM_RADIUS = 4.9, 6.4
+PIVOT, TILT = (16, 19.5), math.radians(14)  # the goggles are turned about this point, clockwise
+FLASK_SCALE = 1.25
+TINT = (96, 140, 150)
+STRAP, STRAP_DARK = (92, 62, 40), (58, 38, 26)
 
 
 def flask(x, y):
@@ -43,25 +48,43 @@ def flask(x, y):
     return SHINE if across < -0.8 else GLASS
 
 
+def turned(x, y, back=False):
+    """A point of the picture in the goggles' own upright frame, or with `back` the other way round."""
+    angle = -TILT if back else TILT
+    dx, dy = x - PIVOT[0], y - PIVOT[1]
+    return (PIVOT[0] + dx * math.cos(angle) + dy * math.sin(angle), PIVOT[1] - dx * math.sin(angle) + dy * math.cos(angle))
+
+
 def scene(x, y):
-    return flask(x, y) or BACK
+    # The flask is drawn larger than its own grid and moved, so that the middle of the swirl lies behind the left glass.
+    cx, cy = turned(*LENSES[0], back=True)
+    return flask(15 + (x - cx) / FLASK_SCALE - 1.77, 16 + (y - cy) / FLASK_SCALE + 1.77) or BACK
 
 
 def pixel(col, row):
     x, y = col + 0.5, row + 0.5
-    cx, cy, glass, rim = LENS
-    far = math.hypot(x - cx, y - cy)
-    if far <= glass:
-        # Enlarged in the middle and not at all at the rim, so the picture bulges.
-        zoom = 1.7 - 0.7 * (far / glass) ** 2
-        r, g, b = scene(cx + (x - cx) / zoom, cy + (y - cy) / zoom)
-        glint = math.hypot(x - cx + 3.2, y - cy + 3.2) < 0.8
-        return (255, 255, 255) if glint else (min(r + 22, 255), min(g + 26, 255), min(b + 24, 255))
-    if far <= rim:
-        return BRASS_LIGHT if x + y < cx + cy - 6 else BRASS_DARK if x + y > cx + cy + 8 else BRASS
-    along, across = (x - cx + y - cy) / math.sqrt(2), abs(x - y - cx + cy) / math.sqrt(2)
-    if rim < along <= rim + 8 and across <= 1.8:
-        return BRASS_DARK if across > 1.0 else BRASS
+    u, v = turned(x, y)  # the goggles sit askew; their shapes are easier to say upright
+    for lens in LENSES:
+        far = math.hypot(u - lens[0], v - lens[1])
+        if far <= GLASS_RADIUS:
+            # Enlarged in the middle and not at all at the rim, so the picture bulges.
+            zoom = 1.7 - 0.7 * (far / GLASS_RADIUS) ** 2
+            cx, cy = turned(*lens, back=True)
+            seen = scene(cx + (x - cx) / zoom, cy + (y - cy) / zoom)
+            if math.hypot(u - lens[0] + 2.6, v - lens[1] + 2.6) < 0.8:
+                return (255, 255, 255)
+            if seen == BACK:
+                # Glass with nothing behind it shows the background, with a breath of its own colour.
+                return tuple(round(back * 0.88 + tint * 0.12) for back, tint in zip(BACK, TINT))
+            return (min(seen[0] + 22, 255), min(seen[1] + 26, 255), min(seen[2] + 24, 255))
+        if far <= RIM_RADIUS:
+            return BRASS_LIGHT if u + v < lens[0] + lens[1] - 5 else BRASS_DARK if u + v > lens[0] + lens[1] + 6 else BRASS
+    left, right = LENSES[0][0], LENSES[1][0]
+    level = v - LENSES[0][1]
+    if left < u < right and abs(level) <= 1.2:
+        return BRASS  # the bridge between the two glasses
+    if abs(level) <= 2.4 and (u < left or u > right):
+        return STRAP_DARK if abs(level) > 1.4 else STRAP
     return scene(x, y)
 
 
