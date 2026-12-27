@@ -21,10 +21,12 @@ struct SettingsView: View {
                     Text("Game").tag(Appearance.game)
                     Text("System").tag(Appearance.system)
                 }
+                .onChange(of: appearance) { FrameSink.note("setting appearance: \(appearance)") }
             }
             // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
             Section {
                 Button("Language") {
+                    FrameSink.note("language: iOS Settings opened")
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             } footer: {
@@ -38,11 +40,15 @@ struct SettingsView: View {
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     // Turning it off forgets the place already found, so that no later measurement keeps it.
-                    .onChange(of: savePlace) { Place.shared.refresh() }
+                    .onChange(of: savePlace) {
+                        FrameSink.note("setting save place: \(savePlace ? "on" : "off")")
+                        Place.shared.refresh()
+                    }
                 if let region = capture.rank.measurements.last(where: { $0.region != nil })?.region,
                    case let unplaced = capture.rank.measurements.filter({ $0.region == nil }).count, unplaced > 0 {
                     Button("Set \(unplaced) measurements without a region to \(region)") {
                         capture.rank = RankStore.update { $0.placeUnplaced() }
+                        FrameSink.note("record: region set on \(unplaced) measurements")
                     }
                 }
             } header: {
@@ -71,17 +77,20 @@ struct SettingsView: View {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url) else {
+                FrameSink.note("import: the file could not be read")
                 (message, messageFailed) = (String(localized: "The file could not be read."), true)
                 imports += 1
                 return
             }
             let file = Import(data)
             let losses = file.losses
-            if losses.isEmpty { take(file) } else { asked = (file, losses) }
+            if losses.isEmpty { return take(file) }
+            FrameSink.note("import: asks before replacing what is on the phone")
+            asked = (file, losses)
         }
         .alert("Replace what is on this phone?", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { asked in
             Button("Replace", role: .destructive) { take(asked.file) }
-            Button("Cancel", role: .cancel) {}
+            Button("Cancel", role: .cancel) { FrameSink.note("import cancelled") }
         } message: { asked in
             Text(verbatim: asked.losses.joined(separator: "\n"))
         }
@@ -93,6 +102,7 @@ struct SettingsView: View {
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
         let added = capture.rank.measurements.count - before
+        FrameSink.note("import done: \(added) days added")
         if file.backup != nil {
             (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
         } else {
@@ -114,6 +124,7 @@ struct DiagnosticsPage: View {
         ThemedForm {
             Section {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
+                    .onChange(of: saveDiagnostics) { FrameSink.note("setting save diagnostics: \(saveDiagnostics ? "on" : "off")") }
             } footer: {
                 Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
                     .footerFont()

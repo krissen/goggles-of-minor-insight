@@ -44,13 +44,6 @@ GOES_ON = re.compile(r"\s*(&&|\|\||[.,?:)+=]|!=|where\b)")
 # Gaps that were there when the check was written, by file and line of code, with the action's name. A line that
 # is there more than once has a list, one name for each.
 KNOWN_GAPS = {
-    "App/Calibration.swift": {
-        "(SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)": "remove the calibration",
-        "SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }": "save a calibration: offsets",
-        "SharedStore.calibrationLayout = SharedStore.layout": "save a calibration: layout",
-        "SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }": "save a calibration: touches",
-        "SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1": "save a calibration: rounds",
-    },
     "App/GogglesApp.swift": {
         "if words != SharedStore.names { SharedStore.names = words }": "give the keyboard the item names",
         '.onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }': "setting: empty the field before the name",
@@ -61,57 +54,6 @@ KNOWN_GAPS = {
         "SharedStore.write(name: \"\", status: status)": "the capture ended",
         "let log = WarStore.update { log in": "save the pairs of a war",
     },
-    "App/KeyboardSettings.swift": {
-        ".onChange(of: keyboardLayout) { SharedStore.layout = keyboardLayout }": "setting: keyboard letters",
-        ".onChange(of: typesOnTouch) { SharedStore.typesOnTouch = typesOnTouch }": "setting: keys type at the touch",
-        ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "setting: aim above the touch",
-        ".onChange(of: autocorrect) { SharedStore.autocorrect = autocorrect }": "setting: correct misspelt words",
-        ".onChange(of: sounds) { SharedStore.sounds = sounds }": "setting: key clicks",
-        ".onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }": "setting: keyboard haptics",
-    },
-    "App/Rank.swift": {
-        "DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }": "export all data",
-        "if let rank { RankStore.update { $0.merge(rank) } }": "restore: the record",
-        "if let wars { WarStore.update { $0.merge(wars) } }": "restore: the wars",
-        "if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }": "restore: name template",
-        "if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }": "restore: save place",
-        "if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }": "restore: appearance",
-        "if let layout { SharedStore.layout = layout }": "restore: keyboard letters",
-        "if let haptics { SharedStore.haptics = haptics }": "restore: haptics",
-        "if let typesOnTouch { SharedStore.typesOnTouch = typesOnTouch }": "restore: keys type at the touch",
-        "if let autocorrect { SharedStore.autocorrect = autocorrect }": "restore: autocorrect",
-        "if let sounds { SharedStore.sounds = sounds }": "restore: key clicks",
-        "if let clearsBeforeInsert { SharedStore.clearsBeforeInsert = clearsBeforeInsert }": "restore: empty the field before the name",
-        "if let touchLift { SharedStore.touchLift = touchLift }": "restore: aim above the touch",
-        "SharedStore.calibration = new.mapValues { CGPoint(x: $0[0], y: $0[1]) }": "restore: calibration offsets",
-        "SharedStore.calibrationLayout = new.isEmpty ? nil : calibrationLayout": "restore: calibration layout",
-        "SharedStore.calibrationRounds = calibrationRounds ?? 0": "restore: calibration rounds",
-        "SharedStore.calibrationTouches = calibrationTouches ?? []": "restore: calibration touches",
-        "if let calibrationLayout { SharedStore.calibrationLayout = calibrationLayout }": "restore: layout of the same calibration",
-        "if let calibrationRounds { SharedStore.calibrationRounds = calibrationRounds }": "restore: rounds of the same calibration",
-        "if let calibrationTouches { SharedStore.calibrationTouches = calibrationTouches }": "restore: touches of the same calibration",
-        "if let backup { backup.restore() } else { RankStore.update { $0.merge(ranks, wholeDays: false) } }": "import a list of ranks",
-        "capture.rank = RankStore.update { $0.remove(stat.key, day: latest.day) }": "remove a value from the record",
-    },
-    "App/Settings.swift": {
-        "@AppStorage(Place.key) private var savePlace = false": "setting: save place",
-        "@AppStorage(Appearance.key) private var appearance = Appearance.game": "setting: appearance",
-        "capture.rank = RankStore.update { $0.placeUnplaced() }": "set the region of measurements without one",
-        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "tap Export all data",
-        "@AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false": "setting: save diagnostics",
-    },
-    "App/TemplatePage.swift": {
-        "@AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard": "change the name template",
-    },
-    "App/War.swift": {
-        "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "share a war as a picture",
-        'ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }': "share a war as a table",
-        "if let log = try await WarStore.learn(from: tracker) {": "fetch names and save them",
-        "} catch {": "a failed fetch of names",
-        "capture.wars = WarStore.update { $0.remove(entry.id) }": "remove a war",
-        'Button("Save") { capture.wars = WarStore.update { $0.correct(read, to: spelling) } }': "correct a name",
-        '@AppStorage(WarStore.trackerKey) private var tracker = ""': "setting: address of the war tracker",
-    },
 }
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
@@ -119,10 +61,20 @@ NOT_LOGGED = {
     "App/GogglesApp.swift": {
         "try? FileManager.default.removeItem(at: documents.appendingPathComponent(\"log.txt\"))": "a new capture begins the log",
     },
+    "App/KeyboardSettings.swift": {
+        ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "logged by noteEdit when the page is left",
+    },
     "App/Rank.swift": {
         '@AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\\n")': "what the chart shows",
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
         '@AppStorage("chartRange") private var range = "1Y"': "what the chart shows",
+    },
+    "App/Settings.swift": {
+        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+    },
+    "App/War.swift": {
+        "ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by SharedPicture",
+        "ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"))) { Text(\"Share as a table\").frame(maxWidth: .infinity) }": "logged by SharedTable",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",

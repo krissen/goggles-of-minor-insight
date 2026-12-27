@@ -42,6 +42,7 @@ extension Wishlist: @retroactive Transferable {
 struct WishlistsPage: View {
     @State private var lists = WishlistStore.load()
     @AppStorage(WishlistStore.markKey) private var mark = WishlistStore.standardMark
+    @FocusState private var typingMark: Bool
     @State private var importing = false
     @State private var message = ""
     @State private var messageFailed = false
@@ -71,9 +72,11 @@ struct WishlistsPage: View {
                     TextField("None", text: $mark)
                         .multilineTextAlignment(.trailing)
                         // One emoji: the one typed last. Cutting to it brings the change round again, which logs it.
+                        .focused($typingMark)
                         .onChange(of: mark) {
-                            if mark.count > 1 { mark = String(mark.suffix(1)) } else { FrameSink.note("wishlist mark changed") }
+                            if mark.count > 1 { mark = String(mark.suffix(1)) } else if !typingMark { FrameSink.note("wishlist mark changed") }
                         }
+                        .noteEdit("wishlist mark changed", of: mark, editing: typingMark)
                 }
             } footer: {
                 Text("The emoji that begins the title of such a notice. Leave it empty for none.").footerFont()
@@ -93,8 +96,14 @@ struct WishlistsPage: View {
     private func take(_ data: Data?) {
         imports += 1
         messageFailed = true
-        guard let data else { return message = String(localized: "The file could not be read.") }
-        guard let list = Wishlist.read(data) else { return message = String(localized: "This file is not a wishlist.") }
+        guard let data else {
+            FrameSink.note("wishlist import: the file could not be read")
+            return message = String(localized: "The file could not be read.")
+        }
+        guard let list = Wishlist.read(data) else {
+            FrameSink.note("wishlist import: not a wishlist")
+            return message = String(localized: "This file is not a wishlist.")
+        }
         var added = false
         lists = WishlistStore.update { added = $0.add([list]) > 0 }
         messageFailed = false

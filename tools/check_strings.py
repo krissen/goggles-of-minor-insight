@@ -24,6 +24,8 @@ SOURCES = {"App": ["App/*.swift", "Keyboard/*.swift"], "Keyboard": ["Keyboard/*.
 PACKAGE = "Sources/GogglesCore/*.swift"
 # Arguments that name a picture, never a text.
 PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
+# A line for the diagnostics log, in English whatever the language of the app.
+LOGGED = re.compile(r"\b(note|noteEdit)\(")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
@@ -34,10 +36,7 @@ NOT_SHOWN = {
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",
-    "\\(Date().formatted(date: .omitted, time: .standard)) \\(line)\\n", "notice '\\(item)': \\(detail)",
-    "wishlist import '\\(list.name)', \\(list.entries.count) entries: \\(added ? \"added\" : \"already there\")",
-    "wishlist share '\\(list.name)'", "wishlist remove '\\(list.name)'",
-    "wishlist restore: \\(added) lists added", "wishlist mark restored", "wishlist mark changed",
+    "\\(Date().formatted(date: .omitted, time: .standard)) \\(line)\\n",
     "\\(time) tick \\(ticks) frame \\(frames) \\(size) ocr \\(Int(ocrSeconds * 1000)) ms [\\(outcome)]: ", "appearance",
     "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
     "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale",
@@ -145,6 +144,7 @@ def main():
                         and any(c.isalpha() for c in plain)
                         and text not in NOT_SHOWN
                         and not PICTURE.search(before)
+                        and not LOGGED.search(before)
                     )
                 if wanted and shape(text) not in known:
                     missing.append(f"{path.relative_to(ROOT)}:{line}: not in {target} catalog: {text!r}")

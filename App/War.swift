@@ -37,6 +37,29 @@ enum WarStore {
     }
 }
 
+/// A war as it is shared. A ShareLink runs no code of the app's, so the line is written as the content is handed over.
+private struct SharedPicture: Transferable {
+    let file: URL
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .png) {
+            FrameSink.note("war share as a picture")
+            return SentTransferredFile($0.file)
+        }
+    }
+}
+
+private struct SharedTable: Transferable {
+    let csv: String
+
+    static var transferRepresentation: some TransferRepresentation {
+        ProxyRepresentation { (table: SharedTable) -> String in
+            FrameSink.note("war share as a table")
+            return table.csv
+        }
+    }
+}
+
 /// The kingdom's wars: the pairs of the one chosen with their results, and a picture of them to share.
 struct WarView: View {
     @ObservedObject var capture: Capture
@@ -49,6 +72,7 @@ struct WarView: View {
     @State private var correcting: String?
     @State private var spelling = ""
     @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @FocusState private var typingAddress: Bool
     @State private var fetching = false
     @State private var fetched = ""
     @Environment(\.look) private var look
@@ -132,11 +156,11 @@ struct WarView: View {
                 }
                 Section {
                     let picture = picture(entry)
-                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
+                    ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
                         Text("Share as a picture").frame(maxWidth: .infinity)
                     }
                     .prominentButton().controlSize(.large).buttonRow(look)
-                    ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }
+                    ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"))) { Text("Share as a table").frame(maxWidth: .infinity) }
                         .secondaryButton().controlSize(.large).buttonRow(look)
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
@@ -148,17 +172,25 @@ struct WarView: View {
             Section {
                 TextField("Address of the kingdom's war tracker", text: $tracker)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .focused($typingAddress)
+                    // What is typed gets one line when it is over, not one for each letter.
+                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
+                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
                 Button {
                     fetching = true
                     Task {
                         do {
                             if let log = try await WarStore.learn(from: tracker) {
                                 capture.wars = log
+                                FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
                                 fetched = String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")
                             } else {
+                                FrameSink.note("fetch names: no names on the page")
                                 fetched = String(localized: "No names were found on that page.")
                             }
                         } catch {
+                            // The domain and code only: the description could name the address.
+                            FrameSink.note("fetch names failed: \((error as NSError).domain) \((error as NSError).code)")
                             fetched = String(localized: "The page could not be fetched.")
                         }
                         fetching = false
@@ -182,6 +214,7 @@ struct WarView: View {
                 .secondaryButton().controlSize(.large).buttonRow(look)
                 .onChange(of: screenshots) { _, chosen in
                     guard !chosen.isEmpty else { return }
+                    FrameSink.note("war page: \(chosen.count) screenshots chosen")
                     Task {
                         await capture.read(screenshots: chosen)
                         screenshots = []
@@ -193,6 +226,7 @@ struct WarView: View {
                         .confirmationDialog("Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
                             Button("Remove", role: .destructive) {
                                 capture.wars = WarStore.update { $0.remove(entry.id) }
+                                FrameSink.note("war removed")
                                 chosen = nil
                             }
                         } message: {
@@ -207,7 +241,10 @@ struct WarView: View {
         .themedTitle("Kingdom war")
         .alert("Correct the name", isPresented: Binding(get: { correcting != nil }, set: { if !$0 { correcting = nil } }), presenting: correcting) { read in
             TextField("Name", text: $spelling).autocorrectionDisabled().textInputAutocapitalization(.never)
-            Button("Save") { capture.wars = WarStore.update { $0.correct(read, to: spelling) } }
+            Button("Save") {
+                capture.wars = WarStore.update { $0.correct(read, to: spelling) }
+                FrameSink.note("war name correction saved")
+            }
             Button("Cancel", role: .cancel) {}
         } message: { read in
             Text("Read as \(read). Your spelling is kept, and used when the name is read again.")
