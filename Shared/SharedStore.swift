@@ -36,6 +36,16 @@ enum SharedStore {
         }
         set { set(newValue.map { "\($0.key) \($0.value.x) \($0.value.y)" }.sorted().joined(separator: "\n"), for: "calibration") }
     }
+    /// Whether a misspelt word is replaced when the word ends. On unless the player turns it off.
+    static var autocorrect: Bool {
+        get { setting("autocorrect") != "off" }
+        set { set(newValue ? "on" : "off", for: "autocorrect") }
+    }
+    /// Whether keys click, where the phone's own Keyboard Clicks setting allows it. Off unless turned on.
+    static var sounds: Bool {
+        get { setting("sounds") == "on" }
+        set { set(newValue ? "on" : "off", for: "sounds") }
+    }
     static var layout: String {
         get { setting("layout") ?? KeyboardLayout.all[0].name }
         set { set(newValue, for: "layout") }
@@ -74,13 +84,15 @@ struct KeyboardLayout: Equatable {
     /// The currency on the number layer, where the system keyboard has it, and the three on the symbol layer.
     let currency: String
     let currencies: [String]
+    /// The language whose spelling the autocorrection follows.
+    let language: String
 
     static let all = [
-        KeyboardLayout(name: "English", rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], currency: "$", currencies: ["€", "£", "¥"]),
-        KeyboardLayout(name: "Svenska / Suomi", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
-        KeyboardLayout(name: "Norsk", rows: ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
-        KeyboardLayout(name: "Dansk", rows: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
-        KeyboardLayout(name: "Deutsch", rows: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"], currency: "€", currencies: ["$", "£", "¥"]),
+        KeyboardLayout(name: "English", rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], currency: "$", currencies: ["€", "£", "¥"], language: "en"),
+        KeyboardLayout(name: "Svenska / Suomi", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "sv"),
+        KeyboardLayout(name: "Norsk", rows: ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "nb"),
+        KeyboardLayout(name: "Dansk", rows: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"], language: "da"),
+        KeyboardLayout(name: "Deutsch", rows: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"], currency: "€", currencies: ["$", "£", "¥"], language: "de"),
     ]
     static func named(_ name: String) -> KeyboardLayout { all.first { $0.name == name } ?? all[0] }
 }

@@ -123,7 +123,7 @@ The system keyboard also decides differently which key a touch means, and three 
 
 Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS keyboards; neither gives figures. Ours takes the nearest key, with no offset and no letter probabilities. Debug builds record where on a key each touch lands, never which key, so that an offset is corrected only if the player's own touches show one.
 
-The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters, the enlarged key and a full stop on two spaces. What it lacks compared with the system keyboard is autocorrect and word suggestions.
+The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters and signs, the enlarged key, a full stop on two spaces, a delete key that repeats, a return key that names what it does, a slide from the 123 key to a sign, and cursor movement on a held space bar. Misspelt words are corrected with the system's own spell checker (`UITextChecker`), which knows the spelling of the chosen language but not which word is likely after the last one. What it lacks compared with the system keyboard is word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
 ## Open questions
 

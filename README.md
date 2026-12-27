@@ -24,7 +24,7 @@ A custom keyboard shows the latest item and inserts a name built from a template
 
 The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder.
 
-Everything happens on the phone. The app has no account, no server and no network access of its own, and the keyboard works without Full Access. The keyboard also has plain keys for searching and small edits, with English letters unless you choose another language in the app. iOS gives a keyboard haptics only with Full Access, so the keyboard asks for it, and it is off unless you turn it on. We suggest leaving it off unless you want haptics. It reads the screen and types a name when you tap a key. It does not play the game for you.
+Everything happens on the phone. The app has no account, no server and no network access of its own, and the keyboard works without Full Access. The keyboard also has plain keys for searching and small edits, with English letters unless you choose another language in the app. It corrects misspelt words in that language when a word ends, and deleting straight afterwards puts your own word back. The keyboard's settings are on a page of their own in the app. There you can also type a short text so that the keyboard learns where your touches land on each key; only that text is recorded, and it stays on the phone. iOS gives a keyboard haptics only with Full Access, so the keyboard asks for it, and it is off unless you turn it on. We suggest leaving it off unless you want haptics. It reads the screen and types a name when you tap a key. It does not play the game for you.
 
 ## Requirements
 

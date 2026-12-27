@@ -7,6 +7,8 @@ struct KeyboardSettings: View {
     @State private var typesOnTouch = SharedStore.typesOnTouch
     @State private var touchLift = SharedStore.touchLift
     @State private var calibrating = false
+    @State private var autocorrect = SharedStore.autocorrect
+    @State private var sounds = SharedStore.sounds
 
     var body: some View {
         ScrollView {
@@ -27,6 +29,12 @@ struct KeyboardSettings: View {
                     .fullScreenCover(isPresented: $calibrating) { Calibration() }
                 Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above.")
                     .font(.footnote).foregroundStyle(.secondary)
+                Toggle("Correct misspelt words", isOn: $autocorrect)
+                    .onChange(of: autocorrect) { SharedStore.autocorrect = autocorrect }
+                Text("A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back and remembers it. Words with a capital inside a sentence are taken as names and left alone.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Toggle("Key clicks", isOn: $sounds)
+                    .onChange(of: sounds) { SharedStore.sounds = sounds }
                 Toggle("Keyboard haptics", isOn: $keyboardHaptics)
                     .onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }
                 Text("Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.")

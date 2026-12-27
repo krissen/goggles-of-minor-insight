@@ -25,6 +25,17 @@ final class KeyboardViewController: UIInputViewController {
     private var options: [String] = []
     private var showLayer: (Int) -> Void = { _ in }
     private var deleting: Timer?
+    private var enter = UIButton()
+    private var returnName: String?
+    private var sounds = false
+    private var movingCursor = false
+    private var cursorAt: CGFloat?
+    private var startedOnNumbers = false
+    private let checker = UITextChecker()
+    /// The spelling language, or nil when autocorrection is off or the phone has no dictionary for the language.
+    private var spelling: String?
+    /// The latest autocorrection and what was typed after it; the next delete undoes it.
+    private var corrected: (from: String, to: String, after: String)?
     private var typedCapital = false
     private var built: KeyboardLayout?
     private var lastSpace = Date.distantPast
@@ -39,6 +50,7 @@ final class KeyboardViewController: UIInputViewController {
     private static let more: [Character: String] = [
         "a": "àáâäæãåā", "e": "èéêëēėę", "i": "îïíīįì", "o": "ôöòóœøōõ", "u": "ûüùúū",
         "c": "çćč", "n": "ñń", "s": "ßśš", "y": "ÿ", "z": "žźż", "l": "ł",
+        "0": "°", "-": "–—•", "/": "\\", "&": "§", "\"": "”“„»«", ".": "…", "?": "¿", "!": "¡", "'": "’‘`", "%": "‰",
     ]
 
     /// Builds the keys for the letter rows of the language chosen in the app.
@@ -59,12 +71,14 @@ final class KeyboardViewController: UIInputViewController {
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
-        // shortcut: no autocorrect or word suggestions; add them if the keyboard is used for more than names and searches
+        // shortcut: no word suggestions or swipe typing; add them if the keyboard is used for more than names and searches
         func row(_ keys: [String]) -> UIStackView {
             let row = UIStackView(arrangedSubviews: keys.map { text in
                 let made = button(text) { [weak self] in
                     guard let self else { return }
                     typedCapital = shift.isSelected
+                    // A word ends at these signs, as it does at a space.
+                    if ".,?!:;".contains(text) { autocorrect(before: text) } else { corrected = nil }
                     textDocumentProxy.insertText(typedCapital && text.count == 1 ? text.uppercased() : text)
                     if !capsLock { setShift(false) }
                     // A sign is mostly a single one between letters, so the letters come back after it; digits come in runs.
@@ -93,7 +107,7 @@ final class KeyboardViewController: UIInputViewController {
         func delete() -> UIButton {
             // Deletes when the finger lands and, held, keeps deleting (see the stack's held below).
             let made = button("Delete", symbol: "delete.left", acting: true) {}
-            made.addAction(UIAction { [weak self] _ in self?.textDocumentProxy.deleteBackward() }, for: .touchDown)
+            made.addAction(UIAction { [weak self] _ in self?.deleteOnce() }, for: .touchDown)
             made.addAction(UIAction { [weak self] _ in self?.deleting?.invalidate() }, for: [.touchUpInside, .touchCancel])
             return made
         }
@@ -123,7 +137,11 @@ final class KeyboardViewController: UIInputViewController {
         }
 
         var other = UIButton()
-        other = button("123", acting: true) { show(letters.isHidden ? 0 : 1) }
+        // Switches when the finger lands, so that it can slide on to a sign and lift there: that types the sign
+        // and brings the letters back, as on the system keyboard.
+        other = button("123", acting: true) {}
+        other.tag = KeyStack.layer
+        other.addAction(UIAction { _ in show(letters.isHidden ? 0 : 1) }, for: .touchDown)
         show = { [weak self] shown in
             self?.bubble.isHidden = true
             for (index, panel) in panels.enumerated() { panel.isHidden = index != shown }
@@ -133,7 +151,8 @@ final class KeyboardViewController: UIInputViewController {
         showLayer = show
         // The space bar has no word on it, as on the system keyboard.
         let space = button("space", symbol: "", acting: false) { [weak self] in self?.typeSpace() }
-        let enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        returnName = nil
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 6
         other.widthAnchor.constraint(equalToConstant: 92).isActive = true
@@ -150,6 +169,11 @@ final class KeyboardViewController: UIInputViewController {
         stack.backgroundColor = UIColor(white: 0.5, alpha: 0.02)
         stack.held = { [weak self] key in
             guard let self else { return false }
+            if key.accessibilityLabel == "space" {
+                // Held, the space bar moves the cursor as the finger slides, and types nothing.
+                (movingCursor, cursorAt) = (true, nil)
+                return true
+            }
             guard key.accessibilityLabel == "Delete" else { return showMore(for: key) }
             deleting?.invalidate()
             deleting = Timer.scheduledTimer(withTimeInterval: 0.09, repeats: true) { [weak self] _ in
@@ -158,8 +182,18 @@ final class KeyboardViewController: UIInputViewController {
             }
             return false
         }
-        stack.slid = { [weak self] in self?.pick(at: $0) }
-        stack.lifted = { [weak self] in self?.endMore(typing: $0) }
+        stack.slid = { [weak self] point in
+            guard let self else { return }
+            guard movingCursor else { return pick(at: point) }
+            let steps = Int((point.x - (cursorAt ?? point.x)) / 9)
+            cursorAt = (cursorAt ?? point.x) + CGFloat(steps) * 9
+            if steps != 0 { textDocumentProxy.adjustTextPosition(byCharacterOffset: steps) }
+        }
+        stack.lifted = { [weak self] typing in
+            guard let self else { return }
+            if movingCursor { movingCursor = false } else { endMore(typing: typing) }
+        }
+        stack.slidBack = { show(0) }
         stack.isLayoutMarginsRelativeArrangement = true
         stack.directionalLayoutMargins = .init(top: 8, leading: 4, bottom: 4, trailing: 4)
         stack.axis = .vertical
@@ -210,6 +244,10 @@ final class KeyboardViewController: UIInputViewController {
         // Read once per showing: reading the setting from its file at every key press made typing lag.
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
+        sounds = SharedStore.sounds
+        spelling = SharedStore.autocorrect ? UITextChecker.availableLanguages.first { $0.hasPrefix(layout.language) } : nil
+        startedOnNumbers = false
+        updateReturn()
         if haptics { haptic.prepare() }
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
@@ -265,6 +303,12 @@ final class KeyboardViewController: UIInputViewController {
     /// A sentence starts with a capital where the text field asks for that, as on the system keyboard.
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
+        updateReturn()
+        // A field for numbers starts on the number layer.
+        if !startedOnNumbers, let type = textDocumentProxy.keyboardType, [.numberPad, .decimalPad, .phonePad, .numbersAndPunctuation].contains(type) {
+            startedOnNumbers = true
+            showLayer(1)
+        }
         guard !capsLock, textDocumentProxy.autocapitalizationType == .sentences else { return }
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let starts = before.isEmpty || [". ", "! ", "? ", "\n"].contains { before.hasSuffix($0) }
@@ -318,6 +362,49 @@ final class KeyboardViewController: UIInputViewController {
         if !capsLock { setShift(false) }
     }
 
+    /// The return key says what it does where the field tells, and is blue then, as on the system keyboard.
+    private func updateReturn() {
+        // shortcut: English words only; translate with the layouts if players ask
+        let names: [UIReturnKeyType: String] = [.go: "go", .search: "search", .google: "search", .yahoo: "search", .send: "send", .done: "done", .next: "next", .join: "join", .route: "route", .continue: "continue"]
+        let name = textDocumentProxy.returnKeyType.flatMap { names[$0] }
+        guard name != returnName || (name == nil && enter.configuration?.image == nil) else { return }
+        returnName = name
+        enter.tag = name == nil ? 0 : KeyStack.prominent
+        enter.configuration?.image = name == nil ? UIImage(systemName: "return") : nil
+        enter.configuration?.title = name
+        enter.setNeedsUpdateConfiguration()
+    }
+
+    /// Replaces the word before the cursor when it is misspelt, as the word ends. Names are left alone: a word
+    /// with a capital inside a sentence is taken to be one.
+    private func autocorrect(before next: String) {
+        corrected = nil
+        guard let spelling, textDocumentProxy.autocorrectionType != .no, let before = textDocumentProxy.documentContextBeforeInput else { return }
+        let word = String(before.reversed().prefix { $0.isLetter }.reversed())
+        let earlier = before.dropLast(word.count)
+        let startsSentence = earlier.isEmpty || [". ", "! ", "? ", "\n"].contains { earlier.hasSuffix($0) }
+        guard word.count > 1, let first = word.first, first.isLowercase || startsSentence, word != word.uppercased() else { return }
+        let range = NSRange(location: 0, length: (word as NSString).length)
+        guard checker.rangeOfMisspelledWord(in: word, range: range, startingAt: 0, wrap: false, language: spelling).location != NSNotFound,
+              let guess = checker.guesses(forWordRange: range, in: word, language: spelling)?.first else { return }
+        let fixed = first.isUppercase ? guess.prefix(1).uppercased() + guess.dropFirst() : guess
+        for _ in word { textDocumentProxy.deleteBackward() }
+        textDocumentProxy.insertText(fixed)
+        corrected = (word, fixed, next)
+    }
+
+    /// Deletes one character, or right after an autocorrection puts back the word as it was typed and
+    /// remembers that word as right.
+    private func deleteOnce() {
+        defer { corrected = nil }
+        guard let corrected, textDocumentProxy.documentContextBeforeInput?.hasSuffix(corrected.to + corrected.after) == true else {
+            return textDocumentProxy.deleteBackward()
+        }
+        for _ in corrected.to + corrected.after { textDocumentProxy.deleteBackward() }
+        textDocumentProxy.insertText(corrected.from)
+        UITextChecker.learnWord(corrected.from)
+    }
+
     /// Two quick spaces after a word make a full stop, and the next letter a capital, as on the system keyboard.
     private func typeSpace() {
         showLayer(0)
@@ -325,8 +412,10 @@ final class KeyboardViewController: UIInputViewController {
         let quick = Date().timeIntervalSince(lastSpace) < 0.7
         lastSpace = Date()
         guard quick, before.hasSuffix(" "), let last = before.dropLast().last, last.isLetter || last.isNumber || last == "%" else {
+            autocorrect(before: " ")
             return textDocumentProxy.insertText(" ")
         }
+        corrected = nil
         textDocumentProxy.deleteBackward()
         textDocumentProxy.insertText(". ")
         lastSpace = .distantPast
@@ -369,13 +458,16 @@ final class KeyboardViewController: UIInputViewController {
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
             var config = key.configuration
-            config?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray3 : Self.pressed) : acting ? Self.acting : Self.typing
-            config?.baseForegroundColor = key.isSelected ? .black : .label
+            let prominent = key.tag == KeyStack.prominent
+            config?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray3 : Self.pressed) : prominent ? .systemBlue : acting ? Self.acting : Self.typing
+            config?.baseForegroundColor = key.isSelected ? .black : prominent && !key.isHighlighted ? .white : .label
             key.configuration = config
         }
         // Felt when the finger lands, not when it lifts. Off unless the player turns it on in the app.
         button.addAction(UIAction { [weak self] _ in
-            guard let self, haptics else { return }
+            guard let self else { return }
+            if sounds { UIDevice.current.playInputClick() }
+            guard haptics else { return }
             haptic.impactOccurred()
             haptic.prepare()
         }, for: .touchDown)
@@ -389,6 +481,12 @@ final class KeyboardViewController: UIInputViewController {
 final class KeyStack: UIStackView {
     /// Tag of the keys that type a character.
     static let typing = 1
+    /// Tag of a key shown in blue (the return key when it searches, sends and so on), and of the key that
+    /// switches layer, from which a finger may slide on to a typing key.
+    static let prominent = 2, layer = 3
+    /// Called when a finger that came from the layer key has typed by lifting on a typing key.
+    var slidBack: () -> Void = {}
+    private var fromLayer: Set<UITouch> = []
     /// Asked when a key has been held for a while; true if the keyboard now shows the key's other letters.
     var held: (UIButton) -> Bool = { _ in false }
     /// While those letters show: where the finger is, and then whether it lifted (true) or was cancelled.
@@ -473,6 +571,7 @@ final class KeyStack: UIStackView {
                 let side = at.x < bounds.width / 3 ? "left" : at.x < bounds.width * 2 / 3 ? "middle" : "right"
                 Self.landings += "\(kind) \(side) \(Int(at.x - frame.midX)) \(Int(at.y - frame.midY)) \(Int(frame.width)) \(Int(frame.height))\n"
                 #endif
+                if key.tag == Self.layer { fromLayer.insert(touch) }
                 press(key, for: touch, sending: .touchDown)
             }
         }
@@ -483,7 +582,7 @@ final class KeyStack: UIStackView {
             if touch == picking { slid(touch.location(in: self)); continue }
             // A finger sliding from one typing key to the next types the one it lifts from.
             // The other keys (Clear, the name, delete) are not slid onto: they do too much for a slip.
-            guard !typed.contains(touch), let old = owner[touch], old.tag == Self.typing, let new = key(at: touch.location(in: self)),
+            guard !typed.contains(touch), let old = owner[touch], old.tag == Self.typing || old.tag == Self.layer, let new = key(at: touch.location(in: self)),
                   new !== old, new.tag == Self.typing else { continue }
             release(touch, sending: .touchDragExit)
             press(new, for: touch, sending: .touchDragEnter)
@@ -499,15 +598,23 @@ final class KeyStack: UIStackView {
             } else if let key = owner[touch] {
                 // A key that does something is let go of by sliding well away from it.
                 let near = key.tag == Self.typing || frame(of: key).insetBy(dx: -30, dy: -30).contains(touch.location(in: self))
+                let back = fromLayer.remove(touch) != nil && key.tag == Self.typing
                 release(touch, sending: near ? .touchUpInside : .touchCancel)
+                if back { slidBack() }
             }
         }
     }
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
+            fromLayer.remove(touch)
             if touch == picking { picking = nil; lifted(false) }
             release(touch, sending: .touchCancel)
         }
     }
+}
+
+/// Lets the keys click: the system plays its click only for an input view that says it may.
+extension UIInputView: @retroactive UIInputViewAudioFeedback {
+    public var enableInputClicksWhenVisible: Bool { true }
 }
