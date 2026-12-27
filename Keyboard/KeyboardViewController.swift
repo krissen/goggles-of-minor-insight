@@ -130,6 +130,9 @@ final class KeyboardViewController: UIInputViewController {
 
         stack = KeyStack(arrangedSubviews: [top] + panels + [bottom])
         stack.isMultipleTouchEnabled = true
+        // In a keyboard extension iOS does not deliver touches on fully transparent points, so the gaps between
+        // the keys took no touches at all until they were given this faint tint.
+        stack.backgroundColor = UIColor(white: 0.5, alpha: 0.02)
         stack.held = { [weak self] in self?.showMore(for: $0) ?? false }
         stack.slid = { [weak self] in self?.pick(at: $0) }
         stack.lifted = { [weak self] in self?.endMore(typing: $0) }
@@ -188,6 +191,20 @@ final class KeyboardViewController: UIInputViewController {
 
     // The outer keys must not wait for the system to rule out one of its own edge gestures.
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.left, .right] }
+
+    #if DEBUG
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        // Needs Full Access, as every write to the shared container does; without it nothing is kept.
+        let file = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?.appendingPathComponent("landings.txt")
+        if let file, let handle = FileHandle(forWritingAtPath: file.path) ?? (FileManager.default.createFile(atPath: file.path, contents: nil) ? FileHandle(forWritingAtPath: file.path) : nil) {
+            handle.seekToEndOfFile()
+            handle.write(Data(KeyStack.landings.utf8))
+            handle.closeFile()
+            KeyStack.landings = ""
+        }
+    }
+    #endif
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -353,6 +370,10 @@ final class KeyStack: UIStackView {
     var typesOnTouch = false
     private var typed: Set<UITouch> = []
 
+    #if DEBUG
+    /// Debug builds only: kind of key, third of the keyboard, offset from the key's centre and the key's size, per touch.
+    static var landings = ""
+    #endif
     private var owner: [UITouch: UIButton] = [:]
     private var holds: [UITouch: DispatchWorkItem] = [:]
     private var picking: UITouch?
@@ -403,7 +424,16 @@ final class KeyStack: UIStackView {
             // A second finger landing types the first finger's key at once, so letters keep their order
             // when the first finger lifts last.
             for other in Array(owner.keys) where other != picking { release(other, sending: .touchUpInside) }
-            if let key = key(at: touch.location(in: self)) { press(key, for: touch, sending: .touchDown) }
+            if let key = key(at: touch.location(in: self)) {
+                #if DEBUG
+                // Where on the key the finger landed, to see whether touches lean one way. Never which key it was.
+                let frame = frame(of: key), at = touch.location(in: self)
+                let kind = key.accessibilityLabel == "Delete" ? "delete" : key.tag == Self.typing ? "key" : "other"
+                let side = at.x < bounds.width / 3 ? "left" : at.x < bounds.width * 2 / 3 ? "middle" : "right"
+                Self.landings += "\(kind) \(side) \(Int(at.x - frame.midX)) \(Int(at.y - frame.midY)) \(Int(frame.width)) \(Int(frame.height))\n"
+                #endif
+                press(key, for: touch, sending: .touchDown)
+            }
         }
     }
 
