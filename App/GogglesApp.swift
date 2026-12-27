@@ -215,11 +215,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
             let name = NameTemplate.render(template, scan: scan)
-            if name != lastItem {
+            // Reading the slot count ends the scroll: the player is told the outcome either way.
+            let slotsRead = adornments.used != before.used && !adornments.isEmpty
+            if name != lastItem || (slotsRead && !scan.result.exact) {
                 lastItem = name
                 changed = name
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
+                    : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again."
                     : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll down to Slots under DETAILS.")
             }
         }
