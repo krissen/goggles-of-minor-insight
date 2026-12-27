@@ -39,7 +39,7 @@ def flask(x, y):
         return OUTLINE
     if along < 1 + across * 0.5:                   # the liquid lies level although the vial leans
         far, turn = math.hypot(along + 2.5, across), math.atan2(across, along + 2.5)
-        return SWIRL[int(turn * 3 / (2 * math.pi) + far * 0.45 + 3) % 3]
+        return SWIRL[int(turn * 3 / (2 * math.pi) + far * 0.45 + 3.8) % 3]
     return SHINE if across < -0.8 else GLASS
 
 
@@ -85,3 +85,5 @@ if __name__ == "__main__":
         BACK = back
         png(out.with_name(out.stem + suffix + out.suffix))
         print(out.with_name(out.stem + suffix + out.suffix))
+        if len(sys.argv) == 1:  # the same picture for use inside the app, which cannot show its own icon
+            png(root / "App/Assets.xcassets/Logo.imageset" / ("logo" + suffix + ".png"))
