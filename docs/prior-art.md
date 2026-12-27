@@ -101,6 +101,18 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - Poke Genie has a name generator with presets and a format of your own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)). Its exact variables were not found in any public source.
 - Orna Goggles uses a free-text template with variables, `{quality}% {name}` by default, a few presets and a live preview.
 
+## Keyboard, surveyed on 2026-12-27
+
+The keyboard has its own plain keys, drawn to follow the system keyboard. Three existing projects were looked at before going further.
+
+- KeyboardKit (github.com/KeyboardKit/KeyboardKit) is the one in use and kept up to date. It renders a native-looking keyboard with input and long-press callouts, haptics and autocomplete, and plugs into a `UIInputViewController`. Its README says "KeyboardKit is closed-source" with a free engine; the 110 and more locales, autocomplete and themes need the paid KeyboardKit Pro. Pricing is on keyboardkit.com and was not read.
+- TastyImitationKeyboard (github.com/archagon/tasty-imitation-keyboard and forks) imitates the system keyboard in UIKit, with the joined key-and-callout shape. It dates from iOS 8 and is not maintained. Its code was not read.
+- Keymochi BaseKeyboard (github.com/Keymochi/BaseKeyboard) is a small baseline that its author says is not maintained as a framework.
+
+Apple gives no way to reuse the system keyboard's keys in an extension, and developers report on Apple's forums that iOS 26 and later draw a glass container around a custom keyboard that the extension cannot change (threads 800971 and 800838).
+
+The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. What is missing compared with the system keyboard is listed in the code as a shortcut: autocorrect, long-press alternatives, caps lock and the joined callout shape.
+
 ## Open questions
 
 1. Does capture hold over a long session (battery, heat, memory), and what happens when the phone locks?
