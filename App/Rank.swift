@@ -188,7 +188,7 @@ struct RankView: View {
                         Text("Tap a preset above, or a line in the lists below, to draw it.").font(.footnote).foregroundStyle(.secondary)
                     } else if !series.contains(where: { $0.points.count > 1 }) {
                         // One measurement is a dot in an empty frame, which says nothing.
-                        Text("One measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. Choose a longer time below if you have older measurements.")
+                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one." + (from == nil ? " Rankings has the most measurements." : " Choose a longer time below, or lines with more measurements."))
                             .font(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
