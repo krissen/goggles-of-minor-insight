@@ -195,9 +195,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             result.topCandidates(1).first.map { (1 - result.boundingBox.midY, $0.string) }
         }
         let lines = read.map(\.1)
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
-            diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
-        }
+        let ocrSeconds = Date().timeIntervalSince(started)
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
@@ -225,6 +223,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastItem = ""
             notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
         }
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
+            diagnose(pixels, lines: lines, ocrSeconds: ocrSeconds,
+                     outcome: "name '\(lastItem)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")")
+        }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
             name: lastItem,
@@ -235,11 +238,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
     /// a log line per OCR pass and the five most recent frames as JPEG.
-    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double) {
+    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
         let size = "\(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))"
-        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms: "
+        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
         let log = documents.appendingPathComponent("log.txt")
         if let handle = try? FileHandle(forWritingTo: log) {
