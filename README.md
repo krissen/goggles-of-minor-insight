@@ -65,7 +65,7 @@ The stats on screen are then compared with the item's base stats. All stats must
 
 ## The name
 
-The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. You build it from blocks on a page of its own, reached with Change the template: one block for each variable, with spaces and text of your own between them, in the order you drag them to. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on).
+The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on). You build the template from blocks on the page that Change the template opens. There is a block for each variable, and you can put spaces and text of your own between them and drag the blocks into the order you want.
 
 When the stats allow more than one quality, the name takes the lowest. `{quality.max}` and `{quality.range}` give the other readings. A celestial weapon has no quality of its own, so its name carries none.
 
