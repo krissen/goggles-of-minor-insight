@@ -216,6 +216,27 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(scan.generatedName, "195% Wild Swansong")
     }
 
+    /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
+    /// and an adornment that adds ward. The item is found by the game's name in the header, not by the custom one.
+    func testRenamedItemWithFewAdornments() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines("Masterforged Bestial Ymir Brilliant Feathers | Inventory | Masterforged Bestial Ymir Brilliant Feathers | 188% Och omdöpt som test | Level 11 | Exotic | Locked | • 10 | STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice")))
+        XCTAssertEqual(screen.name, "Bestial Ymir Brilliant Feathers")
+        var adornments = Adornments()
+        for frame in [
+            "Masterforged Bestial Ymir Brilliant Feathers | Inventory | Masterforged Bestial Ymir Brilliant Feathers | 188% Och omdöpt som test | Level 11 | Exotic | Locked | • 10 | STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice",
+            "STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice | ADORNMENTS | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | Mammon's Teardrop",
+            "ADORNMENTS | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | * Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | DETAILS | Slots 3/15",
+            "Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | DETAILS | Slots 3/15",
+        ] { adornments.add(lines: lines(frame)) }
+        XCTAssertEqual(adornments.kinds.count, 2)
+        XCTAssertEqual(adornments.used, 3)
+        let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
+        XCTAssertEqual(scan.item.name, "Ymir Brilliant Feathers")
+        XCTAssertTrue(scan.result.exact)
+        XCTAssertEqual(scan.result.quality, 172)
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))
