@@ -12,7 +12,6 @@ final class ItemScreenTests: XCTestCase {
         XCTAssertEqual(screen.qualityWord, "ornate")
         XCTAssertEqual(screen.name, "Dokkalfar Sword")
         XCTAssertEqual(screen.level, 1)
-        XCTAssertEqual(screen.anguishLevel, 4)
         XCTAssertEqual(screen.stats, [
             "attack": 329, "magic": 0, "defense": 0, "resistance": 0, "dexterity": 0, "ward": 0, "crit": 0,
         ])
@@ -39,7 +38,6 @@ final class ItemScreenTests: XCTestCase {
         XCTAssertEqual(screen.name, "Wild Swansong")
         XCTAssertEqual(screen.qualityWord, "godforged")
         XCTAssertEqual(screen.level, 13)
-        XCTAssertEqual(screen.anguishLevel, 3)
         XCTAssertEqual(screen.stats["attack"], 1654)
         XCTAssertEqual(screen.stats["ward"], 202)
         XCTAssertEqual(screen.stats["crit"], 24)

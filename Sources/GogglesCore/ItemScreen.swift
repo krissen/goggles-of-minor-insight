@@ -12,7 +12,6 @@ public struct ItemScreen: Equatable {
     public let level: Int
     /// False when the level line could not be read, contradicts a forge word in the name, or is missing beside one.
     public let levelCertain: Bool
-    public let anguishLevel: Int
     /// Keys follow the codex: attack, magic, defense, resistance, dexterity, ward, crit, hp, mana, foresight.
     public let stats: [String: Int]
     /// The game's own rating out of 100, shown on an item that the Appraiser's Loupe has been used on.
@@ -101,9 +100,6 @@ public struct ItemScreen: Equatable {
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
-        func number(after prefix: String) -> Int? {
-            between.first { $0.hasPrefix(prefix) }.flatMap { Int($0.dropFirst(prefix.count)) }
-        }
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
@@ -131,7 +127,6 @@ public struct ItemScreen: Equatable {
         // Above 13 only celestial weapons remain, and what word they carry is not known. A forge word without a level line, as on an accessory, does not prove the level: such an item may not be upgradable at all.
         // shortcut: a level 1 item shows no level line either, so a missed line on an upgraded item without a forge word goes unnoticed unless the class or the cap catches it
         levelCertain = levelLine == nil ? forged == nil : read != nil && (forged == nil || level == forged || level > 13)
-        anguishLevel = number(after: "Anguished ") ?? 0
         self.stats = stats
     }
 }
