@@ -188,6 +188,63 @@ final class ScanTests: XCTestCase {
     }
 }
 
+final class AdornmentTests: XCTestCase {
+    /// One adorned item, read with tools/ocr.swift from seven screenshots taken while scrolling down its
+    /// screen. The frames hold the lines from `Adornments.readable`; descriptions and details are left out.
+    static let top = "Godforged Wild Swansong | Inventory | Godforged Wild Swansong | 193% Swansong | Level 13 | Anguished 3 | Locked | * 10 | STATS | Att: 1 654 (+1 641) | Res: 135 (+126) | Mag: 1 654 (+975) Def: 135 (+126) | Dex: 96 (+83) Ward: 202% (+182) | Crit: 24% (+ 23) | Two handed | DRAGON | ABILITY | Swansong"
+    static let frames = [
+        "Att: 1 720 Mag: 1 720 Def: 135 Res: 135 Dex: 96 | +Def/Res Penetration: +6% | ANGUISHED CRUCIBLE | * DARKRIFT CRUCIBLE | HALLOWED CRUCIBLE | TITAN CRUCIBLE | YELMOGUS CRUCIBLE | YGGDRASIL CRUCIBLE | ADORNMENTS | Legendary Eye of the Morrigan | Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan",
+        "Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | * Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%",
+        "Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan",
+        "Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan",
+        "Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2% | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | DETAILS",
+        "Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2% | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | DETAILS | Slots 12/12 | APPRAISER'S LOUPE | DEMONWORKING TOOLS",
+    ]
+
+    func testAdornedItemIsExactOnceTheSlotCountIsRead() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(Self.top)))
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen)).result.exact, "the stats as shown fit no quality")
+        var adornments = Adornments()
+        for frame in Self.frames.dropLast() { adornments.add(lines: lines(frame)) }
+        XCTAssertEqual(adornments.kinds.count, 6)
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen, adornments: adornments)).result.exact, "no slot count yet")
+        adornments.add(lines: lines(Self.frames.last!))
+        XCTAssertEqual(adornments.used, 12)
+        let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
+        XCTAssertTrue(scan.result.exact)
+        XCTAssertEqual(scan.generatedName, "195% Wild Swansong")
+    }
+
+    func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
+        var adornments = Adornments()
+        adornments.add(lines: lines(Self.top))
+        adornments.add(lines: lines("ANGUISHED STATS | Att: 1 720 Mag: 1 720 Def: 135 | +Def/Res Penetration: +6%"))
+        adornments.add(lines: lines("Att: 1 720 Mag: 1 720 Def: 135 | This item receives alternate stats"))
+        adornments.add(lines: lines("STATS | Crit: 1% | DETAILS | Att: 5"))
+        XCTAssertTrue(adornments.isEmpty)
+    }
+
+    func testOnlyALineOfNothingButStatsIsARow() {
+        XCTAssertEqual(Adornments.row("Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%"),
+                       ["attack": 14, "magic": 14, "defense": 9, "resistance": 9, "dexterity": 8, "crit": 2])
+        XCTAssertNil(Adornments.row("\u{2022} 10 Dex: 8 Crit: 2%"))
+        XCTAssertNil(Adornments.row("Dex: 96 (+83) Ward: 202% (+182)"))
+        XCTAssertNil(Adornments.row("Legendary Eye of the Morrigan"))
+    }
+
+    /// A row that was never read leaves no way to fill the slots that a quality explains.
+    func testAMissedKindOfAdornmentLeavesTheItemInexact() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(Self.top)))
+        var adornments = Adornments()
+        for frame in Self.frames where !frame.contains("Def: 9") { adornments.add(lines: lines(frame)) }
+        adornments.add(lines: ["Slots 12/12"])
+        XCTAssertEqual(adornments.kinds.count, 4)
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen, adornments: adornments)).result.exact)
+    }
+}
+
 final class AmbiguityTests: XCTestCase {
     private let lines = ["Ornate Axe", "Inventory", "Ornate Axe", "Level 10", "STATS", "Att: 317", "DETAILS"]
 
