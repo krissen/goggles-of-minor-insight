@@ -1,0 +1,173 @@
+import Foundation
+
+/// What the game's Kingdom War page shows, put together from one or more screens of it.
+///
+/// The page lists the battles as pairs around a "VS": the attacker on the left, the defender on the right.
+/// A fought pair has a REPLAY button, and the name of its loser is dimmed. The Attack list is headed by
+/// the player's own kingdom and the Defense list by the other one, so the heading tells which list a pair is in.
+public struct War: Equatable, Codable {
+    public enum Winner: String, Codable { case attacker, defender }
+    public enum List: String, Codable { case attack, defence }
+
+    public struct Battle: Equatable, Codable {
+        public var attacker, defender: String
+        /// The kingdom named above the list the pair was read in, when that line was on the screen.
+        public var title: String?
+        public var fought = false
+        public var winner: Winner?
+    }
+
+    /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
+    /// text is (0 to 1) and what it says.
+    public typealias Row = (x: Double, y: Double, light: Double, text: String)
+
+    /// The two kingdoms as the top of the page names them: the player's own on the left.
+    public var ours, theirs: String?
+    /// The word the page gives a finished war: VICTORY, DEFEAT or DRAW.
+    public var outcome: String?
+    public private(set) var battles: [Battle] = []
+
+    public init() {}
+
+    private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat"]
+    /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
+    /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
+    private static let dimmed = 0.7
+
+    /// Takes in one screen of the page. Returns how many pairs it read.
+    @discardableResult public mutating func read(_ rows: [Row]) -> Int {
+        let top = rows.first { $0.text == "KINGDOM WAR" }
+        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y }).min(by: { $0.y < $1.y }) {
+            let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
+            if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
+            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }
+            // A war that is still going on has a countdown here, and its only such word is for the player's own match.
+            if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
+               let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
+        }
+
+        let tabs = rows.filter { $0.text == "Attack" || $0.text == "Defense" }.map(\.y).max()
+        if top != nil, tabs == nil { return 0 }
+        // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
+        let list = rows.filter { $0.y > (tabs ?? 0.09) && $0.text != "Attack" && $0.text != "Defense" }
+        // A player is a block of lines in one half of the width: the name, then class and levels close under it.
+        // The "VS" between two players is not always read, so the pairs are made from the names.
+        func blocks(_ side: [Row]) -> [[Row]] {
+            side.sorted { $0.y < $1.y }.reduce(into: []) { blocks, row in
+                if let last = blocks.last?.last, row.y - last.y < 0.03 { blocks[blocks.count - 1].append(row) } else { blocks.append([row]) }
+            }
+        }
+        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 }
+        var left = blocks(players.filter { $0.x < 0.5 }), right = blocks(players.filter { $0.x >= 0.5 })
+        // A block at the top with fewer lines than the others has its name above the edge of the screen.
+        let sizes = Dictionary(grouping: left + right, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
+        if let first = left.first, first.count < sizes { left.removeFirst() }
+        if let first = right.first, first.count < sizes { right.removeFirst() }
+        var pairs: [Battle] = []
+        var title: String?
+        for block in left {
+            let name = block[0]
+            guard let other = right.first(where: { abs($0[0].y - name.y) < 0.02 })?[0] else { continue }
+            if pairs.isEmpty, let tabs {
+                title = list.first { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }?.text
+            }
+            var battle = Battle(attacker: name.text, defender: other.text)
+            if name.light < other.light * Self.dimmed { battle.winner = .defender }
+            if other.light < name.light * Self.dimmed { battle.winner = .attacker }
+            battle.fought = battle.winner != nil || list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            pairs.append(battle)
+        }
+        // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
+        let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
+        for var pair in pairs {
+            pair.title = known
+            take(pair)
+        }
+        return pairs.count
+    }
+
+    /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
+    /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
+    private mutating func take(_ battle: Battle) {
+        guard let at = battles.firstIndex(where: { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }) else {
+            battles.append(battle)
+            return
+        }
+        battles[at].fought = battles[at].fought || battle.fought
+        battles[at].winner = battle.winner ?? battles[at].winner
+        battles[at].title = battles[at].title ?? battle.title
+        // A name cut off or misread comes out shorter than the whole one.
+        if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
+        if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
+    }
+
+    /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
+    /// six, or the one cut short of the other.
+    static func same(_ a: String, _ b: String) -> Bool {
+        let a = Array(a.lowercased().filter { $0.isLetter || $0.isNumber }), b = Array(b.lowercased().filter { $0.isLetter || $0.isNumber })
+        let longest = max(a.count, b.count)
+        if a == b { return true }
+        guard min(a.count, b.count) >= 6 else { return false }
+        if a.starts(with: b) || b.starts(with: a) { return true }
+        var row = Array(0...b.count)
+        for (i, letter) in a.enumerated() {
+            var last = row[0]
+            row[0] = i + 1
+            for (j, other) in b.enumerated() {
+                let next = min(row[j] + 1, row[j + 1] + 1, last + (letter == other ? 0 : 1))
+                last = row[j + 1]
+                row[j + 1] = next
+            }
+        }
+        return row[b.count] <= longest / 6
+    }
+
+    /// Which list a pair is in: by the heading it was read under, or else by a player of it who is in a pair with a heading.
+    public func list(of battle: Battle) -> List? {
+        func headed(_ battle: Battle) -> List? {
+            guard let title = battle.title, let ours, let theirs else { return nil }
+            func shared(_ name: String) -> Int {
+                let a = title.uppercased().filter(\.isLetter), b = name.uppercased().filter(\.isLetter)
+                return zip(a, b).prefix { $0 == $1 }.count
+            }
+            return shared(ours) == shared(theirs) ? nil : shared(ours) > shared(theirs) ? .attack : .defence
+        }
+        if let list = headed(battle) { return list }
+        for other in battles {
+            guard let list = headed(other) else { continue }
+            let own = list == .attack ? other.attacker : other.defender, foe = list == .attack ? other.defender : other.attacker
+            if Self.same(own, battle.attacker) || Self.same(foe, battle.defender) { return .attack }
+            if Self.same(own, battle.defender) || Self.same(foe, battle.attacker) { return .defence }
+        }
+        return nil
+    }
+
+    /// A pair as the player's kingdom sees it.
+    public struct Line: Equatable {
+        public var list: List?
+        public var own, foe: String
+        /// True when the player's kingdom won the battle, false when it lost, nil when nobody has fought it.
+        public var won: Bool?
+        public var fought: Bool
+    }
+
+    /// Every pair in the order it was read, with the player's own kingdom first. A pair whose list is not
+    /// known is given as it stands on the page, attacker first, and without a result.
+    public var lines: [Line] {
+        battles.map { battle in
+            let list = list(of: battle)
+            let attacking = list != .defence
+            let won = list == nil ? nil : battle.winner.map { ($0 == .attacker) == attacking }
+            return Line(list: list, own: attacking ? battle.attacker : battle.defender, foe: attacking ? battle.defender : battle.attacker, won: won, fought: battle.fought)
+        }
+    }
+
+    /// The pairs as a table to paste into a spreadsheet: list, own player, other player, result.
+    public var csv: String {
+        func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+        let rows = lines.map { line in
+            [line.list?.rawValue ?? "", cell(line.own), cell(line.foe), line.won.map { $0 ? "won" : "lost" } ?? (line.fought ? "fought" : "no action")].joined(separator: ",")
+        }
+        return (["list,own,other,result"] + rows).joined(separator: "\n") + "\n"
+    }
+}
