@@ -149,7 +149,7 @@ The app saves where the phone is. That place differs from the origin town when t
 
 ## Joining a scrolled list into one picture, surveyed on 2026-12-27
 
-A kingdom wants a picture of the whole war, and each list is longer than the screen. `tools/stitch_war.swift` makes one picture of each list from a screen recording. It is a prototype on the computer, and nothing of it is in the app. The first version was built before this survey was made.
+A kingdom wants a picture of the whole war, and each list is longer than the screen. `tools/stitch_war.swift` makes one picture of each list from a screen recording. It is a prototype on the computer, and nothing of it is in the app.
 
 Three apps on the App Store make long screenshots from scrolling, by their own descriptions. None was tried.
 
@@ -168,7 +168,7 @@ Apple's Vision framework has [a request that finds how far one picture is moved 
 
 For the still frames, ffmpeg has [freezedetect](https://ffmpeg.org/ffmpeg-filters.html#freezedetect), which compares the mean difference between frames with a limit and reports each period without a significant change. Its usual limit of 0.001 found 17 of the 36 stops in our four recordings, since the characters on the page keep moving. With 0.003 and at least 0.25 seconds it found all 36, and the page was at rest in every frame taken. `tools/measure_stills.py` repeats the measurement.
 
-We took freezedetect for the still frames. The joining is our own. It puts each seam where the two frames differ least, much as seamshot does, though it was written before we read that project. Three things made our own joining worth keeping.
+We took freezedetect for the still frames. The joining is our own. It puts each seam where the two frames differ least, as seamshot does. Three things made our own joining worth keeping.
 
 - Two frames are joined by the text lines that both hold. A frame with fewer than three lines in common with the others is reported and left out, so a stretch that was scrolled past is noticed and not guessed. The pixels then only correct the distance, by at most two pixels in our recordings.
 - The Attack and Defense lists look alike and share the top of the page. The text tells them apart, by the heading under the tabs. The player's own match stands above the tabs and again in the list, with the same lines, so lines above the tabs are only compared with each other. Without that rule one frame ended up 1 889 pixels from its place.
