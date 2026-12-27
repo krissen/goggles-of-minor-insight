@@ -218,6 +218,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 onScan?(scan)
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
+                        + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
+                            ? ", from the game's rating. The stats give another quality." : ", from the game's rating")
                     : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again, slowly."
                     : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll slowly down to Slots under DETAILS.")
             }
@@ -236,7 +238,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
             diagnose(pixels, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
-                     outcome: "name '\(lastItem)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")")
+                     outcome: "name '\(lastItem)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
