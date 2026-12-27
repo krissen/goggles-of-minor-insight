@@ -171,3 +171,38 @@ public struct War: Equatable, Codable {
         return (["list,own,other,result"] + rows).joined(separator: "\n") + "\n"
     }
 }
+
+/// The wars read so far, the newest last.
+public struct WarLog: Equatable, Codable {
+    public struct Entry: Equatable, Codable, Identifiable {
+        public var id = UUID()
+        public var war = War()
+        /// The day it was first read, and when it was read last.
+        public var day: String
+        public var read: Date
+    }
+
+    public private(set) var wars: [Entry] = []
+    public init() {}
+
+    /// Reads one screen into the war it belongs to, and returns how many pairs it read. A screen that names
+    /// the kingdoms goes to the newest war if that is against the same kingdom and was read within three
+    /// days. A screen that does not name them goes to the newest war if that was read within the hour.
+    /// Otherwise the screen begins a new war. A screen that is not of the page changes nothing.
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String) -> Int {
+        var probe = War()
+        let pairs = probe.read(rows)
+        guard pairs > 0 || probe.theirs != nil else { return 0 }
+        let fits = wars.last.map { last in
+            let age = now.timeIntervalSince(last.read)
+            guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
+            return War.same(theirs, known) && age < 3 * 86400
+        } ?? false
+        if !fits { wars.append(Entry(day: day, read: now)) }
+        wars[wars.count - 1].war.read(rows)
+        wars[wars.count - 1].read = now
+        return pairs
+    }
+
+    public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
+}

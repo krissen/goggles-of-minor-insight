@@ -62,6 +62,27 @@ final class WarTests: XCTestCase {
         XCTAssertTrue(war.battles.isEmpty)
     }
 
+    func testAScreenGoesToTheWarItBelongsTo() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        // Without the names of the kingdoms the screen begins a war, and the top of the page then names it.
+        XCTAssertEqual(log.read(further, at: start, day: "2026-12-27"), 2)
+        XCTAssertEqual(log.read(top, at: start + 60, day: "2026-12-27"), 2)
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
+        XCTAssertEqual(log.wars[0].war.battles.count, 3)
+        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list read a day later.
+        log.read(top, at: start + 2 * 86400, day: "2026-12-29")
+        XCTAssertEqual(log.wars.count, 1)
+        log.read(top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) }, at: start + 2 * 86400 + 60, day: "2026-12-29")
+        XCTAssertEqual(log.wars.map(\.day), ["2026-12-27", "2026-12-29"])
+        log.read(further, at: start + 4 * 86400, day: "2026-12-31")
+        XCTAssertEqual(log.wars.count, 3)
+        // A screen of something else is not a war.
+        XCTAssertEqual(log.read([(0.5, 0.5, 0.9, "PLAYER")], at: start, day: "2026-12-27"), 0)
+        XCTAssertEqual(log.wars.count, 3)
+    }
+
     func testAMisreadLetterIsStillTheSameName() {
         XCTAssertTrue(War.same("Realmshifter", "Realmshitter"))
         XCTAssertTrue(War.same("Gurnnink [CZ]", "Gurnnink [CZ)"))
