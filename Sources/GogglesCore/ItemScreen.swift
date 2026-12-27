@@ -124,7 +124,8 @@ public struct ItemScreen: Equatable {
         name = word.map { String(shown.dropFirst($0.count + 1)) } ?? shown
         // "Level 13 Locked" still reads as 13; "Level l3" is a level line that could not be read.
         let levelLine = between.first { $0.hasPrefix("Level") }
-        let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }
+        // No level has three digits, and a huge one would overflow the arithmetic.
+        let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }.flatMap { $0 < 100 ? $0 : nil }
         let forged = ["masterforged": 11, "demonforged": 12, "godforged": 13][qualityWord ?? ""]
         level = read ?? forged ?? 1
         // Above 13 only celestial weapons remain, and what word they carry is not known. A forge word without a level line, as on an accessory, does not prove the level: such an item may not be upgradable at all.

@@ -110,6 +110,9 @@ final class AuditTests: XCTestCase {
 
     func testAnAbsurdlyLongNumberDoesNotCrash() {
         XCTAssertEqual(Assessment.quality(observed: 123_456_789_012_345_678, base: 80, level: 1, bossScaling: false)?.exact, false)
+        XCTAssertNil(Adornments.row("Att: 1234567890123456789"))
+        let huge = "Ornate Axe | Inventory | Ornate Axe | Level 1234567890123456789 | STATS | Att: 136 | DETAILS"
+        XCTAssertEqual(Scan(lines: lines(huge), catalog: catalog)?.result.exact, false)
     }
 
     func testOnlyAnElementWordIsDroppedFromAName() {
