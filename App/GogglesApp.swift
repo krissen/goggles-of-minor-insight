@@ -135,10 +135,47 @@ struct AssessView: View {
 extension View {
     /// Tells what reading the chosen screenshots gave.
     func screenshotResult(_ capture: Capture) -> some View {
-        alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
+        sheet(isPresented: Binding(get: { capture.asksDay }, set: { capture.asksDay = $0 }),
+              onDismiss: { let day = capture.chosenDay; Task { await capture.finishScreenshots(day: day) } }) {
+            DayQuestion { capture.chosenDay = $0; capture.asksDay = false }
+        }
+        .alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
             Button("OK") {}
         } message: {
             Text(capture.screenshotResult ?? "")
+        }
+    }
+}
+
+/// Asks which day screenshots without a date of their own were taken. No day is chosen beforehand, so that
+/// none is saved by a tap that was not meant as an answer.
+struct DayQuestion: View {
+    /// The day, or nil for Cancel.
+    let answer: (String?) -> Void
+    @State private var days: Set<DateComponents> = []
+
+    var body: some View {
+        NavigationStack {
+            ThemedForm {
+                Section {
+                    // The range ends on today: the calendar takes the whole day of its bound.
+                    MultiDatePicker("Which day?", selection: $days, in: ..<Date.now)
+                        // It can hold several days: the one tapped last is the answer.
+                        .onChange(of: days) { old, new in if new.count > 1 { days = new.subtracting(old) } }
+                } footer: {
+                    Text("These screenshots of the player record carry no date. Choose the day they were taken.").footerFont()
+                }
+            }
+            .themedTitle("Which day?")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { answer(nil) } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        answer(days.first.flatMap { Calendar.current.date(from: $0) }.map { RankLog.day(of: $0) })
+                    }
+                    .disabled(days.count != 1)
+                }
+            }
         }
     }
 }
@@ -162,6 +199,11 @@ final class Capture: NSObject, ObservableObject {
     @Published var banners = 0
     /// What reading the chosen screenshots gave, for the dialog shown afterwards.
     @Published var screenshotResult: String?
+    /// Screenshots of the record without a date wait for the player to say their day.
+    @Published var asksDay = false
+    var chosenDay: String?
+    /// What has been read from the screenshots chosen last, until it is told.
+    private var told: (opened: Int, chosen: Int, names: [String])?
 
     override init() {
         super.init()
@@ -185,14 +227,30 @@ final class Capture: NSObject, ObservableObject {
         }
         let found = await sink.read(screenshots: images)
         rank = RankStore.load()
-        // Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
-        var lines = [String(localized: "\(images.count) of \(screenshots.count) screenshots could be opened.")]
-        if !found.names.isEmpty { lines.append(String(localized: "Items: \(found.names.joined(separator: ", ")).")) }
-        for day in found.days {
+        told = (images.count, screenshots.count, found.names)
+        chosenDay = nil
+        if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
+    }
+
+    /// Saves the screenshots that waited for a day, or with nil leaves them unsaved, and tells what was read.
+    func finishScreenshots(day: String?) async {
+        let done = await sink.finishUndated(day: day)
+        rank = RankStore.load()
+        tell(days: done.days, notSaved: done.notSaved)
+    }
+
+    /// Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
+    private func tell(days: [String], notSaved: Int) {
+        guard let told else { return }
+        self.told = nil
+        var lines = [String(localized: "\(told.opened) of \(told.chosen) screenshots could be opened.")]
+        if !told.names.isEmpty { lines.append(String(localized: "Items: \(told.names.joined(separator: ", ")).")) }
+        for day in days {
             let count = rank.measurements.last { $0.day == day }?.stats.count ?? 0
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
-        if found.names.isEmpty, found.days.isEmpty { lines.append(String(localized: "No item and no player record was found in them.")) }
+        if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
+        if told.names.isEmpty, days.isEmpty, notSaved == 0 { lines.append(String(localized: "No item and no player record was found in them.")) }
         screenshotResult = lines.joined(separator: "\n")
         status = lines.dropFirst().joined(separator: " ")
     }
@@ -304,6 +362,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var ranksTold = false
     /// The days whose record was read from the screenshots chosen last.
     private var recordDays: [String] = []
+    /// Screenshots with values of the record and no date of their own, until the player says the day.
+    private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -333,21 +393,39 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> (names: [String], days: [String]) {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
                 (recordEnd, recordTold, ranksTold) = (false, 0, false)
-                recordDays = []
+                (recordDays, undated) = ([], [])
                 let names: [String] = screenshots.compactMap { image in
-                    // A screenshot says when it was taken, as "2026:12:27 11:17:34", and its record belongs to that day.
-                    let taken = ((image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String)?.prefix(10)
-                    let day = taken.map { $0.replacingOccurrences(of: ":", with: "-") }
-                    return read(image, from: nil, day: day?.count == 10 ? day : nil)
+                    // A screenshot says when it was taken, and its record belongs to that day.
+                    let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
+                    return read(image, from: nil, day: RankLog.day(exif: taken))
                 }
-                done.resume(returning: (names, recordDays))
+                // Asked only when one of them is evidently of the record; others only look like it.
+                let log = RankStore.load()
+                if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
+                done.resume(returning: (names, recordDays, undated.count))
             }
         }
+    }
+
+    /// The record of the waiting screenshots under the day the player gave, or dropped without one.
+    func finishUndated(day: String?) async -> (days: [String], notSaved: Int) {
+        await withCheckedContinuation { done in
+            queue.async { [self] in
+                if let day { for picture in undated { record(picture.found, in: picture.image, day: day, live: false) } }
+                let notSaved = day == nil ? undated.count : 0
+                undated = []
+                done.resume(returning: (recordDays, notSaved))
+            }
+        }
+    }
+
+    private static func screen(_ found: [(box: CGRect, text: String)]) -> PlayerScreen {
+        PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
     }
 
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
@@ -388,7 +466,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
         let read = found.map { (1 - $0.box.midY, $0.text) }
-        record(found, in: image, day: day ?? Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: sampleBuffer != nil)
+        if sampleBuffer != nil {
+            record(found, in: image, day: Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
+        } else if let day {
+            record(found, in: image, day: day, live: false)
+        } else if Self.screen(found).stats.isEmpty {
+            // Nothing that belongs to a day: at most the banner is kept, as from any picture.
+            record(found, in: image, day: "", live: false)
+        } else {
+            undated.append((found, image))
+        }
         let lines = read.map(\.1)
         let ocrSeconds = Date().timeIntervalSince(started)
 
@@ -424,7 +511,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
-        let screen = PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
+        let screen = Self.screen(found)
         if !screen.stats.isEmpty {
             if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]

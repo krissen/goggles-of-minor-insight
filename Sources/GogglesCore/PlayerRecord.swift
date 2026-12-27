@@ -156,6 +156,30 @@ public struct RankLog: Equatable, Codable {
         return row[b.count] <= min(sameValue ? 3 : 2, min(a.count, b.count) / 4)
     }
 
+    /// The day a picture belongs to, from its EXIF date "2026:12:27 11:17:34"; nil when it has none that is a date.
+    public static func day(exif: String?) -> String? {
+        let parts = (exif ?? "").prefix(10).split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 3, DateComponents(calendar: Calendar(identifier: .gregorian), year: parts[0], month: parts[1], day: parts[2]).isValidDate
+        else { return nil }
+        return String(format: "%04d-%02d-%02d", parts[0], parts[1], parts[2])
+    }
+
+    /// The day of a moment, as the player's own clock and the Gregorian calendar have it.
+    public static func day(of date: Date, in zone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
+
+    /// Whether the screen is evidently of the record, and so worth asking the day of: it has a heading, or it
+    /// continues a day the log has, with two values the same.
+    public func holds(_ screen: PlayerScreen) -> Bool {
+        !screen.stats.isEmpty && (screen.headed || measurements.contains { day in
+            screen.stats.filter { day.stats[$0.key] == $0.value }.count >= 2
+        })
+    }
+
     /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.
     /// A day the log already has is kept as it is: what the app read itself holds more than the file does.
     public mutating func importCSV(_ text: String) -> [String] {

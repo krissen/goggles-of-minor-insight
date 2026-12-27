@@ -447,6 +447,46 @@
         }
       }
     },
+    "%lld screenshots of the player record had no date and were not saved." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld screenshot of the player record had no date and was not saved."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld screenshots of the player record had no date and were not saved."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skärmbild av Player Record saknade datum och sparades inte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skärmbilder av Player Record saknade datum och sparades inte."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld touches" : {
       "localizations" : {
         "en" : {
@@ -823,6 +863,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalibrera tangentbordet efter dina tryck"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
           }
         }
       }
@@ -1790,6 +1840,16 @@
         }
       }
     },
+    "Save" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara"
+          }
+        }
+      }
+    },
     "Save diagnostics" : {
       "localizations" : {
         "sv" : {
@@ -2200,6 +2260,16 @@
         }
       }
     },
+    "These screenshots of the player record carry no date. Choose the day they were taken." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De här skärmbilderna av Player Record saknar datum. Välj dagen då de togs."
+          }
+        }
+      }
+    },
     "Time" : {
       "localizations" : {
         "sv" : {
@@ -2266,6 +2336,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ward"
+          }
+        }
+      }
+    },
+    "Which day?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilken dag?"
           }
         }
       }

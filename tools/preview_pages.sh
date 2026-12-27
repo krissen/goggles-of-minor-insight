@@ -36,6 +36,9 @@ import SwiftUI
     func stop() {}
     func requestNotifications() async {}
     func read(screenshots: [Any]) async {}
+    var asksDay = false
+    var chosenDay: String?
+    func finishScreenshots(day: String?) async {}
 }
 
 enum FrameSink {
@@ -50,6 +53,7 @@ enum FrameSink {
             NavigationStack {
                 switch UserDefaults.standard.string(forKey: "page") {
                 case "record": RankView(capture: capture)
+                case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
                 case "keyboard": KeyboardSettings()
                 case "calibration": Calibration()
@@ -92,7 +96,7 @@ language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
 xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
-    for page in assess record settings keyboard calibration diagnostics template; do
+    for page in assess record settings keyboard calibration diagnostics template day; do
         xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
         xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1

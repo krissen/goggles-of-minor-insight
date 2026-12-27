@@ -43,7 +43,7 @@ The app saves every line that has a label and a value: the player's details, the
 
 The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
 
-A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken.
+A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken. When a screenshot carries no date of its own, the app asks for the day, and saves nothing from it if you cancel.
 
 ### Regional rank
 
