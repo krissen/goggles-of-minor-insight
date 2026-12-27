@@ -22,10 +22,10 @@ GLASS, SHINE = (190, 214, 200), (236, 246, 238)
 SWIRL = ((58, 178, 84), (52, 120, 222), (218, 62, 50))  # three arms of a vortex, in the game's colours for superior, famed and ornate
 CORK, CORK_DARK = (176, 126, 70), (128, 86, 44)
 BRASS, BRASS_LIGHT, BRASS_DARK = (214, 170, 60), (246, 214, 120), (140, 104, 30)
-LENSES = ((9.5, 19.5), (22.5, 19.5))  # the centres of the two glasses
+LENSES = ((9.5, 16.5), (22.5, 16.5))  # the centres of the two glasses
 GLASS_RADIUS, RIM_RADIUS = 4.9, 6.4
-PIVOT, TILT = (16, 19.5), math.radians(14)  # the goggles are turned about this point, clockwise
-FLASK_SCALE = 1.25
+PIVOT, TILT = (16, 16.5), math.radians(14)  # the goggles are turned about this point, clockwise
+FLASK_SCALE = 1.1
 TINT = (96, 140, 150)
 
 
