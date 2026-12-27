@@ -57,6 +57,20 @@ final class AuditTests: XCTestCase {
         XCTAssertEqual(tracker.items, 2)
     }
 
+    func testAMissedRatingOrLevelLineKeepsTheItem() {
+        let top = "Ornate Axe | Inventory | Ornate Axe | Level 10 | Rating: 93.5/100 | STATS | Att: 317 | DETAILS"
+        for missed in ["Rating: 93.5/100 | ", "Level 10 | "] {
+            var tracker = Tracker()
+            _ = read(&tracker, top)
+            _ = read(&tracker, top.replacingOccurrences(of: missed, with: ""))
+            XCTAssertEqual(tracker.items, 1, missed)
+        }
+        // A rating that turns up is the loupe's doing and counts at once: a still screen may give only one frame.
+        var tracker = Tracker()
+        _ = read(&tracker, top.replacingOccurrences(of: "Rating: 93.5/100 | ", with: ""))
+        XCTAssertEqual(read(&tracker, top).scan?.generatedName, "187% Axe")
+    }
+
     func testARatingOutsideTheShownClassIsNotUsed() {
         func quality(_ rating: String) -> Int? {
             Scan(lines: lines("Ornate Axe | Inventory | Ornate Axe | Rating: \(rating)/100 | STATS | Att: 136 | DETAILS"), catalog: catalog)?.result.quality

@@ -25,10 +25,16 @@ public struct ItemScreen: Equatable {
     /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
     /// The forge words name the level and not the quality, and what a bare name means above level 10 is
     /// not known, so those two only get the game's cap of 200.
-    /// True when the two are readings of one item's screen with at most one stat missing or different.
+    /// True when `other` is a reading of this item's screen with at most one value missing or different. A rating or a level line that was read before and not now is such a value; one that turns up is news.
     func differsInOneValue(from other: ItemScreen) -> Bool {
-        guard name == other.name, qualityWord == other.qualityWord, level == other.level, levelCertain == other.levelCertain, rating == other.rating else { return false }
-        return Set(stats.keys).union(other.stats.keys).filter { stats[$0] != other.stats[$0] }.count <= 1
+        // A level line that went unread leaves the level of a forge word, uncertain, or else level 1.
+        let lostLevel = (level != other.level || levelCertain != other.levelCertain)
+            && (other.level == 1 || (other.level == level && !other.levelCertain))
+        guard name == other.name, qualityWord == other.qualityWord,
+              lostLevel || (level == other.level && levelCertain == other.levelCertain),
+              rating == other.rating || other.rating == nil else { return false }
+        let stats = Set(stats.keys).union(other.stats.keys).filter { self.stats[$0] != other.stats[$0] }.count
+        return stats + (lostLevel ? 1 : 0) + (rating != other.rating ? 1 : 0) <= 1
     }
 
     public var qualityClass: ClosedRange<Int> {
