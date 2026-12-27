@@ -114,7 +114,8 @@ func settle(_ b: Frame, near guess: Int, on a: Frame, _ aPlace: Int) -> Int? {
 
 /// The middle of each time the picture stands still, in seconds. The limits are measured on four recordings, by where the page
 /// was in every tenth of a second: they find all 36 stops. With freezedetect's usual limit of 0.001 the moving characters
-/// of the page count as movement and half the stops are lost; from 0.01 slow scrolling counts as standing still.
+/// of the page count as movement and half the stops are lost; from 0.01 two stops can run together into one.
+/// Measured with tools/measure_stills.py.
 func stills(in source: URL, length: Double) throws -> [Double] {
     let process = Process(), pipe = Pipe()
     process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
