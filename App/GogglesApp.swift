@@ -115,7 +115,7 @@ struct AssessView: View {
             } header: {
                 Heading("Name template")
             } footer: {
-                Text("With this on, the key with the name on the keyboard replaces what is in the field.").footerFont()
+                Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
             }
             if capture.notifications != "allowed" {
                 Section {

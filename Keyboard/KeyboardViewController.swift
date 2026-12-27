@@ -7,6 +7,7 @@ import UIKit
 final class KeyboardViewController: UIInputViewController {
     private var timer: Timer?
     private var insert = UIButton()
+    private weak var clear: UIButton?
     private var shift = UIButton()
     private var letterKeys: [(key: UIButton, letter: Character)] = []
     private let haptic = UIImpactFeedbackGenerator(style: .light)
@@ -85,6 +86,7 @@ final class KeyboardViewController: UIInputViewController {
         let clear = button("Clear", acting: true) { [weak self] in self?.clearField() }
         clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
         let top = UIStackView(arrangedSubviews: [clear, insert])
+        self.clear = clear
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
@@ -498,6 +500,8 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func refresh() {
+        // The name key empties the field itself when the player has asked for that, so Clear gives its room to the name.
+        clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
         let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? "No item seen yet"
