@@ -42,6 +42,7 @@ extension Wishlist: @retroactive Transferable {
 struct WishlistsPage: View {
     @State private var lists = WishlistStore.load()
     @AppStorage(WishlistStore.markKey) private var mark = WishlistStore.standardMark
+    @FocusState private var typingMark: Bool
     @State private var importing = false
     @State private var message = ""
     @State private var messageFailed = false
@@ -71,9 +72,11 @@ struct WishlistsPage: View {
                     TextField("None", text: $mark)
                         .multilineTextAlignment(.trailing)
                         // One emoji: the one typed last. Cutting to it brings the change round again, which logs it.
+                        .focused($typingMark)
                         .onChange(of: mark) {
-                            if mark.count > 1 { mark = String(mark.suffix(1)) } else { FrameSink.note("wishlist mark changed") }
+                            if mark.count > 1 { mark = String(mark.suffix(1)) } else if !typingMark { FrameSink.note("wishlist mark changed") }
                         }
+                        .noteEdit("wishlist mark changed", of: mark, editing: typingMark)
                 }
             } footer: {
                 Text("The emoji that begins the title of such a notice. Leave it empty for none.").footerFont()
