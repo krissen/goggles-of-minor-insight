@@ -27,19 +27,22 @@ enum SharedStore {
     /// Where the player's touches land on each key, from the calibration in the app: one line per key with the
     /// offset in points, and "*" for the keys without touches of their own. Empty when there is no calibration.
     static var calibration: [String: CGPoint] {
-        get {
-            var offsets: [String: CGPoint] = [:]
-            for line in (setting("calibration") ?? "").split(separator: "\n") {
-                let parts = line.split(separator: " ")
-                if parts.count == 3, let dx = Double(parts[1]), let dy = Double(parts[2]) { offsets[String(parts[0])] = CGPoint(x: dx, y: dy) }
-            }
-            return offsets
-        }
-        set { set(newValue.map { "\($0.key) \($0.value.x) \($0.value.y)" }.sorted().joined(separator: "\n"), for: "calibration") }
+        get { Dictionary(points("calibration").map { ($0.aimed, CGPoint(x: $0.x, y: $0.y)) }, uniquingKeysWith: { first, _ in first }) }
+        set { setPoints(newValue.map { .init(aimed: $0.key, x: $0.value.x, y: $0.value.y) }.sorted { $0.aimed < $1.aimed }, for: "calibration") }
+    }
+    /// Every touch the calibration rests on, as its distance from the centre of the aimed key. Only the app reads these.
+    static var calibrationTouches: [TouchModel.Touch] {
+        get { points("calibrationTouches") }
+        set { setPoints(newValue, for: "calibrationTouches") }
+    }
+    /// How many times the calibration text has been typed into the calibration; 0 for one saved before this was counted.
+    static var calibrationRounds: Int {
+        get { setting("calibrationRounds").flatMap { Int($0) } ?? 0 }
+        set { set(String(newValue), for: "calibrationRounds") }
     }
     /// The layout the calibration was typed on; nil for one saved before this was kept.
     static var calibrationLayout: String? {
-        get { setting("calibrationLayout") }
+        get { setting("calibrationLayout").flatMap { $0.isEmpty ? nil : $0 } }
         set { set(newValue ?? "", for: "calibrationLayout") }
     }
     /// The words of the game's item names, in lower case, written by the app. Autocorrection leaves them alone.
@@ -68,6 +71,18 @@ enum SharedStore {
     private static func setting(_ name: String) -> String? { file(name).flatMap { try? String(contentsOf: $0, encoding: .utf8) } }
     private static func set(_ value: String, for name: String) { file(name).map { try? value.write(to: $0, atomically: true, encoding: .utf8) } }
 
+    /// One line per point: the key, then x and y.
+    private static func points(_ name: String) -> [TouchModel.Touch] {
+        (setting(name) ?? "").split(separator: "\n").compactMap { line in
+            let parts = line.split(separator: " ")
+            guard parts.count == 3, let x = Double(parts[1]), let y = Double(parts[2]) else { return nil }
+            return .init(aimed: String(parts[0]), x: x, y: y)
+        }
+    }
+    private static func setPoints(_ points: [TouchModel.Touch], for name: String) {
+        set(points.map { "\($0.aimed) \($0.x) \($0.y)" }.joined(separator: "\n"), for: name)
+    }
+
     private static var url: URL? {
         FileManager.default
             .containerURL(forSecurityApplicationGroupIdentifier: appGroup)?
@@ -88,7 +103,7 @@ enum SharedStore {
 }
 
 /// What the keyboard takes from the language chosen in the app: the letter rows, and the currency signs on the
-/// number and symbol layers. Adding a language is adding a line here.
+/// number and symbol layers. Adding a language is adding a line here, and its calibration text in CalibrationText.
 struct KeyboardLayout: Equatable {
     let name: String
     let rows: [String]

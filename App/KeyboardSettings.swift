@@ -30,7 +30,7 @@ struct KeyboardSettings: View {
                     .font(.footnote).foregroundStyle(.secondary)
                 Button("Calibrate keyboard to your touch") { calibrating = true }
                     .fullScreenCover(isPresented: $calibrating) { Calibration() }
-                Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above.")
+                Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above. Each time you type it again adds to what is known.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Correct misspelt words", isOn: $autocorrect)
                     .onChange(of: autocorrect) { SharedStore.autocorrect = autocorrect }
