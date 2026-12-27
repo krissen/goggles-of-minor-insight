@@ -387,8 +387,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
     /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
     private var warScreens: [War.Screen]?
-    /// How many pairs of the war the player has been told are read.
-    private var warTold = 0
+    private var warTeller = WarTeller()
     private var scheduled = false
     private var ticks = 0
     /// Whether this run of the app has named its build in the log.
@@ -400,7 +399,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-            (recordEnd, recordTold, ranksTold, warTold) = (false, 0, false, 0)
+            (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
         }
     }
@@ -546,27 +545,54 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) {
-        guard found.contains(where: { $0.text == "KINGDOM WAR" }) || found.filter({ $0.text == "VS" }).count > 1 else { return }
-        let rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
+        let heading = found.contains { $0.text == "KINGDOM WAR" }
+        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return }
+        var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
+        rows += frameLines(in: image).map(War.frameLine)
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
             return
         }
-        let (pairs, changed, log) = file([(rows, Date())])
-        guard pairs > 0, let war = log.wars.last?.war else { return }
+        let (pairs, log) = file([(rows, Date())])
+        // The top of the page may show no pair yet, and the reading has begun all the same.
+        guard pairs > 0 || heading, let entry = log.wars.last else { return }
         lastRecord = Date()
-        // A look that brought nothing new after some that did: the scroll has stopped, and the player is told what there is.
-        if !changed, war.battles.count != warTold {
-            warTold = war.battles.count
-            let lists = war.lines.map(\.list)
-            notify(String(localized: "Kingdom war read"),
-                   detail: String(localized: "\(lists.filter { $0 == .attack }.count) pairs in Attack and \(lists.filter { $0 == .defence }.count) in Defense. Scroll both lists to the end to get them all."), id: "war")
-        }
+        if let notice = warTeller.notice(for: entry, end: log.end(of: rows)) { tell(notice) }
     }
 
-    /// Reads screens of the War page into the log, and says how many pairs they held and whether the log changed.
-    private func file(_ screens: [War.Screen]) -> (pairs: Int, changed: Bool, log: WarLog) {
+    private func tell(_ notice: WarNotice) {
+        let title, detail: String
+        switch notice {
+        case .begun:
+            title = String(localized: "Reading the kingdom war")
+            detail = String(localized: "Scroll on to the end of both Attack and Defense.")
+        case .ended(.attack):
+            title = String(localized: "Attack is read")
+            detail = String(localized: "Go on with Defense.")
+        case .ended(.defence):
+            title = String(localized: "Defense is read")
+            detail = String(localized: "Go on with Attack.")
+        case .read(let pairs):
+            title = String(localized: "Kingdom war read")
+            detail = String(localized: "\(pairs) pairs in each list.")
+        case .short(let list, let attack, let defence):
+            title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
+            detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
+        }
+        notify(title, detail: detail, id: "war")
+    }
+
+    /// The frame lines of the page, which text recognition does not see.
+    private func frameLines(in image: CIImage) -> [Double] {
+        let (width, height) = (Int(image.extent.width), Int(image.extent.height))
+        var grey = [UInt8](repeating: 0, count: width * height)
+        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        return War.lines(in: grey, width: width, height: height)
+    }
+
+    /// Reads screens of the War page into the log, and says how many pairs they held.
+    private func file(_ screens: [War.Screen]) -> (pairs: Int, log: WarLog) {
         let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
         var (pairs, changed) = (0, false)
         let log = WarStore.update { log in
@@ -575,7 +601,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             changed = log.wars.map(\.war) != before
         }
         if changed { onWar?(log) }
-        return (pairs, changed, log)
+        return (pairs, log)
     }
 
     /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
