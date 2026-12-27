@@ -611,10 +611,11 @@ final class KeyStack: UIStackView {
         // While a finger chooses among a key's other letters, or moves the cursor, no other finger types.
         guard picking == nil else { return }
         for touch in touches {
+            var back = false
             // A second finger landing types the first finger's key at once, so letters keep their order
             // when the first finger lifts last.
             for other in Array(owner.keys) {
-                fromLayer.remove(other)
+                if fromLayer.remove(other) != nil, owner[other]?.tag == Self.typing { back = true }
                 release(other, sending: .touchUpInside)
             }
             landed(touch.location(in: self))
@@ -622,6 +623,8 @@ final class KeyStack: UIStackView {
                 if key.tag == Self.layer { fromLayer.insert(touch) }
                 press(key, for: touch, sending: .touchDown)
             }
+            // Only now, so that the new finger gets the key it saw.
+            if back { slidBack() }
         }
     }
 
