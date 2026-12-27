@@ -22,8 +22,8 @@ struct Calibration: View {
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
                     Text(run.result).font(.footnote)
                     HStack {
-                        if run.at > 0 { Button("Start over") { run.restart() } }
-                        if run.exists { Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() } }
+                        if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
+                        if !run.saved.offsets.isEmpty { Button("Remove calibration") { run.remove() } }
                         Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
                     }
                 }
@@ -37,17 +37,35 @@ struct Calibration: View {
     }
 }
 
+/// What is kept of the calibration, read once and not at every touch.
+struct SavedCalibration {
+    let layout = KeyboardLayout.named(SharedStore.calibrationLayout ?? SharedStore.layout)
+    let offsets = SharedStore.calibration
+    let rounds = SharedStore.calibrationRounds
+    let touches = SharedStore.calibrationTouches
+}
+
 final class CalibrationRun: ObservableObject {
     let text = CalibrationText.text(for: KeyboardLayout.named(SharedStore.layout).language)
     @Published var at = 0
-    @Published var result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
-    @Published var exists = !SharedStore.calibration.isEmpty
+    @Published var result = ""
+    @Published var saved = SavedCalibration()
     private var touches: [TouchModel.Touch] = []
 
+    init() { restart() }
+
     func restart() {
-        (at, touches) = (0, [])
-        exists = !SharedStore.calibration.isEmpty
-        result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
+        (at, touches, saved) = (0, [], SavedCalibration())
+        let layout = KeyboardLayout.named(SharedStore.layout)
+        result = saved.offsets.isEmpty ? "No calibration yet."
+            : saved.layout != layout ? "The calibration in use is for the \(saved.layout.name) letters. One saved for \(layout.name) replaces it."
+            : saved.rounds == 0 ? "A calibration is in use, from before touches were kept. The next one saved replaces it."
+            : "A calibration is in use. Typing the text again adds to it."
+    }
+
+    func remove() {
+        (SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)
+        restart()
     }
 
     func landed(_ point: CGPoint, frames: [String: CGRect]) {
@@ -64,20 +82,26 @@ final class CalibrationRun: ObservableObject {
 
     private func finish(_ frames: [String: CGRect]) {
         let keys = frames.mapValues { TouchModel.Key(x: $0.midX, y: $0.midY, width: $0.width, height: $0.height) }
-        let fitted = TouchModel.fit(touches, keys: keys)
-        let plain = TouchModel.wrong(touches, keys: keys, offsets: [:])
-        let lifted = TouchModel.wrong(touches, keys: keys, offsets: [:], fallback: .init(dx: 0, dy: Double(SharedStore.touchLift)))
-        let checked = TouchModel.wrongCrossChecked(touches, keys: keys)
+        // Earlier rounds count too, if they were typed on the same letters.
+        let same = saved.layout == KeyboardLayout.named(SharedStore.layout)
+        let earlier = same ? saved.touches : []
+        let all = earlier.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: $0.x + touch.x, y: $0.y + touch.y) } } + touches
+        let fitted = TouchModel.fit(all, keys: keys)
+        let plain = TouchModel.wrong(all, keys: keys, offsets: [:])
+        let lifted = TouchModel.wrong(all, keys: keys, offsets: [:], fallback: .init(dx: 0, dy: Double(SharedStore.touchLift)))
+        let checked = TouchModel.wrongCrossChecked(all, keys: keys)
         let mean = fitted[TouchModel.every] ?? .init(dx: 0, dy: 0)
         // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
         guard checked <= plain else {
-            result = "Not saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result."
+            result = "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.\(earlier.isEmpty ? "" : " The calibration from before is unchanged. If you now hold the phone in another way, remove it first.")"
             return
         }
         SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
         SharedStore.calibrationLayout = SharedStore.layout
-        exists = true
-        result = "Saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
+        SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }
+        SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1
+        saved = SavedCalibration()
+        result = "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
