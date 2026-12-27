@@ -4,8 +4,10 @@
 The picture is our own drawing, made from the shapes below, and no game art goes into it.
 The glass shows the flask enlarged, most in the middle, so that it bulges.
 
-    python3 -I tools/make_icon.py            writes App/Assets.xcassets/AppIcon.appiconset/icon.png
-    python3 -I tools/make_icon.py out.png    writes somewhere else, to look at a change first
+There are two icons, for the phone's light and dark appearance. Only the background differs.
+
+    python3 -I tools/make_icon.py            writes icon.png and icon-dark.png in App/Assets.xcassets/AppIcon.appiconset
+    python3 -I tools/make_icon.py out.png    writes out.png and out-dark.png somewhere else, to look at a change first
 """
 import math
 import struct
@@ -14,7 +16,8 @@ import zlib
 from pathlib import Path
 
 GRID, SIZE = 32, 1024
-BACK, OUTLINE = (18, 22, 17), (12, 12, 10)
+BACKS = {"": (226, 220, 200), "-dark": (18, 22, 17)}  # parchment for the light appearance, near black for the dark
+BACK, OUTLINE = BACKS[""], (12, 12, 10)
 GLASS, SHINE = (190, 214, 200), (236, 246, 238)
 SWIRL = ((58, 178, 84), (52, 120, 222), (240, 140, 40))  # green, blue and orange, three arms of a vortex
 CORK, CORK_DARK = (176, 126, 70), (128, 86, 44)
@@ -78,5 +81,7 @@ if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "App/Assets.xcassets/AppIcon.appiconset/icon.png"
     out.parent.mkdir(parents=True, exist_ok=True)
-    png(out)
-    print(out)
+    for suffix, back in BACKS.items():
+        BACK = back
+        png(out.with_name(out.stem + suffix + out.suffix))
+        print(out.with_name(out.stem + suffix + out.suffix))
