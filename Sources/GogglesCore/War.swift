@@ -13,6 +13,8 @@ public struct War: Equatable, Codable {
         public var attacker, defender: String
         /// The kingdom named above the list the pair was read in, when that line was on the screen.
         public var title: String?
+        /// The list the heading told, kept from the first change of the kingdoms' names that follows.
+        public var list: List?
         public var fought = false
         public var winner: Winner?
     }
@@ -45,6 +47,7 @@ public struct War: Equatable, Codable {
 
     /// Takes in one screen of the page. Returns how many pairs it read.
     @discardableResult public mutating func read(_ rows: [Row]) -> Int {
+        settle()
         let top = rows.first { $0.text == "KINGDOM WAR" }
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y }).min(by: { $0.y < $1.y }) {
             let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
@@ -93,8 +96,9 @@ public struct War: Equatable, Codable {
         }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
+        let kept = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
         for var pair in pairs {
-            pair.title = known
+            (pair.title, pair.list) = (known, kept)
             take(pair)
         }
         return pairs.count
@@ -102,18 +106,24 @@ public struct War: Equatable, Codable {
 
     /// Writes every name anew, the kingdoms' and the players'.
     public mutating func rename(_ spell: (String) -> String) {
-        let lists = battles.map(list)
+        settle()
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
-        head(lists)
     }
 
-    /// Writes the heading of each pair as its kingdom is named now. A pair's list is told by its heading,
-    /// so a heading left as it was read would lose the pair its list when the kingdom gets another name.
-    private mutating func head(_ lists: [List?]) {
-        for (at, list) in lists.enumerated() {
-            if let name = list == .attack ? ours : list == .defence ? theirs : nil { battles[at].title = name }
+    /// Stores the list of each pair that its heading tells as the kingdoms are named now. Called before their
+    /// names change: a heading need not match the new name, and a new screen may misread it.
+    private mutating func settle() {
+        for at in battles.indices where battles[at].list == nil { battles[at].list = headed(battles[at]) }
+    }
+
+    private func headed(_ battle: Battle) -> List? {
+        guard let title = battle.title, let ours, let theirs else { return nil }
+        func shared(_ name: String) -> Int {
+            let a = title.uppercased().filter(\.isLetter), b = name.uppercased().filter(\.isLetter)
+            return zip(a, b).prefix { $0 == $1 }.count
         }
+        return shared(ours) == shared(theirs) ? nil : shared(ours) > shared(theirs) ? .attack : .defence
     }
 
     /// Writes the names the way the rosters have them: the kingdoms by the rosters' kingdoms, and each player
@@ -125,6 +135,7 @@ public struct War: Equatable, Codable {
             let letters = Self.letters(name)
             return names.first { Self.letters($0) == letters } ?? names.first { Self.same($0, name, cut: false) } ?? name
         }
+        settle()
         let lists = battles.map(list)
         (ours, theirs) = (ours.map { pick($0, among: rosters.keys.sorted()) }, theirs.map { pick($0, among: rosters.keys.sorted()) })
         let own = ours.flatMap { rosters[$0] } ?? [], foe = theirs.flatMap { rosters[$0] } ?? []
@@ -132,7 +143,6 @@ public struct War: Equatable, Codable {
             battles[at].attacker = pick(battles[at].attacker, among: list == .attack ? own : foe)
             battles[at].defender = pick(battles[at].defender, among: list == .attack ? foe : own)
         }
-        head(lists)
     }
 
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
@@ -145,6 +155,7 @@ public struct War: Equatable, Codable {
         battles[at].fought = battles[at].fought || battle.fought
         battles[at].winner = battle.winner ?? battles[at].winner
         battles[at].title = battles[at].title ?? battle.title
+        battles[at].list = battles[at].list ?? battle.list
         // A name cut off or misread comes out shorter than the whole one.
         if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
         if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
@@ -171,19 +182,11 @@ public struct War: Equatable, Codable {
         return row[b.count] <= longest / 6
     }
 
-    /// Which list a pair is in: by the heading it was read under, or else by a player of it who is in a pair with a heading.
+    /// Which list a pair is in: as stored or by the heading it was read under, or else by a player of it who is in a pair with a list.
     public func list(of battle: Battle) -> List? {
-        func headed(_ battle: Battle) -> List? {
-            guard let title = battle.title, let ours, let theirs else { return nil }
-            func shared(_ name: String) -> Int {
-                let a = title.uppercased().filter(\.isLetter), b = name.uppercased().filter(\.isLetter)
-                return zip(a, b).prefix { $0 == $1 }.count
-            }
-            return shared(ours) == shared(theirs) ? nil : shared(ours) > shared(theirs) ? .attack : .defence
-        }
-        if let list = headed(battle) { return list }
+        if let list = battle.list ?? headed(battle) { return list }
         for other in battles {
-            guard let list = headed(other) else { continue }
+            guard let list = other.list ?? headed(other) else { continue }
             let own = list == .attack ? other.attacker : other.defender, foe = list == .attack ? other.defender : other.attacker
             if Self.same(own, battle.attacker) || Self.same(foe, battle.defender) { return .attack }
             if Self.same(own, battle.defender) || Self.same(foe, battle.attacker) { return .defence }

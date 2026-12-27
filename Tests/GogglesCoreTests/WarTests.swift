@@ -181,6 +181,58 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack])
     }
 
+    /// Every place that writes a kingdom's name or a heading, after both lists have been read.
+    func testThePairsKeepTheirListWhenNamesChange() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func renamed(_ rows: [War.Row], _ old: String, _ new: String) -> [War.Row] {
+            rows.map { ($0.x, $0.y, $0.light, $0.text == old ? new : $0.text) }
+        }
+        /// The top of the page with a misread first letter in a kingdom's name above the list, the heading read right.
+        func misread(_ name: String) -> [War.Row] {
+            top.map { ($0.x, $0.y, $0.light, $0.y < 0.3 && $0.text == name ? "M" + name.dropFirst() : $0.text) }
+        }
+        // Other players than in the Attack list, or the one list would lend its pairs to the other.
+        let players = ["Alder": "Hazel", "Birch the Tall": "Ivy", "Cedar": "Juniper", "Dogwood": "Larch"]
+        let others = defence.map { ($0.x, $0.y, $0.light, players[$0.text] ?? $0.text) } as [War.Row]
+        let both: [War.List?] = [.attack, .attack, .defence, .defence]
+        var read = WarLog()
+        read.log(top, others, at: start)
+        XCTAssertEqual(read.wars[0].war.lines.map(\.list), both)
+        let changes: [(String, (inout WarLog) -> Void)] = [
+            ("own header misread", { $0.read(misread("NORTHREACH"), at: start + 60, day: "2026-12-27") }),
+            ("other header misread", { $0.read(misread("SOUTHMARCH"), at: start + 60, day: "2026-12-27") }),
+            ("own kingdom corrected", { $0.correct("NORTHREACH", to: "Winterhold") }),
+            ("other kingdom corrected", { $0.correct("SOUTHMARCH", to: "Winterhold") }),
+            ("spelt by rosters", { $0.learn(["Morthreach": [], "Southmarch": []]) }),
+            ("readings merged", { $0.log(renamed(self.top, "NORTHREACH", "MORTHREACH"), renamed(others, "- SOUTHMARCH", "- MOUTHMARCH"), at: start + 60) }),
+            ("logs merged", { log in var other = WarLog(); other.merge(log); log = other }),
+        ]
+        for (name, change) in changes {
+            var log = read
+            change(&log)
+            XCTAssertEqual(log.wars.count, 1, name)
+            XCTAssertEqual(log.wars[0].war.lines.map(\.list), both, name)
+            // Saved and opened again, and then with another misread header.
+            log = try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log))
+            log.read(misread("NORTHREACH"), at: start + 120, day: "2026-12-27")
+            XCTAssertEqual(log.wars[0].war.lines.map(\.list), both, name)
+        }
+        // A heading that no name matches yet gets its list when the name is read right, and then keeps it.
+        var late = WarLog()
+        late.log(misread("NORTHREACH"), top, misread("NORTHREACH"), at: start)
+        XCTAssertEqual(late.wars[0].war.lines.map(\.list), [.attack, .attack])
+    }
+
+    /// The form of wars.json before the list of a pair was stored.
+    func testASavedWarWithOnlyHeadingsKeepsItsLists() throws {
+        let saved = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-12-27","read":0,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","details":[],"battles":[{"attacker":"Alder","defender":"Birch","title":"NORTHREACH","fought":true},{"attacker":"Elm","defender":"Fir","title":"SOUTHMARCH","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        var log = try JSONDecoder().decode(WarLog.self, from: Data(saved.utf8))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .defence])
+        log.correct("NORTHREACH", to: "Winterhold")
+        log.correct("SOUTHMARCH", to: "Summerhold")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .defence])
+    }
+
     func testALineUnderANameIsNotTakenForAName() {
         var war = War()
         war.read(top)
@@ -234,5 +286,11 @@ final class WarTests: XCTestCase {
         if ProcessInfo.processInfo.environment["WAR_LINES"] != nil { for (line, battle) in zip(lines, war.battles) { print(" ", line.list?.rawValue ?? "?", line.own, "|", line.foe, "|", line.won.map { $0 ? "won" : "lost" } ?? "-", "| title:", battle.title ?? "-") } }
         XCTAssertTrue(lines.allSatisfy { $0.list != nil })
         return war
+    }
+}
+
+private extension WarLog {
+    mutating func log(_ screens: [War.Row]..., at now: Date) {
+        for rows in screens { read(rows, at: now, day: "2026-12-27") }
     }
 }
