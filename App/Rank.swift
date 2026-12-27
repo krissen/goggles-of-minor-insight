@@ -296,8 +296,9 @@ struct RankView: View {
                                 .lookFont(.footnote)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 0, trailing: 16))
                             } label: {
-                                Text(heading.isEmpty ? String(localized: "Other") : heading.capitalized)
-                                + Text(verbatim: "  \(grouped[heading]!.count)").foregroundStyle(.secondary)
+                                let name = heading.isEmpty ? String(localized: "Other") : heading.capitalized
+                                let count = Text(verbatim: "  \(grouped[heading]!.count)").foregroundStyle(.secondary)
+                                Text("\(Text(verbatim: name))\(count)")
                             }
                         }
                     } header: {

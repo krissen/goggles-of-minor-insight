@@ -15,7 +15,7 @@ struct Calibration: View {
                     Text("Calibrate keyboard to your touch").lookFont(.title3, heading: true)
                     Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
-                    (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
+                    Text("\(Text(run.text.prefix(run.at)).foregroundStyle(.secondary))\(Text(run.text.dropFirst(run.at)).bold())")
                         .font(.callout.monospaced())
                         .padding(10)
                         .frame(maxWidth: .infinity)
