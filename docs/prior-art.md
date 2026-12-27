@@ -88,6 +88,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - The app's diagnostics log can be replayed in the same way. A log from 2026-12-27 with nine items showed five more ways a reading goes wrong: an anguished row read as two lines, a long adornment row that wraps, a row cut off at the screen's edge, the header read as "STATS-", and a "Renamed" banner over the next item's header, which left the previous item held while the new item's rows were collected. Each has a test built from the log's lines.
 - A third loupe, on armour: a Godforged Fey Yeti Coat with eight adornments of six kinds, two of them twice, solved to 161 %, and the loupe gave 82.0, which is (161 + 3) / 2.
 - A fourth loupe covers forge level 12 and negative base stats: a Demonforged Arisen Plagued Cuirass Diabolus with HP −434 and mana −482 solved to 174 %, and the loupe gave 88.0, which is (174 + 2) / 2.
+- An item the loupe has been used on shows "Rating: 100.0/100" on its own screen. The app reads it, takes the quality from it and logs whether the stats agree, so every such item the player opens is a check of the formula at no cost.
 - Levels 2–9 have not been verified against the game.
 
 ## Naming
