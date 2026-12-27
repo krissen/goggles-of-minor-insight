@@ -53,7 +53,7 @@ The app can save where the phone is with each measurement. The switch is off unt
 
 ### Moving your data
 
-Both are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
+Export and import are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
 
 Deleting the app deletes its data, so export first if you want to keep it.
 
