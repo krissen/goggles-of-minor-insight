@@ -71,7 +71,7 @@ The app reads the screen and types a name when you tap a key. It does not play t
 
 1. Get the item data. It is not kept in this repository; see Data below.
 
-   Make a folder of your own for YACO's files, for example with `mkdir -p local/yaco`; `local/` is ignored by git. Save `https://yaco-api.fqegg.top/manifest.json` there as `manifest.json` and `https://yaco-extra.fqegg.top/manifest.json` as `extra.json`. The first names a `codex.<hash>.json` and a `locales/en.<hash>.json`, the second a `boss_scaling.<hash>.json`. Download those three from the same two hosts and put them directly in the folder, without the `locales` subfolder. Keep the names of the first two and save the third as `boss.json`. Then build the catalog, from the root of the repository:
+   Make a folder of your own for YACO's files, for example with `mkdir -p local/yaco`; `local/` is ignored by git. Save `https://yaco-api.fqegg.top/manifest.json` there as `manifest.json` and `https://yaco-extra.fqegg.top/manifest.json` as `extra.json`. The first names a `codex.<hash>.json` and, under `locales`, an `en.<hash>.json`; the second names a `boss_scaling.<hash>.json`. Download `codex.<hash>.json` and `locales/en.<hash>.json` from the first host and `boss_scaling.<hash>.json` from the second, and put all three directly in the folder, without a `locales` subfolder. Keep the names of the first two and save the third as `boss.json`. Then build the catalog, from the root of the repository:
 
    ```sh
    tools/import_yaco.py local/yaco
