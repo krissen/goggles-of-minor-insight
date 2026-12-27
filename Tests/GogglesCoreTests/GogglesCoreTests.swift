@@ -181,10 +181,10 @@ final class ScanTests: XCTestCase {
         XCTAssertFalse(scan.result.exact)
     }
 
-    func testSmallStatGivesARangeInTheName() {
+    func testSmallStatIsNamedByItsLowestQuality() {
         let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
         let scan = Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog)
-        XCTAssertEqual(scan?.generatedName, "186–200% Ring")
+        XCTAssertEqual(scan?.generatedName, "186% Ring")
     }
 }
 
@@ -670,7 +670,13 @@ final class NameTemplateTests: XCTestCase {
     func testRangeAndUnknownQuality() throws {
         let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
         let small = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog))
-        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186–200% Ring")
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186% Ring")
+        XCTAssertEqual(NameTemplate.render("{quality.range} {quality.max} {rating}", scan: small), "186–200 200 93.0")
+        // The game marks some items "Natural". The word is left out of the name unless the template asks for it,
+        // and a quality word with one misread letter is still the quality word.
+        let natural = try XCTUnwrap(Scan(lines: ["Demontorged Natural Ring", "Inventory", "Demontorged Natural Ring", "Level 10", "STATS", "Def: 26 (+5)", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(natural.screen.displayName, "Demonforged Natural Ring")
+        XCTAssertEqual(NameTemplate.render("{quality.range}% {name}|{natural} {base}", scan: natural), "\(natural.result.range.lowerBound)–\(natural.result.range.upperBound)% Ring|Natural Ring")
         let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
     }

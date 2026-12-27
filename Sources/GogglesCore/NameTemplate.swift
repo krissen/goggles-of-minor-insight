@@ -9,12 +9,15 @@ public enum NameTemplate {
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
-        ("quality", "Quality in percent, a range such as 186–200 when the stats cannot tell, ? when nothing fits"),
+        ("quality", "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits"),
+        ("quality.max", "The highest quality the stats allow"),
+        ("quality.range", "Both ends when the stats allow more than one quality, such as 182–183"),
         ("forged", "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172"),
         ("rating", "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus"),
         ("name", "Name as shown, with element prefix, without the quality word"),
         ("base", "Name of the base item, without element prefix"),
         ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
+        ("natural", "The word Natural for an item the game marks so, otherwise nothing"),
         ("level", "Upgrade level"),
         ("att", "Attack"), ("mag", "Magic"), ("def", "Defense"), ("res", "Resistance"), ("dex", "Dexterity"),
         ("ward", "Ward"), ("crit", "Crit"), ("hp", "HP"), ("mana", "Mana"), ("foresight", "Foresight"),
@@ -28,14 +31,17 @@ public enum NameTemplate {
     /// Replaces each `{variable}`. A stat the item lacks becomes empty; unknown variables are left as written.
     public static func render(_ template: String, scan: Scan) -> String {
         let range = scan.result.range
-        func quality(plus bonus: Int) -> String {
-            !scan.result.exact ? "?" : range.count > 1 ? "\(range.lowerBound + bonus)–\(range.upperBound + bonus)" : "\(scan.result.quality + bonus)"
-        }
+        let exact = scan.result.exact
+        // More than one quality can give the same stats after rounding. The lowest is the safe one to name by.
+        let low = range.count > 1 ? range.lowerBound : scan.result.quality
         let bonus = Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)
         var values = [
-            "quality": quality(plus: 0),
-            "rating": scan.result.exact && range.count == 1 ? String(format: "%.1f", Double(scan.result.quality + bonus) / 2) : "?",
-            "forged": quality(plus: bonus),
+            "quality.max": exact ? "\(range.count > 1 ? range.upperBound : low)" : "?",
+            "quality.range": !exact ? "?" : range.count > 1 ? "\(range.lowerBound)–\(range.upperBound)" : "\(low)",
+            "quality": exact ? "\(low)" : "?",
+            "rating": exact ? String(format: "%.1f", Double(low + bonus) / 2) : "?",
+            "forged": exact ? "\(low + bonus)" : "?",
+            "natural": scan.screen.natural ? "Natural" : "",
             "name": scan.screen.name,
             "base": scan.item.name,
             "rarity": scan.screen.qualityWord?.capitalized ?? "",
@@ -43,7 +49,8 @@ public enum NameTemplate {
         ]
         for (short, key) in statKeys { values[short] = scan.screen.stats[key].map(String.init) ?? "" }
         var name = template
-        for (variable, value) in values { name = name.replacingOccurrences(of: "{\(variable)}", with: value) }
+        // Longest first, so that {quality.max} is not taken for {quality}.
+        for (variable, value) in values.sorted(by: { $0.key.count > $1.key.count }) { name = name.replacingOccurrences(of: "{\(variable)}", with: value) }
         // An empty variable must not leave a double space or a stray one at the ends.
         return name.split(separator: " ", omittingEmptySubsequences: true).joined(separator: " ")
     }
