@@ -32,6 +32,20 @@ import SwiftUI
     var frames = 42, banners = 0
     var screenshotResult: String?
     @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }
+    // Invented kingdoms and players: the top of a finished war with three pairs of its Attack list, and two of its Defense list.
+    @Published var wars = WarStore.update { log in
+        guard log.wars.isEmpty else { return }
+        log.read([
+            (0.24, 0.13, 0.95, "KINGDOM WAR"), (0.52, 0.22, 1, "VS"), (0.27, 0.245, 1, "NORTHREACH"), (0.75, 0.245, 1, "SOUTHMARCH"),
+            (0.5, 0.42, 1, "DEFEAT"), (0.28, 0.58, 1, "Attack"), (0.72, 0.58, 1, "Defense"), (0.22, 0.64, 0.95, "NORTHREACH"),
+            (0.2, 0.71, 0.24, "Alder"), (0.7, 0.71, 0.85, "Birch the Tall"), (0.4, 0.73, 0.84, "REPLAY"),
+            (0.2, 0.79, 0.9, "Cedar"), (0.7, 0.79, 0.9, "Dogwood"), (0.2, 0.87, 0.9, "Elm"), (0.7, 0.87, 0.2, "Fir"),
+        ], at: Date(), day: "2026-12-27")
+        log.read([
+            (0.28, 0.2, 1, "Attack"), (0.72, 0.2, 1, "Defense"), (0.2, 0.26, 0.95, "SOUTHMARCH"),
+            (0.2, 0.33, 0.9, "Birch the Tall"), (0.7, 0.33, 0.2, "Alder"), (0.2, 0.41, 0.2, "Dogwood"), (0.7, 0.41, 0.9, "Cedar"),
+        ], at: Date(), day: "2026-12-27")
+    }
     func start() {}
     func stop() {}
     func requestNotifications() async {}
@@ -59,6 +73,7 @@ enum FrameSink {
                 case "calibration": Calibration()
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
+                case "war": WarView(capture: capture)
                 default: AssessView(capture: capture)
                 }
             }
@@ -96,7 +111,7 @@ language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
 xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
-    for page in assess record settings keyboard calibration diagnostics template day; do
+    for page in assess record war settings keyboard calibration diagnostics template day; do
         xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
         xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1
