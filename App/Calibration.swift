@@ -9,30 +9,30 @@ struct Calibration: View {
     @StateObject private var run = CalibrationRun()
 
     var body: some View {
-        VStack(spacing: 16) {
-            Text("Calibrate keyboard to your touch").font(.title2)
-            Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
-                .font(.footnote).foregroundStyle(.secondary)
-            (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
-                .font(.title3.monospaced())
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 12) {
+                    Text("Calibrate keyboard to your touch").font(.title3)
+                    Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
+                        .font(.callout.monospaced())
+                        .padding(10)
+                        .frame(maxWidth: .infinity)
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
+                    Text(run.result).font(.footnote)
+                    HStack {
+                        if run.at > 0 { Button("Start over") { run.restart() } }
+                        if run.exists { Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() } }
+                        Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                    }
+                }
                 .padding()
-                .frame(maxWidth: .infinity)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
-                // The field lies over the text: it is what the keyboard types into, and a tap on it brings the keyboard up.
-                .overlay(CalibrationField(run: run))
-            Text("Tap the text if the keyboard is not showing.").font(.footnote).foregroundStyle(.secondary)
-            #if DEBUG
-            Text(run.state).font(.caption2.monospaced()).foregroundStyle(.secondary)
-            #endif
-            Text(run.result).font(.footnote)
-            HStack {
-                Button(run.exists || run.at > 0 ? "Start over" : "Calibrate") { run.restart(); run.focus() }
-                if run.exists { Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() } }
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
             }
-            Spacer()
+            // The keyboard's own view, set at the bottom as a plain part of the page and as high as its keys make it.
+            // Shown as an app's keyboard instead (inputViewController) it never appeared.
+            CalibrationKeyboard(landed: run.landed).frame(height: 266)
         }
-        .padding()
     }
 }
 
@@ -43,10 +43,6 @@ final class CalibrationRun: ObservableObject {
     @Published var at = 0
     @Published var result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
     @Published var exists = !SharedStore.calibration.isEmpty
-    /// Debug builds show whether the field got the keyboard, to tell why when it does not come up.
-    @Published var state = ""
-    /// Brings the keyboard up; set by the field.
-    var focus: () -> Void = {}
     private var touches: [TouchModel.Touch] = []
 
     func restart() {
@@ -86,44 +82,14 @@ final class CalibrationRun: ObservableObject {
     }
 }
 
-/// A see-through field that takes the keyboard's own view as its keyboard, inside the app.
-private struct CalibrationField: UIViewRepresentable {
-    let run: CalibrationRun
+private struct CalibrationKeyboard: UIViewControllerRepresentable {
+    let landed: (CGPoint, [String: CGRect]) -> Void
 
-    func makeUIView(context: Context) -> Field {
-        let field = Field()
-        field.keyboard.landed = { [run] in run.landed($0, frames: $1) }
-        run.focus = { [weak field] in field?.focus() }
-        field.report = { [run] in run.state = $0 }
-        field.addGestureRecognizer(UITapGestureRecognizer(target: field, action: #selector(Field.focus)))
-        return field
+    func makeUIViewController(context: Context) -> KeyboardViewController {
+        let keyboard = KeyboardViewController()
+        keyboard.typesNowhere = true
+        keyboard.landed = landed
+        return keyboard
     }
-    func updateUIView(_ field: Field, context: Context) {}
-
-    final class Field: UIView, UIKeyInput {
-        let keyboard: KeyboardViewController = {
-            let keyboard = KeyboardViewController()
-            // Inside an app an input view has no height of its own unless it may size itself from its keys.
-            keyboard.inputView?.allowsSelfSizing = true
-            return keyboard
-        }()
-        override var canBecomeFirstResponder: Bool { true }
-        var report: (String) -> Void = { _ in }
-        @objc func focus() {
-            let became = becomeFirstResponder()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
-                guard let self else { return }
-                report("asked \(became), first \(isFirstResponder), field \(Int(bounds.width))x\(Int(bounds.height)), keyboard \(Int(keyboard.view.frame.width))x\(Int(keyboard.view.frame.height)), in window \(keyboard.view.window != nil)")
-            }
-        }
-        // Asked for once the field is on screen: asked earlier, the keyboard never came up.
-        override func didMoveToWindow() {
-            super.didMoveToWindow()
-            if window != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.focus() } }
-        }
-        override var inputViewController: UIInputViewController? { keyboard }
-        var hasText: Bool { false }
-        func insertText(_ text: String) {}
-        func deleteBackward() {}
-    }
+    func updateUIViewController(_ keyboard: KeyboardViewController, context: Context) {}
 }

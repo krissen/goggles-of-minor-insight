@@ -22,6 +22,9 @@ final class KeyboardViewController: UIInputViewController {
     private var stack = KeyStack()
     /// Told of every touch that lands, with the frames of the keys then showing. The app's calibration listens here.
     var landed: ((CGPoint, [String: CGRect]) -> Void)?
+    /// Set when the keys are shown inside the app for calibration, where there is no text field to type into.
+    var typesNowhere = false
+    override var textDocumentProxy: UITextDocumentProxy { typesNowhere ? NoDocument.shared : super.textDocumentProxy }
     private var options: [String] = []
     private var showLayer: (Int) -> Void = { _ in }
     private var deleting: Timer?
@@ -617,4 +620,20 @@ final class KeyStack: UIStackView {
 /// Lets the keys click: the system plays its click only for an input view that says it may.
 extension UIInputView: @retroactive UIInputViewAudioFeedback {
     public var enableInputClicksWhenVisible: Bool { true }
+}
+
+/// Stands in for the text field while the keys are shown for calibration: it takes everything and keeps nothing.
+private final class NoDocument: NSObject, UITextDocumentProxy {
+    static let shared = NoDocument()
+    var documentContextBeforeInput: String? { nil }
+    var documentContextAfterInput: String? { nil }
+    var selectedText: String? { nil }
+    var documentInputMode: UITextInputMode? { nil }
+    var documentIdentifier = UUID()
+    var hasText: Bool { false }
+    func adjustTextPosition(byCharacterOffset offset: Int) {}
+    func setMarkedText(_ markedText: String, selectedRange: NSRange) {}
+    func unmarkText() {}
+    func insertText(_ text: String) {}
+    func deleteBackward() {}
 }
