@@ -4,66 +4,84 @@
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    private let nameLabel = UILabel()
-    private let statusLabel = UILabel()
     private var timer: Timer?
+    private var insert = UIButton()
     private var shift = UIButton()
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        nameLabel.font = .preferredFont(forTextStyle: .title2)
-        nameLabel.adjustsFontSizeToFitWidth = true
-        nameLabel.textAlignment = .center
-        statusLabel.font = .preferredFont(forTextStyle: .footnote)
-        statusLabel.textColor = .secondaryLabel
-        statusLabel.textAlignment = .center
-
-        let insert = button("Insert name") { [weak self] in
+        // The top row stands where the system keyboard has its suggestions: the name itself is the key that inserts it.
+        insert = button("") { [weak self] in
             // No name means no assessed item on screen; inserting anything else would misname the item.
             if let name = SharedStore.read()?.name, !name.isEmpty { self?.textDocumentProxy.insertText(name) }
         }
+        insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
         let clear = button("Clear") { [weak self] in self?.clearField() }
-        let delete = button("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
-        let keys = UIStackView(arrangedSubviews: [clear, insert, delete])
-        keys.distribution = .fillEqually
-        keys.spacing = 8
+        clear.setContentHuggingPriority(.required, for: .horizontal)
+        let top = UIStackView(arrangedSubviews: [clear, insert])
+        top.spacing = 6
 
-        // Plain keys for searching and small edits, so that the keyboard need not be switched for them.
-        // shortcut: English letters and digits only, with no autocorrect or long-press; add a layout per language if that is asked for
-        let rows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"].map { row in
-            let keys = UIStackView(arrangedSubviews: row.map { letter in
-                button(String(letter)) { [weak self] in
+        // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
+        // shortcut: English letters and a few signs, with no autocorrect or long-press; add a layout per language if that is asked for
+        func row(_ keys: String, _ leading: UIButton? = nil, _ trailing: UIButton? = nil) -> UIStackView {
+            let row = UIStackView(arrangedSubviews: [leading].compactMap { $0 } + keys.map { key in
+                button(String(key)) { [weak self] in
                     guard let self else { return }
-                    textDocumentProxy.insertText(shift.isSelected ? letter.uppercased() : String(letter))
+                    textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
                     shift.isSelected = false
                 }
-            })
-            keys.distribution = .fillEqually
-            keys.spacing = 4
-            return keys
+            } + [trailing].compactMap { $0 })
+            row.distribution = .fillEqually
+            row.spacing = 4
+            return row
+        }
+        func delete() -> UIButton {
+            let key = button("⌫") { [weak self] in self?.textDocumentProxy.deleteBackward() }
+            key.accessibilityLabel = "Delete"
+            return key
         }
         shift = button("⇧") { [weak self] in self?.shift.isSelected.toggle() }
         shift.accessibilityLabel = "Shift"
         shift.changesSelectionAsPrimaryAction = false
+        let middle = row("asdfghjkl")
+        middle.isLayoutMarginsRelativeArrangement = true
+        middle.directionalLayoutMargins = .init(top: 0, leading: 18, bottom: 0, trailing: 18)
+        let letters = UIStackView(arrangedSubviews: [row("qwertyuiop"), middle, row("zxcvbnm", shift, delete())])
+        let signs = UIStackView(arrangedSubviews: [row("1234567890"), row("-/:;()&@\"+"), row(".,?!'%", nil, delete())])
+        signs.isHidden = true
+        for panel in [letters, signs] {
+            panel.axis = .vertical
+            panel.spacing = 6
+            panel.distribution = .fillEqually
+        }
+
+        var other = UIButton()
+        other = button("123") { [weak letters, weak signs] in
+            letters?.isHidden.toggle()
+            signs?.isHidden.toggle()
+            other.configuration?.title = letters?.isHidden == true ? "ABC" : "123"
+        }
         let space = button("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
-        let percent = button("%") { [weak self] in self?.textDocumentProxy.insertText("%") }
         let enter = button("return") { [weak self] in self?.textDocumentProxy.insertText("\n") }
-        let bottom = UIStackView(arrangedSubviews: [shift, percent, space, enter])
+        let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 4
         space.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
-        let stack = UIStackView(arrangedSubviews: [nameLabel, statusLabel, keys] + rows + [bottom])
+        let stack = UIStackView(arrangedSubviews: [top, letters, signs, bottom])
         stack.axis = .vertical
         stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 8),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
-            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
-            view.heightAnchor.constraint(equalToConstant: 380),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),
+            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 6),
+            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
+            letters.heightAnchor.constraint(equalToConstant: 138),
+            signs.heightAnchor.constraint(equalTo: letters.heightAnchor),
+            top.heightAnchor.constraint(equalToConstant: 40),
+            bottom.heightAnchor.constraint(equalToConstant: 42),
         ])
     }
 
@@ -88,13 +106,9 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func refresh() {
-        guard let latest = SharedStore.read() else {
-            nameLabel.text = "No scan"
-            statusLabel.text = "Cannot read the shared container"
-            return
-        }
-        nameLabel.text = latest.name.isEmpty ? "No item seen yet" : latest.name
-        statusLabel.text = latest.status
+        let latest = SharedStore.read()
+        let name = latest.map { $0.name.isEmpty ? "No item seen yet" : $0.name } ?? "Cannot read the shared container"
+        if insert.configuration?.title != name { insert.configuration?.title = name }
     }
 
     private func button(_ title: String, action: @escaping () -> Void) -> UIButton {
