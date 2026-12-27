@@ -17,7 +17,7 @@ Early and experimental. It runs on the developer's phone and is not on the App S
 
 Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Levels 2 to 9 have not been checked against the game. The game's Appraiser's Loupe has confirmed six assessments. Five of those six items were forged and adorned. The loupe disagreed about a ring whose stats fit 112.5 %. The app now leaves that ring without a quality until its rating is on the screen. Three celestial weapons from a screen recording come out at 100 %. The app first had to take the Titan pieces off two of them.
 
-The player record has been checked against two screen recordings of the same record, one scrolled calmly and one that visits other screens and scrolls fast. All 54 values were read correctly from both. Reading from screenshots, the banner, and import and export have not yet been tried on a phone.
+The player record has been checked against two screen recordings of the same record, one scrolled calmly and one that visits other screens and scrolls fast. All 54 values were read correctly from both. Reading from screenshots, the banner and import of an older rank log have been tried on a phone. Export followed by import on another phone has not.
 
 ## Using it
 
