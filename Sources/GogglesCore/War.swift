@@ -20,7 +20,11 @@ public struct War: Equatable, Codable {
         /// True when a list's bottom has been seen under this pair. The pair carries it and not its list,
         /// which a capture started down a list learns only later.
         var bottom: Bool?
+        /// Every reading of the two names and how often each was seen. Nil in wars saved before this was kept.
+        var seen: Readings?
     }
+
+    struct Readings: Equatable, Codable { var attacker, defender: [String: Int] }
 
     /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
     /// text is (0 to 1) and what it says.
@@ -142,8 +146,9 @@ public struct War: Equatable, Codable {
         return pairs
     }
 
-    /// Takes in one screen of the page. Returns how many pairs it read.
-    @discardableResult public mutating func read(_ rows: [Row]) -> Int {
+    /// Takes in one screen of the page. Returns how many pairs it read. The names in `kept` are never replaced by
+    /// another reading, and `brought` is told how many names the two lists had differently and now share.
+    @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }) -> Int {
         settle()
         let top = rows.first { $0.text == "KINGDOM WAR" }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
@@ -171,7 +176,7 @@ public struct War: Equatable, Codable {
         func lines(_ side: [Row]) -> [Row] {
             side.sorted { $0.y < $1.y }.reduce(into: []) { lines, row in
                 guard let last = lines.last, row.y - last.y < Self.level else { return lines.append(row) }
-                // A line read in two pieces. Without a space it is no longer than the whole line, which `take` then prefers.
+                // A line read in two pieces. Without a space it is no longer than the whole line, which wins a tie in `agree`.
                 lines[lines.count - 1].text = last.x < row.x ? last.text + row.text : row.text + last.text
             }
         }
@@ -218,11 +223,12 @@ public struct War: Equatable, Codable {
         }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
-        let kept = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
+        let listed = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
         for var pair in pairs {
-            (pair.title, pair.list) = (known, kept)
+            (pair.title, pair.list) = (known, listed)
             take(pair)
         }
+        brought(agree(keeping: kept))
         return pairs.count
     }
 
@@ -277,9 +283,11 @@ public struct War: Equatable, Codable {
 
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
     /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
+    /// The readings of the names are counted here, and `agree` chooses among them.
     private mutating func take(_ battle: Battle) {
         guard let at = index(of: battle) else {
             battles.append(battle)
+            battles[battles.count - 1].seen = Readings(attacker: [battle.attacker: 1], defender: [battle.defender: 1])
             return
         }
         battles[at].fought = battles[at].fought || battle.fought
@@ -287,9 +295,53 @@ public struct War: Equatable, Codable {
         battles[at].title = battles[at].title ?? battle.title
         battles[at].list = battles[at].list ?? battle.list
         battles[at].bottom = battle.bottom ?? battles[at].bottom
-        // A name cut off or misread comes out shorter than the whole one.
-        if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
-        if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
+        var seen = readings(at)
+        seen.attacker[battle.attacker, default: 0] += 1
+        seen.defender[battle.defender, default: 0] += 1
+        battles[at].seen = seen
+    }
+
+    /// The name of a pair saved without its readings counts as read once.
+    private func readings(_ at: Int) -> Readings {
+        battles[at].seen ?? Readings(attacker: [battles[at].attacker: 1], defender: [battles[at].defender: 1])
+    }
+
+    /// Gives each player the reading seen most often in both lists together, the longest when two are seen as
+    /// often: a name cut off or misread mostly comes out shorter. A pair of one list is that of the other when
+    /// either name is the same, never by its place. Returns how many names the two lists had differently.
+    private mutating func agree(keeping kept: Set<String>) -> Int {
+        let lists = battles.map(list)
+        var defences = battles.indices.filter { lists[$0] == .defence }
+        var apart = 0, done: Set<Int> = []
+        func choose(_ names: [String], _ counts: [[String: Int]]) -> String {
+            if let name = names.first(where: kept.contains) { return name }
+            let all = counts.reduce(into: [String: Int]()) { $0.merge($1, uniquingKeysWith: +) }
+            return all.max { ($0.value, $0.key.count, $1.key) < ($1.value, $1.key.count, $0.key) }?.key ?? names[0]
+        }
+        // Those alike in both names first, so that a name cut short does not take another player's pair.
+        for (both, at) in [true, false].flatMap({ both in battles.indices.map { (both, $0) } }) where lists[at] == .attack && !done.contains(at) {
+            guard let found = defences.firstIndex(where: {
+                let alike = (Self.same(battles[$0].defender, battles[at].attacker), Self.same(battles[$0].attacker, battles[at].defender))
+                return both ? alike.0 && alike.1 : alike.0 || alike.1
+            }) else { continue }
+            let other = defences.remove(at: found)
+            done.formUnion([at, other])
+            guard battles[at].seen != nil || battles[other].seen != nil else { continue }
+            let (mine, theirs) = (readings(at), readings(other))
+            let attacker = choose([battles[at].attacker, battles[other].defender], [mine.attacker, theirs.defender])
+            let defender = choose([battles[at].defender, battles[other].attacker], [mine.defender, theirs.attacker])
+            apart += (battles[at].attacker == battles[other].defender ? 0 : 1) + (battles[at].defender == battles[other].attacker ? 0 : 1)
+            (battles[at].seen, battles[other].seen) = (mine, theirs)
+            (battles[at].attacker, battles[at].defender) = (attacker, defender)
+            (battles[other].attacker, battles[other].defender) = (defender, attacker)
+        }
+        // A pair that only one list has, or whose list is not known, has its own readings alone.
+        for at in battles.indices where !done.contains(at) {
+            guard let seen = battles[at].seen else { continue }
+            battles[at].attacker = choose([battles[at].attacker], [seen.attacker])
+            battles[at].defender = choose([battles[at].defender], [seen.defender])
+        }
+        return apart
     }
 
     private func index(of battle: Battle) -> Int? {
@@ -449,7 +501,8 @@ public struct WarLog: Equatable, Codable {
     /// newest war when their ends agree. Otherwise one that names the kingdoms goes there if that is against
     /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
     /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil) -> Int {
+    /// `note` gets a line for the diagnostics when names changed, with counts and no names.
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, note: (String) -> Void = { _ in }) -> Int {
         let rows = corrected(rows)
         var probe = War()
         let pairs = probe.read(rows)
@@ -466,8 +519,12 @@ public struct WarLog: Equatable, Codable {
         } ?? false
         if !fits { wars.append(Entry(day: day, read: now)) }
         let at = wars.count - 1, known = wars[at].war.theirs
-        wars[at].war.read(rows)
+        let before = wars[at].war.battles
+        var brought = 0
+        wars[at].war.read(rows, keeping: Set(corrections.values)) { brought = $0 }
         spell(&wars[at].war)
+        let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
+        if changed > 0 || brought > 0 { note("war names: \(changed) changed, \(brought) brought into agreement") }
         // A screen that joined by its end may have the name misread: the first name stands, unless only the new one is in the rosters.
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known

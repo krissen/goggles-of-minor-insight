@@ -264,6 +264,49 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.map(\.war.theirs), ["Southmarch [SM]", "Southmarch [SM]"])
     }
 
+    private let wisp = "Ash o' the Vale", garbled = "Ash oöóöithe Vale"
+
+    /// An attack and a defence screen of one pair, the player's name as given.
+    private func list(_ kingdom: String, _ left: String, _ right: String) -> [War.Row] {
+        [(0.50, 0.12, 0.9, "KINGDOM WAR"), (0.50, 0.21, 0.9, "VS"), (0.25, 0.23, 0.9, "NORTHREACH"), (0.75, 0.23, 0.9, "SOUTHMARCH"),
+         (0.25, 0.50, 0.9, "Attack"), (0.75, 0.50, 0.9, "Defense"), (0.50, 0.55, 0.9, kingdom),
+         (0.20, 0.60, 0.9, left), (0.80, 0.60, 0.9, right), (0.20, 0.62, 0.9, "Level 250 Deity Ursa"), (0.80, 0.62, 0.9, "Level 250 Deity Ursa")]
+    }
+
+    func testTheNameSeenMostOftenInBothListsIsKept() {
+        var (log, notes) = (WarLog(), [String]())
+        func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { notes.append($0) } }
+        // The one bad reading is the longer one, and comes first.
+        read(list("NORTHREACH", garbled, "Birch"))
+        for _ in 0..<3 { read(list("NORTHREACH", wisp, "Birch")) }
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), [wisp])
+        XCTAssertEqual(notes, ["war names: 1 changed, 0 brought into agreement"])
+        // The other list misreads it once: the readings of the first list outnumber that.
+        read(list("SOUTHMARCH", "Birch", garbled))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), [wisp, wisp])
+        XCTAssertEqual(notes.last, "war names: 0 changed, 1 brought into agreement")
+    }
+
+    func testACorrectedNameWinsOverEveryCount() {
+        var log = WarLog()
+        func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") }
+        log.learn(["NORTHREACH": [wisp]])
+        read(list("NORTHREACH", wisp, "Birch"))
+        log.correct(wisp, to: "Ash")
+        // Another reading, seen more often than any, in both lists.
+        for _ in 0..<3 { read(list("NORTHREACH", garbled, "Birch")) }
+        read(list("SOUTHMARCH", "Birch", garbled))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Ash", "Ash"])
+    }
+
+    func testAWarSavedWithoutCountsKeepsItsNamesAndAgreesWhenReadOn() throws {
+        let saved = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-12-27","read":0,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[{"attacker":"Ash o' the Vale","defender":"Birch","list":"attack","fought":false},{"attacker":"Cedar","defender":"Dogwood","list":"attack","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        var log = try JSONDecoder().decode(WarLog.self, from: Data(saved.utf8))
+        log.read(list("SOUTHMARCH", "Birch", wisp), at: Date(timeIntervalSinceReferenceDate: 60), day: "2026-12-27")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), [wisp, "Cedar", wisp])
+        XCTAssertEqual(try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log)), log)
+    }
+
     /// The correction is of the roster's spelling, which is not what the page is read as.
     func testACorrectedRosterNameIsKeptForLaterReadings() {
         var log = WarLog()

@@ -597,7 +597,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var (pairs, changed) = (0, false)
         let log = WarStore.update { log in
             let before = log.wars.map(\.war)
-            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken) }
+            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: FrameSink.note) }
             changed = log.wars.map(\.war) != before
         }
         if changed { onWar?(log) }
