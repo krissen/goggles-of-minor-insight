@@ -14,7 +14,8 @@ struct GogglesApp: App {
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
-    @AppStorage(SharedStore.hapticsKey, store: SharedStore.defaults) private var keyboardHaptics = false
+    @State private var keyboardHaptics = SharedStore.haptics
+    @State private var keyboardLayout = SharedStore.layout
 
     var body: some Scene {
         WindowGroup {
@@ -31,7 +32,12 @@ struct GogglesApp: App {
                 }
                 .buttonStyle(.borderedProminent)
                 templateEditor
+                Picker("Keyboard letters", selection: $keyboardLayout) {
+                    ForEach(KeyboardLayout.all, id: \.name) { Text($0.name).tag($0.name) }
+                }
+                .onChange(of: keyboardLayout) { SharedStore.layout = keyboardLayout }
                 Toggle("Keyboard haptics", isOn: $keyboardHaptics)
+                    .onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }
                 Text("Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)

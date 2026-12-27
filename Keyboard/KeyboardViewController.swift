@@ -17,8 +17,13 @@ final class KeyboardViewController: UIInputViewController {
     private static let raised = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : .white }
     private static let acting = UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.27 : 0.70, alpha: 1) }
 
-    override func viewDidLoad() {
-        super.viewDidLoad()
+    private var stack = UIStackView()
+    private var built: [String] = []
+
+    /// Builds the keys for the letter rows of the language chosen in the app.
+    private func build(_ letterRows: [String]) {
+        stack.removeFromSuperview()
+        letterKeys = []
         // The top row stands where the system keyboard has its suggestions: the name itself is the key that inserts it.
         insert = button("", acting: true) { [weak self] in
             // No name means no assessed item on screen; inserting anything else would misname the item.
@@ -32,7 +37,7 @@ final class KeyboardViewController: UIInputViewController {
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
-        // shortcut: English letters and a few signs, with no autocorrect, long-press or caps lock; add a layout per language if that is asked for
+        // shortcut: no autocorrect, long-press or caps lock; add them if the keyboard is used for more than names and searches
         func row(_ keys: String) -> UIStackView {
             let row = UIStackView(arrangedSubviews: keys.map { key in
                 let made = button(String(key)) { [weak self] in
@@ -62,10 +67,12 @@ final class KeyboardViewController: UIInputViewController {
         }
         shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self.map { $0.setShift(!$0.shift.isSelected) } }
         shift.changesSelectionAsPrimaryAction = false
-        let middle = row("asdfghjkl")
+        let middle = row(letterRows[1])
+        // A middle row with fewer keys than the top one is set in by half a key, as on the system keyboard.
         middle.isLayoutMarginsRelativeArrangement = true
-        middle.directionalLayoutMargins = .init(top: 0, leading: 19, bottom: 0, trailing: 19)
-        let letters = UIStackView(arrangedSubviews: [row("qwertyuiop"), middle, flanked("zxcvbnm", by: [shift, delete()])])
+        let inset: CGFloat = letterRows[1].count < letterRows[0].count ? 19 : 0
+        middle.directionalLayoutMargins = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
+        let letters = UIStackView(arrangedSubviews: [row(letterRows[0]), middle, flanked(letterRows[2], by: [shift, delete()])])
         let signs = UIStackView(arrangedSubviews: [row("1234567890"), row("-/:;()&@\"+"), flanked(".,?!'%", by: [nil, delete()])])
         signs.isHidden = true
         for panel in [letters, signs] {
@@ -87,7 +94,7 @@ final class KeyboardViewController: UIInputViewController {
         other.widthAnchor.constraint(equalToConstant: 92).isActive = true
         enter.widthAnchor.constraint(equalToConstant: 92).isActive = true
 
-        let stack = UIStackView(arrangedSubviews: [top, letters, signs, bottom])
+        stack = UIStackView(arrangedSubviews: [top, letters, signs, bottom])
         stack.axis = .vertical
         stack.spacing = 11
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -118,6 +125,8 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         // No switch key of our own: the system shows one, and asking whether it does (needsInputModeSwitchKey)
         // crashed the keyboard here every second time it came up, leaving it empty.
+        let rows = KeyboardLayout.rows(named: SharedStore.layout)
+        if rows != built { build(rows); built = rows }
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
     }
