@@ -11,6 +11,7 @@ public enum NameTemplate {
     public static let variables: [(name: String, meaning: String)] = [
         ("quality", "Quality in percent, a range such as 186–200 when the stats cannot tell, ? when nothing fits"),
         ("forged", "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172"),
+        ("rating", "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus"),
         ("name", "Name as shown, with element prefix, without the quality word"),
         ("base", "Name of the base item, without element prefix"),
         ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
@@ -30,9 +31,11 @@ public enum NameTemplate {
         func quality(plus bonus: Int) -> String {
             !scan.result.exact ? "?" : range.count > 1 ? "\(range.lowerBound + bonus)–\(range.upperBound + bonus)" : "\(scan.result.quality + bonus)"
         }
+        let bonus = Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)
         var values = [
             "quality": quality(plus: 0),
-            "forged": quality(plus: Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)),
+            "rating": scan.result.exact && range.count == 1 ? String(format: "%.1f", Double(scan.result.quality + bonus) / 2) : "?",
+            "forged": quality(plus: bonus),
             "name": scan.screen.name,
             "base": scan.item.name,
             "rarity": scan.screen.qualityWord?.capitalized ?? "",

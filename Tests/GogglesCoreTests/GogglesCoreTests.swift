@@ -214,6 +214,8 @@ final class AdornmentTests: XCTestCase {
         let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
         XCTAssertTrue(scan.result.exact)
         XCTAssertEqual(scan.generatedName, "195% Wild Swansong")
+        // The game's loupe rates this item 99.0 of 100: half of 195 plus 3 for Godforged.
+        XCTAssertEqual(NameTemplate.render("{forged} {rating}", scan: scan), "198 99.0")
     }
 
     /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
@@ -236,7 +238,7 @@ final class AdornmentTests: XCTestCase {
         XCTAssertTrue(scan.result.exact)
         XCTAssertEqual(scan.result.quality, 172)
         // The game's loupe rates this item 86.5 of 100: half of 172 plus 1 for Masterforged.
-        XCTAssertEqual(NameTemplate.render("{forged}% {base}", scan: scan), "173% Ymir Brilliant Feathers")
+        XCTAssertEqual(NameTemplate.render("{forged}% {base} {rating}", scan: scan), "173% Ymir Brilliant Feathers 86.5")
         XCTAssertEqual(NameTemplate.render("{quality}%", scan: scan), "172%")
     }
 
