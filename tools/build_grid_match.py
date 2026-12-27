@@ -31,6 +31,8 @@ def norm(s):
 
 def entries(value):
     """(as written, normalised) for each item a cell names. "(Arisen) X" names both X and Arisen X."""
+    # "Ymir/Vritra Charm" is one name written with a slash, not a lone word or an item: read the slash as a space.
+    value = re.sub(r"(^|[,/\n]\s*)([\w']+)/(?=\w[\w']* )", r"\1\2 ", value)
     out = []
     for part in re.split(r"[,/\n]|\bor\b", value):
         part = part.strip()
@@ -87,6 +89,8 @@ def self_test():
     assert builds == 1 and found == ["iron bow", "any lute", "best iron bow you have"], found
     assert [classify(e, {"iron bow"}, ["iron bow"]) for e in found] == ["exact", "other", "contains"]
     assert [n for _, n in entries("(Arisen) Iron Bow / (Oak Bow)")] == ["iron bow", "arisen iron bow", "oak bow"]
+    assert [n for _, n in entries("Ymir/Vritra Charm")] == ["ymir vritra charm"]
+    assert [n for _, n in entries("Fire Essence/Vritra Charm, Oak Bow/Elm Bow")] == ["fire essence", "vritra charm", "oak bow", "elm bow"]
     print("ok")
 
 
