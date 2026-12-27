@@ -63,6 +63,10 @@ The app reads the screen through ScreenCaptureKit while Orna is in the foregroun
 
 The stats on screen are then compared with the item's base stats. All stats must agree on the quality. When they do not, the app shows a question mark. The usual reason is that the item is adorned.
 
+## Language
+
+The app, its notifications and the keyboard are in English and Swedish, and follow the phone's language. To use another language for Orna Goggles alone, tap Language behind the gear, which opens the app's page in iOS Settings. What the game writes, such as item names, stats and headings, stays in English.
+
 ## Appearance
 
 The app looks like the game: black ground, the game's two typefaces and headings between grey rules. The Diagnostics page is drawn as a green terminal. Under Appearance, behind the gear, you can choose the system's look instead. Text follows the phone's text size in both.
@@ -86,7 +90,7 @@ The keyboard's settings are on a page of their own in the app:
 - Key clicks.
 - Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
 
-Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape. The return key names what it does in English only.
+Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
 ## Privacy
 
