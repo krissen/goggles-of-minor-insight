@@ -4,7 +4,7 @@ Changes are welcome, whether they fix a wrong assessment, add a language to the 
 
 ## Branches
 
-- `dev` is where development happens. Branch from it, and open your pull request against it.
+- `dev` is where development happens. Branch from it, and open your pull request against it. It is the default branch on GitHub.
 - `main` holds the releases. It only receives merges from `dev`, made by the maintainer when a release is cut.
 
 Name your branch after what it does, for example `fix/ring-without-slots` or `feat/keyboard-french`.
@@ -25,13 +25,13 @@ The item catalog is not in the repository. Without it the package builds and the
 
 - `Sources/GogglesCore` holds the assessment: reading an item screen from recognized text, the formulas, the name template and the touch model. Everything here has tests, and a change here should come with one.
 - `App` is the iOS app: the screen capture, the notifications and the settings.
-- `Keyboard` is the keyboard extension. `Shared` holds what the app and the keyboard both read, such as the settings.
-- `tools` holds the scripts that build the catalog, the reference table and the icon. A script made to measure or generate something belongs here, with a line at its top on how to run it.
+- `Keyboard` is the keyboard extension. Its view controller is also built into the app, for the calibration, so a change there reaches both. `Shared` holds what the app and the keyboard both read, such as the settings.
+- `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here, with a line at its top on how to run it.
 - `docs/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
 
 ## What must stay out
 
-- The catalog and the reference table are third-party data. They are generated on your own machine and are ignored by git. Do not commit them, or anything derived from them.
+- The catalog and the reference table are third-party data. They are generated on your own machine and are ignored by git. Do not commit them. A test may quote the few lines of screen text and the base values it needs, and nothing more.
 - Screenshots, recordings and logs from the game hold game art and stay in `local/`, which is ignored by git. The icon is our own drawing. If a bug report needs a picture, crop it to the text.
 - The app reads the screen and types a name when the player taps a key. It does not tap, swipe or act in the game, and changes that would make it play the game are not accepted.
 - The keyboard sends nothing over the network, and it works without Full Access. A feature that needs Full Access must be off unless the player turns it on.

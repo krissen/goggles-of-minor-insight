@@ -2,7 +2,7 @@
 
 ## OrnaCodex (YACO)
 
-`Sources/GogglesCore/Assessment.swift` is ported from `src/utils/assess.ts` in [OrnaCodex](https://github.com/67au/OrnaCodex), and `tools/yaco_reference.mjs` runs that file to build a test table. OrnaCodex is distributed under the following licence.
+`Sources/GogglesCore/Assessment.swift` is ported from `src/utils/assess.ts` in [OrnaCodex](https://github.com/67au/OrnaCodex), `tools/yaco_reference.mjs` runs that file to build a test table, and the test for celestial weapons in `tools/import_yaco.py` follows `src/utils/codex.ts`. OrnaCodex is distributed under the following licence.
 
 ```text
 MIT License

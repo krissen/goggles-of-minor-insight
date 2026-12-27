@@ -1,6 +1,6 @@
 # Prior art
 
-This is the survey made on 2026-12-26, before and while the first version was built. Each claim links to its source. A claim marked *unverified* has not been tested on a device or read in the primary source.
+This is the survey made on 2026-12-26 and 2026-12-27, before and while the first version was built. Each claim links to its source. A claim marked *unverified* has not been tested on a device or read in the primary source.
 
 ## Orna projects
 
@@ -68,10 +68,10 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 
 ## Item data
 
-- YACO serves its data as static files: `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`. On 2026-12-26 the codex was dated 2026-09-03 and held 2 759 items, of which 2 337 have a stat that scales with quality.
+- YACO serves its data as static files: `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`. On 2026-12-26 the codex was dated 2026-09-03 and held 2 759 items, of which 2 337 have at least one of the ten stats the app reads.
 - Boss scaling is a hand-maintained table in [67au/OrnaCodexExtra](https://github.com/67au/OrnaCodexExtra) with the values 1 (boss scaling), -1 (normal) and 0 (unknown). That repository states no licence.
 - Arisen variants are separate items; element prefixes are not. "Arisen Deathbringer" has its own entry and base stats. "Wild", "Icy" or "Angelic" do not occur in the data, so the lookup takes the longest known name at the end of the name on screen.
-- Neither is kept in git. The catalog and the reference table are built locally by `tools/import_yaco.py` and `tools/yaco_reference.mjs`. The repository holds the tools and our own code, not other people's data.
+- Neither is kept in git. The catalog and the reference table are built locally by `tools/import_yaco.py` and `tools/yaco_reference.mjs`. The repository does not hold the catalog. Tests quote single base values and the lines of screen text they need.
 
 ## Assessment, verified
 
@@ -96,10 +96,10 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 
 ## Naming
 
-- Players put quality first. Names seen in a real inventory: "193% Swansong", "190% Angelic Arisen Qatvanga", "129% Icy Swansong". The element prefix stays, the quality word goes.
+- Players put quality first. Names seen in a real inventory: "193% Swansong", "190% Angelic Arisen Qatvanga", "129% Icy Swansong". In these names the element prefix stays and the quality word goes. Our standard template leaves the element word out as well, and `{element}` puts it back.
 - Fight Tracker copies "name quality%", with a range such as "186–200%" when the quality is not unique, and "Unknown" when it cannot assess.
 - Poke Genie has a name generator with presets and a format of your own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)). Its exact variables were not found in any public source.
-- Orna Goggles uses a free-text template with variables, `{quality}% {name}` by default, a few presets and a live preview.
+- Orna Goggles uses a free-text template with variables, `{quality}% {base}` by default, a few presets and a live preview.
 
 ## Keyboard, surveyed on 2026-12-27
 
@@ -121,14 +121,13 @@ The system keyboard also decides differently which key a touch means, and three 
 - Weir, Rogers, Murray-Smith and Löchtefeld, "A User-Specific Machine Learning Approach for Improving Touch Accuracy on Mobile Devices" (2012), find that the offset between the aimed point and the reported one differs from person to person and across the screen, that a model per person learned from about 200 touches cut errors by 23 % on buttons of 2 mm radius, 14 % on 3 mm and 5 % on 4 mm, and that one person of theirs gained nothing. They cite an earlier study in which one fixed shift cut text-entry errors by 9.1 %.
 - "Can Capacitive Touch Images Enhance Mobile Keyboard Decoding?" (arXiv 2410.02264, 2024) measured, without a language model, 5.7 % wrong characters when the key under the reported point is taken, the same with distance to the key centres, and 4.2 % with a model trained on where touches land.
 
-Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS keyboards; neither gives figures. Ours takes the nearest key, with no offset and no letter probabilities. Debug builds record where on a key each touch lands, never which key, so that an offset is corrected only if the player's own touches show one.
+Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS keyboards; neither gives figures. Ours takes the nearest key, with no letter probabilities. The player can set a fixed lift, which is off by default, and can calibrate an offset for each key by typing a known text in the app. Debug builds also record where on a key each touch lands, never which key.
 
-The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters and signs, the enlarged key, a full stop on two spaces, a delete key that repeats, a return key that names what it does, a slide from the 123 key to a sign, and cursor movement on a held space bar. Misspelt words are corrected with the system's own spell checker (`UITextChecker`), which knows the spelling of the chosen language but not which word is likely after the last one. What it lacks compared with the system keyboard is word suggestions, swipe typing, an emoji layer and a layout for landscape.
+The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters and signs, the enlarged key, a full stop on two spaces, a delete key that repeats, a return key that names what it does, a slide from the 123 key to a sign, cursor movement on a held space bar, and key clicks. Misspelt words are corrected with the system's own spell checker (`UITextChecker`), which knows the spelling of the chosen language but not which word is likely after the last one. What it lacks compared with the system keyboard is word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
 ## Open questions
 
 1. Does capture hold over a long session (battery, heat, memory), and what happens when the phone locks?
-2. Does the formula hold for upgraded and boss-scaling items in the game?
-3. How is the catalog delivered to players, if it is not in the repository: downloaded by the app from YACO, or built into a release?
+2. How is the catalog delivered to players, if it is not in the repository: downloaded by the app from YACO, or built into a release?
 4. Will the Fight Tracker author grant a licence?
 5. Is the app name acceptable to Apple and to Northern Forge?
