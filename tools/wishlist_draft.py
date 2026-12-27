@@ -24,8 +24,8 @@ from build_grid_match import entries, label_of, norm, rows_of, slot_cells  # noq
 
 
 def builds(sheet):
-    """(column, name, class, specialisation) of each build: the columns of a "class" row."""
-    header, inside, spec, found = [], True, {}, []  # rows above the first label are titles too
+    """(block, column, name, class, specialisation) of each build: the columns of each "class" row, block by block."""
+    header, inside, spec, found, block = [], True, {}, [], 0  # rows above the first label are titles too
     for _, cells in rows_of(sheet):
         label = label_of(cells)
         if label:
@@ -35,14 +35,16 @@ def builds(sheet):
         if inside:
             header.append({c: v for c, v in cells if c > 3})
         if label == "class":
-            found += [[c, header, v] for c, v in cells if c > 3]
+            block += 1
+            found += [[block, c, header, v] for c, v in cells if c > 3]
+            header = []  # the next block has its own title, or none
         if label == "specialization":
-            spec.update((c, v) for c, v in cells if c > 3)
+            spec.update(((block, c), v) for c, v in cells if c > 3)
     out = []
-    for column, head, cls in found:
+    for block, column, head, cls in found:
         # A title can start one or two columns left of its build, where cells are merged.
         words = [next((row[c] for c in (column, column - 1, column - 2) if c in row), "") for row in head]
-        out.append((column, clean(" ".join(w for w in words if w)), clean(cls), clean(spec.get(column, ""))))
+        out.append((block, column, clean(" ".join(w for w in words if w)), clean(cls), clean(spec.get((block, column), ""))))
     return out
 
 
@@ -57,10 +59,10 @@ def drafts(sheet, items, source):
     longest = sorted((n for n in by_name if n), key=len, reverse=True)
     cells = list(slot_cells(sheet))
     columns = builds(sheet)
-    for column, name, cls, spec in columns:
+    for block, column, name, cls, spec in columns:
         listed, unmatched = {}, {}
-        for _, col, slot, value in cells:
-            if col != column:
+        for part, col, slot, value in cells:
+            if (part, col) != (block, column):
                 continue
             for written, key in entries(value):
                 for item in by_name.get(key, []):
@@ -81,8 +83,8 @@ def drafts(sheet, items, source):
 
 def outside(sheet):
     """Gear cells that stand in no build's column, and so are in no draft."""
-    columns = {b[0] for b in builds(sheet)}
-    return [v for _, col, _, v in slot_cells(sheet) if col not in columns and entries(v)]
+    columns = {b[:2] for b in builds(sheet)}
+    return [v for block, col, _, v in slot_cells(sheet) if (block, col) not in columns and entries(v)]
 
 
 SLOT_NAMES = {"weapon": "weapon", "off_hand": "off-hand", "head": "head", "torso": "armor", "legs": "legs", "accessory": "accessory"}
@@ -123,6 +125,11 @@ def self_test():
     assert first["unmatched"] == [{"slot": "weapon", "text": "any lute"}]
     assert second["entries"] == [] and second["unmatched"] == [{"slot": "weapon", "text": "best Oak Bow you have", "suggestions": ["Oak Bow"]}]
     assert outside(sheet) == ["Iron Bow"] and first["format"] == 1
+    stacked = [(1, 1, "CLASS"), (1, 5, "Mage"), (2, 1, "SPECIALIZATION"), (2, 5, "Ice"), (3, 1, "WEAPON"), (3, 5, "Iron Bow"),
+               (5, 1, "CLASS"), (5, 5, "Thief"), (6, 1, "SPECIALIZATION"), (6, 5, "Fire"), (7, 1, "WEAPON"), (7, 5, "Oak Bow")]
+    upper, lower = drafts({"name": "S", "cells": {(r, c): ("", v) for r, c, v in stacked}}, items, "invented")
+    assert [e["item"] for e in upper["entries"]] == ["iron-bow"] and upper["purpose"] == "S, Ice"
+    assert [e["item"] for e in lower["entries"]] == ["oak-bow", "oak-bow-2"] and lower["purpose"] == "S, Fire"
     page = overview([first, second, first])
     assert "| Iron Bow | weapon | 2 |" in page and "- **weapon:** Iron Bow · *omatchat:* any lute" in page
     assert page.index("Test run") < page.index("(Thief)")

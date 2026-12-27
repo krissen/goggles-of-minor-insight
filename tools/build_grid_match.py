@@ -56,17 +56,21 @@ def label_of(cells):
 
 
 def slot_cells(sheet):
-    """(row, column, slot, value) of every cell in a slot row or in the unlabelled rows under it."""
-    slot, last = None, 0
+    """(block, column, slot, value) of every cell in a slot row or in the unlabelled rows under it.
+
+    A sheet may stack blocks of builds in the same columns. The block is the number of "class" rows seen so far.
+    """
+    slot, last, block = None, 0, 0
     for row, cells in rows_of(sheet):
         label = label_of(cells)
+        block += label == "class"
         if label:
             slot = SLOTS.get(label)
         elif row > last + 1:
             slot = None
         last = row
         if slot:
-            yield from ((row, c, slot, v) for c, v in cells if c > 3)
+            yield from ((block, c, slot, v) for c, v in cells if c > 3)
 
 
 def grid(sheet):
