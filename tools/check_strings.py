@@ -28,7 +28,9 @@ PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image =
 # fmt: off
 NOT_SHOWN = {
     # app: keys, identifiers, file names, formats, log lines, the game's words
-    "-testNotification", "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
+    "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
+    "\\(Date().formatted(date: .omitted, time: .standard)) \\(BuildInfo.identity)\\n", "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",

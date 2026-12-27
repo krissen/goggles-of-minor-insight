@@ -967,6 +967,16 @@
         }
       }
     },
+    "Build" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bygge"
+          }
+        }
+      }
+    },
     "Calibrate keyboard to your touch" : {
       "localizations" : {
         "sv" : {
