@@ -6,37 +6,44 @@ struct SettingsView: View {
     @AppStorage(Place.key) private var savePlace = false
     @State private var importing = false
     @State private var message = ""
+    @AppStorage(Appearance.key) private var appearance = Appearance.game
 
     var body: some View {
-        Form {
+        ThemedForm {
+            Section {
+                Picker("Appearance", selection: $appearance) {
+                    Text("Game").tag(Appearance.game)
+                    Text("System").tag(Appearance.system)
+                }
+            }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
             } footer: {
-                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
+                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.").footerFont()
             }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     // Turning it off forgets the place already found, so that no later measurement keeps it.
                     .onChange(of: savePlace) { Place.shared.refresh() }
             } header: {
-                Text("Player record")
+                Heading("Player record")
             } footer: {
-                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.")
+                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
-                if !message.isEmpty { Text(message).font(.footnote) }
+                if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
-                Text("Data")
+                Heading("Data")
             } footer: {
-                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.")
+                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
             }
         }
-        .navigationTitle("Settings")
+        .themedTitle("Settings")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
@@ -63,22 +70,29 @@ struct DiagnosticsPage: View {
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
 
     var body: some View {
-        Form {
+        ThemedForm {
             Section {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
             } footer: {
                 Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                    .footerFont()
             }
-            Section("Now") {
+            Section {
                 LabeledContent("Status", value: capture.status)
                 LabeledContent("Notifications", value: capture.notifications)
                 LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
                 LabeledContent("Last item", value: capture.lastItem)
+            } header: {
+                Heading("Now")
             }
-            Section("Text last read") {
+            Section {
                 Text(capture.seen).font(.footnote.monospaced())
+            } header: {
+                Heading("Text last read")
             }
         }
-        .navigationTitle("Diagnostics")
+        // The title is inside the terminal, so that it is drawn as the rest of it.
+        .themedTitle("Diagnostics")
+        .terminalPage()
     }
 }

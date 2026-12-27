@@ -6,54 +6,106 @@ struct TemplatePage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @State private var name = NameBlocks("")
+    @State private var editing = EditMode.inactive
 
     var body: some View {
-        Form {
-            Section(capture.lastScan == nil ? "Preview, for an example" : "Preview") {
+        ThemedForm {
+            Section(header: Heading("Preview")) {
                 Text(NameTemplate.render(template, scan: capture.lastScan ?? .sample))
+                if capture.lastScan == nil { Text("An example, until an item has been read.").lookFont(.footnote).foregroundStyle(.secondary) }
             }
             Section {
-                ForEach($name.blocks) { $block in
-                    switch block.kind {
-                    case .variable: Text(block.text).monospaced()
-                    case .space: Text("Space").foregroundStyle(.secondary)
-                    case .text:
-                        TextField("Your text", text: $block.text)
-                            .autocorrectionDisabled()
-                            .textInputAutocapitalization(.never)
+                if editing.isEditing {
+                    ForEach($name.blocks) { $block in
+                        switch block.kind {
+                        case .variable: Text(block.text).monospaced()
+                        case .space: Text("Space").foregroundStyle(.secondary)
+                        case .text:
+                            TextField("Your text", text: $block.text)
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                        }
                     }
+                    .onMove { name.move(fromOffsets: $0, toOffset: $1) }
+                    .onDelete { name.remove(atOffsets: $0) }
+                } else {
+                    // Read as the name is: the blocks side by side, a space as the mark typesetters use for one.
+                    Flow {
+                        ForEach(name.blocks) { block in
+                            Text(block.kind == .space ? "␣" : block.text.isEmpty ? "…" : block.text)
+                                .monospaced()
+                                .foregroundStyle(block.kind == .variable ? .primary : .secondary)
+                                .padding(.horizontal, 8).padding(.vertical, 4)
+                                .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
+                                .accessibilityLabel(block.kind == .space ? "Space" : block.text)
+                        }
+                    }
+                    .padding(.vertical, 4)
                 }
-                .onMove { name.move(fromOffsets: $0, toOffset: $1) }
-                .onDelete { name.remove(atOffsets: $0) }
-                Button("Add text") { name.add("", as: .text) }
-                Button("Add a space") { name.add(" ", as: .space) }
+            } header: {
+                Heading("Name")
+            } footer: {
+                Text("Tap Edit to move a block, remove it or change its text.").footerFont()
+            }
+            Section {
+                // Not among the blocks: there they looked like blocks that would not move.
                 Menu("Presets") {
                     ForEach(NameTemplate.presets, id: \.self) { preset in
                         Button(preset) { template = preset }
                     }
                 }
             } header: {
-                Text("Name")
-            } footer: {
-                Text("Drag a block to move it and swipe it to remove it, or tap Edit.")
+                Heading("Start from")
             }
-            Section("Add a block") {
+            Section(header: Heading("Add a block")) {
+                // A new text has to be typed, which is done in the list.
+                Button("Text of your own") { name.add("", as: .text); editing = .active }
+                Button("A space") { name.add(" ", as: .space) }
                 ForEach(NameTemplate.variables, id: \.name) { variable in
                     Button {
                         name.add("{\(variable.name)}", as: .variable)
                     } label: {
                         VStack(alignment: .leading) {
                             Text("{\(variable.name)}").monospaced()
-                            Text(variable.meaning).font(.footnote).foregroundStyle(.secondary)
+                            Text(variable.meaning).lookFont(.footnote).foregroundStyle(.secondary)
                         }
                     }
                 }
             }
         }
-        .navigationTitle("Name template")
+        .themedTitle("Name template")
         .toolbar { EditButton() }
+        .environment(\.editMode, $editing)
         // Also when the template is set from elsewhere: a preset, or an import while this page stays open.
         .onChange(of: template, initial: true) { if name.template != template { name = NameBlocks(template) } }
         .onChange(of: name) { template = name.template }
+    }
+}
+
+/// Lays its views out like words: side by side, on a new line when the row is full.
+private struct Flow: Layout {
+    var spacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = place(subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: proposal.width ?? rows.width, height: rows.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (view, at) in zip(subviews, place(subviews, width: bounds.width).points) {
+            view.place(at: CGPoint(x: bounds.minX + at.x, y: bounds.minY + at.y), proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+
+    private func place(_ subviews: Subviews, width: CGFloat) -> (points: [CGPoint], width: CGFloat, height: CGFloat) {
+        var points: [CGPoint] = [], x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, widest: CGFloat = 0
+        for view in subviews {
+            // A block wider than the row, as a long text or at a large text size, is held to the row and wraps inside.
+            let size = view.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x > 0, x + size.width > width { (x, y, row) = (0, y + row + spacing, 0) }
+            points.append(CGPoint(x: x, y: y))
+            (x, row, widest) = (x + size.width + spacing, max(row, size.height), max(widest, x + size.width))
+        }
+        return (points, widest, y + row)
     }
 }

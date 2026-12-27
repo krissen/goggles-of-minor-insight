@@ -40,6 +40,7 @@ struct GogglesApp: App {
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
             .screenshotResult(capture)
+            .themed()
         }
     }
 
@@ -55,6 +56,7 @@ struct AssessView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @State private var screenshots: [PhotosPickerItem] = []
+    @Environment(\.look) private var look
 
     var body: some View {
         List {
@@ -64,8 +66,8 @@ struct AssessView: View {
                     Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading) {
-                        Text("Orna Goggles").font(.title2)
-                        Text(capture.status).font(.footnote).foregroundStyle(.secondary)
+                        Text("Orna Goggles").lookFont(.title2, heading: true)
+                        Text(capture.status).lookFont(.footnote).foregroundStyle(.secondary)
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -78,7 +80,9 @@ struct AssessView: View {
                     Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent).controlSize(.large)
-                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
+                // A card gives the button its margin; without cards the row has to.
+                .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(Color.clear)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
                 PhotosPicker("Read screenshots", selection: $screenshots, matching: .screenshots)
                     .onChange(of: screenshots) { _, chosen in
@@ -90,25 +94,31 @@ struct AssessView: View {
                     }
             } footer: {
                 Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record.")
+                    .footerFont()
             }
-            Section("Latest item") {
+            Section {
                 LabeledContent("Item", value: capture.lastItem)
                 // The item last scanned shows what the template does to the player's own item; before that, an example.
                 LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
                                value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
+            } header: {
+                Heading("Latest item")
             }
-            Section("Name template") {
+            Section {
                 Text(template).monospaced()
                 NavigationLink("Change the template") { TemplatePage(capture: capture) }
+            } header: {
+                Heading("Name template")
             }
             if capture.notifications != "allowed" {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
-                    Text("The quality of an item is told in a notification.")
+                    Text("The quality of an item is told in a notification.").footerFont()
                 }
             }
         }
+        .themedPage()
     }
 }
 

@@ -36,6 +36,7 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
+        UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]
         UIBackgroundModes: [screen-capture]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone.

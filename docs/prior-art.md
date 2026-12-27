@@ -135,6 +135,10 @@ How the game decides a regional rank is described in one source that we could re
 
 The app saves where the phone is. That place differs from the origin town when the player travels. The origin town is not on this screen, so the app cannot read it.
 
+## The look of the game
+
+Measured in screenshots of the player record: a black ground, heading bars in a warm dark brown (`#1a1512`) with grey rules (`#746c65`), and white text. The headings are set in Cinzel Decorative Bold, which the heading RANKINGS matches letter for letter. The text is set in Merriweather Sans Light: "Global Rank" is 224 points wide in that typeface and about 222 in the game at the same size. Both have the SIL Open Font Licence and are bundled with the app. The game uses pixel art in pictures and icons only.
+
 ## Open questions
 
 1. Does capture hold over a long session (battery, heat, memory), and what happens when the phone locks?
