@@ -82,10 +82,15 @@ struct WarView: View {
         correcting = name
     }
 
-    @MainActor private func picture(_ entry: WarLog.Entry) -> Image {
+    /// The picture of a war, and a file of it to share: shared as a bare picture it has no name, and is saved under a hidden one.
+    @MainActor private func picture(_ entry: WarLog.Entry) -> (image: Image, file: URL) {
         let renderer = ImageRenderer(content: WarCard(entry: entry))
         renderer.scale = 3
-        return Image(uiImage: renderer.uiImage ?? UIImage())
+        let image = renderer.uiImage ?? UIImage()
+        let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".png")
+        try? image.pngData()?.write(to: file, options: .atomic)
+        return (Image(uiImage: image), file)
     }
 
     var body: some View {
@@ -118,7 +123,7 @@ struct WarView: View {
                 }
                 Section {
                     let picture = picture(entry)
-                    ShareLink(item: picture, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture)) {
+                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
                         Text("Share as a picture").frame(maxWidth: .infinity)
                     }
                     .prominentButton().controlSize(.large).buttonRow(look)
