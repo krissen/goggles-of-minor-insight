@@ -83,7 +83,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
-        let clear = button("Clear", acting: true) { [weak self] in self?.clearField() }
+        let clear = button(String(localized: "Clear"), acting: true) { [weak self] in self?.clearField() }
         clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
         let top = UIStackView(arrangedSubviews: [clear, insert])
         self.clear = clear
@@ -127,12 +127,12 @@ final class KeyboardViewController: UIInputViewController {
         }
         func delete() -> UIButton {
             // Deletes when the finger lands and, held, keeps deleting (see the stack's held below).
-            let made = button("Delete", symbol: "delete.left", acting: true) {}
+            let made = button("Delete", label: String(localized: "Delete"), symbol: "delete.left", acting: true) {}
             made.addAction(UIAction { [weak self] _ in self?.deleteOnce() }, for: .touchDown)
             made.addAction(UIAction { [weak self] _ in self?.deleting?.invalidate() }, for: [.touchUpInside, .touchCancel])
             return made
         }
-        shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
+        shift = button("Shift", label: String(localized: "Shift"), symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
         shift.changesSelectionAsPrimaryAction = false
         let middle = row(each(letterRows[1]))
         // A middle row with fewer keys than the top one is set in by half a key, as on the system keyboard.
@@ -168,14 +168,14 @@ final class KeyboardViewController: UIInputViewController {
             self?.bubble.isHidden = true
             for (index, panel) in panels.enumerated() { panel.isHidden = index != shown }
             other?.configuration?.title = shown == 0 ? "123" : "ABC"
-            other?.accessibilityLabel = shown == 0 ? "Numbers" : "Letters"
+            other?.accessibilityLabel = shown == 0 ? String(localized: "Numbers") : String(localized: "Letters")
             // The keys of the layer now showing must be in place before the next touch looks for its key.
             self?.stack.layoutIfNeeded()
         }
         showLayer(0)
         // The space bar has no word on it, as on the system keyboard.
-        let space = button("space", symbol: "", acting: false) { [weak self] in self?.typeSpace() }
-        enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        let space = button("space", label: String(localized: "space"), symbol: "", acting: false) { [weak self] in self?.typeSpace() }
+        enter = button("Return", label: String(localized: "Return"), symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
         returnName = nil
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 6
@@ -195,12 +195,12 @@ final class KeyboardViewController: UIInputViewController {
         stack.backgroundColor = UIColor(white: 0.5, alpha: 0.02)
         stack.held = { [weak self] key in
             guard let self else { return false }
-            if key.accessibilityLabel == "space" {
+            if key.accessibilityIdentifier == "space" {
                 // Held, the space bar moves the cursor as the finger slides, and types nothing.
                 (movingCursor, cursorAt) = (true, nil)
                 return true
             }
-            guard key.accessibilityLabel == "Delete" else { return showMore(for: key) }
+            guard key.accessibilityIdentifier == "Delete" else { return showMore(for: key) }
             deleting?.invalidate()
             deleting = Timer.scheduledTimer(withTimeInterval: 0.09, repeats: true) { [weak self] _ in
                 self?.textDocumentProxy.deleteBackward()
@@ -318,7 +318,7 @@ final class KeyboardViewController: UIInputViewController {
         shiftImage = image
         shift.isSelected = on
         shift.configuration?.image = UIImage(systemName: image)
-        shift.accessibilityLabel = capsLock ? "Caps lock" : "Shift"
+        shift.accessibilityLabel = capsLock ? String(localized: "Caps lock") : String(localized: "Shift")
         // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
         UIView.performWithoutAnimation {
             for (key, letter) in letterKeys {
@@ -363,7 +363,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
     private func showMore(for key: UIButton) -> Bool {
-        guard key.tag == KeyStack.typing, let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return false }
+        guard key.tag == KeyStack.typing, let letter = key.accessibilityIdentifier?.first, let more = Self.more[letter] else { return false }
         // When keys type at the touch, the letter is already typed and shift already let go.
         let capital = stack.typesOnTouch ? typedCapital : shift.isSelected
         let frame = key.convert(key.bounds, to: view)
@@ -416,15 +416,19 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The return key says what it does where the field tells, and is blue then, as on the system keyboard.
     private func updateReturn() {
-        // shortcut: English words only; translate with the layouts if players ask
-        let names: [UIReturnKeyType: String] = [.go: "go", .search: "search", .google: "search", .yahoo: "search", .send: "send", .done: "done", .next: "next", .join: "join", .route: "route", .continue: "continue"]
+        let search = String(localized: "search")
+        let names: [UIReturnKeyType: String] = [
+            .go: String(localized: "go"), .search: search, .google: search, .yahoo: search, .send: String(localized: "send"),
+            .done: String(localized: "done"), .next: String(localized: "next"), .join: String(localized: "join"),
+            .route: String(localized: "route"), .continue: String(localized: "continue"),
+        ]
         let name = textDocumentProxy.returnKeyType.flatMap { names[$0] }
         guard name != returnName || (name == nil && enter.configuration?.image == nil) else { return }
         returnName = name
         enter.tag = name == nil ? 0 : KeyStack.prominent
         enter.configuration?.image = name == nil ? UIImage(systemName: "return") : nil
         enter.configuration?.title = name
-        enter.accessibilityLabel = name ?? "Return"
+        enter.accessibilityLabel = name ?? String(localized: "Return")
         enter.setNeedsUpdateConfiguration()
     }
 
@@ -504,13 +508,13 @@ final class KeyboardViewController: UIInputViewController {
         clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
-        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? "No item seen yet"
+        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? String(localized: "No item seen yet")
         guard insert.configuration?.title != name else { return }
         insert.configuration?.title = name
         insert.accessibilityLabel = name
     }
 
-    private func button(_ title: String, symbol: String? = nil, acting: Bool = false, action: @escaping () -> Void) -> UIButton {
+    private func button(_ title: String, label: String? = nil, symbol: String? = nil, acting: Bool = false, action: @escaping () -> Void) -> UIButton {
         var config = UIButton.Configuration.filled()
         if let symbol { config.image = UIImage(systemName: symbol) } else { config.title = title }
         config.contentInsets = .zero
@@ -519,7 +523,9 @@ final class KeyboardViewController: UIInputViewController {
         let size: CGFloat = title.count == 1 ? 24 : 16
         config.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: size); return text }
         let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
-        button.accessibilityLabel = title
+        // The identifier is what the code knows a key by; the label is what VoiceOver says, in the phone's language.
+        button.accessibilityIdentifier = title
+        button.accessibilityLabel = label ?? title
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
             var config = key.configuration
@@ -561,13 +567,13 @@ final class KeyStack: UIStackView {
     var typesOnTouch = false
     /// How far above the reported touch the finger is taken to aim. The player's choice.
     var lift: CGFloat = 0
-    /// Where the player's touches land on each key, by the key's label, from the calibration; it replaces `lift`.
+    /// Where the player's touches land on each key, by the key's identifier, from the calibration; it replaces `lift`.
     var offsets: [String: CGPoint] = [:]
     var landed: (CGPoint) -> Void = { _ in }
 
-    /// The keys now showing, by label.
+    /// The keys now showing, by identifier.
     func frames() -> [String: CGRect] {
-        Dictionary(keys(in: self).compactMap { key in key.accessibilityLabel.map { ($0, frame(of: key)) } }, uniquingKeysWith: { first, _ in first })
+        Dictionary(keys(in: self).compactMap { key in key.accessibilityIdentifier.map { ($0, frame(of: key)) } }, uniquingKeysWith: { first, _ in first })
     }
     private func keys(in view: UIView) -> [UIButton] {
         view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
@@ -592,7 +598,7 @@ final class KeyStack: UIStackView {
     private func key(at point: CGPoint) -> UIButton? {
         // Each key is moved to where touches aimed at it land.
         func distance(_ key: UIButton) -> (Double, Double) {
-            let offset = key.accessibilityLabel.flatMap { offsets[$0] } ?? offsets[TouchModel.every] ?? CGPoint(x: 0, y: lift)
+            let offset = key.accessibilityIdentifier.flatMap { offsets[$0] } ?? offsets[TouchModel.every] ?? CGPoint(x: 0, y: lift)
             let frame = frame(of: key)
             return TouchModel.distance(x: point.x, y: point.y, to: .init(x: frame.midX, y: frame.midY, width: frame.width, height: frame.height),
                                        moved: .init(dx: offset.x, dy: offset.y))
