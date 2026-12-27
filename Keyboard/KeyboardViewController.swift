@@ -341,7 +341,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
     private func showMore(for key: UIButton) -> Bool {
-        guard let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return false }
+        guard key.tag == KeyStack.typing, let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return false }
         // When keys type at the touch, the letter is already typed and shift already let go.
         let capital = stack.typesOnTouch ? typedCapital : shift.isSelected
         let frame = key.convert(key.bounds, to: view)
