@@ -8,6 +8,9 @@ public struct Adornments: Equatable {
     public private(set) var kinds: Set<[String: Int]> = []
     /// The filled slots, from "Slots 12/12" under DETAILS.
     public private(set) var used: Int?
+    /// True when rows may have passed unread: a frame's rows followed on nothing seen before it.
+    /// A kind that was never read would otherwise be made up for with more of the kinds that were.
+    public private(set) var gap = false
 
     /// The part of a frame, from 0 at its top, where a row is whole. The edge of the screen cuts rows
     /// above it, and the close button covers the middle of rows below it: "Att: 14 Mag: 14 Def: 1".
@@ -20,8 +23,19 @@ public struct Adornments: Equatable {
     /// True when slots are filled but no row has been read: the stats shown are then not the item's own.
     public var unread: Bool { kinds.isEmpty && (used ?? 0) > 0 }
 
-    /// Takes the adornment rows and the slot count out of one frame's lines.
-    public mutating func add(lines: [String]) {
+    /// Takes the adornment rows and the slot count out of one frame's lines. `header` says whether the
+    /// ADORNMENTS header is anywhere in the frame: the rows under it are then the first ones.
+    public mutating func add(lines: [String], header: Bool? = nil) {
+        let known = kinds, slotsUnread = used == nil
+        var rows: [[String: Int]] = []
+        defer {
+            // The frame continues what was read when it shows a row already seen, or starts at the header.
+            // shortcut: a kind skipped inside a run of identical rows is not noticed, stitch frames by position if that shows up
+            let starts = header ?? lines.contains { $0.hasPrefix("ADORN") }
+            if !rows.isEmpty, !starts, !rows.contains(where: known.contains) { gap = true }
+            // The slot count comes into view under the last rows. Read with no row above it, the last rows went unread.
+            if slotsUnread, (used ?? 0) > 0, rows.isEmpty { gap = true }
+        }
         var inStats = false, inDetails = false
         // The anguished box ends with a text that starts "This item": rows above that text are the box's own,
         // also when the box's header is out of sight or its row is read as two lines.
@@ -51,7 +65,7 @@ public struct Adornments: Equatable {
                 return head.merging(tail) { first, _ in first }
             }
             if index > 0, continues(lines[index - 1], line) != nil { continue }
-            if let row = continues(line, next) ?? Self.row(line) { kinds.insert(row) }
+            if let row = continues(line, next) ?? Self.row(line) { kinds.insert(row); rows.append(row) }
         }
     }
 
@@ -82,7 +96,7 @@ public struct Adornments: Equatable {
     /// The sums the rows seen can add up to: every way to fill the used slots with at least one adornment
     /// of each kind. Empty until the slot count is read, and when there are more kinds than slots.
     func totals() -> Set<[String: Int]> {
-        guard let used else { return [] }
+        guard let used, !gap else { return [] }
         // A row cut off by the screen's edge or read in two pieces leaves a part of itself: "Def: 26" beside
         // "Def: 26 Res: 26 Ward: 2%".
         // shortcut: a real adornment whose whole row is part of another's is dropped too and leaves the item at "?", count them apart if that shows up

@@ -39,7 +39,7 @@ public struct Tracker {
                 (settled, doubted) = (false, nil)
                 items += 1
             }
-        } else if screen != nil, !settled, adornments.used != nil {
+        } else if screen != nil, !settled, adornments.used != nil || adornments.gap {
             // Back at the top with the slots read and no quality found: a row was misread on the way down.
             // The rows are collected afresh, so that scrolling through them again can give another outcome.
             adornments = Adornments()
@@ -58,7 +58,7 @@ public struct Tracker {
         }
         let before = adornments
         // The rename dialog covers parts of rows, and half a row would count as a kind of its own.
-        if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole) }
+        if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole, header: lines.contains { $0.hasPrefix("ADORN") }) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
         return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && adornments.used != 0)

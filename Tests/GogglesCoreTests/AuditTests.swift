@@ -18,6 +18,7 @@ final class AuditTests: XCTestCase {
         let slots = read(&tracker, "DETAILS | Slots 1/2")
         XCTAssertEqual(slots.scan?.result.exact, false)
         XCTAssertTrue(slots.slotsRead)
+        _ = read(&tracker, top)
         XCTAssertEqual(read(&tracker, "ADORNMENTS | Att: 4 | DETAILS | Slots 1/2").scan?.generatedName, "170% Axe")
     }
 
@@ -27,6 +28,19 @@ final class AuditTests: XCTestCase {
         XCTAssertEqual(read(&tracker, "ADORNMENTS | Att: 3 | Att: 4 | DETAILS | Slots 1/2").scan?.result.exact, false)
         _ = read(&tracker, top)
         XCTAssertEqual(read(&tracker, "ADORNMENTS | Att: 4 | DETAILS | Slots 1/2").scan?.generatedName, "170% Axe")
+    }
+
+    /// Three adornments, and a scroll so fast that the second never showed in a frame.
+    func testRowsThatFollowOnNothingSeenLeaveTheItemUnsolved() {
+        var tracker = Tracker()
+        _ = read(&tracker, "Ornate Axe | Inventory | Ornate Axe | STATS | Att: 142 | ADORNMENTS | Att: 4")
+        let jumped = read(&tracker, "Att: 2 | DETAILS | Slots 2/3")
+        XCTAssertTrue(tracker.adornments.gap)
+        XCTAssertEqual(jumped.scan?.result.exact, false)
+        // From the top again, with each frame showing a row of the one before.
+        _ = read(&tracker, "Ornate Axe | Inventory | Ornate Axe | STATS | Att: 142 | ADORNMENTS | Att: 4")
+        XCTAssertFalse(tracker.adornments.gap)
+        XCTAssertEqual(read(&tracker, "Att: 4 | Att: 2 | DETAILS | Slots 2/3").scan?.generatedName, "170% Axe")
     }
 
     func testOneMissedValueAtTheTopKeepsTheItem() {

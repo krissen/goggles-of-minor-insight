@@ -257,7 +257,7 @@ final class AdornmentTests: XCTestCase {
         let sliding = lines("07:00 | Inventory | 60 | Celestial Lute | Celestial Lute of Prometheus | Level 20 | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608)")
         XCTAssertNil(ItemScreen(lines: sliding))
         XCTAssertNil(tracker.read(lines: sliding, whole: sliding).scan)
-        let rest = lines("Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
+        let rest = lines("Att: 65 Res: -129 Crit: 8% | Legendary Steady Hands of Prometheus | Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
         let reading = tracker.read(lines: rest, whole: rest)
         XCTAssertTrue(reading.slotsRead)
         XCTAssertEqual(reading.scan?.result.exact, true)
@@ -287,7 +287,7 @@ final class AdornmentTests: XCTestCase {
     /// reads "STATS-", and a "Renamed" banner hides the next item's header.
     func testWrappedAndCutRowsAndAHiddenHeader() throws {
         var rows = Adornments()
-        rows.add(lines: lines("Superior Contraption | of armour when adorned upon it. | HP: 9 Mana: 9 Att: 3 Mag: 3 Def: 3 Res: 3 Dex: 2 | Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | ken. | Def: 26 | DETAILS | Slots 2/6"))
+        rows.add(lines: lines("Superior Contraption | of armour when adorned upon it. | HP: 9 Mana: 9 Att: 3 Mag: 3 Def: 3 Res: 3 Dex: 2 | Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | ken. | Def: 26 | DETAILS | Slots 2/6"), header: true)
         XCTAssertEqual(rows.kinds.count, 3)
         XCTAssertEqual(rows.totals(), [["hp": 9, "mana": 9, "attack": 3, "magic": 3, "defense": 29, "resistance": 29, "dexterity": 2, "ward": 4]])
 
@@ -317,7 +317,7 @@ final class AdornmentTests: XCTestCase {
         var tracker = Tracker()
         let top = lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demontorged Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked | STATS | HP: -434 (-493) Mana: -482 (-559) Att: 6 (-17) | Mag: 6 (-17) Def: 1 547 (+1 110) Res: 591 (+154) | Dex: 48 (+48) Ward: 29% (+25) | ADORNMENTS | Red Pinion | upon it. | HP: 12 Def: 6 Res: 6 Dex: 12 Ward: 1%")
         XCTAssertEqual(tracker.read(lines: top, whole: top).scan?.screen.displayName, "Demonforged Arisen Plagued Cuirass Diabolus")
-        let rest = lines("Jewel of the End | It. | HP: 16 Mana: 16 Def: 8 Res: 8 Ward: 1% | Saturn's Eye | it. | HP: 8 Mana: 8 Att: 6 Mag: 6 Def: 6 Res: 6 Ward: 1% | DETAILS | Slots 6/6 g")
+        let rest = lines("HP: 12 Def: 6 Res: 6 Dex: 12 Ward: 1% | Jewel of the End | It. | HP: 16 Mana: 16 Def: 8 Res: 8 Ward: 1% | Saturn's Eye | it. | HP: 8 Mana: 8 Att: 6 Mag: 6 Def: 6 Res: 6 Ward: 1% | DETAILS | Slots 6/6 g")
         let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
         XCTAssertEqual(scan.generatedName, "174% Arisen Plagued Cuirass Diabolus")
         XCTAssertEqual(NameTemplate.render("{rating}", scan: scan), "88.0")  // the loupe gave 88.0
