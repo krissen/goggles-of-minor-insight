@@ -53,9 +53,19 @@ The app can save where the phone is with each measurement. The switch is off unt
 
 ### Moving your data
 
-Export and import are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
+Export and import are behind the gear at the top right. Export all data makes one file with your record, the wars, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
 
 Deleting the app deletes its data, so export first if you want to keep it.
+
+## Kingdom wars
+
+Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way.
+
+The War tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
+
+Player names are hard to read from the screen. Tap a name that was misread to correct it. The app remembers the correction and uses it in later readings. A kingdom may also keep its wars on a web page. Enter the address of that page under Names and tap Fetch names, and the app spells the kingdoms and players the way the page does. A name that you have corrected yourself stays as you wrote it. This works for pages built like the one titled Orna War Tracker. On other pages the app finds no names.
+
+The reading has been checked against screenshots of one finished war and a recording of one that was going on. In both, the results it read added up to the score that the page showed: 1 to 9 over 24 pairs, and 6 to 2 over 26. It has not yet been tried during a capture on a phone.
 
 ## How it works
 
@@ -94,7 +104,7 @@ Not built yet: word suggestions, swipe typing, an emoji layer and a layout for l
 
 ## Privacy
 
-Everything happens on the phone. The app has no account, no server and no network access of its own, and the keyboard works without Full Access.
+Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under War, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
 
 The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone.
 
