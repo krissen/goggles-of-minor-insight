@@ -6,6 +6,10 @@ public enum NameTemplate {
     /// Quality first, as players commonly name items: "190% Arisen Qatvanga". Words that make it another item
     /// (Arisen, Fey, Ashen) are part of the item's name; the element (Angelic, Natural) is left out.
     public static let standard = "{quality}% {base}"
+    /// The longest name the game's rename field takes, counted as it counts: an emoji is two or more.
+    /// Measured in the game on 2026-12-27 with letters (64) and with emoji (63 units, the next one would not fit).
+    public static let limit = 64
+    public static func fits(_ name: String) -> Bool { name.utf16.count <= limit }
     public static let presets = [standard, "{quality}% {element} {base}", "{base} {quality}%", "{quality}% {name}", "{quality}% {base} L{level}"]
 
     /// Every variable with a short explanation, in the order the editor lists them.

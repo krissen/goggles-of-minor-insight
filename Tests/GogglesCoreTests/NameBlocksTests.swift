@@ -3,6 +3,11 @@ import XCTest
 
 final class NameBlocksTests: XCTestCase {
     func testTemplateSurvivesTheBlocks() {
+        XCTAssertTrue(NameTemplate.fits(String(repeating: "a", count: 64)))
+        XCTAssertFalse(NameTemplate.fits(String(repeating: "a", count: 65)))
+        // An emoji is two units, so 32 fit and 33 do not.
+        XCTAssertTrue(NameTemplate.fits(String(repeating: "\u{1F44D}", count: 32)))
+        XCTAssertFalse(NameTemplate.fits(String(repeating: "\u{1F44D}", count: 33)))
         for template in NameTemplate.presets + ["", "  {base}  ", "{nope} {quality}%{", "{{base}}", "my {base}, {quality.range}%"] {
             XCTAssertEqual(NameBlocks(template).template, template)
         }

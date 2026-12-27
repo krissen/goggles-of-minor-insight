@@ -11,7 +11,12 @@ struct TemplatePage: View {
     var body: some View {
         ThemedForm {
             Section(header: Heading("Preview")) {
-                Text(NameTemplate.render(template, scan: capture.lastScan ?? .sample))
+                let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample)
+                Text(shown)
+                if !NameTemplate.fits(shown) {
+                    Text("Longer than the \(NameTemplate.limit) characters the game takes. An emoji counts as two or more.")
+                        .lookFont(.footnote).foregroundStyle(.orange)
+                }
                 if capture.lastScan == nil { Text("An example, until an item has been read.").lookFont(.footnote).foregroundStyle(.secondary) }
             }
             Section {
@@ -61,6 +66,9 @@ struct TemplatePage: View {
                 // A new text has to be typed, which is done in the list.
                 Button("Text of your own") { name.add("", as: .text); editing = .active }
                 Button("A space") { name.add(" ", as: .space) }
+                // The two separators found in players' own names; any other is typed as a text.
+                Button("A slash") { name.add(" / ", as: .text) }
+                Button("A hyphen") { name.add(" - ", as: .text) }
                 ForEach(NameTemplate.variables, id: \.name) { variable in
                     Button {
                         name.add("{\(variable.name)}", as: .variable)
