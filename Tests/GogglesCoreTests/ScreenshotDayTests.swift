@@ -13,8 +13,12 @@ final class ScreenshotDayTests: XCTestCase {
 
     func testOnlyAScreenOfTheRecordIsAskedAbout() {
         func screen(_ rows: [(String, String)], heading: String? = nil) -> PlayerScreen {
-            var all = rows.enumerated().flatMap { at, row in
-                [(0.1, 0.3, 0.2 + Double(at) / 10, row.0), (0.8, 0.96, 0.2 + Double(at) / 10, row.1)]
+            // Typed step by step: as one expression the compiler on CI gave up on it.
+            var all: [(Double, Double, Double, String)] = []
+            for (at, row) in rows.enumerated() {
+                let y = 0.2 + Double(at) / 10
+                all.append((0.1, 0.3, y, row.0))
+                all.append((0.8, 0.96, y, row.1))
             }
             if let heading { all.append((0.4, 0.6, 0.1, heading)) }
             return PlayerScreen(rows: all.map { (left: $0.0, right: $0.1, y: $0.2, text: $0.3) })
