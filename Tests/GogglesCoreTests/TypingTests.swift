@@ -21,6 +21,11 @@ final class TypingTests: XCTestCase {
         XCTAssertNil(Typing.wordToCorrect(before: "an aaru", known: ["aaru"]))
     }
 
+    func testARestingFingerDoesNotChoose() {
+        XCTAssertFalse(Typing.hasSlid(from: 100, to: 109))
+        XCTAssertTrue(Typing.hasSlid(from: 100, to: 90))
+    }
+
     func testAStillFingerTypesTheKeyItPressed() {
         // Every key position on the widths of the phones, with as many places as the longest list has.
         for width in [375.0, 393, 402, 440] {

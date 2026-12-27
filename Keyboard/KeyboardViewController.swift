@@ -50,6 +50,9 @@ final class KeyboardViewController: UIInputViewController {
     private var haptics = false
     private let picker = UIStackView()
     private var picked = 0
+    /// Where the finger lay when the other letters opened, and whether it has slid from there since.
+    private var rest: CGFloat?
+    private var sliding = false
 
     /// The letters a long press on a key offers, as on the system keyboard.
     private static let more: [Character: String] = [
@@ -363,12 +366,24 @@ final class KeyboardViewController: UIInputViewController {
         }
         picker.frame = CGRect(x: row.minX, y: max(frame.minY - 56, 0), width: CGFloat(options.count) * 36, height: 52)
         picker.isHidden = false
-        pick(at: CGPoint(x: frame.midX, y: frame.midY))
+        (rest, sliding) = (nil, false)
+        mark(row.own)
         return true
     }
 
     private func pick(at point: CGPoint) {
-        picked = min(max(Int((point.x - picker.frame.minX) / 36), 0), options.count - 1)
+        // A resting finger is never quite still, and need not be over the place of the letter it pressed.
+        if !sliding {
+            let from = rest ?? point.x
+            rest = from
+            guard Typing.hasSlid(from: from, to: point.x) else { return }
+            sliding = true
+        }
+        mark(min(max(Int((point.x - picker.frame.minX) / 36), 0), options.count - 1))
+    }
+
+    private func mark(_ place: Int) {
+        picked = place
         for (index, label) in picker.arrangedSubviews.enumerated() { label.backgroundColor = index == picked ? .systemBlue : .clear }
     }
 
