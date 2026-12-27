@@ -52,7 +52,8 @@ public struct ItemScreen: Equatable {
         else { return nil }
 
         // The stat block ends where the next section starts; the anguished block repeats the labels.
-        let statsEnd = lines[statsStart...].firstIndex { $0.hasPrefix("ANGUISHED") || $0 == "DETAILS" || $0 == "ABILITY" }
+        // OCR also reads that header as "ANGUISIED STATS-".
+        let statsEnd = lines[statsStart...].firstIndex { $0.hasPrefix("ANGUIS") || $0 == "DETAILS" || $0 == "ABILITY" }
             ?? lines.endIndex
         var stats: [String: Int] = [:]
         for line in lines[statsStart..<statsEnd] {
