@@ -10,7 +10,7 @@ Orna Goggles is a fan project and is not affiliated with Northern Forge Studios.
 
 Early and experimental. It runs on the developer's phone and is not on the App Store.
 
-Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Levels 2 to 9 have not been checked against the game. The game's Appraiser's Loupe has confirmed six assessments. Five of those six items were forged and adorned. The loupe contradicted a seventh assessment, of a ring whose stats fit 112.5 %. The app now leaves that ring without a quality until its rating is on the screen. Three celestial weapons from a screen recording come out at 100 %. Two of the three had Titan pieces on them, which the app took off first.
+Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Levels 2 to 9 have not been checked against the game. The game's Appraiser's Loupe has confirmed six assessments. Five of those six items were forged and adorned. The loupe disagreed about a ring whose stats fit 112.5 %. The app now leaves that ring without a quality until its rating is on the screen. Three celestial weapons from a screen recording come out at 100 %. The app first had to take the Titan pieces off two of them.
 
 ## Using it
 
@@ -42,7 +42,7 @@ Besides the name, the keyboard has plain keys for searching and small edits, so 
 
 The keyboard's settings are on a page of their own in the app:
 
-- Keys type at the touch, and not when the finger lifts.
+- Keys type when the finger touches, not when it lifts.
 - Aim above the touch. If your fingers land below where you aim, the keyboard can aim a number of points higher.
 - Calibrate keyboard to your touch. You type a short English text, and the keyboard learns where your touches land on each key.
 - Correct misspelt words. A word is corrected in the chosen language when it ends. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
@@ -113,7 +113,7 @@ More background is in [docs/prior-art.md](docs/prior-art.md). To contribute, see
 
 ## Disclaimer
 
-Orna Goggles is built by a player, for the community of players. It is a fan project and is not affiliated in any way with Orna or Northern Forge Studios, who own the game, its names and its art.
+Orna Goggles is built by a player for other players. It is a fan project and is not affiliated with Northern Forge Studios in any way. The game, its names and its art belong to them.
 
 All faults in the app are mine. I will gladly fix them if I hear of them, so please [open an issue](https://github.com/krissen/orna-goggles/issues).
 

@@ -5,13 +5,13 @@ Changes are welcome, whether they fix a wrong assessment, add a language to the 
 ## Branches
 
 - `dev` is where development happens. Branch from it, and open your pull request against it. It is the default branch on GitHub.
-- `main` holds the releases. It only receives merges from `dev`, made by the maintainer when a release is cut.
+- `main` holds the releases. The maintainer merges `dev` into it when a release is cut, and nothing else goes there.
 
 Name your branch after what it does, for example `fix/ring-without-slots` or `feat/keyboard-french`.
 
 ## Setting up
 
-The README describes the requirements and the build, step by step. In short you need a Mac with Xcode 27 and XcodeGen, and an iPhone on iOS 27, because the screen capture does not build for the simulator.
+The README describes the requirements and the build step by step. In short you need a Mac with Xcode 27 and XcodeGen. You also need an iPhone on iOS 27, because the screen capture does not build for the simulator.
 
 The parts that do not touch the screen live in the Swift package `GogglesCore` and can be worked on without a phone:
 
@@ -20,6 +20,8 @@ swift test
 ```
 
 The item catalog is not in the repository. Without it the package builds and the tests that need it are skipped, so fetch it as the README describes before you change anything in the assessment.
+
+A workflow on GitHub runs `swift test` on every pull request. It has no catalog, so the tests in `OwnCatalogTests.swift` check the assessment there on invented items.
 
 ## What goes where
 
@@ -38,7 +40,7 @@ The item catalog is not in the repository. Without it the package builds and the
 
 ## Commits and pull requests
 
-Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a scope, in English: `fix(catalog): accept a rating inside the range`. One commit holds one change.
+Commit messages are in English and follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) with a scope: `fix(catalog): accept a rating inside the range`. One commit holds one change.
 
 A pull request should say what it changes and why, how you tested it, and what you could not test. Changes to the assessment need a test that fails without the change. Changes to the keyboard or the capture can only be tried on a phone, so say which phone and iOS version you used.
 
