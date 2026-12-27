@@ -18,7 +18,8 @@ final class KeyboardViewController: UIInputViewController {
     private static let raised = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : .white }
     private static let acting = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.27, alpha: 1) : UIColor(white: 1, alpha: 0.45) }
 
-    private var stack = UIStackView()
+    private var stack = KeyStack()
+    private var typedCapital = false
     private var built: [String] = []
     private var lastSpace = Date.distantPast
     private var lastShift = Date.distantPast
@@ -54,11 +55,15 @@ final class KeyboardViewController: UIInputViewController {
         // shortcut: no autocorrect or word suggestions; add them if the keyboard is used for more than names and searches
         func row(_ keys: String) -> UIStackView {
             let row = UIStackView(arrangedSubviews: keys.map { key in
-                let made = button(String(key)) { [weak self] in
+                // Typed when the finger lands, not when it lifts: at speed fingers overlap and slide, and a key
+                // that waited for its finger to lift lost letters ("Dt" for "Det").
+                let made = button(String(key)) {}
+                made.addAction(UIAction { [weak self] _ in
                     guard let self else { return }
-                    textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
+                    typedCapital = shift.isSelected
+                    textDocumentProxy.insertText(typedCapital ? key.uppercased() : String(key))
                     if !capsLock { setShift(false) }
-                }
+                }, for: .touchDown)
                 if Self.more[key] != nil {
                     made.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(pickMore)))
                 }
@@ -118,16 +123,18 @@ final class KeyboardViewController: UIInputViewController {
         other.widthAnchor.constraint(equalToConstant: 92).isActive = true
         enter.widthAnchor.constraint(equalToConstant: 92).isActive = true
 
-        stack = UIStackView(arrangedSubviews: [top, letters, signs, bottom])
+        stack = KeyStack(arrangedSubviews: [top, letters, signs, bottom])
+        stack.isLayoutMarginsRelativeArrangement = true
+        stack.directionalLayoutMargins = .init(top: 8, leading: 4, bottom: 4, trailing: 4)
         stack.axis = .vertical
         stack.spacing = 11
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 4),
-            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -4),
-            stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
-            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -4),
+            stack.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: view.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             letters.heightAnchor.constraint(equalToConstant: 151),
             signs.heightAnchor.constraint(equalTo: letters.heightAnchor),
             top.heightAnchor.constraint(equalToConstant: 38),
@@ -219,9 +226,11 @@ final class KeyboardViewController: UIInputViewController {
     /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
     @objc private func pickMore(_ press: UILongPressGestureRecognizer) {
         guard let key = press.view as? UIButton, let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return }
-        let options = (String(letter) + more).map { shift.isSelected ? $0.uppercased() : String($0) }
+        let options = (String(letter) + more).map { typedCapital ? $0.uppercased() : String($0) }
         switch press.state {
         case .began:
+            // The key typed its own letter when the finger landed; the choice replaces it.
+            textDocumentProxy.deleteBackward()
             bubble.isHidden = true
             picker.arrangedSubviews.forEach { $0.removeFromSuperview() }
             for option in options {
@@ -243,9 +252,9 @@ final class KeyboardViewController: UIInputViewController {
             for (index, label) in picker.arrangedSubviews.enumerated() { label.backgroundColor = index == picked ? .systemBlue : .clear }
         case .ended:
             textDocumentProxy.insertText(options[picked])
-            if !capsLock { setShift(false) }
             picker.isHidden = true
         default:
+            textDocumentProxy.insertText(options[0])
             picker.isHidden = true
         }
     }
@@ -311,5 +320,21 @@ final class KeyboardViewController: UIInputViewController {
             haptic.prepare()
         }, for: .touchDown)
         return button
+    }
+}
+
+/// The keys' container. A touch between two keys goes to the nearest one, as on the system keyboard:
+/// with gaps that typed nothing, fast typing lost letters.
+final class KeyStack: UIStackView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        guard let hit = super.hitTest(point, with: event), !(hit is UIButton) else { return super.hitTest(point, with: event) }
+        func keys(in view: UIView) -> [UIButton] {
+            view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
+        }
+        func distance(_ key: UIButton) -> CGFloat {
+            let frame = key.convert(key.bounds, to: self)
+            return hypot(max(frame.minX - point.x, 0, point.x - frame.maxX), max(frame.minY - point.y, 0, point.y - frame.maxY))
+        }
+        return keys(in: self).min { distance($0) < distance($1) }.flatMap { distance($0) < 16 ? $0 : hit }
     }
 }
