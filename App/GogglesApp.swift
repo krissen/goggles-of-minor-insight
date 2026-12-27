@@ -442,6 +442,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
+        log(line)
+        if let space = CGColorSpace(name: CGColorSpace.sRGB) {
+            try? ciContext.writeJPEGRepresentation(
+                of: image,
+                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
+        }
+    }
+
+    private func log(_ line: String) {
         let log = documents.appendingPathComponent("log.txt")
         if let handle = try? FileHandle(forWritingTo: log) {
             handle.seekToEndOfFile()
@@ -450,14 +459,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         } else {
             try? Data(line.utf8).write(to: log)
         }
-        if let space = CGColorSpace(name: CGColorSpace.sRGB) {
-            try? ciContext.writeJPEGRepresentation(
-                of: image,
-                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
-        }
     }
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan") {
+        // The log shows what the player was told, not only what was read.
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            log("\(Date().formatted(date: .omitted, time: .standard)) notice '\(item)': \(detail)\n")
+        }
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail
