@@ -61,6 +61,9 @@ NOT_LOGGED = {
     "App/GogglesApp.swift": {
         "try? FileManager.default.removeItem(at: documents.appendingPathComponent(\"log.txt\"))": "a new capture begins the log",
     },
+    "App/KeyboardSettings.swift": {
+        ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "logged by noteEdit when the page is left",
+    },
     "App/Rank.swift": {
         '@AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\\n")': "what the chart shows",
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
