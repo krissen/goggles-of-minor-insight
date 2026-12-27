@@ -3,9 +3,10 @@
 import Foundation
 
 public enum NameTemplate {
-    /// Quality first, as players commonly name items: "190% Angelic Arisen Qatvanga".
-    public static let standard = "{quality}% {name}"
-    public static let presets = [standard, "{name} {quality}%", "{quality}% {base}", "{quality}% {name} L{level}"]
+    /// Quality first, as players commonly name items: "190% Arisen Qatvanga". Words that make it another item
+    /// (Arisen, Fey, Ashen) are part of the item's name; the element (Angelic, Natural) is left out.
+    public static let standard = "{quality}% {base}"
+    public static let presets = [standard, "{base} {quality}%", "{quality}% {name}", "{quality}% {base} L{level}"]
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
@@ -14,8 +15,9 @@ public enum NameTemplate {
         ("quality.range", "Both ends when the stats allow more than one quality, such as 182–183"),
         ("forged", "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172"),
         ("rating", "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus"),
-        ("name", "Name as shown, with element prefix, without the quality word"),
-        ("base", "Name of the base item, without element prefix"),
+        ("base", "Name of the item, with what makes it another item (Arisen, Fey), without the element"),
+        ("element", "The element word in front of the name: Angelic, Natural …"),
+        ("name", "Name as shown, with the element, without the quality word"),
         ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
         ("level", "Upgrade level"),
         ("att", "Attack"), ("mag", "Magic"), ("def", "Defense"), ("res", "Resistance"), ("dex", "Dexterity"),
@@ -42,6 +44,8 @@ public enum NameTemplate {
             "forged": exact ? "\(low + bonus)" : "?",
             "name": scan.screen.name,
             "base": scan.item.name,
+            "element": scan.screen.name.lowercased().hasSuffix(" " + scan.item.name.lowercased())
+                ? String(scan.screen.name.dropLast(scan.item.name.count + 1)) : "",
             "rarity": scan.screen.qualityWord?.capitalized ?? "",
             "level": "\(scan.screen.level)",
         ]

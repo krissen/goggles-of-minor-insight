@@ -20,7 +20,7 @@ The stats on screen are then compared with the item's base stats. All stats must
 
 An adorned item can still be assessed. Scroll down its screen, past the adornments, to the line "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit.
 
-A custom keyboard shows the latest item and inserts a name built from a template you choose, such as `{quality}% {name}`.
+A custom keyboard shows the latest item and inserts a name built from a template you choose, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga": words that make it another item, like Arisen, Fey and Ashen, belong to the name, and the element word, like Angelic or Natural, is left out. `{element}` puts it back, and `{name}` is the whole name as the game shows it.
 
 The app has a switch named Save diagnostics, which is off by default. While it is on, the app writes all text it reads from the screen, from any app, and the five latest frames to its Documents folder.
 

@@ -213,7 +213,7 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(adornments.used, 12)
         let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
         XCTAssertTrue(scan.result.exact)
-        XCTAssertEqual(scan.generatedName, "195% Wild Swansong")
+        XCTAssertEqual(scan.generatedName, "195% Swansong")
         // The game's loupe rates this item 99.0 of 100: half of 195 plus 3 for Godforged.
         XCTAssertEqual(NameTemplate.render("{forged} {rating}", scan: scan), "198 99.0")
     }
@@ -650,7 +650,7 @@ final class YacoReferenceTests: XCTestCase {
 final class NameTemplateTests: XCTestCase {
     func testSampleScanIsExactSoPreviewsShowARealName() {
         XCTAssertTrue(Scan.sample.result.exact)
-        XCTAssertEqual(Scan.sample.generatedName, "190% Angelic Arisen Qatvanga")
+        XCTAssertEqual(Scan.sample.generatedName, "190% Arisen Qatvanga")
     }
 
     func testVariables() {
@@ -671,6 +671,11 @@ final class NameTemplateTests: XCTestCase {
         for preset in NameTemplate.presets {
             XCTAssertFalse(NameTemplate.render(preset, scan: .sample).contains("{"), preset)
         }
+    }
+
+    func testElementIsLeftOutUnlessAskedFor() {
+        XCTAssertEqual(NameTemplate.render("{quality}% {element} {base}|{name}|{element}", scan: .sample),
+                       "190% Angelic Arisen Qatvanga|Angelic Arisen Qatvanga|Angelic")
     }
 
     func testRangeAndUnknownQuality() throws {
