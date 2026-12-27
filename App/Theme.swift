@@ -120,7 +120,7 @@ private struct Pressed: ButtonStyle {
             .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.35 : 1)
+            .opacity(configuration.isPressed ? 0.25 : 1)
     }
 }
 
@@ -142,8 +142,8 @@ private struct Prominent: ViewModifier {
                 .padding(.vertical, 12).padding(.horizontal, 16)
                 .foregroundStyle(.white)
                 .background(.tint, in: Capsule())
-                .opacity(configuration.isPressed ? 0.5 : 1)
-                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .opacity(configuration.isPressed ? 0.45 : 1)
+                .scaleEffect(configuration.isPressed ? 0.93 : 1)
                 .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
         }
     }
