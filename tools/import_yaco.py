@@ -11,8 +11,10 @@ Usage:
 
 DIR holds the downloaded files: manifest.json, extra.json (the extra manifest), codex.*.json,
 en.*.json and boss.json. The output keeps only what assessment needs: the English name, the base
-stats that scale with quality, the boss-scaling flag (1 boss, -1 normal, 0 unknown), and a
-celestial flag on celestial weapons, which scale by their own rule.
+stats that scale with quality, the boss-scaling flag (1 boss, -1 normal, 0 unknown), a
+celestial flag on celestial weapons, which scale by their own rule, and the place the item goes
+when the source gives one. An item without any such stat is kept only when it is equipment, with
+empty stats: it cannot be assessed from stats, but it can be recognized by name.
 """
 
 import argparse
@@ -22,6 +24,7 @@ from collections import Counter
 from pathlib import Path
 
 ASSESS_STATS = ("hp", "mana", "attack", "magic", "defense", "resistance", "dexterity", "ward", "crit", "foresight")
+EQUIPMENT_PLACES = ("weapon", "off_hand", "head", "torso", "legs", "accessory")
 
 
 def load(directory: Path, pattern: str) -> dict:
@@ -40,18 +43,21 @@ def drop_reason(entry: dict) -> str:
 
 
 def report(directory: Path, kept: list, dropped: list) -> None:
-    """Counts of what the source holds, what is left out and why, and how often the slot is given."""
+    """Counts of what the source holds, what is left out and why, and what is kept per place."""
     entries = load(directory, "codex.*.json")["entries"]
     source = [e for e in entries if e["category"] == "items"]
     assert len(source) == len(kept) + len(dropped), "an item is neither kept nor dropped"
     print(f"{len(entries)} entries, {len(source)} items, {len(kept)} kept, {len(dropped)} dropped")
     for reason, count in Counter(d["reason"] for d in dropped).most_common():
         print(f"  dropped, {reason}: {count}")
+    without = [item for item in kept if not item["stats"]]
+    print(f"{len(without)} of the kept have no assessable stats")
+    for label, group in (("kept", kept), ("kept without stats", without)):
+        print(f"by place, {label}: " + ", ".join(f"{k} {v}" for k, v in Counter(i.get("place", "missing") for i in group).most_common()))
     kept_ids = {item["id"] for item in kept}
-    for field in ("item_type", "place"):
-        for label, group in (("kept", True), ("dropped", False)):
-            values = Counter(str(e.get(field) or "missing") for e in source if (e["id"] in kept_ids) == group)
-            print(f"{field}, {label}: " + ", ".join(f"{k} {v}" for k, v in values.most_common()))
+    for label, group in (("kept", True), ("dropped", False)):
+        values = Counter(e.get("item_type") or "missing" for e in source if (e["id"] in kept_ids) == group)
+        print(f"item_type, {label}: " + ", ".join(f"{k} {v}" for k, v in values.most_common()))
 
 
 def build(directory: Path, dropped: list | None = None) -> dict:
@@ -63,11 +69,14 @@ def build(directory: Path, dropped: list | None = None) -> dict:
         if entry["category"] != "items":
             continue
         stats = {k: v for k, v in (entry.get("stats") or {}).items() if k in ASSESS_STATS and v}
-        if not stats:
+        place = entry.get("place")
+        if not stats and place not in EQUIPMENT_PLACES:
             if dropped is not None:
-                dropped.append({"id": entry["id"], "name": names[entry["id"]], "reason": drop_reason(entry), "place": entry.get("place")})
+                dropped.append({"id": entry["id"], "name": names[entry["id"]], "reason": drop_reason(entry), "place": place})
             continue
         item = {"id": entry["id"], "name": names[entry["id"]], "stats": stats, "boss": boss.get(entry["id"], 0)}
+        if place:
+            item["place"] = place
         # Same test as YACO's isCelestialWeapon (src/utils/codex.ts).
         if entry.get("item_type") == "weapon" and entry.get("rarity") == "celestial":
             item["celestial"] = True
@@ -95,7 +104,7 @@ def main() -> None:
         if args.dropped:
             args.dropped.write_text(json.dumps({"items": dropped}, ensure_ascii=False) + "\n", encoding="utf-8")
         return
-    assert all(item["name"] and item["stats"] for item in catalog["items"]), "item without name or stats"
+    assert all(i["name"] and (i["stats"] or i.get("place") in EQUIPMENT_PLACES) for i in catalog["items"]), "item without name, or neither stats nor equipment"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(catalog['items'])} items written to {args.output}")
