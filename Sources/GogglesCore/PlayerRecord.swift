@@ -183,5 +183,7 @@ public struct RankLog: Equatable, Codable {
     public mutating func merge(_ other: RankLog) {
         measurements += other.measurements.filter { new in !measurements.contains { $0.day == new.day } }
         measurements.sort { $0.day < $1.day }
+        // The headings come along, so that a restored record is not all under Other. This log's own are kept.
+        if let theirs = other.sections { sections = theirs.merging(sections ?? [:]) { _, own in own } }
     }
 }
