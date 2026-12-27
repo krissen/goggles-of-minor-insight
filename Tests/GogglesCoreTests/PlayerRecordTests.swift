@@ -178,6 +178,12 @@ final class PlayerRecordTests: XCTestCase {
         // The next day keeps the spelling of the day before.
         log.take(events("Frosttallen", "Rank 43"), day: "2026-01-02")
         XCTAssertEqual(log.measurements.map { $0.number("Frostfallen") }, [44, 43])
+        // As the phone read it: the wrong spelling more often than the right one, which another label bears out.
+        var phone = RankLog()
+        for _ in 0..<3 { phone.take(events("Frosttallen", "Rank 44"), day: "2026-01-01") }
+        for _ in 0..<2 { phone.take(events("Frostfallen: Chapter 4", "Rank 1"), day: "2026-01-01") }
+        phone.take(events("Frostfallen", "Rank 44"), day: "2026-01-01")
+        XCTAssertEqual(phone.measurements[0].stats.keys.sorted(), ["Frostfallen", "Frostfallen: Chapter 4"])
         XCTAssertFalse(RankLog.near("Path of Agony", "Path of Anguish", sameValue: true))
         XCTAssertTrue(RankLog.near("Caliseurn wins", "Coliseum wins", sameValue: true))
     }

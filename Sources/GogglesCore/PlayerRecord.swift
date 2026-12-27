@@ -113,10 +113,18 @@ public struct RankLog: Equatable, Codable {
         }
         guard !read.isEmpty, screen.headed || read.filter({ before[$0.known] == $0.value }).count >= 2 else { return false }
         var seen = today.seen ?? [:]
+        // A spelling counts for the times it was read, and for the times another label was read with one of its
+        // long words: "Frosttallen" may be read more often than "Frostfallen", but not "Frostfallen: Chapter 4".
+        func weight(_ label: String) -> Int {
+            let words = Set(label.split { !$0.isLetter }.filter { $0.count >= 6 })
+            return seen.reduce(0) { sum, other in
+                other.key == label ? sum + other.value : words.isDisjoint(with: other.key.split { !$0.isLetter }) ? sum : sum + 2 * other.value
+            }
+        }
         for (known, label, value) in read {
             seen[label, default: 0] += 1
             var key = known
-            if key != label, !earlier.contains(key), seen[label]! > seen[key, default: 0] {
+            if key != label, !earlier.contains(key), weight(label) > weight(key) {
                 today.stats[key] = nil
                 key = label
             }
