@@ -91,6 +91,7 @@ struct SettingsView: View {
         let before = capture.rank.measurements.count
         file.run()
         capture.rank = RankStore.load()
+        capture.wars = WarStore.load()
         let added = capture.rank.measurements.count - before
         if file.backup != nil {
             (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
