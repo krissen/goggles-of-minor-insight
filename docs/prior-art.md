@@ -175,7 +175,7 @@ The keyboard extension has its own bundle and therefore its own catalog. Whether
 
 ## Wishlists, surveyed on 2026-12-27
 
-[Destiny Item Manager](https://destinyitemmanager.com) reads wish lists that players write as plain text, one wanted item and its perks on each line with optional notes, loaded from a file or an address, and community lists are shared as files on GitHub ([an example](https://github.com/nilsbtr/dim_wishlist)). A draft there proposes a JSON form with a schema instead.
+[Destiny Item Manager](https://destinyitemmanager.com) reads wish lists that players write as plain text, one wanted item and its perks on each line with optional notes, loaded from a file or an address, and community lists are shared as files on GitHub ([an example](https://github.com/nilsbtr/dim_wishlist)). [One community draft](https://github.com/kj415j45/kj-wishlist-draft) proposes a JSON form with a schema instead.
 
 Build planners for other games, such as [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding), let players keep whole builds and pass them on, but hold far more than a list of wanted items.
 
