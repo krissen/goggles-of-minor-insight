@@ -20,6 +20,8 @@ final class KeyboardViewController: UIInputViewController {
     private static let acting = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.27, alpha: 1) : .white }
 
     private var stack = KeyStack()
+    /// Told of every touch that lands, with the frames of the keys then showing. The app's calibration listens here.
+    var landed: ((CGPoint, [String: CGRect]) -> Void)?
     private var options: [String] = []
     private var showLayer: (Int) -> Void = { _ in }
     private var deleting: Timer?
@@ -139,6 +141,10 @@ final class KeyboardViewController: UIInputViewController {
 
         stack = KeyStack(arrangedSubviews: [top] + panels + [bottom])
         stack.isMultipleTouchEnabled = true
+        stack.landed = { [weak self] point in
+            guard let self, let landed else { return }
+            landed(point, stack.frames())
+        }
         // In a keyboard extension iOS does not deliver touches on fully transparent points, so the gaps between
         // the keys took no touches at all until they were given this faint tint.
         stack.backgroundColor = UIColor(white: 0.5, alpha: 0.02)
@@ -200,6 +206,7 @@ final class KeyboardViewController: UIInputViewController {
         if layout != built { build(layout); built = layout }
         stack.typesOnTouch = SharedStore.typesOnTouch
         stack.lift = CGFloat(SharedStore.touchLift)
+        stack.offsets = SharedStore.calibration
         // Read once per showing: reading the setting from its file at every key press made typing lag.
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
@@ -391,6 +398,17 @@ final class KeyStack: UIStackView {
     var typesOnTouch = false
     /// How far above the reported touch the finger is taken to aim. The player's choice.
     var lift: CGFloat = 0
+    /// Where the player's touches land on each key, by the key's label, from the calibration; it replaces `lift`.
+    var offsets: [String: CGPoint] = [:]
+    var landed: (CGPoint) -> Void = { _ in }
+
+    /// The keys now showing, by label.
+    func frames() -> [String: CGRect] {
+        Dictionary(keys(in: self).compactMap { key in key.accessibilityLabel.map { ($0, frame(of: key)) } }, uniquingKeysWith: { first, _ in first })
+    }
+    private func keys(in view: UIView) -> [UIButton] {
+        view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
+    }
     private var typed: Set<UITouch> = []
 
     #if DEBUG
@@ -405,13 +423,11 @@ final class KeyStack: UIStackView {
 
     private func frame(of key: UIButton) -> CGRect { key.convert(key.bounds, to: self) }
 
-    private func key(at touched: CGPoint) -> UIButton? {
-        let point = CGPoint(x: touched.x, y: touched.y - lift)
-        func keys(in view: UIView) -> [UIButton] {
-            view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
-        }
+    private func key(at point: CGPoint) -> UIButton? {
+        // Each key is moved to where touches aimed at it land (the same rule as TouchModel.key in GogglesCore).
         func distance(_ key: UIButton) -> CGFloat {
-            let frame = frame(of: key)
+            let offset = key.accessibilityLabel.flatMap { offsets[$0] } ?? offsets["*"] ?? CGPoint(x: 0, y: lift)
+            let frame = frame(of: key).offsetBy(dx: offset.x, dy: offset.y)
             return hypot(max(frame.minX - point.x, 0, point.x - frame.maxX), max(frame.minY - point.y, 0, point.y - frame.maxY))
         }
         return keys(in: self).min { distance($0) < distance($1) }
@@ -448,6 +464,7 @@ final class KeyStack: UIStackView {
             // A second finger landing types the first finger's key at once, so letters keep their order
             // when the first finger lifts last.
             for other in Array(owner.keys) where other != picking { release(other, sending: .touchUpInside) }
+            landed(touch.location(in: self))
             if let key = key(at: touch.location(in: self)) {
                 #if DEBUG
                 // Where on the key the finger landed, to see whether touches lean one way. Never which key it was.

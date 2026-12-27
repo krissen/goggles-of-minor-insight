@@ -19,7 +19,8 @@ targets:
   Goggles:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    # The keyboard's own view is also built into the app, which shows it for calibrating to the player's touch.
+    sources: [App, Shared, Keyboard/KeyboardViewController.swift]
     dependencies:
       - target: GogglesKeyboard
       - package: GogglesCore

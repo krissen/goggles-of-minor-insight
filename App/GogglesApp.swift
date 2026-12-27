@@ -28,6 +28,7 @@ struct GogglesApp: App {
     @State private var keyboardLayout = SharedStore.layout
     @State private var typesOnTouch = SharedStore.typesOnTouch
     @State private var touchLift = SharedStore.touchLift
+    @State private var calibrating = false
 
     var body: some Scene {
         WindowGroup {
@@ -55,6 +56,10 @@ struct GogglesApp: App {
                 Stepper("Aim \(touchLift) pt above the touch", value: $touchLift, in: 0...12)
                     .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
                 Text("A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Button("Fit the keyboard to your touch") { calibrating = true }
+                    .fullScreenCover(isPresented: $calibrating) { Calibration() }
+                Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Keyboard haptics", isOn: $keyboardHaptics)
                     .onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }

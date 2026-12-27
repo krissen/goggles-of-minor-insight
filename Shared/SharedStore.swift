@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// The latest scan, shared from the app to the keyboard through the App Group container.
@@ -21,6 +22,19 @@ enum SharedStore {
     static var touchLift: Int {
         get { setting("touchLift").flatMap { Int($0) } ?? 5 }
         set { set(String(newValue), for: "touchLift") }
+    }
+    /// Where the player's touches land on each key, from the calibration in the app: one line per key with the
+    /// offset in points, and "*" for the keys without touches of their own. Empty when there is no calibration.
+    static var calibration: [String: CGPoint] {
+        get {
+            var offsets: [String: CGPoint] = [:]
+            for line in (setting("calibration") ?? "").split(separator: "\n") {
+                let parts = line.split(separator: " ")
+                if parts.count == 3, let dx = Double(parts[1]), let dy = Double(parts[2]) { offsets[String(parts[0])] = CGPoint(x: dx, y: dy) }
+            }
+            return offsets
+        }
+        set { set(newValue.map { "\($0.key) \($0.value.x) \($0.value.y)" }.sorted().joined(separator: "\n"), for: "calibration") }
     }
     static var layout: String {
         get { setting("layout") ?? KeyboardLayout.all[0].name }
