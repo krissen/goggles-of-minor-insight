@@ -1,0 +1,189 @@
+import Charts
+import CoreLocation
+import GogglesCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+/// The player's record over time and the banner last seen, as files in the app's own Documents folder.
+enum RankStore {
+    private static let lock = NSLock()
+    private static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    private static let file = documents.appendingPathComponent("rank.json")
+    static let banner = documents.appendingPathComponent("banner.jpg")
+
+    static func load() -> RankLog {
+        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
+    }
+
+    /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
+    @discardableResult
+    static func update(_ change: (inout RankLog) -> Void) -> RankLog {
+        lock.lock()
+        defer { lock.unlock() }
+        var log = load()
+        let before = log
+        change(&log)
+        if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        return log
+    }
+}
+
+/// Where the phone is, asked for when a capture starts and only if the player has turned it on.
+/// The app is behind the game while it reads, so the place of the start is the place of the measurement.
+final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
+    static let shared = Place()
+    static let key = "savePlace"
+    private let manager = CLLocationManager()
+    private(set) var last: CLLocationCoordinate2D?
+
+    func refresh() {
+        guard UserDefaults.standard.bool(forKey: Self.key) else { return last = nil }
+        manager.delegate = self
+        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        manager.requestWhenInUseAuthorization()
+        manager.requestLocation()
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) { last = locations.last?.coordinate }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        if manager.authorizationStatus == .authorizedWhenInUse, UserDefaults.standard.bool(forKey: Self.key) { manager.requestLocation() }
+    }
+}
+
+/// Everything the player has made in the app, as one file: for a new phone, and for the day the app is removed.
+struct Backup: Codable, Transferable {
+    var rank: RankLog?
+    var template, layout, calibrationLayout: String?
+    var haptics, typesOnTouch, autocorrect, sounds, savePlace: Bool?
+    var touchLift: Int?
+    var calibration: [String: [Double]]?
+
+    static var transferRepresentation: some TransferRepresentation {
+        DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }
+            .suggestedFileName("orna-goggles.json")
+    }
+
+    static var current: Backup {
+        Backup(
+            rank: RankStore.load(), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
+            layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
+            haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
+            sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
+            calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] })
+    }
+
+    /// Settings in the file replace the app's; the record's days are added to those the app has.
+    func restore() {
+        if let rank { RankStore.update { $0.merge(rank) } }
+        if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
+        if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
+        if let layout { SharedStore.layout = layout }
+        if let haptics { SharedStore.haptics = haptics }
+        if let typesOnTouch { SharedStore.typesOnTouch = typesOnTouch }
+        if let autocorrect { SharedStore.autocorrect = autocorrect }
+        if let sounds { SharedStore.sounds = sounds }
+        if let touchLift { SharedStore.touchLift = touchLift }
+        if let calibration, !calibration.isEmpty {
+            SharedStore.calibration = calibration.filter { $0.value.count == 2 }.mapValues { CGPoint(x: $0[0], y: $0[1]) }
+            SharedStore.calibrationLayout = calibrationLayout
+        }
+    }
+}
+
+/// The player's record: the banner, the ranks now and since last time, any statistic over time, and the data's way in and out.
+struct RankView: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(Place.key) private var savePlace = false
+    @State private var shown = RankLog.global
+    @State private var importing = false
+    @State private var message = ""
+
+    private static let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
+    private static let days: DateFormatter = {
+        let format = DateFormatter()
+        format.locale = Locale(identifier: "en_US_POSIX")
+        format.dateFormat = "yyyy-MM-dd"
+        return format
+    }()
+
+    var body: some View {
+        let days = capture.rank.measurements
+        let points = days.compactMap { day in
+            Self.days.date(from: day.day).flatMap { date in day.number(shown).map { (date: date, value: $0) } }
+        }
+        // The three ranks first, then every statistic that has been a number, by name.
+        let labels = Self.ranks + Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
+            .subtracting(Self.ranks).sorted()
+        List {
+            if let banner = UIImage(contentsOfFile: RankStore.banner.path) {
+                Image(uiImage: banner).resizable().scaledToFit().listRowInsets(EdgeInsets()).id(capture.banners)
+            }
+            if days.isEmpty {
+                Text("Nothing read yet. Start a capture and open Player Record in the game, under Status › Achievements, or read a screenshot of it.")
+            } else {
+                Section("Rankings") {
+                    ForEach(Self.ranks, id: \.self) { label in
+                        // A rank is compared with the measurement before the latest one that has it.
+                        let values = days.compactMap { $0.number(label) }
+                        LabeledContent(label) {
+                            Text(values.last.map { "#\($0)" } ?? "–").monospacedDigit()
+                            if values.count > 1, let last = values.last {
+                                let change = values[values.count - 2] - last
+                                Text(change == 0 ? "±0" : change > 0 ? "▲\(change)" : "▼\(-change)")
+                                    .foregroundStyle(change == 0 ? Color.secondary : change > 0 ? .green : .red).monospacedDigit()
+                            }
+                        }
+                    }
+                }
+                Section("Over time") {
+                    Picker("Show", selection: $shown) { ForEach(labels, id: \.self) { Text($0) } }
+                    Chart(points, id: \.date) { point in
+                        LineMark(x: .value("Day", point.date), y: .value(shown, point.value))
+                        PointMark(x: .value("Day", point.date), y: .value(shown, point.value)).symbolSize(20)
+                    }
+                    // A rank is better the lower it is, so the ranks rise towards the top of the chart.
+                    .chartYScale(domain: .automatic(includesZero: false, reversed: Self.ranks.contains(shown)))
+                    .frame(height: 220)
+                    Text("\(points.count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? "")").font(.footnote).foregroundStyle(.secondary)
+                }
+                if let latest = days.last {
+                    Section("Read \(latest.day)") {
+                        ForEach(latest.stats.sorted { $0.key < $1.key }, id: \.key) { LabeledContent($0.key, value: $0.value) }
+                    }
+                }
+            }
+            Section {
+                Toggle("Save place with measurements", isOn: $savePlace)
+                    .onChange(of: savePlace) { Place.shared.refresh() }
+            } footer: {
+                Text("A regional rank is for a region of the map. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre. It stays on this phone and in the files you export.")
+            }
+            Section {
+                ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
+                Button("Import data") { importing = true }
+                if !message.isEmpty { Text(message).font(.footnote) }
+            } footer: {
+                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.")
+            }
+        }
+        .navigationTitle("Player record")
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
+            guard let url = try? result.get() else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { return message = "The file could not be read." }
+            let before = capture.rank.measurements.count
+            if let backup = try? JSONDecoder().decode(Backup.self, from: data) {
+                backup.restore()
+                capture.rank = RankStore.load()
+                message = "Settings restored, \(capture.rank.measurements.count - before) days added."
+            } else {
+                var unread: [String] = []
+                capture.rank = RankStore.update { unread = $0.importCSV(String(decoding: data, as: UTF8.self)) }
+                message = "\(capture.rank.measurements.count - before) days added, \(unread.count) lines not read."
+                    + (unread.isEmpty ? "" : " First: \(unread[0])")
+            }
+        }
+    }
+}

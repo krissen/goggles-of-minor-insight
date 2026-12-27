@@ -3,6 +3,7 @@
 import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
+import PhotosUI
 import SwiftUI
 import UserNotifications
 import Vision
@@ -26,6 +27,7 @@ struct GogglesApp: App {
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+    @State private var screenshots: [PhotosPickerItem] = []
 
     var body: some Scene {
         WindowGroup {
@@ -47,6 +49,18 @@ struct GogglesApp: App {
                     capture.isCapturing ? capture.stop() : capture.start()
                 }
                 .buttonStyle(.borderedProminent)
+                // For the player who would not have the screen recorded: the same reading, from pictures they choose.
+                PhotosPicker("Read screenshots", selection: $screenshots, matching: .screenshots)
+                    .onChange(of: screenshots) { _, chosen in
+                        guard !chosen.isEmpty else { return }
+                        Task {
+                            await capture.read(screenshots: chosen)
+                            screenshots = []
+                        }
+                    }
+                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Player record.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                NavigationLink("Player record") { RankView(capture: capture) }
                 templateEditor
                 NavigationLink("Keyboard settings") { KeyboardSettings() }
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
@@ -99,6 +113,33 @@ final class Capture: NSObject, ObservableObject {
     @Published var isCapturing = false
     @Published var notifications = "not asked"
     @Published var seen = "–"
+    @Published var rank = RankStore.load()
+    /// Counts the banners saved, so that the picture on the record page is read again.
+    @Published var banners = 0
+
+    override init() {
+        super.init()
+        sink.onScan = { [weak self] scan in Task { @MainActor in self?.lastScan = scan } }
+        sink.onUpdate = { [weak self] frames, item, seen in
+            Task { @MainActor in
+                self?.frames = frames
+                self?.seen = seen
+                if let item { self?.lastItem = item }
+            }
+        }
+        sink.onRank = { [weak self] log in Task { @MainActor in self?.rank = log } }
+        sink.onBanner = { [weak self] in Task { @MainActor in self?.banners += 1 } }
+    }
+
+    /// Reads the pictures in the order they were chosen, as the frames of one capture.
+    func read(screenshots: [PhotosPickerItem]) async {
+        var images: [CIImage] = []
+        for item in screenshots {
+            if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }
+        }
+        let found = await sink.read(screenshots: images)
+        status = "Read \(images.count) of \(screenshots.count) screenshots" + (found.isEmpty ? ": no item." : ": " + found.joined(separator: ", ") + ".")
+    }
 
     func requestNotifications() async {
         do {
@@ -114,14 +155,7 @@ final class Capture: NSObject, ObservableObject {
     private var stream: SCStream?
 
     func start() {
-        sink.onScan = { [weak self] scan in Task { @MainActor in self?.lastScan = scan } }
-        sink.onUpdate = { [weak self] frames, item, seen in
-            Task { @MainActor in
-                self?.frames = frames
-                self?.seen = seen
-                if let item { self?.lastItem = item }
-            }
-        }
+        Place.shared.refresh()
         if !picker.isActive {
             picker.add(self)
             picker.isActive = true
@@ -190,6 +224,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     let queue = DispatchQueue(label: "goggles.frames")
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
     var onScan: ((Scan) -> Void)?
+    var onRank: ((RankLog) -> Void)?
+    var onBanner: (() -> Void)?
 
     private var frames = 0
     private var lastOCR = Date.distantPast
@@ -224,13 +260,23 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         consider(sampleBuffer)
     }
 
+    /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
+    func read(screenshots: [CIImage]) async -> [String] {
+        await withCheckedContinuation { done in
+            queue.async { [self] in
+                (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+                done.resume(returning: screenshots.compactMap { read($0, from: nil) })
+            }
+        }
+    }
+
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
     private func consider(_ frame: CMSampleBuffer) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
         let pace: TimeInterval = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
         let wait = pace - Date().timeIntervalSince(lastOCR)
-        guard wait > 0 else { return read(frame) }
+        guard wait > 0 else { read(frame); return }
         waiting = frame
         guard !scheduled else { return }
         scheduled = true
@@ -243,16 +289,24 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func read(_ sampleBuffer: CMSampleBuffer) {
         guard let pixels = sampleBuffer.imageBuffer else { return }
+        read(CIImage(cvPixelBuffer: pixels), from: sampleBuffer)
+    }
+
+    /// Returns the name given to the item in the picture, when the picture brought a new one.
+    @discardableResult
+    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?) -> String? {
         waiting = nil
         lastOCR = Date()
 
         let started = Date()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
-        try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
-        let read = (request.results ?? []).compactMap { result in
-            result.topCandidates(1).first.map { (1 - result.boundingBox.midY, $0.string) }
+        try? VNImageRequestHandler(ciImage: image).perform([request])
+        let found = (request.results ?? []).compactMap { result in
+            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
+        let read = found.map { (1 - $0.box.midY, $0.text) }
+        record(found, in: image)
         let lines = read.map(\.1)
         let ocrSeconds = Date().timeIntervalSince(started)
 
@@ -272,7 +326,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
-            diagnose(pixels, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+            diagnose(image, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
                      outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
@@ -282,15 +336,51 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
-        if tracker.doubtful, waiting == nil { consider(sampleBuffer) }
+        if tracker.doubtful, waiting == nil, let sampleBuffer { consider(sampleBuffer) }
+        return changed
+    }
+
+    /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
+    private func record(_ found: [(box: CGRect, text: String)], in image: CIImage) {
+        let screen = PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
+        if !screen.stats.isEmpty {
+            // shortcut: a screenshot counts as today's, whenever it was taken; read its date when old screenshots are to be imported.
+            let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
+            let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
+            // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
+            let place = Place.shared.last.map { (($0.latitude * 100).rounded() / 100, ($0.longitude * 100).rounded() / 100) }
+            var (changed, news) = (false, [Int]())
+            let log = RankStore.update { log in
+                let before = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) }
+                changed = log.take(screen, day: day, latitude: place?.0, longitude: place?.1)
+                let after = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) } ?? []
+                if after != before { news = after.compactMap { $0 } }
+            }
+            if changed { onRank?(log) }
+            if news.count == 3 {
+                notify("Rank saved", detail: "Global #\(news[0]) · Regional #\(news[1]) · Competitive #\(news[2])", id: "rank")
+            }
+        }
+        // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
+        let tabs = found.filter { ["Achievements", "Player Record", "Leaderboards"].contains($0.text) }
+        if tabs.count == 3, let space = CGColorSpace(name: CGColorSpace.sRGB) {
+            let (width, height) = (image.extent.width, image.extent.height)
+            let top = (1 - tabs[0].box.midY) * height + 0.088 * width
+            let banner = CGRect(x: image.extent.minX + 0.033 * width, y: image.extent.minY + height - top - 0.370 * width,
+                                width: 0.934 * width, height: 0.370 * width)
+            if image.extent.contains(banner),
+               (try? ciContext.writeJPEGRepresentation(of: image.cropped(to: banner), to: RankStore.banner, colorSpace: space)) != nil {
+                onBanner?()
+            }
+        }
     }
 
     /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
     /// a log line per OCR pass and the five most recent frames as JPEG.
-    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double, outcome: String) {
+    private func diagnose(_ image: CIImage, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
-        let size = "\(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))"
+        let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
         let log = documents.appendingPathComponent("log.txt")
@@ -303,16 +393,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
-                of: CIImage(cvPixelBuffer: pixels),
+                of: image,
                 to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
         }
     }
 
-    private func notify(_ item: String, detail: String) {
+    private func notify(_ item: String, detail: String, id: String = "latest-scan") {
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail
         UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: "latest-scan", content: content, trigger: nil))
+            UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
 }
