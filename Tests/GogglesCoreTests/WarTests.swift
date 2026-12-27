@@ -460,6 +460,15 @@ final class WarTests: XCTestCase {
         print("matrix cells:", cells)
     }
 
+    func testNoiseFromAFigureAboveANameDropsNoPlayer() {
+        var war = War()
+        war.read(further)
+        // A misread "VS" above the left name, and a scrap of the figure above the right one.
+        war.read(further + [(0.45, 0.335, 0.6, "VSI"), (0.75, 0.425, 0.5, "L")])
+        XCTAssertEqual(war.battles.map(\.attacker), ["Cedar", "Elm"])
+        XCTAssertEqual(war.battles.map(\.defender), ["Dogwood", "Fir"])
+    }
+
     func testMisreadButtonsOfTheListsAreNoPair() {
         let misread = defence.map { ($0.x, $0.y, $0.light, ["Attack": "AttacK", "Defense": "Detense"][$0.text] ?? $0.text) } as [War.Row]
         for frames in [[misread, defence], [defence, misread], [misread, misread]] {
