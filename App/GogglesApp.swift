@@ -60,7 +60,8 @@ extension GogglesApp {
                     }
                 }
             }
-            Text("Preview: \(NameTemplate.render(template, scan: .sample))")
+            // The item last scanned shows what the template does to the player's own item; before that, an example.
+            Text("Preview: \(NameTemplate.render(template, scan: capture.lastScan ?? .sample))")
             Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -72,6 +73,7 @@ final class Capture: NSObject, ObservableObject {
     @Published var status = "Idle"
     @Published var frames = 0
     @Published var lastItem = "–"
+    @Published var lastScan: Scan?
     @Published var isCapturing = false
     @Published var notifications = "not asked"
     @Published var seen = "–"
@@ -90,6 +92,7 @@ final class Capture: NSObject, ObservableObject {
     private var stream: SCStream?
 
     func start() {
+        sink.onScan = { [weak self] scan in Task { @MainActor in self?.lastScan = scan } }
         sink.onUpdate = { [weak self] frames, item, seen in
             Task { @MainActor in
                 self?.frames = frames
@@ -171,6 +174,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let diagnosticsKey = "saveDiagnostics"
     let queue = DispatchQueue(label: "goggles.frames")
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
+    var onScan: ((Scan) -> Void)?
 
     private var frames = 0
     private var lastOCR = Date.distantPast
@@ -211,6 +215,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if name != lastItem || (slotsRead && !scan.result.exact) {
                 lastItem = name
                 changed = name
+                onScan?(scan)
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
                     : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again, slowly."
