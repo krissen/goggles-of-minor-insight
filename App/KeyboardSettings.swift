@@ -13,8 +13,11 @@ struct KeyboardSettings: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
-                Picker("Keyboard letters", selection: $keyboardLayout) {
-                    ForEach(KeyboardLayout.all, id: \.name) { Text($0.name).tag($0.name) }
+                // In a stack a menu picker shows no label of its own, so the row is given one.
+                LabeledContent("Keyboard letters") {
+                    Picker("Keyboard letters", selection: $keyboardLayout) {
+                        ForEach(KeyboardLayout.all, id: \.name) { Text($0.name).tag($0.name) }
+                    }
                 }
                 .onChange(of: keyboardLayout) { SharedStore.layout = keyboardLayout }
                 Toggle("Keys type at the touch", isOn: $typesOnTouch)
