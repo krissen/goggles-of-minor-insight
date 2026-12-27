@@ -19,12 +19,12 @@ struct Calibration: View {
                 .frame(maxWidth: .infinity)
                 .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
                 // The field lies over the text: it is what the keyboard types into, and a tap on it brings the keyboard up.
-                .overlay(CalibrationField(landed: run.landed))
+                .overlay(CalibrationField(run: run))
             Text("Tap the text if the keyboard is not showing.").font(.footnote).foregroundStyle(.secondary)
             Text(run.result).font(.footnote)
             HStack {
-                Button("Start over") { run.restart() }
-                Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() }
+                Button(run.exists || run.at > 0 ? "Start over" : "Calibrate") { run.restart(); run.focus() }
+                if run.exists { Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() } }
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
             }
             Spacer()
@@ -39,10 +39,14 @@ final class CalibrationRun: ObservableObject {
         .replacingOccurrences(of: ".", with: "")
     @Published var at = 0
     @Published var result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
+    @Published var exists = !SharedStore.calibration.isEmpty
+    /// Brings the keyboard up; set by the field.
+    var focus: () -> Void = {}
     private var touches: [TouchModel.Touch] = []
 
     func restart() {
         (at, touches) = (0, [])
+        exists = !SharedStore.calibration.isEmpty
         result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
     }
 
@@ -62,6 +66,7 @@ final class CalibrationRun: ObservableObject {
         let keys = frames.mapValues { TouchModel.Key(x: $0.midX, y: $0.midY, width: $0.width, height: $0.height) }
         let fitted = TouchModel.fit(touches, keys: keys)
         SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
+        exists = true
         let plain = TouchModel.wrong(touches, keys: keys, offsets: [:])
         let lifted = TouchModel.wrong(touches, keys: keys, offsets: [:], fallback: .init(dx: 0, dy: Double(SharedStore.touchLift)))
         let checked = TouchModel.wrongCrossChecked(touches, keys: keys)
@@ -78,11 +83,12 @@ final class CalibrationRun: ObservableObject {
 
 /// A see-through field that takes the keyboard's own view as its keyboard, inside the app.
 private struct CalibrationField: UIViewRepresentable {
-    let landed: (CGPoint, [String: CGRect]) -> Void
+    let run: CalibrationRun
 
     func makeUIView(context: Context) -> Field {
         let field = Field()
-        field.keyboard.landed = landed
+        field.keyboard.landed = { [run] in run.landed($0, frames: $1) }
+        run.focus = { [weak field] in field?.focus() }
         field.addGestureRecognizer(UITapGestureRecognizer(target: field, action: #selector(Field.focus)))
         return field
     }
