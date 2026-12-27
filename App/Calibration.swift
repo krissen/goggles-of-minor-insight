@@ -10,7 +10,7 @@ struct Calibration: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Text("Fit the keyboard to your touch").font(.title2)
+            Text("Calibrate keyboard to your touch").font(.title2)
             Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
                 .font(.footnote).foregroundStyle(.secondary)
             (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())

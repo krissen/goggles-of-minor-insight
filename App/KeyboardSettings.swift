@@ -25,7 +25,7 @@ struct KeyboardSettings: View {
                     .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
                 Text("A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above.")
                     .font(.footnote).foregroundStyle(.secondary)
-                Button("Fit the keyboard to your touch") { calibrating = true }
+                Button("Calibrate keyboard to your touch") { calibrating = true }
                     .fullScreenCover(isPresented: $calibrating) { Calibration() }
                 Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above.")
                     .font(.footnote).foregroundStyle(.secondary)
