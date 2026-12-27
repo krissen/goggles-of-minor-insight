@@ -31,6 +31,16 @@ final class TouchModelTests: XCTestCase {
         XCTAssertEqual(TouchModel.key(atX: 37, y: 20, keys: keys, offsets: offsets), "a")
     }
 
+    func testATouchFarFromTheOthersIsLeftOut() {
+        let near = (0..<6).map { TouchModel.Touch(aimed: "a", x: Double($0), y: 0) }
+        let stray = TouchModel.Touch(aimed: "a", x: 2, y: 30)
+        // With three touches or fewer none can be called the odd one.
+        let few = [near[0], near[1], TouchModel.Touch(aimed: "z", x: 0, y: 90), stray]
+        XCTAssertEqual(TouchModel.withoutStrays(near + [stray]), near)
+        XCTAssertEqual(TouchModel.withoutStrays(few), few)
+        XCTAssertEqual(TouchModel.fit(near + [stray], keys: keys), TouchModel.fit(near, keys: keys))
+    }
+
     func testEachTextUsesEveryLetterOfItsKeyboard() {
         // The letters of the layouts in Shared, which the package does not build.
         let english = "abcdefghijklmnopqrstuvwxyz"

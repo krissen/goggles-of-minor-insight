@@ -1,8 +1,10 @@
+import Foundation
+
 /// Where one player's touches land on the keyboard, learned from a text typed with the aimed keys known.
 /// A finger lands off the point it aims at, by an amount that differs between people and across the screen
 /// (see docs/prior-art.md), so the offset is measured per key and the key is chosen with it.
 public enum TouchModel {
-    public struct Touch {
+    public struct Touch: Codable, Equatable {
         public let aimed: String
         public let x, y: Double
         public init(aimed: String, x: Double, y: Double) { (self.aimed, self.x, self.y) = (aimed, x, y) }
@@ -19,9 +21,25 @@ public enum TouchModel {
     /// The entry that holds the mean over all keys, used for keys with no touches of their own.
     public static let every = "*"
 
-    /// The mean offset per key. A key with few touches leans on the mean of all keys, as if it had `weight` touches there.
+    /// The touches without those far from the others for the same key: one slip can pull a key's offset a long way.
+    /// Far is more than three times the usual distance from the middle of the key's touches, and more than 10 points.
+    public static func withoutStrays(_ touches: [Touch]) -> [Touch] {
+        func median(_ values: [Double]) -> Double {
+            let sorted = values.sorted()
+            return (sorted[(sorted.count - 1) / 2] + sorted[sorted.count / 2]) / 2
+        }
+        let limits = Dictionary(grouping: touches, by: \.aimed).compactMapValues { group -> (x: Double, y: Double, far: Double)? in
+            // Among three touches or fewer there is no telling which one is off.
+            guard group.count > 3 else { return nil }
+            let x = median(group.map(\.x)), y = median(group.map(\.y))
+            return (x, y, max(3 * median(group.map { hypot($0.x - x, $0.y - y) }), 10))
+        }
+        return touches.filter { touch in limits[touch.aimed].map { hypot(touch.x - $0.x, touch.y - $0.y) <= $0.far } ?? true }
+    }
+
+    /// The mean offset per key, strays left out. A key with few touches leans on the mean of all keys, as if it had `weight` touches there.
     public static func fit(_ touches: [Touch], keys: [String: Key], weight: Double = 5) -> [String: Offset] {
-        let offsets = touches.compactMap { touch in keys[touch.aimed].map { (key: touch.aimed, dx: touch.x - $0.x, dy: touch.y - $0.y) } }
+        let offsets = withoutStrays(touches).compactMap { touch in keys[touch.aimed].map { (key: touch.aimed, dx: touch.x - $0.x, dy: touch.y - $0.y) } }
         guard !offsets.isEmpty else { return [:] }
         // No key is moved further than half its size: more than that is a stray touch, not a habit.
         func capped(_ dx: Double, _ dy: Double, width: Double, height: Double) -> Offset {
