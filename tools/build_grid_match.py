@@ -3,7 +3,7 @@
 
 A build grid is a block with slot labels (WEAPON, HEAD, ...) in one of the first three columns and one column per build. Unlabelled rows under a label hold alternatives for the same slot.
 
-Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS]
+Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N]
        python3 -I tools/build_grid_match.py --self-test
 
 Prints per sheet with a "class" row: builds (class cells), gear entries (a cell split on commas, slashes, line breaks and "or"), entries whose name is exactly a catalog name, entries that contain a catalog name among other words, and the rest. CATALOG.json is the file tools/import_yaco.py writes. Adornment rows are not counted: they are not in that catalog.
@@ -72,6 +72,7 @@ def main():
     ap.add_argument("catalog", nargs="?")
     ap.add_argument("files", nargs="*")
     ap.add_argument("--unmatched", type=int, default=0, help="also list the N most frequent entries that are not exact")
+    ap.add_argument("--matched", type=int, default=0, help="also list the N most frequent entries that are exactly a catalog name")
     ap.add_argument("--skip-hidden", action="store_true")
     ap.add_argument("--column", metavar="SHEET:LETTERS", help="match one column of one sheet (a table of items) instead of build grids")
     ap.add_argument("--self-test", action="store_true")
@@ -83,7 +84,7 @@ def main():
     with open(a.catalog, encoding="utf-8") as f:
         names = {norm(i["name"]) for i in json.load(f)["items"]}
     longest = sorted((n for n in names if n), key=len, reverse=True)
-    total, rest = Counter(), Counter()
+    total, rest, hits = Counter(), Counter(), Counter()
     for path in a.files:
         for sheet in xlsx_dump.read(path):
             if a.skip_hidden and sheet["hidden"]:
@@ -99,12 +100,16 @@ def main():
                 continue
             count = Counter(classify(e, names, longest) for e in found)
             rest.update(e for e in found if e not in names)
+            hits.update(e for e in found if e in names)
             total.update(count, builds=builds, entries=len(found))
             print(f"{pathlib.Path(path).stem} | {xlsx_dump.one_line(sheet['name'])}{' [hidden]' if sheet['hidden'] else ''}: builds {builds}, "
                   f"entries {len(found)}, exact {count['exact']}, contains {count['contains']}, other {count['other']}")
     print("total: " + ", ".join(f"{k} {total[k]}" for k in ("builds", "entries", "exact", "contains", "other")))
-    for entry, n in rest.most_common(a.unmatched):
-        print(f"{n:4} {entry}")
+    for title, counts, n in (("not exact", rest, a.unmatched), ("exact", hits, a.matched)):
+        if n:
+            print(f"{title}:")
+        for entry, times in counts.most_common(n):
+            print(f"{times:4} {entry}")
 
 
 if __name__ == "__main__":
