@@ -25,3 +25,6 @@ jobs:
       # Every text the player reads has a Swedish translation, and no page styles a button itself.
       - run: python3 -I tools/check_strings.py
       - run: tools/check_style.sh
+      # Every save, removal, share, start, stop and caught failure in the app has a line in the diagnostics log.
+      - run: python3 -I tools/check_log.py --self-test
+      - run: python3 -I tools/check_log.py
