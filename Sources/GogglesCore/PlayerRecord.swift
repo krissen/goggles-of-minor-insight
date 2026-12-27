@@ -8,15 +8,22 @@ public struct PlayerScreen: Equatable {
     /// Whether a section heading is in view. Without one the lines could be from any screen.
     public var headed = false
 
-    /// `rows` is each text with its place on the screen: x from the left edge and y from the top, both 0 to 1.
-    public init(rows: [(x: Double, y: Double, text: String)]) {
-        let top = rows.filter { Self.headers.contains($0.text.uppercased()) }.map(\.y).min()
-        headed = top != nil
-        // Above the first heading are the tabs and the banner, which also have words side by side.
-        for label in rows where label.x < 0.5 && label.y > (top ?? 0) && label.text.contains(where: \.isLetter) {
-            // A value stands on its label's line, at the other side: it is paired by height, not by order.
-            let value = rows.filter { $0.x > 0.5 && abs($0.y - label.y) < 0.012 }.max { $0.x < $1.x }
-            if let value { stats[label.text] = value.text }
+    /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
+    /// with y counted from the top.
+    public init(rows: [(left: Double, right: Double, y: Double, text: String)]) {
+        let tops = rows.filter { Self.headers.contains($0.text.uppercased()) }.sorted { $0.y < $1.y }
+        headed = !tops.isEmpty
+        // The player's own details are words; everywhere else a value has a digit in it.
+        let player = tops.firstIndex { $0.text.uppercased() == "PLAYER" }
+            .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
+        // A value stands on its label's line, at the right edge: it is paired by height, not by order.
+        for value in rows where value.right > 0.85 && value.left > 0.5 && value.y > (tops.first?.y ?? 0) {
+            guard value.text.contains(where: \.isNumber) || player?.contains(value.y) == true else { continue }
+            // A label starts at the left edge. What the close button cuts a heading into does not, and an icon
+            // read as letters is shorter than the label beside it.
+            let label = rows.filter { $0.left < 0.15 && $0.right < 0.6 && abs($0.y - value.y) < 0.012 }
+                .map { String($0.text.drop { !$0.isLetter }) }.max { $0.count < $1.count }
+            if let label, label.count > 2 { stats[label] = value.text }
         }
     }
 }
@@ -35,12 +42,19 @@ public struct RankLog: Equatable, Codable {
         public init(day: String, stats: [String: String], latitude: Double? = nil, longitude: Double? = nil) {
             (self.day, self.stats, self.latitude, self.longitude) = (day, stats, latitude, longitude)
         }
-        /// The value as a number, when it is one: "#2 516" is 2516 and "Rank 65" is 65. "84d, 5h" is not one.
+        /// The value as a number, when it is one: "#2 516" is 2516, "Rank 65" is 65 and "2 464 687m" is 2464687.
+        /// "84d, 5h" and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
+        /// last part is not of the number: it is the question mark beside it, read as a digit.
         public func number(_ label: String) -> Int? {
-            guard let text = stats[label] else { return nil }
-            let rest = text.drop { !$0.isNumber }
-            let digits = rest.filter { $0 != " " }
-            return !digits.isEmpty && digits.count < 12 && digits.allSatisfy(\.isNumber) ? Int(digits) : nil
+            let groups = (stats[label] ?? "").drop { !$0.isNumber }.split(separator: " ")
+            guard let first = groups.first else { return nil }
+            var digits = String(first)
+            for group in groups.dropFirst() {
+                guard group.prefix(3).allSatisfy(\.isNumber), group.count >= 3, group.dropFirst(3).allSatisfy(\.isLetter) else { break }
+                digits += group.prefix(3)
+            }
+            if groups.count == 1 { digits = String(digits.prefix { $0.isNumber }) + digits.drop { $0.isNumber }.filter { !$0.isLetter } }
+            return digits.count < 12 && digits.allSatisfy(\.isNumber) ? Int(digits) : nil
         }
     }
 
@@ -55,8 +69,16 @@ public struct RankLog: Equatable, Codable {
     public mutating func take(_ screen: PlayerScreen, day: String, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
         let at = measurements.firstIndex { $0.day == day }
         let known = at.map { measurements[$0].stats } ?? [:]
-        guard !screen.stats.isEmpty, screen.headed || screen.stats.keys.filter({ known[$0] != nil }).count >= 2 else { return false }
-        let merged = known.merging(screen.stats) { $1 }
+        guard !screen.stats.isEmpty else { return false }
+        // The text reader spells a label differently now and then ("Frosttallen"). The spelling the log already
+        // has is kept, so that a statistic stays one series over time.
+        let labels = Set(measurements.flatMap(\.stats.keys))
+        var read: [String: String] = [:]
+        for (label, value) in screen.stats {
+            read[labels.contains(label) ? label : labels.first { Self.near($0, label) } ?? label] = value
+        }
+        guard screen.headed || read.keys.filter({ known[$0] != nil }).count >= 2 else { return false }
+        let merged = known.merging(read) { $1 }
         guard merged != known else { return false }
         if let at {
             measurements[at].stats = merged
@@ -65,6 +87,14 @@ public struct RankLog: Equatable, Codable {
             measurements.sort { $0.day < $1.day }
         }
         return true
+    }
+
+    /// Whether two labels differ by a letter or two in one place.
+    static func near(_ a: String, _ b: String) -> Bool {
+        guard min(a.count, b.count) >= 6 else { return false }
+        let head = a.commonPrefix(with: b).count
+        let tail = String(a.dropFirst(head).reversed()).commonPrefix(with: String(b.dropFirst(head).reversed())).count
+        return max(a.count, b.count) - head - tail <= 2
     }
 
     /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.
