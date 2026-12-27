@@ -212,3 +212,8 @@ We found no wishlist or build planner for Orna in a short search. The community 
 
 We take from this: a small text file that a player can edit and share, matching on an id that does not change, a note on each entry, and lists shared as files in a repository.
 
+## Log coverage, surveyed on 2026-12-27
+
+Two short searches found no ready-made rule that requires a log line for each action in SwiftUI: [SwiftLint](https://github.com/realm/SwiftLint) has regular-expression custom rules, and [Harmonize](https://itnext.io/goodbye-code-reviews-hello-harmonize-0a49e2872b5a) writes architecture rules as unit tests with a baseline for existing code.
+
+We take the baseline: `tools/check_log.py` lists the gaps of today and fails on new ones, without a new dependency. It judges each save or hand-over by its innermost function or closure, since a whole SwiftUI `body` is one function and one log line anywhere in it would pass every action in it.
