@@ -20,6 +20,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private var stack = UIStackView()
     private var built: [String] = []
+    private var lastSpace = Date.distantPast
 
     /// Builds the keys for the letter rows of the language chosen in the app.
     private func build(_ letterRows: [String]) {
@@ -88,7 +89,7 @@ final class KeyboardViewController: UIInputViewController {
             signs?.isHidden.toggle()
             other.configuration?.title = letters?.isHidden == true ? "ABC" : "123"
         }
-        let space = button("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
+        let space = button("space") { [weak self] in self?.typeSpace() }
         let enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 6
@@ -142,6 +143,20 @@ final class KeyboardViewController: UIInputViewController {
         shift.isSelected = on
         shift.configuration?.image = UIImage(systemName: on ? "shift.fill" : "shift")
         for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
+    }
+
+    /// Two quick spaces after a word make a full stop, and the next letter a capital, as on the system keyboard.
+    private func typeSpace() {
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let quick = Date().timeIntervalSince(lastSpace) < 0.7
+        lastSpace = Date()
+        guard quick, before.hasSuffix(" "), let last = before.dropLast().last, last.isLetter || last.isNumber || last == "%" else {
+            return textDocumentProxy.insertText(" ")
+        }
+        textDocumentProxy.deleteBackward()
+        textDocumentProxy.insertText(". ")
+        lastSpace = .distantPast
+        setShift(true)
     }
 
     private func showBubble(over key: UIButton) {
