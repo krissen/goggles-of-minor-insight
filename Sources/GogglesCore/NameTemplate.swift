@@ -36,19 +36,22 @@ public enum NameTemplate {
         // More than one quality can give the same stats after rounding. The lowest is the safe one to name by.
         let low = range.count > 1 ? range.lowerBound : scan.result.quality
         let bonus = Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)
-        var values = [
-            "quality.max": exact ? "\(range.count > 1 ? range.upperBound : low)" : "?",
-            "quality.range": !exact ? "?" : range.count > 1 ? "\(range.lowerBound)–\(range.upperBound)" : "\(low)",
-            "quality": exact ? "\(low)" : "?",
-            "rating": exact ? String(format: "%.1f", Double(low + bonus) / 2) : "?",
-            "forged": exact ? "\(low + bonus)" : "?",
-            "name": scan.screen.name,
-            "base": scan.item.name,
-            "element": scan.screen.name.lowercased().hasSuffix(" " + scan.item.name.lowercased())
-                ? String(scan.screen.name.dropLast(scan.item.name.count + 1)) : "",
-            "rarity": scan.screen.qualityWord?.capitalized ?? "",
-            "level": "\(scan.screen.level)",
-        ]
+        // Each value is worked out on its own line: as one literal the dictionary is too much for the type checker.
+        let top = range.count > 1 ? range.upperBound : low
+        let span = range.count > 1 ? "\(range.lowerBound)–\(range.upperBound)" : "\(low)"
+        let shown = scan.screen.name, base = scan.item.name
+        let element = shown.lowercased().hasSuffix(" " + base.lowercased()) ? String(shown.dropLast(base.count + 1)) : ""
+        var values: [String: String] = [:]
+        values["quality.max"] = exact ? "\(top)" : "?"
+        values["quality.range"] = exact ? span : "?"
+        values["quality"] = exact ? "\(low)" : "?"
+        values["rating"] = exact ? String(format: "%.1f", Double(low + bonus) / 2) : "?"
+        values["forged"] = exact ? "\(low + bonus)" : "?"
+        values["name"] = shown
+        values["base"] = base
+        values["element"] = element
+        values["rarity"] = scan.screen.qualityWord?.capitalized ?? ""
+        values["level"] = "\(scan.screen.level)"
         for (short, key) in statKeys { values[short] = scan.screen.stats[key].map(String.init) ?? "" }
         var name = template
         // A celestial weapon has no quality of its own, so its name carries none, and no "%" is left behind.
