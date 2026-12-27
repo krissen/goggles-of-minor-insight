@@ -16,10 +16,10 @@ from pathlib import Path
 GRID, SIZE = 32, 1024
 BACK, OUTLINE = (18, 22, 17), (12, 12, 10)
 GLASS, SHINE = (190, 214, 200), (236, 246, 238)
-LIQUID, LIQUID_LIGHT = (58, 168, 76), (120, 214, 120)
+SWIRL = ((58, 178, 84), (52, 120, 222), (240, 140, 40))  # green, blue and orange, three arms of a vortex
 CORK, CORK_DARK = (176, 126, 70), (128, 86, 44)
 BRASS, BRASS_LIGHT, BRASS_DARK = (214, 170, 60), (246, 214, 120), (140, 104, 30)
-LENS = (12.5, 19.5, 5.5, 7.2)  # centre x, centre y, radius of the glass, radius with the rim
+LENS = (14.5, 16.5, 5.5, 7.2)  # centre x, centre y, radius of the glass, radius with the rim
 
 
 def flask(x, y):
@@ -35,7 +35,8 @@ def flask(x, y):
     if edge > wide - 1.3 or along > 8.4:
         return OUTLINE
     if along < 1 + across * 0.5:                   # the liquid lies level although the vial leans
-        return LIQUID_LIGHT if -2.6 < across < -1.2 and along < -1 else LIQUID
+        far, turn = math.hypot(along + 2.5, across), math.atan2(across, along + 2.5)
+        return SWIRL[int(turn * 3 / (2 * math.pi) + far * 0.45 + 3) % 3]
     return SHINE if across < -0.8 else GLASS
 
 
@@ -51,7 +52,7 @@ def pixel(col, row):
         # Enlarged in the middle and not at all at the rim, so the picture bulges.
         zoom = 1.7 - 0.7 * (far / glass) ** 2
         r, g, b = scene(cx + (x - cx) / zoom, cy + (y - cy) / zoom)
-        glint = math.hypot(x - cx + 2.8, y - cy + 2.8) < 1.2
+        glint = math.hypot(x - cx + 3.2, y - cy + 3.2) < 0.8
         return (255, 255, 255) if glint else (min(r + 22, 255), min(g + 26, 255), min(b + 24, 255))
     if far <= rim:
         return BRASS_LIGHT if x + y < cx + cy - 6 else BRASS_DARK if x + y > cx + cy + 8 else BRASS
