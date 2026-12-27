@@ -11,6 +11,16 @@ import Vision
 
 @main
 struct GogglesApp: App {
+    #if DEBUG
+    /// Debug builds only: brings the keyboard's record of where touches land to Documents, where it can be fetched.
+    init() {
+        let files = FileManager.default
+        guard let from = files.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup)?.appendingPathComponent("landings.txt") else { return }
+        let to = files.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("landings.txt")
+        try? files.removeItem(at: to)
+        try? files.copyItem(at: from, to: to)
+    }
+    #endif
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
