@@ -787,6 +787,16 @@
         }
       }
     },
+    "A list is a file of items wanted for a build. A notice about an item on a list names the list." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lista är en fil med föremål som önskas till ett bygge. En notis om ett föremål på en lista nämner listan."
+          }
+        }
+      }
+    },
     "A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
       "localizations" : {
         "sv" : {
@@ -833,6 +843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ett mellanslag"
+          }
+        }
+      }
+    },
+    "Accessory" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accessoar"
           }
         }
       }
@@ -1067,6 +1087,16 @@
         }
       }
     },
+    "Class" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klass"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "sv" : {
@@ -1297,6 +1327,16 @@
         }
       }
     },
+    "Head" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Huvud"
+          }
+        }
+      }
+    },
     "HP" : {
       "localizations" : {
         "sv" : {
@@ -1337,12 +1377,32 @@
         }
       }
     },
+    "Import a list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importera en lista"
+          }
+        }
+      }
+    },
     "Import data" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Importera data"
+          }
+        }
+      }
+    },
+    "Inspired by" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inspirerad av"
           }
         }
       }
@@ -1497,6 +1557,16 @@
         }
       }
     },
+    "Legs" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ben"
+          }
+        }
+      }
+    },
     "Letters" : {
       "localizations" : {
         "sv" : {
@@ -1547,6 +1617,16 @@
         }
       }
     },
+    "Lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listor"
+          }
+        }
+      }
+    },
     "Longer than the %lld characters the game takes. An emoji counts as two or more." : {
       "localizations" : {
         "sv" : {
@@ -1583,6 +1663,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mana"
+          }
+        }
+      }
+    },
+    "Mark" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Märke"
           }
         }
       }
@@ -1727,6 +1817,16 @@
         }
       }
     },
+    "None" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget"
+          }
+        }
+      }
+    },
     "None of the chosen lines has a number in this time." : {
       "localizations" : {
         "sv" : {
@@ -1743,6 +1843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inte avgjort vid läsningen"
+          }
+        }
+      }
+    },
+    "Not in the catalog" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i katalogen"
           }
         }
       }
@@ -1813,6 +1923,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Siffror"
+          }
+        }
+      }
+    },
+    "Off-hand" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andra handen"
           }
         }
       }
@@ -1980,6 +2100,16 @@
         }
       }
     },
+    "Purpose" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syfte"
+          }
+        }
+      }
+    },
     "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits" : {
       "localizations" : {
         "sv" : {
@@ -2136,6 +2266,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort kalibreringen"
+          }
+        }
+      }
+    },
+    "Remove the list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort listan"
+          }
+        }
+      }
+    },
+    "Remove the list?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort listan?"
           }
         }
       }
@@ -2370,6 +2520,16 @@
         }
       }
     },
+    "Share the list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela listan"
+          }
+        }
+      }
+    },
     "Shift" : {
       "localizations" : {
         "sv" : {
@@ -2590,7 +2750,17 @@
         }
       }
     },
-    "The export holds the record, the wars, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+    "The emoji that begins the title of such a notice. Leave it empty for none." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emojin som inleder rubriken på en sådan notis. Lämna tomt för ingen."
+          }
+        }
+      }
+    },
+    "The export holds the record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2626,6 +2796,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Språket väljs på appens sida i Inställningar. Finns ingen rad för språk där, lägg först till språket under Inställningar › Allmänt › Språk och region."
+          }
+        }
+      }
+    },
+    "The list is deleted from this phone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listan raderas från den här telefonen."
           }
         }
       }
@@ -2700,6 +2880,16 @@
         }
       }
     },
+    "This file is not a wishlist." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen är ingen önskelista."
+          }
+        }
+      }
+    },
     "Time" : {
       "localizations" : {
         "sv" : {
@@ -2716,6 +2906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "För få tryck för en egen förskjutning, så dessa flyttas mest eller helt efter snittet (streckade): %@"
+          }
+        }
+      }
+    },
+    "Torso" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Överkropp"
           }
         }
       }
@@ -2790,6 +2990,16 @@
         }
       }
     },
+    "Weapon" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vapen"
+          }
+        }
+      }
+    },
     "What was read of it is deleted from this phone." : {
       "localizations" : {
         "sv" : {
@@ -2806,6 +3016,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vilken dag?"
+          }
+        }
+      }
+    },
+    "Wishlist" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önskelista"
+          }
+        }
+      }
+    },
+    "Wishlist: %@. %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önskelista: %1$@. %2$@"
+          }
+        }
+      }
+    },
+    "Wishlists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önskelistor"
           }
         }
       }
@@ -2846,6 +3086,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Du skriver en kort text och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet ovan. Varje gång du skriver texten igen lär det sig mer."
+          }
+        }
+      }
+    },
+    "Your lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina listor"
           }
         }
       }

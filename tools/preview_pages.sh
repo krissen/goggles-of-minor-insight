@@ -62,10 +62,22 @@ enum FrameSink {
 
 @main struct Preview: App {
     @StateObject private var capture = Capture()
+    init() {
+        let file = """
+            {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
+                {"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "rank": 1, "note": "Any element"},
+                {"slot": "weapon", "item": "oak-rod", "name": "Oak Rod", "rank": 2},
+                {"slot": "head", "item": "moss-hat", "name": "Moss Hat"}]}
+            """
+        WishlistStore.update { $0.add(Wishlist.read(Data(file.utf8)).map { [$0] } ?? []) }
+    }
     var body: some Scene {
         WindowGroup {
             NavigationStack {
                 switch UserDefaults.standard.string(forKey: "page") {
+                case "wishlists": WishlistsPage()
+                // Invented items, one of them in no catalog.
+                case "wishlist": WishlistPage(list: WishlistStore.load()[0])
                 case "record": RankView(capture: capture)
                 case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
@@ -111,7 +123,7 @@ language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
 xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
-    for page in assess record war settings keyboard calibration diagnostics template day; do
+    for page in assess wishlists wishlist record war settings keyboard calibration diagnostics template day; do
         xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
         xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1

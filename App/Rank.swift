@@ -55,6 +55,8 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
 struct Backup: Codable, Transferable {
     var rank: RankLog?
     var wars: WarLog?
+    var wishlists: [Wishlist]?
+    var wishlistMark: String?
     var template, layout, calibrationLayout: String?
     var haptics, typesOnTouch, autocorrect, sounds, savePlace: Bool?
     var touchLift: Int?
@@ -71,7 +73,8 @@ struct Backup: Codable, Transferable {
 
     static var current: Backup {
         Backup(
-            rank: RankStore.load(), wars: WarStore.load(), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
+            rank: RankStore.load(), wars: WarStore.load(), wishlists: WishlistStore.load(),
+            wishlistMark: UserDefaults.standard.string(forKey: WishlistStore.markKey), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
             layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
@@ -93,6 +96,8 @@ struct Backup: Codable, Transferable {
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
+        if let wishlists { WishlistStore.update { $0.add(wishlists) } }
+        if let wishlistMark { UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey) }
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
         if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }

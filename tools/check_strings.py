@@ -43,6 +43,7 @@ NOT_SHOWN = {
     "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
     "nameTemplate", "orna-goggles.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "yyyy-MM-dd",
     "{Exif}",
+    "wishlistMark", "wishlists.json", "weapon", "off_hand", "head", "torso", "legs", "accessory", ".json",
     "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", " -", "https", "https://", "war", "warTracker", "wars.json",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",

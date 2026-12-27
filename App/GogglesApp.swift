@@ -130,6 +130,11 @@ struct AssessView: View {
             } footer: {
                 Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
             }
+            Section {
+                NavigationLink("Your lists") { WishlistsPage() }
+            } header: {
+                Heading("Wishlists")
+            }
             if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
@@ -512,11 +517,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if reading.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         if let notice = announcer.take(reading, items: tracker.items, template: template) {
+            var told = notice
             if let scan = reading.scan {
                 changed = notice.title
                 onScan?(scan)
+                told = WishlistStore.load().marked(notice, item: scan.item.id,
+                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
             }
-            notify(notice.title, detail: notice.detail)
+            notify(told.title, detail: told.detail)
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
