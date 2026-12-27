@@ -41,14 +41,21 @@ enum SharedStore {
     }
 }
 
-/// The letter rows of the keyboard, per language. Adding a language is adding a line here.
-enum KeyboardLayout {
-    static let all: [(name: String, rows: [String])] = [
-        ("English", ["qwertyuiop", "asdfghjkl", "zxcvbnm"]),
-        ("Svenska / Suomi", ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"]),
-        ("Norsk", ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"]),
-        ("Dansk", ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"]),
-        ("Deutsch", ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"]),
+/// What the keyboard takes from the language chosen in the app: the letter rows, and the currency signs on the
+/// number and symbol layers. Adding a language is adding a line here.
+struct KeyboardLayout: Equatable {
+    let name: String
+    let rows: [String]
+    /// The currency on the number layer, where the system keyboard has it, and the three on the symbol layer.
+    let currency: String
+    let currencies: [String]
+
+    static let all = [
+        KeyboardLayout(name: "English", rows: ["qwertyuiop", "asdfghjkl", "zxcvbnm"], currency: "$", currencies: ["€", "£", "¥"]),
+        KeyboardLayout(name: "Svenska / Suomi", rows: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
+        KeyboardLayout(name: "Norsk", rows: ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
+        KeyboardLayout(name: "Dansk", rows: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"], currency: "kr", currencies: ["€", "$", "£"]),
+        KeyboardLayout(name: "Deutsch", rows: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"], currency: "€", currencies: ["$", "£", "¥"]),
     ]
-    static func rows(named name: String) -> [String] { (all.first { $0.name == name } ?? all[0]).rows }
+    static func named(_ name: String) -> KeyboardLayout { all.first { $0.name == name } ?? all[0] }
 }
