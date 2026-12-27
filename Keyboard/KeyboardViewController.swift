@@ -14,6 +14,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // The system keyboard's two greys: one for the keys that type, a darker one for the keys that do something.
     private static let typing = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.42, alpha: 1) : .white }
+    private static let raised = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : .white }
     private static let acting = UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.27 : 0.70, alpha: 1) }
 
     override func viewDidLoad() {
@@ -102,11 +103,13 @@ final class KeyboardViewController: UIInputViewController {
             bottom.heightAnchor.constraint(equalToConstant: 43),
         ])
 
-        bubble.font = .systemFont(ofSize: 34)
+        // Lighter than the keys and with a shadow, so that it stands out from the row it covers.
+        bubble.font = .systemFont(ofSize: 38)
         bubble.textAlignment = .center
-        bubble.backgroundColor = Self.typing
-        bubble.layer.cornerRadius = 9
-        bubble.layer.masksToBounds = true
+        bubble.layer.cornerRadius = 10
+        bubble.layer.shadowOpacity = 0.6
+        bubble.layer.shadowRadius = 7
+        bubble.layer.shadowOffset = CGSize(width: 0, height: 3)
         bubble.isHidden = true
         view.addSubview(bubble)
     }
@@ -135,7 +138,9 @@ final class KeyboardViewController: UIInputViewController {
         let frame = key.convert(key.bounds, to: view)
         bubble.text = key.configuration?.title
         // Kept inside the keyboard's own view: a keyboard cannot draw outside it.
-        bubble.frame = CGRect(x: min(max(frame.midX - 28, 2), view.bounds.width - 58), y: max(frame.minY - 54, 0), width: 56, height: 50)
+        let width = frame.width * 1.6
+        bubble.frame = CGRect(x: min(max(frame.midX - width / 2, 2), view.bounds.width - width - 2), y: max(frame.minY - 60, 0), width: width, height: 58)
+        bubble.layer.backgroundColor = Self.raised.resolvedColor(with: traitCollection).cgColor
         bubble.isHidden = false
     }
 
