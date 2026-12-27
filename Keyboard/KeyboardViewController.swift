@@ -363,8 +363,8 @@ final class KeyStack: UIStackView {
         holds.removeValue(forKey: touch)?.cancel()
         guard let key = owner.removeValue(forKey: touch) else { return }
         key.isHighlighted = false
+        // For a button, touchUpInside also triggers its primary action; sending that too typed every key twice.
         key.sendActions(for: event)
-        if event == .touchUpInside { key.sendActions(for: .primaryActionTriggered) }
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
