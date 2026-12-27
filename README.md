@@ -142,6 +142,8 @@ The app reads the screen and types a name when you tap a key. It does not play t
 
    Do not hand out builds. The catalog that a build bundles is third-party data.
 
+   Each build says which one it is. The Diagnostics page behind the gear shows the version, the commit as `git describe` names it, the branch and the time of the build, and the diagnostics log carries the same line.
+
 4. On the phone, add the keyboard under Settings › General › Keyboard › Keyboards.
 
 ## Data

@@ -373,6 +373,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
     private var scheduled = false
     private var ticks = 0
+    /// Whether this run of the app has named its build in the log.
+    private var named = false
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
@@ -584,13 +586,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func log(_ line: String) {
         let log = documents.appendingPathComponent("log.txt")
+        // A new file names its build, and so does a run that adds to a file that an earlier build may have begun.
+        let head = "\(Date().formatted(date: .omitted, time: .standard)) \(BuildInfo.identity)\n"
         if let handle = try? FileHandle(forWritingTo: log) {
             handle.seekToEndOfFile()
-            handle.write(Data(line.utf8))
+            handle.write(Data((named ? line : head + line).utf8))
             try? handle.close()
         } else {
-            try? Data(line.utf8).write(to: log)
+            try? Data((head + line).utf8).write(to: log)
         }
+        named = true
     }
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan") {

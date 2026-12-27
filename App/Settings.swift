@@ -120,6 +120,11 @@ struct DiagnosticsPage: View {
                 Heading("Now")
             }
             Section {
+                Text(verbatim: BuildInfo.identity).font(.footnote.monospaced()).textSelection(.enabled)
+            } header: {
+                Heading("Build")
+            }
+            Section {
                 Text(capture.seen).font(.footnote.monospaced())
             } header: {
                 Heading("Text last read")

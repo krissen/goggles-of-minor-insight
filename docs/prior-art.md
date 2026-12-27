@@ -151,6 +151,10 @@ Measured in screenshots of the player record: a black ground, heading bars in a 
 4. Is the app name acceptable to Apple and to Northern Forge?
 5. Does the regional rank follow the origin town or the place where the player is, and where do the squares start?
 
+## Build identity
+
+Surveyed on 2026-12-27. The usual way is a build phase that runs `git describe --tags --always --dirty` and writes the answer into the built product. XcodeGen offers [`postBuildScripts` with `outputFiles` and `basedOnDependencyAnalysis`](https://github.com/yonaskolb/XcodeGen/blob/master/Docs/ProjectSpec.md#build-script). Chosen: a resource file written into the built app, so that no generated file lies in the source tree and the processed Info.plist is not edited. Script sandboxing is switched off for the app target, since the script reads the git directory.
+
 ## Localisation
 
 Surveyed on 2026-12-27. Apple's current format is the [String Catalog](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog): one `.xcstrings` file per target and table, with plural variations, and Xcode can extract the strings from the code (`SWIFT_EMIT_LOC_STRINGS`). A catalog named `InfoPlist.xcstrings` translates the usage descriptions.
