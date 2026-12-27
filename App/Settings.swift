@@ -1,0 +1,84 @@
+import SwiftUI
+
+/// What is set once and seldom changed, behind the gear: the keyboard, the place, the data and the diagnostics.
+struct SettingsView: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(Place.key) private var savePlace = false
+    @State private var importing = false
+    @State private var message = ""
+
+    var body: some View {
+        Form {
+            Section {
+                NavigationLink("Keyboard") { KeyboardSettings() }
+            } footer: {
+                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
+            }
+            Section {
+                Toggle("Save place with measurements", isOn: $savePlace)
+                    // Turning it off forgets the place already found, so that no later measurement keeps it.
+                    .onChange(of: savePlace) { Place.shared.refresh() }
+            } header: {
+                Text("Player record")
+            } footer: {
+                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.")
+            }
+            Section {
+                ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
+                Button("Import data") { importing = true }
+                if !message.isEmpty { Text(message).font(.footnote) }
+            } header: {
+                Text("Data")
+            } footer: {
+                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.")
+            }
+            Section {
+                NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
+            }
+        }
+        .navigationTitle("Settings")
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
+            guard let url = try? result.get() else { return }
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url) else { return message = "The file could not be read." }
+            let before = capture.rank.measurements.count
+            if let backup = try? JSONDecoder().decode(Backup.self, from: data) {
+                backup.restore()
+                capture.rank = RankStore.load()
+                message = "Settings restored, \(capture.rank.measurements.count - before) days added."
+            } else {
+                var unread: [String] = []
+                capture.rank = RankStore.update { unread = $0.importCSV(String(decoding: data, as: UTF8.self)) }
+                message = "\(capture.rank.measurements.count - before) days added, \(unread.count) lines not read."
+                    + (unread.isEmpty ? "" : " First: \(unread[0])")
+            }
+        }
+    }
+}
+
+/// What the reader is doing, for when something goes wrong: nothing here is needed to use the app.
+struct DiagnosticsPage: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+
+    var body: some View {
+        Form {
+            Section {
+                Toggle("Save diagnostics", isOn: $saveDiagnostics)
+            } footer: {
+                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+            }
+            Section("Now") {
+                LabeledContent("Status", value: capture.status)
+                LabeledContent("Notifications", value: capture.notifications)
+                LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
+                LabeledContent("Last item", value: capture.lastItem)
+            }
+            Section("Text last read") {
+                Text(capture.seen).font(.footnote.monospaced())
+            }
+        }
+        .navigationTitle("Diagnostics")
+    }
+}
