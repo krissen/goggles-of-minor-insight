@@ -163,12 +163,25 @@ struct RankView: View {
         let asChange = scale == "change" || scale == "auto" && apart
         // A regional rank alone is drawn as a line for each region: it is a place on that region's board.
         let byRegion = lines == [RankLog.regional]
+        // Beside other lines it is split too, once the measurements are from more than one region:
+        // joined into one line, a move to another region would look like a change in rank.
+        let unsaved = String(localized: "Region not saved")
+        let regions = Set(series.first { $0.label == RankLog.regional }?.points.map { $0.region ?? unsaved } ?? []).sorted()
+        let split = !byRegion && regions.count > 1
+        let named = { (label: String, region: String?) in
+            split && label == RankLog.regional ? "\(label), \(region ?? unsaved)" : label
+        }
         let points = series.flatMap { line in
             line.points.map { point in
-                (date: point.date, line: byRegion ? point.region ?? String(localized: "Region not saved") : line.label,
-                 value: asChange ? (point.value / (line.points.first { $0.value != 0 }?.value ?? 1) - 1) * 100 : point.value)
+                // The change is counted within the region, from its own first measurement.
+                let first = line.points.first { $0.value != 0 && named(line.label, $0.region) == named(line.label, point.region) }
+                return (date: point.date, line: byRegion ? point.region ?? unsaved : named(line.label, point.region),
+                        value: asChange ? (point.value / (first?.value ?? 1) - 1) * 100 : point.value)
             }
         }
+        // The first region keeps the colour the regional rank has in the list; the others take the colours after the lines'.
+        let drawn = byRegion ? Array(Set(points.map(\.line))).sorted()
+            : lines.map { split && $0 == RankLog.regional ? named($0, regions[0]) : $0 } + (split ? regions.dropFirst().map { named(RankLog.regional, $0) } : [])
         // What differs from the measurement before, for the preset that shows what moved.
         let moved = numbers.sorted().filter { label in
             let values = days.compactMap { $0.number(label) }
@@ -216,8 +229,7 @@ struct RankView: View {
                             }
                         }
                         // The lines have the colours of their marks in the lists below; the legend names them here too.
-                        .chartForegroundStyleScale(domain: byRegion ? Array(Set(points.map(\.line))).sorted() : lines,
-                                                   range: Array(Self.colours.prefix(max(byRegion ? Set(points.map(\.line)).count : lines.count, 1))))
+                        .chartForegroundStyleScale(domain: drawn, range: drawn.indices.map { Self.colours[$0 % Self.colours.count] })
                         .chartLegend(.visible)
                         // A rank is better the lower it is, so ranks rise towards the top of the chart.
                         .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }))
