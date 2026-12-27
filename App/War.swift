@@ -65,19 +65,25 @@ struct WarView: View {
         }
     }
 
-    static func result(_ war: War) -> String {
-        switch war.outcome {
-        case "VICTORY": String(localized: "Victory")
-        case "DEFEAT": String(localized: "Defeat")
-        case "DRAW": String(localized: "Draw")
-        default: String(localized: "Not decided when read")
+    /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
+    static func standing(_ war: War) -> String {
+        let score = war.score
+        let count = "\(score.ours) – \(score.theirs)"
+        return switch war.standing {
+        case .victory: String(localized: "Victory") + " " + count
+        case .defeat: String(localized: "Defeat") + " " + count
+        case .draw: String(localized: "Draw") + " " + count
+        case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
+        case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
+        case .level: String(localized: "Level \(score.ours) – \(score.theirs) when read")
         }
     }
 
-    /// The attacks each kingdom has won, which is what the page counts at its top.
-    static func score(_ war: War) -> String {
-        let lines = war.lines
-        return "\(lines.filter { $0.list == .attack && $0.won == true }.count) – \(lines.filter { $0.list == .defence && $0.won == false }.count)"
+    /// How each list went, a line for each.
+    static func lists(_ war: War) -> [String] {
+        let score = war.score
+        return [String(localized: "Attack \(score.attack.won) won, \(score.attack.lost) lost, \(score.attack.idle) no action"),
+                String(localized: "Defense \(score.defence.won) won, \(score.defence.lost) lost, \(score.defence.idle) no action")]
     }
 
     private func correct(_ name: String) {
@@ -112,8 +118,8 @@ struct WarView: View {
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
                     LabeledContent("Read", value: entry.day)
-                    LabeledContent("Result", value: Self.result(entry.war))
-                    LabeledContent("Attacks won", value: Self.score(entry.war))
+                    LabeledContent("Result", value: Self.standing(entry.war))
+                    ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
                 } header: {
                     Heading("War")
                 }
@@ -274,9 +280,11 @@ struct WarCard: View {
         let lines = entry.war.lines
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
-            // The score says what it counts, in the words the page has for it: the picture travels without the page.
-            let attacks = String(localized: "Attacks won")
-            Text(verbatim: "\(entry.day) · \(WarView.result(entry.war)) · \(attacks): \(WarView.score(entry.war))").font(.subheadline).foregroundStyle(.gray)
+            Group {
+                Text(verbatim: "\(entry.day) · \(WarView.standing(entry.war))")
+                ForEach(WarView.lists(entry.war), id: \.self) { Text(verbatim: $0) }
+            }
+            .font(.subheadline).foregroundStyle(.gray)
             ForEach(WarView.lists.filter { list in lines.contains { $0.list == list } }, id: \.self) { list in
                 Text(verbatim: WarView.title(list)).font(.headline).padding(.top, 8)
                 ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element).font(.footnote) }

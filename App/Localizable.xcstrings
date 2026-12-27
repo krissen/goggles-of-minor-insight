@@ -977,12 +977,12 @@
         }
       }
     },
-    "Attacks won" : {
+    "Attack %lld won, %lld lost, %lld no action" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vunna anfall"
+            "value" : "Attack: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
           }
         }
       }
@@ -1193,6 +1193,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Defense"
+          }
+        }
+      }
+    },
+    "Defense %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
           }
         }
       }
@@ -1577,6 +1587,16 @@
         }
       }
     },
+    "Leading %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leder med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
     "Legs" : {
       "localizations" : {
         "sv" : {
@@ -1603,6 +1623,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Level %@. Celestial-vapen har ingen kvalitet."
+          }
+        }
+      }
+    },
+    "Level %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lika %1$lld – %2$lld vid läsningen"
           }
         }
       }
@@ -1853,16 +1883,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen av de valda linjerna har något tal under den här tiden."
-          }
-        }
-      }
-    },
-    "Not decided when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inte avgjort vid läsningen"
           }
         }
       }
@@ -2936,6 +2956,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Överkropp"
+          }
+        }
+      }
+    },
+    "Trailing %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
           }
         }
       }
