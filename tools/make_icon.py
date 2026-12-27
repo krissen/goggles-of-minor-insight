@@ -27,7 +27,6 @@ GLASS_RADIUS, RIM_RADIUS = 4.9, 6.4
 PIVOT, TILT = (16, 19.5), math.radians(14)  # the goggles are turned about this point, clockwise
 FLASK_SCALE = 1.25
 TINT = (96, 140, 150)
-STRAP, STRAP_DARK = (92, 62, 40), (58, 38, 26)
 
 
 def flask(x, y):
@@ -83,8 +82,6 @@ def pixel(col, row):
     level = v - LENSES[0][1]
     if left < u < right and abs(level) <= 1.2:
         return BRASS  # the bridge between the two glasses
-    if abs(level) <= 2.4 and (u < left or u > right):
-        return STRAP_DARK if abs(level) > 1.4 else STRAP
     return scene(x, y)
 
 
