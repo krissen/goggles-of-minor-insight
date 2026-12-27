@@ -27,6 +27,8 @@ struct GogglesApp: App {
 
     var body: some Scene {
         WindowGroup {
+            // A launch argument opens straight on the calibration, to look at it in the simulator.
+            if ProcessInfo.processInfo.arguments.contains("-calibrate") { Calibration() } else {
             NavigationStack {
             ScrollView {
             VStack(spacing: 16) {
@@ -57,6 +59,7 @@ struct GogglesApp: App {
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            }
             }
         }
     }

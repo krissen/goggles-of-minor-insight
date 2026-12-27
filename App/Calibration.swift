@@ -21,6 +21,9 @@ struct Calibration: View {
                 // The field lies over the text: it is what the keyboard types into, and a tap on it brings the keyboard up.
                 .overlay(CalibrationField(run: run))
             Text("Tap the text if the keyboard is not showing.").font(.footnote).foregroundStyle(.secondary)
+            #if DEBUG
+            Text(run.state).font(.caption2.monospaced()).foregroundStyle(.secondary)
+            #endif
             Text(run.result).font(.footnote)
             HStack {
                 Button(run.exists || run.at > 0 ? "Start over" : "Calibrate") { run.restart(); run.focus() }
@@ -40,6 +43,8 @@ final class CalibrationRun: ObservableObject {
     @Published var at = 0
     @Published var result = SharedStore.calibration.isEmpty ? "No calibration yet." : "A calibration is in use. Typing the text again replaces it."
     @Published var exists = !SharedStore.calibration.isEmpty
+    /// Debug builds show whether the field got the keyboard, to tell why when it does not come up.
+    @Published var state = ""
     /// Brings the keyboard up; set by the field.
     var focus: () -> Void = {}
     private var touches: [TouchModel.Touch] = []
@@ -89,15 +94,28 @@ private struct CalibrationField: UIViewRepresentable {
         let field = Field()
         field.keyboard.landed = { [run] in run.landed($0, frames: $1) }
         run.focus = { [weak field] in field?.focus() }
+        field.report = { [run] in run.state = $0 }
         field.addGestureRecognizer(UITapGestureRecognizer(target: field, action: #selector(Field.focus)))
         return field
     }
     func updateUIView(_ field: Field, context: Context) {}
 
     final class Field: UIView, UIKeyInput {
-        let keyboard = KeyboardViewController()
+        let keyboard: KeyboardViewController = {
+            let keyboard = KeyboardViewController()
+            // Inside an app an input view has no height of its own unless it may size itself from its keys.
+            keyboard.inputView?.allowsSelfSizing = true
+            return keyboard
+        }()
         override var canBecomeFirstResponder: Bool { true }
-        @objc func focus() { becomeFirstResponder() }
+        var report: (String) -> Void = { _ in }
+        @objc func focus() {
+            let became = becomeFirstResponder()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+                guard let self else { return }
+                report("asked \(became), first \(isFirstResponder), field \(Int(bounds.width))x\(Int(bounds.height)), keyboard \(Int(keyboard.view.frame.width))x\(Int(keyboard.view.frame.height)), in window \(keyboard.view.window != nil)")
+            }
+        }
         // Asked for once the field is on screen: asked earlier, the keyboard never came up.
         override func didMoveToWindow() {
             super.didMoveToWindow()
