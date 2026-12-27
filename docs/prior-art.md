@@ -125,9 +125,20 @@ Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS ke
 
 The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters and signs, the enlarged key, a full stop on two spaces, a delete key that repeats, a return key that names what it does, a slide from the 123 key to a sign, cursor movement on a held space bar, and key clicks. Misspelt words are corrected with the system's own spell checker (`UITextChecker`), which knows the spelling of the chosen language but not which word is likely after the last one. What it lacks compared with the system keyboard is word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
+## The player record
+
+The app reads the Player Record screen and keeps the ranks and statistics over time. The developer did this before with a shortcut and scripts in Scriptable that read a screenshot, took the three numbers after "GLOBAL RANK" in the order they came, and added a line to a file. A number written with a space in it, or a misread "#", moved the values one step. The app pairs each value with the label on the same line. It can import that file.
+
+We found no other tool that reads this screen. Web searches on 2026-12-27 for how the ranks work and for a site with the leaderboards found no such tool or site. The app does not read the leaderboard at the end of the screen, since it lists other players.
+
+How the game decides a regional rank is described in one source that we could read, "The Ultimate Orna User Interface Guide" on Orna Legends (ornalegends.com/home/the-ultimate-orna-ui-guide, by Shabbash, dated 6 September 2020, read on 2026-12-27). It says that the regional board "filters players into a 10 x 10 lat/long grid", that the region of the origin town decides the square, that the origin town can be changed once every seven days, and that each board shows the top 100 and refreshes once a day. A search result quotes a second document as saying "10° x 10° Areas", but the document itself could not be read. The guide does not say where the squares start. The app assumes whole tens of degrees and says so to the player. We have not read what the question mark beside Regional rank says in the game.
+
+The app saves where the phone is. That place differs from the origin town when the player travels. The origin town is not on this screen, so the app cannot read it.
+
 ## Open questions
 
 1. Does capture hold over a long session (battery, heat, memory), and what happens when the phone locks?
 2. How is the catalog delivered to players, if it is not in the repository: downloaded by the app from YACO, or built into a release?
 3. Will the Fight Tracker author grant a licence?
 4. Is the app name acceptable to Apple and to Northern Forge?
+5. Does the regional rank follow the origin town or the place where the player is, and where do the squares start?
