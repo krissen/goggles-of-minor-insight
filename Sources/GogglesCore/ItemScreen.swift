@@ -10,7 +10,7 @@ public struct ItemScreen: Equatable {
     /// The name without the quality word. Element prefixes such as "Arisen" are still in it.
     public let name: String
     public let level: Int
-    /// False when the level line could not be read, or contradicts a forge word in the name.
+    /// False when the level line could not be read, contradicts a forge word in the name, or is missing beside one.
     public let levelCertain: Bool
     public let anguishLevel: Int
     /// Keys follow the codex: attack, magic, defense, resistance, dexterity, ward, crit, hp, mana, foresight.
@@ -121,8 +121,9 @@ public struct ItemScreen: Equatable {
         let read = levelLine.flatMap { Int($0.dropFirst(5).drop { $0 == " " }.prefix(while: \.isNumber)) }
         let forged = ["masterforged": 11, "demonforged": 12, "godforged": 13][qualityWord ?? ""]
         level = read ?? forged ?? 1
-        // Above 13 only celestial weapons remain, and what word they carry is not known.
-        levelCertain = (levelLine == nil || read != nil) && (forged == nil || level == forged || level > 13)
+        // Above 13 only celestial weapons remain, and what word they carry is not known. A forge word without a level line, as on an accessory, does not prove the level: such an item may not be upgradable at all.
+        // shortcut: a level 1 item shows no level line either, so a missed line on an upgraded item without a forge word goes unnoticed unless the class or the cap catches it
+        levelCertain = levelLine == nil ? forged == nil : read != nil && (forged == nil || level == forged || level > 13)
         anguishLevel = number(after: "Anguished ") ?? 0
         self.stats = stats
     }

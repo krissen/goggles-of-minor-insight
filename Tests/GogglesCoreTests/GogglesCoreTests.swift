@@ -529,10 +529,17 @@ final class LevelTests: XCTestCase {
     private let attack = Assessment.stat(base: 175, level: 13, quality: 190, bossScaling: false)
 
     func testForgedItemIsAssessedAtItsLevel() {
-        for level in ["Level 13", "Level 13 Locked", nil, "Lv 13"] {
+        for level in ["Level 13", "Level 13 Locked"] {
             let result = scan("Godforged Sword", level: level, attack: attack)?.result
-            XCTAssertEqual(result?.exact, true, level ?? "no level line")
-            XCTAssertEqual(result?.range.contains(190), true, level ?? "no level line")
+            XCTAssertEqual(result?.exact, true, level)
+            XCTAssertEqual(result?.range.contains(190), true, level)
+        }
+    }
+
+    /// An accessory shows no level line, so the forge word alone does not say which level to assess at.
+    func testForgedItemWithoutALevelLineIsNotExact() {
+        for level in [nil, "Lv 13"] {
+            XCTAssertEqual(scan("Godforged Sword", level: level, attack: attack)?.result.exact, false, level ?? "no level line")
         }
     }
 
