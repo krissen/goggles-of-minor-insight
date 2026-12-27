@@ -1,5 +1,8 @@
 # Orna Goggles
 
+[![License][license-shield]](LICENSE)
+[![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
+
 An iPhone app that reads the quality of an item in Orna while you look at it, and helps you rename the item so that the quality is in its name.
 
 Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name.
@@ -156,3 +159,7 @@ Like it? [Buy me a coffee!](https://coff.ee/krissen)
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+[license-shield]: https://img.shields.io/github/license/krissen/orna-goggles.svg
+[buymecoffee]: https://coff.ee/krissen
+[buymecoffeebadge]: https://img.shields.io/badge/buy%20me%20a%20coffee-donate-yellow.svg
