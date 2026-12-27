@@ -26,10 +26,19 @@ public struct War: Equatable, Codable {
     /// The word the page gives a finished war: VICTORY, DEFEAT or DRAW.
     public var outcome: String?
     public private(set) var battles: [Battle] = []
+    /// The lines read under a name, class and levels, by their letters. When a name is too dim to be read, the
+    /// line under it stands first in its block, and what has been seen under a name is not taken for a name.
+    private var details: Set<String>?
 
     public init() {}
 
-    private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat"]
+    /// Words of the page that are no names; the second row is the kingdom's menu above the page.
+    private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
+                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin"]
+    /// A text by its letters and digits, small and without accents: the reader mistakes signs and accents most.
+    static func letters(_ text: String) -> String {
+        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+    }
     /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
     /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
     private static let dimmed = 0.7
@@ -57,17 +66,22 @@ public struct War: Equatable, Codable {
                 if let last = blocks.last?.last, row.y - last.y < 0.03 { blocks[blocks.count - 1].append(row) } else { blocks.append([row]) }
             }
         }
-        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 }
+        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 && $0.text.contains(where: \.isLetter) }
         var left = blocks(players.filter { $0.x < 0.5 }), right = blocks(players.filter { $0.x >= 0.5 })
         // A block at the top with fewer lines than the others has its name above the edge of the screen.
         let sizes = Dictionary(grouping: left + right, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
         if let first = left.first, first.count < sizes { left.removeFirst() }
         if let first = right.first, first.count < sizes { right.removeFirst() }
+        var seen = details ?? []
+        seen.formUnion((left + right).flatMap { $0.dropFirst().map { Self.letters($0.text) } })
+        details = seen
+        battles.removeAll { seen.contains(Self.letters($0.attacker)) || seen.contains(Self.letters($0.defender)) }
         var pairs: [Battle] = []
         var title: String?
         for block in left {
             let name = block[0]
             guard let other = right.first(where: { abs($0[0].y - name.y) < 0.02 })?[0] else { continue }
+            if seen.contains(Self.letters(name.text)) || seen.contains(Self.letters(other.text)) { continue }
             if pairs.isEmpty, let tabs {
                 title = list.first { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }?.text
             }
@@ -98,8 +112,8 @@ public struct War: Equatable, Codable {
     public mutating func spell(by rosters: [String: [String]], keeping kept: Set<String> = []) {
         func pick(_ name: String, among names: [String]) -> String {
             if kept.contains(name) { return name }
-            let letters = name.lowercased().filter { $0.isLetter || $0.isNumber }
-            return names.first { $0.lowercased().filter { $0.isLetter || $0.isNumber } == letters } ?? names.first { Self.same($0, name, cut: false) } ?? name
+            let letters = Self.letters(name)
+            return names.first { Self.letters($0) == letters } ?? names.first { Self.same($0, name, cut: false) } ?? name
         }
         let lists = battles.map(list)
         (ours, theirs) = (ours.map { pick($0, among: rosters.keys.sorted()) }, theirs.map { pick($0, among: rosters.keys.sorted()) })
@@ -128,7 +142,7 @@ public struct War: Equatable, Codable {
     /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
     /// six, or the one cut short of the other.
     static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool {
-        let a = Array(a.lowercased().filter { $0.isLetter || $0.isNumber }), b = Array(b.lowercased().filter { $0.isLetter || $0.isNumber })
+        let a = Array(letters(a)), b = Array(letters(b))
         let longest = max(a.count, b.count)
         if a == b { return true }
         guard min(a.count, b.count) >= 6 else { return false }
@@ -254,7 +268,7 @@ public struct WarLog: Equatable, Codable {
         for at in wars.indices { wars[at].war.spell(by: rosters, keeping: Set(corrections.values)) }
     }
 
-    private static func key(_ name: String) -> String { name.lowercased().filter { $0.isLetter || $0.isNumber } }
+    private static func key(_ name: String) -> String { War.letters(name) }
 
     /// A name as the player has corrected it: by the reading that was corrected, or by a reading close to the right spelling.
     public func spelt(_ name: String) -> String {

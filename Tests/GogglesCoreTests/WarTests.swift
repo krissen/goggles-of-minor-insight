@@ -157,6 +157,28 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(going.lines.filter { $0.list == .defence && $0.won == false }.count, 2)
     }
 
+    /// A second recording of the same war, scrolled fast: 13 pairs in each list, 6 attacks won and 3 defences lost.
+    /// In the frames of the recording one dimmed name of the Attack list is never read, so that pair is left out
+    /// here; the line under the name used to be taken for the name, and a pair of two such lines was added.
+    func testOwnSecondRecording() throws {
+        let war = try own("missed.txt")
+        XCTAssertEqual([War.List.attack, .defence].map { list in war.lines.filter { $0.list == list }.count }, [12, 13])
+        XCTAssertEqual(war.lines.count, 25)
+        XCTAssertFalse(war.lines.contains { $0.own.hasPrefix("Level") || $0.foe.hasPrefix("Level") })
+        XCTAssertEqual(war.lines.filter { $0.list == .attack && $0.won == true }.count, 5)
+        XCTAssertEqual(war.lines.filter { $0.list == .defence && $0.won == false }.count, 3)
+    }
+
+    func testALineUnderANameIsNotTakenForAName() {
+        var war = War()
+        war.read(top)
+        let pairs = war.battles.count
+        // The names of a pair were too dim to read, so their class lines stand first.
+        war.read([(0.25, 0.30, 0.9, "Level 250 Deity Ursa."), (0.75, 0.30, 0.9, "Level 250 Beowulf Hydrus"), (0.25, 0.32, 0.9, "Ascension Level 5"), (0.75, 0.32, 0.9, "Ascension Level 6")])
+        XCTAssertEqual(war.battles.count, pairs)
+        XCTAssertTrue(War.same("HORA BLANÍK ICZ/SKI", "Hora Blanik [CZ/SK]", cut: false))
+    }
+
     /// The owner's screenshots spelt by the page of the kingdom's own tracker (local/war/tracker.html):
     /// every player of the kingdom, and those of the other kingdom that the tracker knows, come out as it has them.
     func testOwnScreenshotsByTheTracker() throws {
