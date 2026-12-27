@@ -22,7 +22,7 @@ Assessment has been checked against eleven item screens from the game, at level 
 
 An adorned item needs one more step. The app shows a question mark where the quality would be, and the notification asks you to scroll. Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit.
 
-An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. Some accessories show no stats and can only be assessed that way.
+An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. Some accessories show no stats and can only be assessed that way. A forged item whose level line is not on the screen also stays at a question mark, because its stats fit more than one level.
 
 ## How it works
 
