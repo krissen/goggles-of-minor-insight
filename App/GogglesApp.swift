@@ -73,6 +73,7 @@ struct GogglesApp: App {
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            .screenshotResult(capture)
             }
         }
     }
@@ -102,6 +103,17 @@ extension GogglesApp {
     }
 }
 
+extension View {
+    /// Tells what reading the chosen screenshots gave.
+    func screenshotResult(_ capture: Capture) -> some View {
+        alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
+            Button("OK") {}
+        } message: {
+            Text(capture.screenshotResult ?? "")
+        }
+    }
+}
+
 @MainActor
 final class Capture: NSObject, ObservableObject {
     @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : "Idle"
@@ -116,6 +128,8 @@ final class Capture: NSObject, ObservableObject {
     @Published var rank = RankStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
     @Published var banners = 0
+    /// What reading the chosen screenshots gave, for the dialog shown afterwards.
+    @Published var screenshotResult: String?
 
     override init() {
         super.init()
@@ -138,7 +152,17 @@ final class Capture: NSObject, ObservableObject {
             if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }
         }
         let found = await sink.read(screenshots: images)
-        status = "Read \(images.count) of \(screenshots.count) screenshots" + (found.isEmpty ? ": no item." : ": " + found.joined(separator: ", ") + ".")
+        rank = RankStore.load()
+        // Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
+        var lines = ["\(images.count) of \(screenshots.count) screenshots could be opened."]
+        if !found.names.isEmpty { lines.append("Items: " + found.names.joined(separator: ", ") + ".") }
+        for day in found.days {
+            let count = rank.measurements.last { $0.day == day }?.stats.count ?? 0
+            lines.append("Player record of \(day): \(count) values saved.")
+        }
+        if found.names.isEmpty, found.days.isEmpty { lines.append("No item and no player record was found in them.") }
+        screenshotResult = lines.joined(separator: "\n")
+        status = lines.dropFirst().joined(separator: " ")
     }
 
     func requestNotifications() async {
@@ -240,6 +264,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordTold = 0
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
+    /// The days whose record was read from the screenshots chosen last.
+    private var recordDays: [String] = []
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -269,17 +295,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> [String] {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String]) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
                 (recordEnd, recordTold, ranksTold) = (false, 0, false)
-                done.resume(returning: screenshots.compactMap { image in
+                recordDays = []
+                let names: [String] = screenshots.compactMap { image in
                     // A screenshot says when it was taken, as "2026:12:27 11:17:34", and its record belongs to that day.
                     let taken = ((image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String)?.prefix(10)
                     let day = taken.map { $0.replacingOccurrences(of: ":", with: "-") }
                     return read(image, from: nil, day: day?.count == 10 ? day : nil)
-                })
+                }
+                done.resume(returning: (names, recordDays))
             }
         }
     }
@@ -360,6 +388,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
         if !screen.stats.isEmpty {
+            if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
             // The place is where the phone is now, which says nothing about where a screenshot was taken.
