@@ -75,10 +75,11 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 
 ## Assessment, verified
 
-- Checked against the game, five items read on device come out in the quality class the game shows: Fail-not 177 % and Dokkalfar Sword 188 % (Ornate), Arisen Deathbringer 181 % (Ornate), Boulderbold 127 % (Famed), Annwn Rapier 115 % (Superior). All five were level 1.
+- Checked against the game, five items read on device come out in the quality class the game shows: Fail-not 177 % and Dokkalfar Sword 188 % (Ornate), Arisen Deathbringer 181 % (Ornate), Boulderbold 127 % (Famed), Annwn Rapier 115 % (Superior). All five were level 1. Six more screens were read from screenshots on 2026-12-27 and all come out exact within Ornate: Arisen Stone Dagger at level 1 (196 % and 180 %) and at level 10 (190 % and 171 %), Court Staff 192 % and Ancient Jinn Staff 183 %. The level 10 daggers fit only with boss scaling, and their dexterity of 108 matches the level 10 value for a base of 48.
 - Checked against YACO, the Swift port gives the same stat as YACO's own functions on 6 237 combinations of base, level, scaling and quality, and recovers a range that holds YACO's answer on every one.
 - All stats must agree. YACO assesses from the largest stat alone. That gave an adorned item an exact-looking 222 %. We take the overlap of what every stat allows and report "no single quality fits" when they disagree or when the item shows a stat it should not have.
-- Upgraded items (levels 2–13), boss scaling, negative stats and celestial weapons have not been verified against the game.
+- Anguished items show their plain stats in the STATS box, which is what the app reads. The separate ANGUISHED STATS box shows 888 for the dagger at 171 % and Anguished 4, which is the stat at 183 %. That agrees with YACO's rule of 3 per anguish level, but only Anguished 4 has been seen.
+- Levels other than 1 and 10, the forge levels 11–13, negative stats and celestial weapons have not been verified against the game.
 
 ## Naming
 

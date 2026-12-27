@@ -118,6 +118,32 @@ final class AssessmentTests: XCTestCase {
 }
 
 final class ScanTests: XCTestCase {
+    /// Screens transcribed from screenshots of the game: the first upgraded items (level 10, boss
+    /// scaling) and anguished items. The STATS box of an anguished item holds its plain stats.
+    func testUpgradedAndAnguishedScreensFromTheGame() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let cases: [(String, String)] = [
+            ("Ornate Arisen Stone Dagger | Inventory | Ornate Arisen Stone Dagger | Level 10 | Locked | 9 | STATS | Att: 922 (+909) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 108 (+95) Ward: 0% (-20) Crit: 1% | DETAILS", "190% Arisen Stone Dagger"),
+            ("Ornate Arisen Stone Dagger | Inventory | Ornate Arisen Stone Dagger | Level 10 | Anguished 4 | 9 | STATS | Att: 830 (+817) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 108 (+95) Ward: 0% (-20) Crit: 1% | ANGUISHED STATS | Att: 888 Dex: 108 +Dexterity: +107 | DETAILS", "171% Arisen Stone Dagger"),
+            ("Ornate Arisen Stone Dagger | Inventory | Ornate Arisen Stone Dagger | 9 | STATS | Att: 422 (+409) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 48 (+35) Ward: 0% (-20) Crit: 1% | DETAILS", "196% Arisen Stone Dagger"),
+            ("Ornate Arisen Stone Dagger | Inventory | Ornate Arisen Stone Dagger | Anguished 4 | 9 | STATS | Att: 387 (+374) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9) | Dex: 48 (+35) Ward: 0% (-20) Crit: 1% | ANGUISHED STATS | Att: 413 Dex: 48 +Crit Chance: +8% | DETAILS", "180% Arisen Stone Dagger"),
+            ("Ornate Court Staff | Inventory | Ornate Court Staff | 7 | STATS | Att: 0 (-13) Mag: 315 (-364) Def: 0 (-9) Res: 0 (-9) | Dex: 0 (-13) Ward: 0% (-20) Crit: 0% (-1) | DETAILS", "192% Court Staff"),
+            ("Ornate Ancient Jinn Staff | Inventory | Ornate Ancient Jinn Staff | Anguished 4 | 9 | STATS | Att: 0 (-13) Mag: 374 (-305) Def: 0 (-9) Res: 0 (-9) | Dex: 0 (-13) Ward: 0% (-20) Crit: 0% (-1) | ANGUISHED STATS | Mag: 398 +Faction Element Damage: +7% | DETAILS", "183% Ancient Jinn Staff"),
+        ]
+        for (recorded, name) in cases {
+            let scan = try XCTUnwrap(Scan(lines: lines(recorded)), name)
+            XCTAssertEqual(scan.generatedName, name)
+            XCTAssertTrue(scan.result.exact, name)
+        }
+    }
+
+    /// YACO adds 3 to quality per anguish level. The ANGUISHED STATS box of the level 10 dagger shows
+    /// 888, which is its 171 % plus 12 at Anguished 4, the only anguish level seen so far.
+    func testAnguishedStatIsThePlainQualityPlusThreePerLevel() {
+        XCTAssertEqual(Assessment.stat(base: 215, level: 10, quality: 171, bossScaling: true), 830)
+        XCTAssertEqual(Assessment.stat(base: 215, level: 10, quality: 171 + 4 * 3, bossScaling: true), 888)
+    }
+
     /// The five items seen on device, with the quality class the game showed for each.
     func testRecordedScreensAssessWithinTheQualityClassTheGameShows() throws {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
