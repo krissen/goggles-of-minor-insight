@@ -345,18 +345,20 @@ public struct WarLog: Equatable, Codable {
         public var ends: Date?
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
-        /// each pair, with the date, the other kingdom and the result of the war repeated on each.
+        /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
+        /// two kingdoms' scores, also repeated, in columns of the app's own.
         public var csv: String {
             func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
             let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in
                 index[line.list, default: 0] += 1
                 let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
                 let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
-                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status].joined(separator: ",")
+                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)].joined(separator: ",")
             }
-            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status"] + rows).joined(separator: "\n") + "\n"
+            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score"] + rows).joined(separator: "\n") + "\n"
         }
     }
 

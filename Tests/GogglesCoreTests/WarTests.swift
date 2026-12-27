@@ -199,9 +199,9 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch the Tal1", "Dogwood"])
         log.correct("Birch the Tal1", to: "Birch the Ta11 }")
         XCTAssertEqual(log.wars[0].csv, """
-        war_date,opponent,war_result,side,row_index,member_name,opponent_name,status
-        2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss
-        2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action
+        war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score
+        2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss,0,1
+        2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action,0,1
 
         """)
     }
