@@ -25,8 +25,8 @@ The item catalog is not in the repository. Without it the package builds and the
 
 - `Sources/GogglesCore` holds the assessment: reading an item screen from recognized text, the formulas, the name template and the touch model. Everything here has tests, and a change here should come with one.
 - `App` is the iOS app: the screen capture, the notifications and the settings.
-- `Keyboard` is the keyboard extension. Its view controller is also built into the app, for the calibration, so a change there reaches both. `Shared` holds what the app and the keyboard both read, such as the settings.
-- `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here, with a line at its top on how to run it.
+- `Keyboard` is the keyboard extension. The app also builds the keyboard's view controller, which the calibration uses, so a change there reaches both. `Shared` holds what the app and the keyboard both read, such as the settings.
+- `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here and has a line at its top on how to run it.
 - `docs/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
 
 ## What must stay out
@@ -42,11 +42,11 @@ Commit messages follow [Conventional Commits](https://www.conventionalcommits.or
 
 A pull request should say what it changes and why, how you tested it, and what you could not test. Changes to the assessment need a test that fails without the change. Changes to the keyboard or the capture can only be tried on a phone, so say which phone and iOS version you used.
 
-When an assessment is wrong, the most useful report holds the item's name, its level, the stats on screen and the quality you expected, together with where the expected quality comes from, such as the game's own rating.
+The most useful report of a wrong assessment holds the item's name, its level, the stats on screen and the quality you expected. Say also where the expected quality comes from, for example the game's own rating.
 
 ## Settings
 
-Players differ, so a new behaviour that not everyone will want gets a setting, with the default that suits most. Keyboard settings go on the keyboard's own page in the app.
+Players differ, so a new behaviour that not everyone will want gets a setting whose default suits most players. Keyboard settings go on the keyboard's own page in the app.
 
 ## Licence
 

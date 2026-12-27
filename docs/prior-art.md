@@ -9,7 +9,7 @@ This is the survey made on 2026-12-26 and 2026-12-27, before and while the first
 | [Pokrzywnik/Orna-Fight-Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) | Android companion app (Kotlin). Live item assess through MediaProjection and PaddleOCR (ONNX), overlay with quality, tap to copy "name + quality%". Active (pushed 2026-11-13). | None stated | Closest functional match. Read for how the item screen is detected and parsed (`ItemAssessmentPipeline.kt`, `ItemMatcher.kt`, `ItemAssessor.kt`). No code or data may be copied without the author's permission. |
 | [67au/OrnaCodex](https://github.com/67au/OrnaCodex) (YACO) | Web codex (Vue) with an assess view. | MIT | Assessment formula and types (`src/utils/assess.ts`, `src/types/assess.ts`). Reusable with attribution. |
 | [67au/OrnaCodexCrawler](https://github.com/67au/OrnaCodexCrawler), [OrnaCodexEntries](https://github.com/67au/OrnaCodexEntries) | Crawler and build scripts for the codex data. | None / MIT | How the item base stats are obtained. The data itself comes from playorna.com; see the section on Northern Forge's terms. |
-| [mauromaiodev/orna-item-quality](https://github.com/mauromaiodev/orna-item-quality) | Web app: screenshot in, quality out, reading done by Gemini. | None stated | Its README states the formula compactly and has tests for it. Shows the screenshot flow works, but with a cloud LLM, which we avoid. |
+| [mauromaiodev/orna-item-quality](https://github.com/mauromaiodev/orna-item-quality) | Web app: screenshot in, quality out, reading done by Gemini. | None stated | Its README states the formula compactly and has tests for it. Shows that the screenshot flow works. It uses a cloud LLM, which we avoid. |
 | [Ethiraric/ornaguide-rs](https://github.com/Ethiraric/ornaguide-rs) | Rust client for the orna.guide API. | MIT | A reference if the app should ever call orna.guide. The API was not reached on the survey date (*unverified*). |
 
 No iOS app for Orna item assessment was found on the App Store (Swedish storefront) or on GitHub.
@@ -50,7 +50,7 @@ Guideline 5.2.1 covers third-party trademarks in names and metadata. Forum threa
 
 Run on an iPhone 16 Pro with iOS 27.3, built with Xcode 27.3 and a free Personal Team. The diagnostic log and frames are kept locally under `local/spike-2026-12-26/`.
 
-- Capture survives with Orna frontmost, without an audio session. The app received 3 482 frames in 71 seconds, about 49 per second, at the full 1206 × 2622 pixels. Only the `screen-capture` background mode was needed. The `com.apple.developer.screen-recording` entitlement from Apple's sample could not be provisioned for the Personal Team, and capture worked without it.
+- Capture survives without an audio session while Orna is frontmost. The app received 3 482 frames in 71 seconds, about 49 per second, at the full 1206 × 2622 pixels. Only the `screen-capture` background mode was needed. The `com.apple.developer.screen-recording` entitlement from Apple's sample could not be provisioned for the Personal Team, and capture worked without it.
 - Vision reads the item screen correctly. `.accurate` recognition took 300–450 ms per frame and returned the stat lines verbatim, for example `Att: 329 (+316) Mag: 0 (-679) Def: 0 (-9) Res: 0 (-9)`. A new item was picked up on the next two-second pass.
 - Orna accepts a third-party keyboard in its rename dialog, and `textDocumentProxy.insertText` fills the field.
 - The keyboard reads the App Group container without Full Access. It showed the item and a frame counter that the app wrote.
@@ -60,7 +60,7 @@ Run on an iPhone 16 Pro with iOS 27.3, built with Xcode 27.3 and a free Personal
 The spike also showed what the parser has to handle:
 
 - Our own notification banner covers the header line of the item screen. The item name must be taken from the body of the screen, not the header.
-- Behind the rename dialog the item screen is dimmed and reads as garbage (`AlL: 241(7234)`). The last valid scan must be kept, as planned.
+- Behind the rename dialog the item screen is dimmed and reads as garbage (`AlL: 241(7234)`). The last valid scan must be kept.
 - The capture also sees the keyboard, the screenshot sheet and other apps' notifications. Only a frame that parses as an item screen may update the result.
 - Once, after returning from the screenshot sheet, the keyboard area was blank until the dialog was reopened. Not reproduced.
 
@@ -99,7 +99,7 @@ Two decisions were made on 2026-12-26. Item base stats are taken from the commun
 - Players put quality first. Names seen in a real inventory: "193% Swansong", "190% Angelic Arisen Qatvanga", "129% Icy Swansong". In these names the element prefix stays and the quality word goes. Our standard template leaves the element word out as well, and `{element}` puts it back.
 - Fight Tracker copies "name quality%", with a range such as "186–200%" when the quality is not unique, and "Unknown" when it cannot assess.
 - Poke Genie has a name generator with presets and a format of your own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)). Its exact variables were not found in any public source.
-- Orna Goggles uses a free-text template with variables, `{quality}% {base}` by default, a few presets and a live preview.
+- Orna Goggles uses a free-text template with variables, a few presets and a live preview. The default template is `{quality}% {base}`.
 
 ## Keyboard, surveyed on 2026-12-27
 
@@ -121,7 +121,7 @@ The system keyboard also decides differently which key a touch means, and three 
 - Weir, Rogers, Murray-Smith and Löchtefeld, "A User-Specific Machine Learning Approach for Improving Touch Accuracy on Mobile Devices" (2012), find that the offset between the aimed point and the reported one differs from person to person and across the screen, that a model per person learned from about 200 touches cut errors by 23 % on buttons of 2 mm radius, 14 % on 3 mm and 5 % on 4 mm, and that one person of theirs gained nothing. They cite an earlier study in which one fixed shift cut text-entry errors by 9.1 %.
 - "Can Capacitive Touch Images Enhance Mobile Keyboard Decoding?" (arXiv 2410.02264, 2024) measured, without a language model, 5.7 % wrong characters when the key under the reported point is taken, the same with distance to the key centres, and 4.2 % with a model trained on where touches land.
 
-Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS keyboards; neither gives figures. Ours takes the nearest key, with no letter probabilities. The player can set a fixed lift, which is off by default, and can calibrate an offset for each key by typing a known text in the app. An early debug build recorded where on a key each touch landed during ordinary typing, never which key; that log gave the first measurement and has been taken out, since the calibration gives the same from a known text.
+Dictus (issue 949) and Typer (issue 197) plan the same resizing for their iOS keyboards; neither gives figures. Ours takes the nearest key, with no letter probabilities. The player can set a fixed lift (off by default) and can calibrate an offset for each key by typing a known text in the app. An early debug build recorded where on a key each touch landed during ordinary typing, never which key; that log gave the first measurement and has been taken out, since the calibration gives the same from a known text.
 
 The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters and signs, the enlarged key, a full stop on two spaces, a delete key that repeats, a return key that names what it does, a slide from the 123 key to a sign, cursor movement on a held space bar, and key clicks. Misspelt words are corrected with the system's own spell checker (`UITextChecker`), which knows the spelling of the chosen language but not which word is likely after the last one. What it lacks compared with the system keyboard is word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
