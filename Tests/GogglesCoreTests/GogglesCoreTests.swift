@@ -310,6 +310,19 @@ final class AdornmentTests: XCTestCase {
         XCTAssertNil(tracker.adornments.used)
     }
 
+    /// From the app's log on 2026-12-27: a name too long for one line above "Inventory", with the forge word
+    /// misread where the name is repeated. The item has negative base stats and is at forge level 12.
+    func testANameOnTwoLinesWithNegativeStats() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let top = lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demontorged Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked | STATS | HP: -434 (-493) Mana: -482 (-559) Att: 6 (-17) | Mag: 6 (-17) Def: 1 547 (+1 110) Res: 591 (+154) | Dex: 48 (+48) Ward: 29% (+25) | ADORNMENTS | Red Pinion | upon it. | HP: 12 Def: 6 Res: 6 Dex: 12 Ward: 1%")
+        XCTAssertEqual(tracker.read(lines: top, whole: top).scan?.screen.displayName, "Demonforged Arisen Plagued Cuirass Diabolus")
+        let rest = lines("Jewel of the End | It. | HP: 16 Mana: 16 Def: 8 Res: 8 Ward: 1% | Saturn's Eye | it. | HP: 8 Mana: 8 Att: 6 Mag: 6 Def: 6 Res: 6 Ward: 1% | DETAILS | Slots 6/6 g")
+        let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
+        XCTAssertEqual(scan.generatedName, "174% Arisen Plagued Cuirass Diabolus")
+        XCTAssertEqual(NameTemplate.render("{rating}", scan: scan), "88.0")
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))
@@ -380,6 +393,11 @@ final class ReplayTests: XCTestCase {
     func testAdornedCoatRecordedOn20261227() throws {
         XCTAssertEqual(try names(in: "recording-2026-12-27b"), ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
         // The loupe gave 82.0 for this coat: (161 + 3) / 2.
+    }
+
+    func testLongNameLoggedOn20261227() throws {
+        XCTAssertEqual(try names(inLog: "diag-2026-12-27e", from: "7:35:50"),
+                       ["?% Arisen Plagued Cuirass Diabolus", "174% Arisen Plagued Cuirass Diabolus"])
     }
 
     func testItemsLoggedOn20261227() throws {
