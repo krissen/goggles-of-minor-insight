@@ -111,7 +111,9 @@ public struct War: Equatable, Codable {
     @discardableResult public mutating func read(_ rows: [Row]) -> Int {
         settle()
         let top = rows.first { $0.text == "KINGDOM WAR" }
-        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y }).min(by: { $0.y < $1.y }) {
+        // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
+        // the player's own match, 0.39 down, and the opponent there is no kingdom.
+        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
             let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
             if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
             if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }

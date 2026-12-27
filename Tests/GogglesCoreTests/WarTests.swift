@@ -48,6 +48,16 @@ final class WarTests: XCTestCase {
         ])
     }
 
+    func testTheOpponentOfOnesOwnMatchIsNoKingdom() {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        // Scrolled so that the header's "VS" was not read.
+        log.read([(0.24, 0.099, 0.5, "KINGDOM WAR"), (0.46, 0.488, 0.4, "VS"), (0.23, 0.510, 0.5, "Alder"), (0.72, 0.510, 0.5, "Birch the Tall")],
+                 at: Date(timeIntervalSince1970: 1), day: "2026-01-01")
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars.last?.war.theirs, "SOUTHMARCH")
+    }
+
     func testAWarThatIsGoingOnHasNoOutcome() {
         var war = War()
         war.read([
