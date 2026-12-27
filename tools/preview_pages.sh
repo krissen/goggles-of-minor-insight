@@ -27,6 +27,7 @@ import SwiftUI
     var status = "Idle", lastItem = "–", notifications = "allowed", seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
     var lastScan: Scan?
     var isCapturing = false
+    var failed = false
     var frames = 42, banners = 0
     var screenshotResult: String?
     @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }

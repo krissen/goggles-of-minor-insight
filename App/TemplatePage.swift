@@ -83,6 +83,8 @@ struct TemplatePage: View {
         }
         .themedTitle("Name template")
         .toolbar { EditButton() }
+        // A block added or a preset chosen changes the page further up, out of sight on a small phone.
+        .sensoryFeedback(.selection, trigger: template)
         .environment(\.editMode, $editing)
         // Also when the template is set from elsewhere: a preset, or an import while this page stays open.
         .onChange(of: template, initial: true) { if name.template != template { name = NameBlocks(template) } }

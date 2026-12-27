@@ -68,7 +68,7 @@ struct AssessView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading) {
                         Text("Orna Goggles").lookFont(.title2, heading: true)
-                        Text(capture.status).lookFont(.footnote).foregroundStyle(.secondary)
+                        Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -80,7 +80,10 @@ struct AssessView: View {
                 } label: {
                     Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large)
+                .prominentButton().controlSize(.large)
+                // What the press led to is felt as well as read: a tap for started and stopped, a buzz for failed.
+                .sensoryFeedback(trigger: capture.isCapturing) { _, on in on ? .success : .impact }
+                .sensoryFeedback(.error, trigger: capture.failed) { _, failed in failed }
                 // A card gives the button its margin; without cards the row has to.
                 .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowBackground(Color.clear)
@@ -149,6 +152,8 @@ final class Capture: NSObject, ObservableObject {
     @Published var lastItem = "–"
     @Published var lastScan: Scan?
     @Published var isCapturing = false
+    /// The last press on Start did not start a capture; the page shows and says it.
+    @Published var failed = false
     @Published var notifications = "not asked"
     @Published var seen = "–"
     @Published var rank = RankStore.load()
@@ -233,9 +238,11 @@ final class Capture: NSObject, ObservableObject {
             try await new.startCapture()
             stream = new
             isCapturing = true
+            failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : "Capturing. Switch to Orna."
         } catch {
             status = "Start failed: \(error.localizedDescription)"
+            failed = true
         }
     }
 }
@@ -250,7 +257,10 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        Task { @MainActor in status = "Picker failed: \(error.localizedDescription)" }
+        Task { @MainActor in
+            status = "Picker failed: \(error.localizedDescription)"
+            failed = true
+        }
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {

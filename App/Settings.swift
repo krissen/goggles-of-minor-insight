@@ -33,6 +33,8 @@ struct SettingsView: View {
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
+                    // The words for a file that could not be read, or was read in part, are the ones with "not" in them.
+                    .sensoryFeedback(trigger: message) { _, new in new.isEmpty ? nil : new.contains("not ") ? .error : .success }
                 if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
                 Heading("Data")

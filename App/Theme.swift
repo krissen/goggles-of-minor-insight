@@ -124,6 +124,31 @@ private struct Pressed: ButtonStyle {
     }
 }
 
+/// The page's main button: the system's own in its look, and in the others a filled bar that sinks while it is held.
+private struct Prominent: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        if look == .system {
+            content.buttonStyle(.borderedProminent)
+        } else {
+            content.buttonStyle(Filled())
+        }
+    }
+
+    private struct Filled: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .padding(.vertical, 12).padding(.horizontal, 16)
+                .foregroundStyle(.white)
+                .background(.tint, in: Capsule())
+                .opacity(configuration.isPressed ? 0.5 : 1)
+                .scaleEffect(configuration.isPressed ? 0.97 : 1)
+                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+        }
+    }
+}
+
 /// A form in the system's look. A form keeps its cards whatever the list style, so the other looks use a list.
 struct ThemedForm<Content: View>: View {
     @Environment(\.look) private var look
@@ -187,6 +212,7 @@ private struct FooterFont: ViewModifier {
 
 extension View {
     func footerFont() -> some View { modifier(FooterFont()) }
+    func prominentButton() -> some View { modifier(Prominent()) }
     func themed() -> some View {
         #if DEBUG
         // A misnamed font is replaced without a word, so a debug build says so.

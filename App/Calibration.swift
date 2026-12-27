@@ -25,7 +25,7 @@ struct Calibration: View {
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
                         if !run.saved.offsets.isEmpty { Button("Remove calibration") { run.remove() } }
-                        Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                        Button("Done") { dismiss() }.prominentButton()
                     }
                 }
                 .padding()
