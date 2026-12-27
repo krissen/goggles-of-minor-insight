@@ -12,7 +12,6 @@ final class ItemScreenTests: XCTestCase {
         XCTAssertEqual(screen.qualityWord, "ornate")
         XCTAssertEqual(screen.name, "Dokkalfar Sword")
         XCTAssertEqual(screen.level, 1)
-        XCTAssertEqual(screen.anguishLevel, 4)
         XCTAssertEqual(screen.stats, [
             "attack": 329, "magic": 0, "defense": 0, "resistance": 0, "dexterity": 0, "ward": 0, "crit": 0,
         ])
@@ -39,7 +38,6 @@ final class ItemScreenTests: XCTestCase {
         XCTAssertEqual(screen.name, "Wild Swansong")
         XCTAssertEqual(screen.qualityWord, "godforged")
         XCTAssertEqual(screen.level, 13)
-        XCTAssertEqual(screen.anguishLevel, 3)
         XCTAssertEqual(screen.stats["attack"], 1654)
         XCTAssertEqual(screen.stats["ward"], 202)
         XCTAssertEqual(screen.stats["crit"], 24)
@@ -181,10 +179,280 @@ final class ScanTests: XCTestCase {
         XCTAssertFalse(scan.result.exact)
     }
 
-    func testSmallStatGivesARangeInTheName() {
+    func testSmallStatIsNamedByItsLowestQuality() {
         let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
         let scan = Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog)
-        XCTAssertEqual(scan?.generatedName, "186–200% Ring")
+        XCTAssertEqual(scan?.generatedName, "186% Ring")
+    }
+}
+
+final class AdornmentTests: XCTestCase {
+    /// One adorned item, read with tools/ocr.swift from seven screenshots taken while scrolling down its
+    /// screen. The frames hold the lines from `Adornments.readable`; descriptions and details are left out.
+    static let top = "Godforged Wild Swansong | Inventory | Godforged Wild Swansong | 193% Swansong | Level 13 | Anguished 3 | Locked | * 10 | STATS | Att: 1 654 (+1 641) | Res: 135 (+126) | Mag: 1 654 (+975) Def: 135 (+126) | Dex: 96 (+83) Ward: 202% (+182) | Crit: 24% (+ 23) | Two handed | DRAGON | ABILITY | Swansong"
+    static let frames = [
+        "Att: 1 720 Mag: 1 720 Def: 135 Res: 135 Dex: 96 | +Def/Res Penetration: +6% | ANGUISHED CRUCIBLE | * DARKRIFT CRUCIBLE | HALLOWED CRUCIBLE | TITAN CRUCIBLE | YELMOGUS CRUCIBLE | YGGDRASIL CRUCIBLE | ADORNMENTS | Legendary Eye of the Morrigan | Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan",
+        "Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | * Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%",
+        "Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Legendary Eye of the Morrigan | Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan",
+        "Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | Famed Eye of the Morrigan | Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan",
+        "Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2% | • Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2% | * Superior Eye of the Morrigan | Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2% | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | DETAILS",
+        "Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2% | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | DETAILS | Slots 12/12 | APPRAISER'S LOUPE | DEMONWORKING TOOLS",
+    ]
+
+    func testAdornedItemIsExactOnceTheSlotCountIsRead() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(Self.top)))
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen)).result.exact, "the stats as shown fit no quality")
+        var adornments = Adornments()
+        for frame in Self.frames.dropLast() { adornments.add(lines: lines(frame)) }
+        XCTAssertEqual(adornments.kinds.count, 6)
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen, adornments: adornments)).result.exact, "no slot count yet")
+        adornments.add(lines: lines(Self.frames.last!))
+        XCTAssertEqual(adornments.used, 12)
+        let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
+        XCTAssertTrue(scan.result.exact)
+        XCTAssertEqual(scan.generatedName, "195% Swansong")
+        // The game's loupe rates this item 99.0 of 100: half of 195 plus 3 for Godforged.
+        XCTAssertEqual(NameTemplate.render("{forged} {rating}", scan: scan), "198 99.0")
+    }
+
+    /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
+    /// and an adornment that adds ward. The item is found by the game's name in the header, not by the custom one.
+    func testRenamedItemWithFewAdornments() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines("Masterforged Bestial Ymir Brilliant Feathers | Inventory | Masterforged Bestial Ymir Brilliant Feathers | 188% Och omdöpt som test | Level 11 | Exotic | Locked | • 10 | STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice")))
+        XCTAssertEqual(screen.name, "Bestial Ymir Brilliant Feathers")
+        var adornments = Adornments()
+        for frame in [
+            "Masterforged Bestial Ymir Brilliant Feathers | Inventory | Masterforged Bestial Ymir Brilliant Feathers | 188% Och omdöpt som test | Level 11 | Exotic | Locked | • 10 | STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice",
+            "STATS | Att: 1 238 (+1 225) Mag: 28 (-651) Def: 20 (+11) | Res: 20 (+11) Dex: 32 (+19) Ward: 132% (+112) | Crit: 8% (+ 7) Two handed | Faction Element Damage: +10% | DRAGON | ABILITY | Slice | ADORNMENTS | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | Mammon's Teardrop",
+            "ADORNMENTS | Eye of the Morrigan | Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2% | * Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | DETAILS | Slots 3/15",
+            "Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | Mammon's Teardrop | Att: 8 Mag: 8 Def: 6 Res: 6 Dex: 12 Ward: 1% Crit: 1% | DETAILS | Slots 3/15",
+        ] { adornments.add(lines: lines(frame)) }
+        XCTAssertEqual(adornments.kinds.count, 2)
+        XCTAssertEqual(adornments.used, 3)
+        let scan = try XCTUnwrap(Scan(screen: screen, adornments: adornments))
+        XCTAssertEqual(scan.item.name, "Ymir Brilliant Feathers")
+        XCTAssertTrue(scan.result.exact)
+        XCTAssertEqual(scan.result.quality, 172)
+        // The game's loupe rates this item 86.5 of 100: half of 172 plus 1 for Masterforged.
+        XCTAssertEqual(NameTemplate.render("{forged}% {base} {rating}", scan: scan), "173% Ymir Brilliant Feathers 86.5")
+        XCTAssertEqual(NameTemplate.render("{quality}%", scan: scan), "172%")
+    }
+
+    /// Celestial weapons from a screen recording of the game: level 20, no forge bonus, and Titan pieces
+    /// as adornments, some of which lower a stat.
+    func testCelestialWeapons() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let staff = try XCTUnwrap(Scan(lines: lines("Celestial Staff | Inventory | 0000 | Celestial Staff | Celestial Staff of Oceanus | Level 20 | Locked | STATS | Att: 0 (-13) Mag: 1 230 (+551) Def: 0 (-9) | Res: 210 (+201) Dex: 0 (-13) Ward: 22% (+2) | Foresight: 120 (+120) Crit: 2% (+1) | DETAILS | Slots 0/5 g")))
+        XCTAssertTrue(staff.result.exact)
+        XCTAssertEqual(staff.result.quality, 100)
+        XCTAssertEqual(staff.generatedName, "Celestial Staff")  // a celestial weapon has no quality to name
+
+        var tracker = Tracker()
+        let top = lines("Celestial Lute | Inventory | Celestial Lute | Celestial Lute of Prometheus | Level 20 | Equipped | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608) | Def: 210 (+201) Res: -345 (-354) Dex: 0 (-13) | Ward: 22% (+2) Crit: 32% (+31) | Follower Stats: +7% | ADORNMENTS | Legendary Steady Hands of Prometheus | Att: 65 Res: -129 Crit: 8%")
+        XCTAssertEqual(tracker.read(lines: top, whole: top).scan?.result.exact, false)
+        // The header slides under the status bar, where the clock stands in for the name: still the same item.
+        let sliding = lines("07:00 | Inventory | 60 | Celestial Lute | Celestial Lute of Prometheus | Level 20 | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608)")
+        XCTAssertNil(ItemScreen(lines: sliding))
+        XCTAssertNil(tracker.read(lines: sliding, whole: sliding).scan)
+        let rest = lines("Att: 65 Res: -129 Crit: 8% | Legendary Steady Hands of Prometheus | Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
+        let reading = tracker.read(lines: rest, whole: rest)
+        XCTAssertTrue(reading.slotsRead)
+        XCTAssertEqual(reading.scan?.result.exact, true)
+        XCTAssertEqual(reading.scan?.result.quality, 100)
+        XCTAssertEqual(reading.scan?.generatedName, "Celestial Lute")
+    }
+
+    /// From the app's log on 2026-12-27: the anguished row was read as two lines, and the second was taken
+    /// for an adornment. The slot count then said that nothing was filled.
+    func testASplitAnguishedRowIsNotAnAdornment() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let top = lines("Ornate Arisen Deathbringer | Inventory | 000000 | Ornate Arisen Deathbringer | Anguished 4 | STATS | Att: 391 (+378) | Mag: 120 (-559) | Def: o (-9) Res: 0 (-9) | Dex: 15 (+2) Ward: 0% (-20) Crit: 0% (-1) | EXP Bonus: +29% | DARK | ANGUISHED STATS | Att: 417 Mag: 128 | Dex: 15 | EXP Bonus: +29% | + Faction Element Damage: +7% | This item receives alternate stats when equipped in its")
+        let reading = tracker.read(lines: top, whole: top)
+        XCTAssertTrue(tracker.adornments.kinds.isEmpty)
+        XCTAssertEqual(reading.scan?.generatedName, "181% Arisen Deathbringer")
+        // The header has scrolled away and only the second half of the row is left above the text.
+        var rows = Adornments()
+        rows.add(lines: lines("Dex: 15 | EXP Bonus: +29% | This item receives alternate stats when equipped in its | ANGUISHED CRUCIBLE"))
+        XCTAssertTrue(rows.kinds.isEmpty)
+        // A row taken by mistake does not count once the slots say that none is filled.
+        var wrong = Adornments()
+        wrong.add(lines: lines("Dex: 15 | DETAILS | Slots 0/6 3"))
+        XCTAssertTrue(wrong.isEmpty)
+    }
+
+    /// From the app's log on 2026-12-27: a long row wraps, a row is cut off at the screen's edge, the header
+    /// reads "STATS-", and a "Renamed" banner hides the next item's header.
+    func testWrappedAndCutRowsAndAHiddenHeader() throws {
+        var rows = Adornments()
+        rows.add(lines: lines("Superior Contraption | of armour when adorned upon it. | HP: 9 Mana: 9 Att: 3 Mag: 3 Def: 3 Res: 3 Dex: 2 | Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | ken. | Def: 26 | DETAILS | Slots 2/6"), header: true)
+        XCTAssertEqual(rows.kinds.count, 3)
+        XCTAssertEqual(rows.totals(), [["hp": 9, "mana": 9, "attack": 3, "magic": 3, "defense": 29, "resistance": 29, "dexterity": 2, "ward": 4]])
+
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let cuirass = lines("Ornate Arisen Deathbringer | Inventory | Ornate Arisen Deathbringer | Anguished 4 | STATS- | Att: 391 (+378) | Mag: 120 (-559) | Dex: 15 (+2)")
+        XCTAssertEqual(tracker.read(lines: cuirass, whole: cuirass).scan?.generatedName, "181% Arisen Deathbringer")
+        let hidden = lines("Renamed: Ornate Arisen Deathbringer | Godforged Fey Yeti Coat | Level 13 | STATS | HP: 537 (+478) | Mag: 11 (-12) | Att: 11 (-12) | ADORNMENTS | Def: 18 Res: 18 Ward: 2%")
+        XCTAssertTrue(tracker.read(lines: hidden, whole: hidden).lost)
+        XCTAssertNil(tracker.held)
+        // An accessory with an empty STATS box must not leave the previous item's name to insert.
+        _ = tracker.read(lines: cuirass, whole: cuirass)
+        let pendant = lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | 6 | STATS | DETAILS | Equip place Accessory")
+        XCTAssertTrue(tracker.read(lines: pendant, whole: pendant).lost)
+        // Behind the rename dialog nothing is collected.
+        _ = tracker.read(lines: cuirass, whole: cuirass)
+        let dialog = lines("HP: 9 | RENAME ITEM | Please enter a new name for this item: | Slots 8/8")
+        _ = tracker.read(lines: dialog, whole: dialog)
+        XCTAssertTrue(tracker.adornments.kinds.isEmpty)
+        XCTAssertNil(tracker.adornments.used)
+    }
+
+    /// From the app's log on 2026-12-27: a name too long for one line above "Inventory", with the forge word
+    /// misread where the name is repeated. The item has negative base stats and is at forge level 12.
+    func testANameOnTwoLinesWithNegativeStats() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let top = lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demontorged Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked | STATS | HP: -434 (-493) Mana: -482 (-559) Att: 6 (-17) | Mag: 6 (-17) Def: 1 547 (+1 110) Res: 591 (+154) | Dex: 48 (+48) Ward: 29% (+25) | ADORNMENTS | Red Pinion | upon it. | HP: 12 Def: 6 Res: 6 Dex: 12 Ward: 1%")
+        XCTAssertEqual(tracker.read(lines: top, whole: top).scan?.screen.displayName, "Demonforged Arisen Plagued Cuirass Diabolus")
+        let rest = lines("HP: 12 Def: 6 Res: 6 Dex: 12 Ward: 1% | Jewel of the End | It. | HP: 16 Mana: 16 Def: 8 Res: 8 Ward: 1% | Saturn's Eye | it. | HP: 8 Mana: 8 Att: 6 Mag: 6 Def: 6 Res: 6 Ward: 1% | DETAILS | Slots 6/6 g")
+        let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
+        XCTAssertEqual(scan.generatedName, "174% Arisen Plagued Cuirass Diabolus")
+        XCTAssertEqual(NameTemplate.render("{rating}", scan: scan), "88.0")  // the loupe gave 88.0
+        // The loupe's result lists the stats in a row, and once solved nothing more is collected.
+        let loupe = lines("HP: 8 Mana: 8 Att: 6 | You have found... | Rating: 88.0/100 | HP: -434 Mana: -482 Att: 6 Mag: 6 Def: 1 547 Res: 591 | Dex: 48 Ward: 29%")
+        _ = tracker.read(lines: loupe, whole: loupe)
+        let elsewhere = lines("Some other app | HP: 3 Def: 3")
+        _ = tracker.read(lines: elsewhere, whole: elsewhere)
+        XCTAssertEqual(tracker.adornments.kinds.count, 3)
+    }
+
+    /// An item the loupe has been used on shows its rating, which gives the quality without any stats.
+    func testTheGamesRatingGivesTheQuality() throws {
+        let pendant = try XCTUnwrap(Scan(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | Rating: 93.5/100 | 6 | STATS | DETAILS | Equip place Accessory"), catalog: Catalog(items: [])))
+        XCTAssertEqual(pendant.generatedName, "187% Stone Pendant")
+        XCTAssertNil(pendant.ratingAgrees)
+        XCTAssertNil(ItemScreen(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | 6 | STATS | DETAILS")))
+
+        // From the app's log on 2026-12-27: the stats and the rating agree.
+        let catalog = Catalog(items: [CatalogItem(id: "c", name: "Ymir Cliffside Cuirass", stats: ["defense": 305, "resistance": 305], boss: 1)])
+        let cuirass = lines("Ornate Ymir Cliffside Cuirass | Inventory | 000000 | Ornate Ymir Cliffside Cuirass | 200% Ymir Cliffside Cuirass | Level 10 | Anguished 10 | Rating: 100.0/100 | STATS | HP: 0 (-59) | Mana: o (-77) Att: o (-23) | Mag: 0 (-23) | Def: 1 390 (+953) | Res: 1 390 (+953) | Ward: 0% (- 4) | ANGUISIED STATS | Def: 1 599 Res: 1 599")
+        let scan = try XCTUnwrap(Scan(lines: cuirass, catalog: catalog))
+        XCTAssertEqual(scan.result.quality, 200)
+        XCTAssertEqual(scan.ratingAgrees, true)
+        // A forged item's rating includes the forge bonus, and a rating the stats contradict shows as a disagreement.
+        let forged = try XCTUnwrap(Scan(lines: cuirass.map { $0 == "Level 10" ? "Level 11" : $0 == "Rating: 100.0/100" ? "Rating: 90.5/100" : $0 }, catalog: catalog))
+        XCTAssertEqual(forged.result.quality, 180)
+        XCTAssertNil(forged.ratingAgrees)  // at level 11 these stats fit no quality, so they cannot say
+        let wrong = try XCTUnwrap(Scan(lines: cuirass.map { $0 == "Rating: 100.0/100" ? "Rating: 99.0/100" : $0 }, catalog: catalog))
+        XCTAssertEqual(wrong.result.quality, 198)
+        XCTAssertEqual(wrong.ratingAgrees, false)
+
+        // From the app's log on 2026-12-27: the stats allow 182 and 183, and the loupe's 91.0 says 182.
+        let crowns = Catalog(items: [CatalogItem(id: "k", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let crown = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "Rating: 95.0/100", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: crowns))
+        XCTAssertEqual(crown.result.quality, 190)
+        XCTAssertEqual(crown.ratingAgrees, true)  // 190 lies in the 186–200 that the stats allow
+
+        // From a screenshot on 2026-12-27: renamed, adorned and not scrolled, so only the rating can tell.
+        let adorned = try XCTUnwrap(Scan(lines: lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demonforged Arisen Plagued Cuirass Diabolus | 174% Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked Rating: 88.0/100 | STATS | HP: -434 (-493) | Def: 1 547 (+1 110) Res: 591 (+154)"), catalog: Catalog(items: [])))
+        XCTAssertEqual(adorned.generatedName, "174% Arisen Plagued Cuirass Diabolus")
+    }
+
+    func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
+        var adornments = Adornments()
+        adornments.add(lines: lines(Self.top))
+        adornments.add(lines: lines("ANGUISHED STATS | Att: 1 720 Mag: 1 720 Def: 135 | +Def/Res Penetration: +6%"))
+        adornments.add(lines: lines("Att: 1 720 Mag: 1 720 Def: 135 | This item receives alternate stats"))
+        adornments.add(lines: lines("STATS | Crit: 1% | DETAILS | Att: 5"))
+        XCTAssertTrue(adornments.isEmpty)
+    }
+
+    func testOnlyALineOfNothingButStatsIsARow() {
+        XCTAssertEqual(Adornments.row("Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%"),
+                       ["attack": 14, "magic": 14, "defense": 9, "resistance": 9, "dexterity": 8, "crit": 2])
+        XCTAssertNil(Adornments.row("\u{2022} 10 Dex: 8 Crit: 2%"))
+        XCTAssertNil(Adornments.row("Dex: 96 (+83) Ward: 202% (+182)"))
+        XCTAssertNil(Adornments.row("Legendary Eye of the Morrigan"))
+    }
+
+    /// A row that was never read leaves no way to fill the slots that a quality explains.
+    func testALeftOutKindLeavesThisLargeStatItemInexact() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let screen = try XCTUnwrap(ItemScreen(lines: lines(Self.top)))
+        var adornments = Adornments()
+        for frame in Self.frames where !frame.contains("Def: 9") { adornments.add(lines: lines(frame)) }
+        adornments.add(lines: ["Slots 12/12"])
+        XCTAssertEqual(adornments.kinds.count, 4)
+        XCTAssertFalse(try XCTUnwrap(Scan(screen: screen, adornments: adornments)).result.exact)
+    }
+}
+
+/// Replays recordings of the game through the tracker, as the app would see them. The recordings are not
+/// in the repository: each is the output of tools/ocr.swift for the frames of a screen recording, in local/.
+final class ReplayTests: XCTestCase {
+    func names(in recording: String) throws -> [String] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local/\(recording)/ocr.txt")
+        try XCTSkipIf(!FileManager.default.fileExists(atPath: file.path) || Catalog.bundled.items.isEmpty, "no recording")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        var tracker = Tracker(), all: [String] = [], names: [String] = []
+        for line in text.split(separator: "\n") {
+            if line.hasPrefix("all: ") { all = lines(String(line.dropFirst(5))) }
+            guard line.hasPrefix("band: "), let scan = tracker.read(lines: all, whole: lines(String(line.dropFirst(6)))).scan
+            else { continue }
+            let name = "\(scan.generatedName) [\(scan.screen.stats["attack"] ?? 0)]"
+            if names.last != name { names.append(name) }
+        }
+        return names
+    }
+
+    /// Replays a diagnostics log from the app (local/<folder>/log.txt). A line outside the readable band is
+    /// marked "~"; logs from before 2026-12-27 have no marks, and all their lines count as inside it.
+    func names(inLog folder: String, from start: String) throws -> [String] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local/\(folder)/log.txt")
+        try XCTSkipIf(!FileManager.default.fileExists(atPath: file.path) || Catalog.bundled.items.isEmpty, "no log")
+        var tracker = Tracker(), names: [String] = [], started = false
+        for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
+            started = started || line.hasPrefix(start)
+            guard started, let text = line.range(of: "]: ") else { continue }
+            let read = lines(String(line[text.upperBound...]))
+            let reading = tracker.read(
+                lines: read.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }, whole: read.filter { !$0.hasPrefix("~") })
+            guard let name = reading.lost ? "" : reading.scan?.generatedName, names.last != name else { continue }
+            names.append(name)
+        }
+        return names
+    }
+
+    func testAdornedCoatRecordedOn20261227() throws {
+        let names = try names(in: "recording-2026-12-27b")
+        XCTAssertEqual(names, ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
+        // The loupe gave 82.0 for this coat: (161 + 3) / 2.
+    }
+
+    func testLongNameLoggedOn20261227() throws {
+        let names = try names(inLog: "diag-2026-12-27e", from: "7:35:50")
+        XCTAssertEqual(names,
+                       ["?% Arisen Plagued Cuirass Diabolus", "174% Arisen Plagued Cuirass Diabolus"])
+    }
+
+    func testItemsLoggedOn20261227() throws {
+        // The empty name is the pass where a "Renamed" banner hid the next item's header.
+        let names = try names(inLog: "diag-2026-12-27c", from: "7:19:01")
+        XCTAssertEqual(names, [
+            "180% Arisen Stone Dagger", "100% Grand Summoner's Robe", "100% Ortanite Armor", "?% Bulwark", "194% Bulwark",
+            "200% Ymir Cliffside Cuirass", "173% Ymir Cliffside Cuirass", "", "?% Fey Yeti Coat", "161% Fey Yeti Coat",
+        ])
+    }
+
+    func testCelestialWeaponsRecordedOn20261227() throws {
+        // Three weapons in turn, with attack in brackets to tell the two lutes apart.
+        let names = try names(in: "recording-2026-12-27")
+        XCTAssertEqual(names, ["Celestial Lute [1625]", "Celestial Staff [0]", "Celestial Lute [1567]"])
     }
 }
 
@@ -258,10 +526,17 @@ final class LevelTests: XCTestCase {
     private let attack = Assessment.stat(base: 175, level: 13, quality: 190, bossScaling: false)
 
     func testForgedItemIsAssessedAtItsLevel() {
-        for level in ["Level 13", "Level 13 Locked", nil, "Lv 13"] {
+        for level in ["Level 13", "Level 13 Locked"] {
             let result = scan("Godforged Sword", level: level, attack: attack)?.result
-            XCTAssertEqual(result?.exact, true, level ?? "no level line")
-            XCTAssertEqual(result?.range.contains(190), true, level ?? "no level line")
+            XCTAssertEqual(result?.exact, true, level)
+            XCTAssertEqual(result?.range.contains(190), true, level)
+        }
+    }
+
+    /// An accessory shows no level line, so the forge word alone does not say which level to assess at.
+    func testForgedItemWithoutALevelLineIsNotExact() {
+        for level in [nil, "Lv 13"] {
+            XCTAssertEqual(scan("Godforged Sword", level: level, attack: attack)?.result.exact, false, level ?? "no level line")
         }
     }
 
@@ -383,7 +658,7 @@ final class YacoReferenceTests: XCTestCase {
 final class NameTemplateTests: XCTestCase {
     func testSampleScanIsExactSoPreviewsShowARealName() {
         XCTAssertTrue(Scan.sample.result.exact)
-        XCTAssertEqual(Scan.sample.generatedName, "190% Angelic Arisen Qatvanga")
+        XCTAssertEqual(Scan.sample.generatedName, "190% Arisen Qatvanga")
     }
 
     func testVariables() {
@@ -406,10 +681,21 @@ final class NameTemplateTests: XCTestCase {
         }
     }
 
+    func testElementIsLeftOutUnlessAskedFor() {
+        XCTAssertEqual(NameTemplate.render("{quality}% {element} {base}|{name}|{element}", scan: .sample),
+                       "190% Angelic Arisen Qatvanga|Angelic Arisen Qatvanga|Angelic")
+    }
+
     func testRangeAndUnknownQuality() throws {
         let catalog = Catalog(items: [CatalogItem(id: "ring", name: "Ring", stats: ["defense": 7], boss: -1)])
         let small = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: catalog))
-        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186–200% Ring")
+        XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: small), "186% Ring")
+        XCTAssertEqual(NameTemplate.render("{quality.range} {quality.max} {rating}", scan: small), "186–200 200 93.0")
+        // "Natural" is the prefix of an earthen item, like "Fey" or "Angelic": in {name}, not in {base}.
+        // A quality word with one misread letter is still the quality word.
+        let natural = try XCTUnwrap(Scan(lines: ["Demontorged Natural Ring", "Inventory", "Demontorged Natural Ring", "Level 10", "STATS", "Def: 26 (+5)", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(natural.screen.displayName, "Demonforged Natural Ring")
+        XCTAssertEqual(NameTemplate.render("{name}|{base}", scan: natural), "Natural Ring|Ring")
         let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
     }

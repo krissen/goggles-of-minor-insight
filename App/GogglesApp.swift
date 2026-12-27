@@ -1,7 +1,5 @@
-// Feasibility spike: does screen capture keep delivering frames while another app is frontmost,
-// and can the keyboard read what the app saw? No assessment yet.
+// The app: starts the screen capture, reads each frame, assesses the item and shares its name with the keyboard.
 
-import AVFoundation
 import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
@@ -11,15 +9,26 @@ import Vision
 
 @main
 struct GogglesApp: App {
+    /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
+    init() {
+        let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
+        if words != SharedStore.names { SharedStore.names = words }
+    }
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
 
     var body: some Scene {
         WindowGroup {
+            NavigationStack {
             ScrollView {
             VStack(spacing: 16) {
-                Text("Orna Goggles").font(.title)
+                HStack(spacing: 12) {
+                    // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
+                    Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    Text("Orna Goggles").font(.title)
+                }
                 Text(capture.status).multilineTextAlignment(.center)
                 Text("Frames: \(capture.frames)").monospacedDigit()
                 Text("Last item: \(capture.lastItem)")
@@ -30,6 +39,7 @@ struct GogglesApp: App {
                 }
                 .buttonStyle(.borderedProminent)
                 templateEditor
+                NavigationLink("Keyboard settings") { KeyboardSettings() }
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
                 Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
                     .font(.footnote).foregroundStyle(.secondary)
@@ -40,6 +50,7 @@ struct GogglesApp: App {
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            }
         }
     }
 }
@@ -60,7 +71,8 @@ extension GogglesApp {
                     }
                 }
             }
-            Text("Preview: \(NameTemplate.render(template, scan: .sample))")
+            // The item last scanned shows what the template does to the player's own item; before that, an example.
+            Text("Preview: \(NameTemplate.render(template, scan: capture.lastScan ?? .sample))")
             Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
                 .font(.footnote).foregroundStyle(.secondary)
         }
@@ -69,9 +81,12 @@ extension GogglesApp {
 
 @MainActor
 final class Capture: NSObject, ObservableObject {
-    @Published var status = "Idle"
+    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : "Idle"
+    /// Without the catalog nothing can be assessed, and the player must be told why nothing happens.
+    static let noCatalog = "No item catalog in this build. See Building in the README."
     @Published var frames = 0
     @Published var lastItem = "–"
+    @Published var lastScan: Scan?
     @Published var isCapturing = false
     @Published var notifications = "not asked"
     @Published var seen = "–"
@@ -90,6 +105,7 @@ final class Capture: NSObject, ObservableObject {
     private var stream: SCStream?
 
     func start() {
+        sink.onScan = { [weak self] scan in Task { @MainActor in self?.lastScan = scan } }
         sink.onUpdate = { [weak self] frames, item, seen in
             Task { @MainActor in
                 self?.frames = frames
@@ -97,9 +113,6 @@ final class Capture: NSObject, ObservableObject {
                 if let item { self?.lastItem = item }
             }
         }
-        var config = SCContentSharingPickerConfiguration()
-        config.showsMicrophoneControl = true  // lets us test with and without an audio session
-        picker.defaultConfiguration = config
         if !picker.isActive {
             picker.add(self)
             picker.isActive = true
@@ -113,20 +126,13 @@ final class Capture: NSObject, ObservableObject {
             stream = nil
             isCapturing = false
             status = "Stopped"
-            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+            sink.end(status: "capture stopped")
         }
     }
 
     fileprivate func begin(with filter: SCContentFilter) async {
         try? await stream?.stopCapture()
-        var audio = "no audio session"
-        if filter.isMicrophoneEnabled {
-            // Same session setup as Apple's sample.
-            let session = AVAudioSession.sharedInstance()
-            try? session.setCategory(.playAndRecord, mode: .videoRecording, options: [.mixWithOthers])
-            try? session.setActive(true)
-            audio = "audio session active"
-        }
+        sink.reset()
         let config = SCStreamConfiguration()
         do {
             let new = SCStream(filter: filter, configuration: config, delegate: self)
@@ -134,7 +140,7 @@ final class Capture: NSObject, ObservableObject {
             try await new.startCapture()
             stream = new
             isCapturing = true
-            status = "Capturing (\(audio)). Switch to Orna."
+            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : "Capturing. Switch to Orna."
         } catch {
             status = "Start failed: \(error.localizedDescription)"
         }
@@ -155,8 +161,11 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
-        SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
         Task { @MainActor in
+            // A late word about a stream that has since been replaced says nothing about the one running.
+            guard stream === self.stream else { return }
+            sink.end(status: "capture stopped: \(error.localizedDescription)")
+            self.stream = nil
             isCapturing = false
             status = "Stopped by system: \(error.localizedDescription)"
         }
@@ -164,68 +173,116 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 }
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
+/// While the item on screen has no exact quality it may be adorned, and OCR runs twice a second
+/// so that no adornment row scrolls past unread.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
     let queue = DispatchQueue(label: "goggles.frames")
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
+    var onScan: ((Scan) -> Void)?
 
     private var frames = 0
     private var lastOCR = Date.distantPast
-    private var lastItem = ""
+    private var announcer = Announcer()
+    private var lastSeen = Date.distantPast
+    private var tracker = Tracker()
+    private var waiting: CMSampleBuffer?
+    private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
+    /// A new capture starts with nothing held, so that the item on screen is announced again, and with a new log.
+    func reset() {
+        queue.async { [self] in
+            (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+            try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
+        }
+    }
+
+    /// Nothing is on screen to name any more. A frame still waiting to be read is dropped, or it would write the last name back.
+    func end(status: String) {
+        queue.async { [self] in
+            waiting = nil
+            SharedStore.write(name: "", status: status)
+        }
+    }
+
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
+        guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
         frames += 1
-        guard Date().timeIntervalSince(lastOCR) >= 2 else { return }
+        consider(sampleBuffer)
+    }
+
+    /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
+    /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
+    private func consider(_ frame: CMSampleBuffer) {
+        // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
+        let pace: TimeInterval = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
+        let wait = pace - Date().timeIntervalSince(lastOCR)
+        guard wait > 0 else { return read(frame) }
+        waiting = frame
+        guard !scheduled else { return }
+        scheduled = true
+        queue.asyncAfter(deadline: .now() + wait) { [weak self] in
+            guard let self else { return }
+            scheduled = false
+            if let frame = waiting { consider(frame) }
+        }
+    }
+
+    private func read(_ sampleBuffer: CMSampleBuffer) {
+        guard let pixels = sampleBuffer.imageBuffer else { return }
+        waiting = nil
         lastOCR = Date()
 
         let started = Date()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
-        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
-            diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
+        let read = (request.results ?? []).compactMap { result in
+            result.topCandidates(1).first.map { (1 - result.boundingBox.midY, $0.string) }
         }
+        let lines = read.map(\.1)
+        let ocrSeconds = Date().timeIntervalSince(started)
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
+        // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        if let scan = Scan(lines: lines) {
-            // An item no single quality explains is adorned or misread: the template shows "?" for it.
-            let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-            let name = NameTemplate.render(template, scan: scan)
-            if name != lastItem {
-                lastItem = name
-                changed = name
-                notify(name, detail: scan.result.exact
-                    ? "\(scan.screen.displayName), level \(scan.screen.level)"
-                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%): adorned, unknown scaling, or misread")
+        let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
+        if reading.scan != nil { lastSeen = Date() }
+        let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
+        if let notice = announcer.take(reading, items: tracker.items, template: template) {
+            if let scan = reading.scan {
+                changed = notice.title
+                onScan?(scan)
             }
+            notify(notice.title, detail: notice.detail)
         }
-        // An item screen that cannot be assessed must not leave the previous item's name to insert.
-        else if let screen = ItemScreen(lines: lines), !lastItem.isEmpty {
-            lastItem = ""
-            notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
+            // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
+            diagnose(pixels, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: lastItem,
+            name: announcer.name,
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
+        // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
+        if tracker.doubtful, waiting == nil { consider(sampleBuffer) }
     }
 
     /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
     /// a log line per OCR pass and the five most recent frames as JPEG.
-    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double) {
+    private func diagnose(_ pixels: CVPixelBuffer, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
         let size = "\(CVPixelBufferGetWidth(pixels))x\(CVPixelBufferGetHeight(pixels))"
-        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms: "
+        let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
         let log = documents.appendingPathComponent("log.txt")
         if let handle = try? FileHandle(forWritingTo: log) {

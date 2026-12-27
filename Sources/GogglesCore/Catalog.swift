@@ -32,8 +32,11 @@ public struct Catalog {
 
     public init(items: [CatalogItem]) {
         self.items = items
-        byName = Dictionary(grouping: items) { $0.name.lowercased() }
+        byName = Dictionary(grouping: items) { Self.key($0.name) }
     }
+
+    /// Names are looked up without regard to case or to which apostrophe is used.
+    private static func key(_ name: some StringProtocol) -> String { name.lowercased().replacingOccurrences(of: "’", with: "'") }
 
     /// The catalog built by tools/import_yaco.py.
     public static let bundled: Catalog = {
@@ -44,13 +47,15 @@ public struct Catalog {
         return Catalog(items: file.items)
     }()
 
-    /// Items whose name is the longest whole-word ending of `name`. "Angelic Arisen Qatvanga" finds
-    /// "Arisen Qatvanga" before "Qatvanga": element prefixes are not in the catalog, Arisen variants are.
+    /// Items whose name is `name` without the element words in front of it. "Angelic Arisen Qatvanga" finds
+    /// "Arisen Qatvanga": element prefixes are not in the catalog, Arisen variants are.
     /// A few names occur twice in the catalog, so the result can hold more than one item.
     public func matches(name: String) -> [CatalogItem] {
-        let words = name.lowercased().split(separator: " ")
+        let words = Self.key(name).split(separator: " ")
         for start in words.indices {
             if let found = byName[words[start...].joined(separator: " ")] { return found }
+            // Only an element word may be dropped. Without this, a misread "Arisen" gave the plain item's values.
+            guard Elements.words.contains(String(words[start])) else { break }
         }
         return []
     }
@@ -60,6 +65,9 @@ public struct Scan: Equatable {
     public let item: CatalogItem
     public let screen: ItemScreen
     public let result: Assessment.Result
+    /// Whether the stats give the same quality as the game's rating. Nil without a rating, and when the stats
+    /// alone give no single quality (no stats, or adornments not yet read).
+    public let ratingAgrees: Bool?
 
     /// The name under the standard template, for example "188% Dokkalfar Sword".
     public var generatedName: String { NameTemplate.render(NameTemplate.standard, scan: self) }
@@ -75,16 +83,27 @@ public struct Scan: Equatable {
     /// explains (adorned, misread) comes back with `result.exact == false`.
     public init?(lines: [String], catalog: Catalog = .bundled) {
         guard let screen = ItemScreen(lines: lines) else { return nil }
+        self.init(screen: screen, catalog: catalog)
+    }
+
+    /// `adornments` are the rows collected further down the same item's screen. The scan is exact when
+    /// every way to fill the item's slots with them that leaves stats a quality explains gives the same quality.
+    public init?(screen: ItemScreen, adornments: Adornments = .init(), catalog: Catalog = .bundled) {
+        // What the adornments add is taken off the stats. The stats as shown are kept as a reading
+        // that cannot be exact, so that an adorned item still comes back, with "?" for its quality.
+        let sums = adornments.isEmpty ? [[:]] : [[:]] + adornments.totals()
         // A name can match more than one item, and an item's scaling can be unknown. Assess every
         // reading: the scan is exact only when all readings that fit the screen give the same quality.
         var exact: [(CatalogItem, Assessment.Result)] = []
         var fallback: (CatalogItem, Assessment.Result)?
         for item in catalog.matches(name: screen.name) {
             for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
+              for sum in sums {
                 guard var result = Assessment.quality(
-                    stats: screen.stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling,
-                    celestial: item.celestial)
+                    stats: screen.stats.merging(sum) { $0 - $1 }, baseStats: item.stats, level: screen.level,
+                    bossScaling: bossScaling, celestial: item.celestial)
                 else { continue }
+                if sum.isEmpty && (!adornments.isEmpty || adornments.unread) { result = .init(quality: result.quality, range: result.range, exact: false) }
                 // The quality must also lie in the class the game shows: "Famed" cannot be 180 %.
                 if result.exact {
                     let shown = screen.qualityClass
@@ -98,20 +117,35 @@ public struct Scan: Equatable {
                 // That includes a level the item cannot have: 13 is the top, 20 for a celestial weapon.
                 if !screen.levelCertain || screen.level > (item.celestial ? 20 : 13) { result = .init(quality: result.quality, range: result.range, exact: false) }
                 if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
+              }
             }
         }
-        guard let (item, first) = exact.first ?? fallback else { return nil }
-        if exact.contains(where: { $0.1 != first }) {
+        let found = exact.first ?? fallback
+        var fromStats = found?.1
+        if let first = found?.1, exact.contains(where: { $0.1 != first }) {
             let low = exact.map(\.1.range.lowerBound).min()!, high = exact.map(\.1.range.upperBound).max()!
-            self.init(item: item, screen: screen, result: .init(quality: first.quality, range: low...high, exact: false))
-        } else {
-            self.init(item: item, screen: screen, result: first)
+            fromStats = .init(quality: first.quality, range: low...high, exact: false)
         }
+        // The game's rating is (quality + forge bonus) / 2, so it gives the quality outright, also for an item
+        // the catalog does not have.
+        let known = found?.0 ?? catalog.matches(name: screen.name).first
+        // Above level 13 only celestial weapons remain, which get no forge bonus, in the catalog or not.
+        let quality = screen.rating.map { Int(($0 * 2).rounded()) - Assessment.forgeBonus(level: screen.level, celestial: known?.celestial ?? (screen.level > 13)) }
+        // A rating that gives a quality outside the class the game shows is a misread, and the stats decide.
+        if let quality, screen.levelCertain, screen.qualityClass.contains(quality) {
+            let item = known ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
+            self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
+                      ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
+            return
+        }
+        guard let item = found?.0, let fromStats else { return nil }
+        self.init(item: item, screen: screen, result: fromStats)
     }
 
-    init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result) {
+    init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result, ratingAgrees: Bool? = nil) {
         self.item = item
         self.screen = screen
         self.result = result
+        self.ratingAgrees = ratingAgrees
     }
 }

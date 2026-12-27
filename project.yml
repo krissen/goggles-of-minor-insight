@@ -9,7 +9,7 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     CODE_SIGN_STYLE: Automatic
-    MARKETING_VERSION: "0.0.1"
+    MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: 1
     TARGETED_DEVICE_FAMILY: "1"
 packages:
@@ -19,20 +19,22 @@ targets:
   Goggles:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    # The keyboard's own view is also built into the app, which shows it for calibrating to the player's touch.
+    # Typing.swift and TouchModel.swift are built here too, since the keyboard's file uses them without importing the package.
+    sources: [App, Shared, Keyboard/KeyboardViewController.swift, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift]
     dependencies:
       - target: GogglesKeyboard
       - package: GogglesCore
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Orna Goggles
         UILaunchScreen: {}
-        UIBackgroundModes: [audio, screen-capture]
-        NSMicrophoneUsageDescription: Only used to test whether an audio session keeps screen capture alive in the background.
+        UIBackgroundModes: [screen-capture]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
     entitlements:
       path: App/Goggles.entitlements
@@ -41,7 +43,8 @@ targets:
   GogglesKeyboard:
     type: app-extension
     platform: iOS
-    sources: [Keyboard, Shared]
+    # The extension does not link the package (and its catalog); it takes the files of rules it needs.
+    sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles.keyboard
@@ -56,7 +59,7 @@ targets:
             IsASCIICapable: true
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
-            RequestsOpenAccess: false
+            RequestsOpenAccess: true
     entitlements:
       path: Keyboard/GogglesKeyboard.entitlements
       properties:
