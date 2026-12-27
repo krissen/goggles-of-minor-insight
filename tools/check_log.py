@@ -44,13 +44,6 @@ GOES_ON = re.compile(r"\s*(&&|\|\||[.,?:)+=]|!=|where\b)")
 # Gaps that were there when the check was written, by file and line of code, with the action's name. A line that
 # is there more than once has a list, one name for each.
 KNOWN_GAPS = {
-    "App/Calibration.swift": {
-        "(SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)": "remove the calibration",
-        "SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }": "save a calibration: offsets",
-        "SharedStore.calibrationLayout = SharedStore.layout": "save a calibration: layout",
-        "SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }": "save a calibration: touches",
-        "SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1": "save a calibration: rounds",
-    },
     "App/GogglesApp.swift": {
         "if words != SharedStore.names { SharedStore.names = words }": "give the keyboard the item names",
         '.onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }': "setting: empty the field before the name",
