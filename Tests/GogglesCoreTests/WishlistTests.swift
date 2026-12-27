@@ -42,7 +42,8 @@ final class WishlistTests: XCTestCase {
         var lists = [try list()]
         var changed = lists[0]
         changed.purpose = "Raids"
-        lists.add([try list(), changed])
+        XCTAssertEqual(lists.add([try list(), changed]), 1)
+        XCTAssertEqual(lists.add([changed]), 0)
         XCTAssertEqual(lists, [try list(), changed])
     }
 }

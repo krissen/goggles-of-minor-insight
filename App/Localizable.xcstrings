@@ -14,6 +14,16 @@
         }
       }
     },
+    "%@ is already here. Nothing was added." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ finns redan. Inget lades till."
+          }
+        }
+      }
+    },
     "%@ Scroll slowly down to Slots under DETAILS." : {
       "localizations" : {
         "sv" : {
@@ -30,6 +40,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll in en rad för att ta bort ett felläst värde.%2$@"
+          }
+        }
+      }
+    },
+    "%@ was added. Entries: %lld." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ lades till. Poster: %2$lld."
           }
         }
       }

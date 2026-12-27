@@ -39,7 +39,10 @@ struct WishlistsPage: View {
     @State private var lists = WishlistStore.load()
     @AppStorage(WishlistStore.markKey) private var mark = WishlistStore.standardMark
     @State private var importing = false
-    @State private var failure = ""
+    @State private var message = ""
+    @State private var messageFailed = false
+    /// Counts the imports done, so that each is felt, also one with the same words as the last.
+    @State private var imports = 0
 
     var body: some View {
         ThemedForm {
@@ -52,8 +55,8 @@ struct WishlistsPage: View {
                     }
                 }
                 Button("Import a list") { importing = true }
-                    .sensoryFeedback(.error, trigger: failure) { _, new in !new.isEmpty }
-                if !failure.isEmpty { Text(failure).lookFont(.footnote).foregroundStyle(.red) }
+                    .sensoryFeedback(trigger: imports) { _, _ in messageFailed ? .error : .success }
+                if !message.isEmpty { Text(message).lookFont(.footnote).foregroundStyle(messageFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.primary)) }
             } header: {
                 Heading("Lists")
             } footer: {
@@ -77,11 +80,20 @@ struct WishlistsPage: View {
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { return failure = String(localized: "The file could not be read.") }
-            guard let list = Wishlist.read(data) else { return failure = String(localized: "This file is not a wishlist.") }
-            failure = ""
-            lists = WishlistStore.update { $0.add([list]) }
+            take(try? Data(contentsOf: url))
         }
+    }
+
+    private func take(_ data: Data?) {
+        imports += 1
+        messageFailed = true
+        guard let data else { return message = String(localized: "The file could not be read.") }
+        guard let list = Wishlist.read(data) else { return message = String(localized: "This file is not a wishlist.") }
+        var added = false
+        lists = WishlistStore.update { added = $0.add([list]) > 0 }
+        messageFailed = false
+        message = added ? String(localized: "\(list.name) was added. Entries: \(list.entries.count).")
+            : String(localized: "\(list.name) is already here. Nothing was added.")
     }
 }
 

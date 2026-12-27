@@ -41,8 +41,11 @@ public struct Wishlist: Codable, Equatable {
 
 extension [Wishlist] {
     /// A list that is here already, word for word, is not added twice. None is replaced, so nothing is lost.
-    public mutating func add(_ others: [Wishlist]) {
+    /// Returns how many were added.
+    @discardableResult public mutating func add(_ others: [Wishlist]) -> Int {
+        let before = count
         for list in others where !contains(list) { append(list) }
+        return count - before
     }
 
     /// The lists an item is on, each with its entries for it.
