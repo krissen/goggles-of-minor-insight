@@ -22,6 +22,13 @@ final class AuditTests: XCTestCase {
         XCTAssertEqual(read(&tracker, "ADORNMENTS | Att: 4 | DETAILS | Slots 1/2").scan?.generatedName, "170% Axe")
     }
 
+    func testAStillScreenWithItsSlotsInViewReportsThemOnce() {
+        var tracker = Tracker()
+        let whole = top + " | Att: 3 | DETAILS | Slots 1/2"
+        XCTAssertTrue(read(&tracker, whole).slotsRead)
+        XCTAssertFalse(read(&tracker, whole).slotsRead)
+    }
+
     func testAMisreadRowIsForgottenWhenTheTopIsSeenAgain() {
         var tracker = Tracker()
         _ = read(&tracker, top)

@@ -28,6 +28,8 @@ public struct Tracker {
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
     public mutating func read(lines: [String], whole: [String], catalog: Catalog = .bundled) -> Reading {
         let screen = ItemScreen(lines: lines)
+        // Taken before the rows are cleared below: a frame that shows the top and the slot count at once must not report the count as new every time.
+        var before = adornments
         if let screen, screen != held {
             // One value missed or misread at the top is still the same item, and what was collected for it
             // stays. The same differing reading twice is another item of the same name.
@@ -35,7 +37,7 @@ public struct Tracker {
                 doubted = screen
             } else {
                 held = screen
-                adornments = Adornments()
+                (adornments, before) = (Adornments(), Adornments())
                 (settled, doubted) = (false, nil)
                 items += 1
             }
@@ -56,11 +58,10 @@ public struct Tracker {
             adornments = Adornments()
             return Reading(screen: nil, scan: nil, slotsRead: false, lost: true)
         }
-        let before = adornments
         // The rename dialog covers parts of rows, and half a row would count as a kind of its own.
         if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole, header: lines.contains { $0.hasPrefix("ADORN") }) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
-        return Reading(screen: screen, scan: scan, slotsRead: adornments.used != before.used && adornments.used != 0)
+        return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false)
     }
 }
