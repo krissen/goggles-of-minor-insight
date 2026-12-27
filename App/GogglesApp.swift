@@ -1,5 +1,4 @@
-// Feasibility spike: does screen capture keep delivering frames while another app is frontmost,
-// and can the keyboard read what the app saw? No assessment yet.
+// The app: starts the screen capture, reads each frame, assesses the item and shares its name with the keyboard.
 
 import AVFoundation
 import CoreImage

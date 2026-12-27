@@ -6,7 +6,8 @@ The glass over the flask shows it enlarged, most in the middle, so that it bulge
 
 There are two icons, for the phone's light and dark appearance. Only the background differs.
 
-    python3 -I tools/make_icon.py            writes icon.png and icon-dark.png in App/Assets.xcassets/AppIcon.appiconset
+    python3 -I tools/make_icon.py            writes icon.png and icon-dark.png in App/Assets.xcassets/AppIcon.appiconset,
+                                             and the logo shown in the app
     python3 -I tools/make_icon.py out.png    writes out.png and out-dark.png somewhere else, to look at a change first
 """
 import math
