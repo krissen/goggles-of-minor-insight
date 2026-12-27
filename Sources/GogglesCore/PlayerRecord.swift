@@ -5,14 +5,15 @@ import Foundation
 public struct PlayerScreen: Equatable {
     public static let headers: Set<String> = ["PLAYER", "RANKINGS", "EQUIPMENT", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS"]
     public var stats: [String: String] = [:]
-    /// Whether a section heading is in view. Without one the lines could be from any screen.
-    public var headed = false
+    /// The section headings in view. Without one the lines could be from any screen.
+    public var sections: Set<String> = []
+    public var headed: Bool { !sections.isEmpty }
 
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
     public init(rows: [(left: Double, right: Double, y: Double, text: String)]) {
         let tops = rows.filter { Self.headers.contains($0.text.uppercased()) }.sorted { $0.y < $1.y }
-        headed = !tops.isEmpty
+        sections = Set(tops.map { $0.text.uppercased() })
         // The player's own details are words; everywhere else a value has a digit in it.
         let player = tops.firstIndex { $0.text.uppercased() == "PLAYER" }
             .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
@@ -23,7 +24,12 @@ public struct PlayerScreen: Equatable {
             // read as letters is shorter than the label beside it.
             let label = rows.filter { $0.left < 0.15 && $0.right < 0.6 && abs($0.y - value.y) < 0.012 }
                 .map { String($0.text.drop { !$0.isLetter }) }.max { $0.count < $1.count }
-            if let label, label.count > 2 { stats[label] = value.text }
+            // The question mark in a ring after a value is read as a character of its own: "84 3", "2 ?".
+            var words = value.text.split(separator: " ")
+            if words.count > 1, words.last!.count < 3, words[words.count - 2].last?.isNumber == true { words.removeLast() }
+            // While the record slides in or out, the screen behind it shows through. Its labels are in capitals
+            // (ATTACK, DEFENSE), which no label of the record is.
+            if let label, label.count > 2, label != label.uppercased() { stats[label] = words.joined(separator: " ") }
         }
     }
 }
@@ -39,6 +45,9 @@ public struct RankLog: Equatable, Codable {
         public var stats: [String: String]
         /// Where the phone was, when the player has let the app know.
         public var latitude, longitude: Double?
+        /// How many times each spelling of a label was read that day. The text reader misspells now and then,
+        /// and the spelling read most often is the one kept.
+        var seen: [String: Int]?
         public init(day: String, stats: [String: String], latitude: Double? = nil, longitude: Double? = nil) {
             (self.day, self.stats, self.latitude, self.longitude) = (day, stats, latitude, longitude)
         }
@@ -62,39 +71,51 @@ public struct RankLog: Equatable, Codable {
     public init() {}
 
     /// Takes what one screen showed. The boards change once a day, so the day has one measurement, which grows
-    /// as the player scrolls. A screen without a heading counts only when it continues what the day already has:
-    /// the end of a long list has no heading above it, and neither has any other screen in the game.
+    /// as the player scrolls. A screen without a heading counts only when it continues what the day already has,
+    /// with two values the same: the end of a long list has no heading above it, and neither has any other screen.
     /// Returns whether anything was added or changed.
     @discardableResult
     public mutating func take(_ screen: PlayerScreen, day: String, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
         let at = measurements.firstIndex { $0.day == day }
-        let known = at.map { measurements[$0].stats } ?? [:]
-        guard !screen.stats.isEmpty else { return false }
-        // The text reader spells a label differently now and then ("Frosttallen"). The spelling the log already
-        // has is kept, so that a statistic stays one series over time.
-        let labels = Set(measurements.flatMap(\.stats.keys))
-        var read: [String: String] = [:]
-        for (label, value) in screen.stats {
-            read[labels.contains(label) ? label : labels.first { Self.near($0, label) } ?? label] = value
+        var today = at.map { measurements[$0] } ?? Measurement(day: day, stats: [:], latitude: latitude, longitude: longitude)
+        let before = today.stats
+        // A statistic stays one series over time: a label is first looked for among those of earlier days.
+        let earlier = Set(measurements.filter { $0.day != day }.flatMap(\.stats.keys))
+        let read = screen.stats.map { label, value in
+            let known = before[label] != nil || earlier.contains(label) ? label
+                : (earlier.sorted() + before.keys.sorted()).first { Self.near($0, label, sameValue: before[$0] == value) }
+            return (known: known ?? label, label: label, value: value)
         }
-        guard screen.headed || read.keys.filter({ known[$0] != nil }).count >= 2 else { return false }
-        let merged = known.merging(read) { $1 }
-        guard merged != known else { return false }
-        if let at {
-            measurements[at].stats = merged
-        } else {
-            measurements.append(Measurement(day: day, stats: merged, latitude: latitude, longitude: longitude))
-            measurements.sort { $0.day < $1.day }
+        guard !read.isEmpty, screen.headed || read.filter({ before[$0.known] == $0.value }).count >= 2 else { return false }
+        var seen = today.seen ?? [:]
+        for (known, label, value) in read {
+            seen[label, default: 0] += 1
+            var key = known
+            if key != label, !earlier.contains(key), seen[label]! > seen[key, default: 0] {
+                today.stats[key] = nil
+                key = label
+            }
+            today.stats[key] = value
         }
-        return true
+        today.seen = seen
+        if let at { measurements[at] = today } else { measurements.append(today) }
+        measurements.sort { $0.day < $1.day }
+        return today.stats != before
     }
 
-    /// Whether two labels differ by a letter or two in one place.
-    static func near(_ a: String, _ b: String) -> Bool {
-        guard min(a.count, b.count) >= 6 else { return false }
-        let head = a.commonPrefix(with: b).count
-        let tail = String(a.dropFirst(head).reversed()).commonPrefix(with: String(b.dropFirst(head).reversed())).count
-        return max(a.count, b.count) - head - tail <= 2
+    /// Whether two labels are one, misread: a few letters apart, and a letter more when their values are the same.
+    static func near(_ a: String, _ b: String, sameValue: Bool) -> Bool {
+        let (a, b) = (Array(a.lowercased()), Array(b.lowercased()))
+        guard min(a.count, b.count) >= 6 else { return a == b }
+        var row = Array(0...b.count)
+        for (i, letter) in a.enumerated() {
+            var last = row[0]
+            row[0] = i + 1
+            for (j, other) in b.enumerated() {
+                (last, row[j + 1]) = (row[j + 1], min(row[j + 1] + 1, row[j] + 1, last + (letter == other ? 0 : 1)))
+            }
+        }
+        return row[b.count] <= min(sameValue ? 3 : 2, min(a.count, b.count) / 4)
     }
 
     /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.

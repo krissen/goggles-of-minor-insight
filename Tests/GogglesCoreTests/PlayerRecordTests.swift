@@ -29,6 +29,10 @@ final class PlayerRecordTests: XCTestCase {
         // The tabs stand side by side too, and a line of equipment has no value.
         XCTAssertNil(read.stats["Achievements"])
         XCTAssertNil(read.stats["Wooden Staff"])
+        // The question mark after a value, read as a character, and a label of the screen behind.
+        let odd = PlayerScreen(rows: screen + [(0.04, 0.3, 0.7, "Towers cleared"), (0.8, 0.96, 0.7, "96 ?"), (0.04, 0.2, 0.8, "ATTACK"), (0.7, 0.96, 0.8, "(+882) 2088")])
+        XCTAssertEqual(odd.stats["Towers cleared"], "96")
+        XCTAssertNil(odd.stats["ATTACK"])
         XCTAssertEqual(read.stats.count, 8)
     }
 
@@ -95,40 +99,65 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(log.measurements.first?.day, "2024-08-14")
     }
 
-    /// A recording of the player scrolling through the whole record, as frames, when it is on this machine.
-    func testARecordedScrollIsReadWhole() throws {
-        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("local/rank/frames")
-        let frames = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
-            .filter { $0.pathExtension == "png" }.sorted { $0.path < $1.path }
-        guard !frames.isEmpty else { throw XCTSkip("no local frames") }
-        var log = RankLog()
-        for frame in frames {
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            try VNImageRequestHandler(url: frame).perform([request])
-            log.take(PlayerScreen(rows: (request.results ?? []).compactMap { result in
-                result.topCandidates(1).first.map { (left: result.boundingBox.minX, right: result.boundingBox.maxX, y: 1 - result.boundingBox.midY, text: $0.string) }
-            }), day: "2026-12-27")
+    /// Recordings of the player scrolling through the whole record, as frames, when they are on this machine:
+    /// a calm one, and one that visits other screens and scrolls fast before a calm pass at the end.
+    /// Read at two frames a second and at the app's pace of one every two seconds.
+    func testRecordedScrollsAreReadWhole() throws {
+        let local = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("local/rank")
+        var read = 0
+        for name in ["frames-clean", "frames-noisy"] {
+            let frames = ((try? FileManager.default.contentsOfDirectory(at: local.appendingPathComponent(name), includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.pathExtension == "png" }.sorted { $0.path < $1.path }
+            guard !frames.isEmpty else { continue }
+            read += 1
+            let screens = try frames.map { frame in
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                try VNImageRequestHandler(url: frame).perform([request])
+                return PlayerScreen(rows: (request.results ?? []).compactMap { result in
+                    result.topCandidates(1).first.map { (left: result.boundingBox.minX, right: result.boundingBox.maxX, y: 1 - result.boundingBox.midY, text: $0.string) }
+                })
+            }
+            for pace in [1, 4] {
+                var log = RankLog()
+                for (at, screen) in screens.enumerated() where at % pace == 0 { log.take(screen, day: "2026-12-27") }
+                let day = try XCTUnwrap(log.measurements.first, name)
+                print("READ", name, pace, day.stats.count, day.stats.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " | "))
+                XCTAssertEqual(day.number(RankLog.global), 2516, name)
+                XCTAssertEqual(day.number(RankLog.regional), 122, name)
+                XCTAssertEqual(day.number(RankLog.competitive), 1196, name)
+                // At the slow pace a fast scroll passes whole sections by; the app reads this screen at the fast one.
+                guard pace == 1 else { continue }
+                XCTAssertEqual(day.stats["Kingdom"], "Sessrúmnir", name)
+                XCTAssertEqual(day.stats["Kingsfall"], "Rank 11", name)
+                XCTAssertEqual(day.stats["Coliseum wins"], "2", name)
+                XCTAssertEqual(day.number("Monsters slain"), 230288, name)
+                XCTAssertEqual(day.number("Entries completed"), 525, name)
+                XCTAssertEqual(day.number("Riftfall"), 65, name)
+                XCTAssertEqual(day.number("Monuments cleared"), 84, name)
+                // Nothing of the menu behind, of the headings the close button cuts in two, or of icons read as letters.
+                XCTAssertEqual(day.stats.count, 54, name)
+            }
         }
-        let day = try XCTUnwrap(log.measurements.first)
-        print("READ", day.stats.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " | "))
-        XCTAssertEqual(day.number(RankLog.global), 2516)
-        XCTAssertEqual(day.number(RankLog.regional), 122)
-        XCTAssertEqual(day.number(RankLog.competitive), 1196)
-        XCTAssertEqual(day.number("Monsters slain"), 230288)
-        XCTAssertEqual(day.number("Entries completed"), 525)
-        XCTAssertEqual(day.number("Riftfall"), 65)
-        XCTAssertEqual(day.number("Monuments cleared"), 84)
-        XCTAssertEqual(day.stats["Kingdom"], "Sessrúmnir")
-        // Nothing of the menu behind, of the headings the close button cuts in two, or of icons read as letters.
-        XCTAssertEqual(day.stats.count, 54)
+        if read == 0 { throw XCTSkip("no local frames") }
     }
 
     func testASpellingTheLogHasIsKept() {
+        func events(_ label: String, _ value: String) -> PlayerScreen {
+            PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, label), (0.8, 0.96, 0.2, value)])
+        }
         var log = RankLog()
-        log.take(PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, "Frostfallen"), (0.8, 0.96, 0.2, "Rank 44")]), day: "2026-01-01")
-        log.take(PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, "* Frosttallen"), (0.8, 0.96, 0.2, "Rank 43")]), day: "2026-01-02")
+        // The misspelling is read first, and the right spelling twice: the one read most often is kept.
+        log.take(events("Frosttallen", "Rank 44"), day: "2026-01-01")
+        log.take(events("Frostfallen", "Rank 44"), day: "2026-01-01")
+        XCTAssertEqual(log.measurements[0].stats.keys.sorted(), ["Frosttallen"])
+        log.take(events("* Frostfallen", "Rank 44"), day: "2026-01-01")
+        XCTAssertEqual(log.measurements[0].stats.keys.sorted(), ["Frostfallen"])
+        // The next day keeps the spelling of the day before.
+        log.take(events("Frosttallen", "Rank 43"), day: "2026-01-02")
         XCTAssertEqual(log.measurements.map { $0.number("Frostfallen") }, [44, 43])
+        XCTAssertFalse(RankLog.near("Path of Agony", "Path of Anguish", sameValue: true))
+        XCTAssertTrue(RankLog.near("Caliseurn wins", "Coliseum wins", sameValue: true))
     }
 }

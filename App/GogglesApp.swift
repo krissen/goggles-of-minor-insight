@@ -233,6 +233,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
     private var waiting: CMSampleBuffer?
+    /// When the player record last gave something, whether its last section has been in view, and how many
+    /// values the player has been told are saved.
+    private var lastRecord = Date.distantPast
+    private var recordEnd = false
+    private var recordTold = 0
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -242,6 +247,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+            (recordEnd, recordTold) = (false, 0)
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
         }
     }
@@ -274,7 +280,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
     private func consider(_ frame: CMSampleBuffer) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
-        let pace: TimeInterval = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
+        // The player record is a long list scrolled past, and is read at the fast pace too.
+        let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
+        let pace: TimeInterval = scrolling ? 0.5 : 2
         let wait = pace - Date().timeIntervalSince(lastOCR)
         guard wait > 0 else { read(frame); return }
         waiting = frame
@@ -356,9 +364,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 let after = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) } ?? []
                 if after != before { news = after.compactMap { $0 } }
             }
-            if changed { onRank?(log) }
+            let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
+            if changed {
+                lastRecord = Date()
+                recordEnd = recordEnd || screen.sections.contains("STATISTICS")
+                onRank?(log)
+            }
             if news.count == 3 {
-                notify("Rank saved", detail: "Global #\(news[0]) · Regional #\(news[1]) · Competitive #\(news[2])", id: "rank")
+                // The ranks are a third of the way down: the player is told that there is more to read below.
+                notify("Rank saved", detail: "Global #\(news[0]) · Regional #\(news[1]) · Competitive #\(news[2]). Keep scrolling to add the rest of the record.", id: "rank")
+            } else if !changed, recordEnd, count != recordTold {
+                // The last section has been in view and this look brought nothing new: the scroll is over.
+                recordTold = count
+                notify("Player record saved", detail: "\(count) values read today.", id: "rank")
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
