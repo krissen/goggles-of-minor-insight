@@ -14,6 +14,7 @@ struct GogglesApp: App {
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+    @AppStorage(SharedStore.hapticsKey, store: SharedStore.defaults) private var keyboardHaptics = true
 
     var body: some Scene {
         WindowGroup {
@@ -30,6 +31,7 @@ struct GogglesApp: App {
                 }
                 .buttonStyle(.borderedProminent)
                 templateEditor
+                Toggle("Keyboard haptics", isOn: $keyboardHaptics)
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
                 Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
                     .font(.footnote).foregroundStyle(.secondary)

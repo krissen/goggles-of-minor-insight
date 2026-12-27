@@ -7,6 +7,8 @@ final class KeyboardViewController: UIInputViewController {
     private var timer: Timer?
     private var insert = UIButton()
     private var shift = UIButton()
+    private var letterKeys: [(key: UIButton, letter: Character)] = []
+    private let haptic = UIImpactFeedbackGenerator(style: .light)
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -26,11 +28,13 @@ final class KeyboardViewController: UIInputViewController {
         // shortcut: English letters and a few signs, with no autocorrect or long-press; add a layout per language if that is asked for
         func row(_ keys: String, _ leading: UIButton? = nil, _ trailing: UIButton? = nil) -> UIStackView {
             let row = UIStackView(arrangedSubviews: [leading].compactMap { $0 } + keys.map { key in
-                button(String(key)) { [weak self] in
+                let made = button(String(key)) { [weak self] in
                     guard let self else { return }
                     textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
-                    shift.isSelected = false
+                    setShift(false)
                 }
+                if key.isLetter { letterKeys.append((made, key)) }
+                return made
             } + [trailing].compactMap { $0 })
             row.distribution = .fillEqually
             row.spacing = 4
@@ -41,7 +45,7 @@ final class KeyboardViewController: UIInputViewController {
             key.accessibilityLabel = "Delete"
             return key
         }
-        shift = button("⇧") { [weak self] in self?.shift.isSelected.toggle() }
+        shift = button("⇧") { [weak self] in self.map { $0.setShift(!$0.shift.isSelected) } }
         shift.accessibilityLabel = "Shift"
         shift.changesSelectionAsPrimaryAction = false
         let middle = row("asdfghjkl")
@@ -98,6 +102,12 @@ final class KeyboardViewController: UIInputViewController {
         timer?.invalidate()
     }
 
+    /// The letter keys show what they will type, as on the system keyboard.
+    private func setShift(_ on: Bool) {
+        shift.isSelected = on
+        for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
+    }
+
     private func clearField() {
         let proxy = textDocumentProxy
         proxy.adjustTextPosition(byCharacterOffset: proxy.documentContextAfterInput?.count ?? 0)
@@ -116,6 +126,15 @@ final class KeyboardViewController: UIInputViewController {
         config.title = title
         let button = UIButton(configuration: config, primaryAction: UIAction { _ in action() })
         button.accessibilityLabel = title
+        // A pressed key lights up, and shift stays lit while it is on.
+        button.configurationUpdateHandler = { key in
+            key.configuration?.baseBackgroundColor = key.isHighlighted ? .label : key.isSelected ? .systemGray : nil
+            key.configuration?.baseForegroundColor = key.isHighlighted ? .systemBackground : .label
+        }
+        // Felt when the finger lands, not when it lifts. The app's setting turns it off.
+        button.addAction(UIAction { [weak self] _ in
+            if SharedStore.haptics { self?.haptic.impactOccurred() }
+        }, for: .touchDown)
         return button
     }
 }
