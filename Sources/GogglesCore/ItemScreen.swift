@@ -83,8 +83,10 @@ public struct ItemScreen: Equatable {
         else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
-        rating = lines[header..<statsStart].first { $0.hasPrefix("Rating: ") }
-            .flatMap { Double($0.dropFirst(8).prefix { $0.isNumber || $0 == "." }) }
+        // The rating shares a row with "Locked" on screen, and OCR may read the two as one line.
+        rating = lines[header..<statsStart].lazy.compactMap { line in
+            line.range(of: "Rating: ").flatMap { Double(line[$0.upperBound...].prefix { $0.isNumber || $0 == "." }) }
+        }.first
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
         func number(after prefix: String) -> Int? {

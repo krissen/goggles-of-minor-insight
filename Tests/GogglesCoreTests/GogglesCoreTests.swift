@@ -349,6 +349,10 @@ final class AdornmentTests: XCTestCase {
         let wrong = try XCTUnwrap(Scan(lines: cuirass.map { $0 == "Rating: 100.0/100" ? "Rating: 99.0/100" : $0 }, catalog: catalog))
         XCTAssertEqual(wrong.result.quality, 198)
         XCTAssertEqual(wrong.ratingAgrees, false)
+
+        // From a screenshot on 2026-12-27: renamed, adorned and not scrolled, so only the rating can tell.
+        let adorned = try XCTUnwrap(Scan(lines: lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demonforged Arisen Plagued Cuirass Diabolus | 174% Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked Rating: 88.0/100 | STATS | HP: -434 (-493) | Def: 1 547 (+1 110) Res: 591 (+154)"), catalog: Catalog(items: [])))
+        XCTAssertEqual(adorned.generatedName, "174% Arisen Plagued Cuirass Diabolus")
     }
 
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
