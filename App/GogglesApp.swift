@@ -126,8 +126,7 @@ final class Capture: NSObject, ObservableObject {
             stream = nil
             isCapturing = false
             status = "Stopped"
-            // Nothing is on screen to name any more.
-            SharedStore.write(name: "", status: "capture stopped")
+            sink.end(status: "capture stopped")
         }
     }
 
@@ -165,7 +164,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            SharedStore.write(name: "", status: "capture stopped: \(error.localizedDescription)")
+            sink.end(status: "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
             status = "Stopped by system: \(error.localizedDescription)"
@@ -199,6 +198,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
+        }
+    }
+
+    /// Nothing is on screen to name any more. A frame still waiting to be read is dropped, or it would write the last name back.
+    func end(status: String) {
+        queue.async { [self] in
+            waiting = nil
+            SharedStore.write(name: "", status: status)
         }
     }
 
