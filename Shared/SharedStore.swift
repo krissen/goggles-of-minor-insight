@@ -2,13 +2,14 @@ import Foundation
 
 /// The latest scan, shared from the app to the keyboard through the App Group container.
 /// A plain file, because a keyboard without Full Access can read the container but not write to it.
+/// The keyboard works without Full Access, so it must never need to write here.
 enum SharedStore {
     static let appGroup = "group.io.github.krissen.ornagoggles"
 
     /// Whether the keyboard's keys give a tap to the finger. Set in the app, read by the keyboard.
     static let hapticsKey = "keyboardHaptics"
     static let defaults = UserDefaults(suiteName: appGroup)
-    static var haptics: Bool { defaults?.object(forKey: hapticsKey) as? Bool ?? true }
+    static var haptics: Bool { defaults?.object(forKey: hapticsKey) as? Bool ?? false }
 
     private static var url: URL? {
         FileManager.default

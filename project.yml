@@ -57,7 +57,7 @@ targets:
             IsASCIICapable: true
             PrefersRightToLeft: false
             PrimaryLanguage: en-US
-            RequestsOpenAccess: false
+            RequestsOpenAccess: true
     entitlements:
       path: Keyboard/GogglesKeyboard.entitlements
       properties:
