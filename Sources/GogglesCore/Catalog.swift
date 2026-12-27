@@ -47,13 +47,15 @@ public struct Catalog {
         return Catalog(items: file.items)
     }()
 
-    /// Items whose name is the longest whole-word ending of `name`. "Angelic Arisen Qatvanga" finds
-    /// "Arisen Qatvanga" before "Qatvanga": element prefixes are not in the catalog, Arisen variants are.
+    /// Items whose name is `name` without the element words in front of it. "Angelic Arisen Qatvanga" finds
+    /// "Arisen Qatvanga": element prefixes are not in the catalog, Arisen variants are.
     /// A few names occur twice in the catalog, so the result can hold more than one item.
     public func matches(name: String) -> [CatalogItem] {
         let words = Self.key(name).split(separator: " ")
         for start in words.indices {
             if let found = byName[words[start...].joined(separator: " ")] { return found }
+            // Only an element word may be dropped. Without this, a misread "Arisen" gave the plain item's values.
+            guard Elements.words.contains(String(words[start])) else { break }
         }
         return []
     }

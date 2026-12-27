@@ -76,4 +76,14 @@ final class AuditTests: XCTestCase {
     func testAnAbsurdlyLongNumberDoesNotCrash() {
         XCTAssertEqual(Assessment.quality(observed: 123_456_789_012_345_678, base: 80, level: 1, bossScaling: false)?.exact, false)
     }
+
+    func testOnlyAnElementWordIsDroppedFromAName() {
+        let catalog = Catalog(items: [CatalogItem(id: "axe", name: "Axe", stats: ["attack": 80], boss: -1),
+                                      CatalogItem(id: "wild-axe", name: "Wild Axe", stats: ["attack": 90], boss: -1)])
+        XCTAssertEqual(catalog.matches(name: "Angelic Axe").map(\.id), ["axe"])
+        XCTAssertEqual(catalog.matches(name: "Icy Angelic Axe").map(\.id), ["axe"])
+        XCTAssertEqual(catalog.matches(name: "Wild Axe").map(\.id), ["wild-axe"])  // a name in the catalog comes first
+        XCTAssertTrue(catalog.matches(name: "Battle Axe").isEmpty)
+        XCTAssertTrue(catalog.matches(name: "Arlsen Axe").isEmpty)
+    }
 }
