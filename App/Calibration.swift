@@ -79,7 +79,7 @@ final class CalibrationRun: ObservableObject {
         SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
         SharedStore.calibrationLayout = SharedStore.layout
         exists = true
-        result = "Saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction, \(lifted) with the fixed \(SharedStore.touchLift) pt, and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
+        result = "Saved. Of \(touches.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(Int(mean.dx.rounded())) pt to the right of and \(Int(mean.dy.rounded())) pt below the key's centre."
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
