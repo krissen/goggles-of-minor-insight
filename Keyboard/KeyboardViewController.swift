@@ -570,13 +570,12 @@ final class KeyStack: UIStackView {
     private func frame(of key: UIButton) -> CGRect { key.convert(key.bounds, to: self) }
 
     private func key(at point: CGPoint) -> UIButton? {
-        // Each key is moved to where touches aimed at it land (the same rule as TouchModel.key in GogglesCore).
-        // Two moved keys can overlap; then the one whose centre is nearer wins.
-        func distance(_ key: UIButton) -> (CGFloat, CGFloat) {
-            let offset = key.accessibilityLabel.flatMap { offsets[$0] } ?? offsets["*"] ?? CGPoint(x: 0, y: lift)
-            let frame = frame(of: key).offsetBy(dx: offset.x, dy: offset.y)
-            return (hypot(max(frame.minX - point.x, 0, point.x - frame.maxX), max(frame.minY - point.y, 0, point.y - frame.maxY)),
-                    hypot(frame.midX - point.x, frame.midY - point.y))
+        // Each key is moved to where touches aimed at it land.
+        func distance(_ key: UIButton) -> (Double, Double) {
+            let offset = key.accessibilityLabel.flatMap { offsets[$0] } ?? offsets[TouchModel.every] ?? CGPoint(x: 0, y: lift)
+            let frame = frame(of: key)
+            return TouchModel.distance(x: point.x, y: point.y, to: .init(x: frame.midX, y: frame.midY, width: frame.width, height: frame.height),
+                                       moved: .init(dx: offset.x, dy: offset.y))
         }
         return keys(in: self).min { distance($0) < distance($1) }
     }

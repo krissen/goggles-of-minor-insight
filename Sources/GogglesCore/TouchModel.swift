@@ -39,14 +39,18 @@ public enum TouchModel {
         return fitted
     }
 
+    /// How far a touch is from a key moved to where its touches land: to its edge, then to its centre, which
+    /// decides between two moved keys that overlap. The keyboard chooses its key by this too.
+    public static func distance(x: Double, y: Double, to key: Key, moved offset: Offset) -> (Double, Double) {
+        let fromX = abs(x - key.x - offset.dx), fromY = abs(y - key.y - offset.dy)
+        let dx = max(fromX - key.width / 2, 0), dy = max(fromY - key.height / 2, 0)
+        return ((dx * dx + dy * dy).squareRoot(), (fromX * fromX + fromY * fromY).squareRoot())
+    }
+
     /// The key nearest to a touch once every key is moved to where its touches land.
     public static func key(atX x: Double, y: Double, keys: [String: Key], offsets: [String: Offset], fallback: Offset = Offset(dx: 0, dy: 0)) -> String? {
-        // Two moved keys can overlap; then the one whose centre is nearer wins, as in the keyboard.
         func distance(_ name: String, _ key: Key) -> (Double, Double) {
-            let offset = offsets[name] ?? offsets[every] ?? fallback
-            let fromX = abs(x - key.x - offset.dx), fromY = abs(y - key.y - offset.dy)
-            let dx = max(fromX - key.width / 2, 0), dy = max(fromY - key.height / 2, 0)
-            return ((dx * dx + dy * dy).squareRoot(), (fromX * fromX + fromY * fromY).squareRoot())
+            Self.distance(x: x, y: y, to: key, moved: offsets[name] ?? offsets[every] ?? fallback)
         }
         // Sorted so that a tie always goes the same way.
         return keys.sorted { $0.key < $1.key }.min { distance($0.key, $0.value) < distance($1.key, $1.value) }?.key
