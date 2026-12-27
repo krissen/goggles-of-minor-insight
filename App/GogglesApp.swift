@@ -112,34 +112,6 @@ struct AssessView: View {
     }
 }
 
-/// The name template: free text with variables, presets to start from, and a live preview.
-struct TemplatePage: View {
-    @ObservedObject var capture: Capture
-    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
-
-    var body: some View {
-        Form {
-            Section {
-                TextField("Name template", text: $template)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .monospaced()
-                Menu("Presets") {
-                    ForEach(NameTemplate.presets, id: \.self) { preset in
-                        Button(preset) { template = preset }
-                    }
-                }
-            } footer: {
-                Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
-            }
-            Section("Preview") {
-                Text(NameTemplate.render(template, scan: capture.lastScan ?? .sample))
-            }
-        }
-        .navigationTitle("Name template")
-    }
-}
-
 extension View {
     /// Tells what reading the chosen screenshots gave.
     func screenshotResult(_ capture: Capture) -> some View {
