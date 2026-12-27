@@ -33,6 +33,11 @@ enum WarStore {
         let before = log
         change(&log)
         if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        for entry in log.wars {
+            if let line = entry.war.contradiction, line != before.wars.first(where: { $0.id == entry.id })?.war.contradiction {
+                FrameSink.note(line)
+            }
+        }
         return log
     }
 }

@@ -561,6 +561,19 @@ final class WarScoreTests: XCTestCase {
         XCTAssertEqual(try scored(attack: "ww", defence: "ww", outcome: "DEFEAT").standing, .defeat)
         XCTAssertEqual(try scored(attack: "ww", defence: "li", outcome: "DRAW").standing, .draw)
     }
+
+    func testACountAgainstTheGamesWordIsTold() throws {
+        XCTAssertEqual(try scored(attack: "wl", defence: "ll", outcome: "VICTORY").contradiction,
+                       "war count against the game's VICTORY: ours 1, theirs 3, pairs 2 and 2")
+        XCTAssertNotNil(try scored(attack: "ww", defence: "ll", outcome: "VICTORY").contradiction)
+        XCTAssertNotNil(try scored(attack: "ww", defence: "ll", outcome: "DEFEAT").contradiction)
+        XCTAssertNotNil(try scored(attack: "ww", defence: "li", outcome: "DRAW").contradiction)
+        XCTAssertNil(try scored(attack: "ww", defence: "ll", outcome: "DRAW").contradiction)
+        XCTAssertNil(try scored(attack: "ww", defence: "wl", outcome: "VICTORY").contradiction)
+        // A running war has no word to hold the count against, and a half read one no count yet.
+        XCTAssertNil(try scored(attack: "ll", defence: "ll").contradiction)
+        XCTAssertNil(try scored(attack: "ll", defence: "", outcome: "VICTORY").contradiction)
+    }
 }
 
 private extension WarLog {

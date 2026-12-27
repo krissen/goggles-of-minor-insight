@@ -321,6 +321,22 @@ public struct War: Equatable, Codable {
         }
     }
 
+    /// A line for the log when the game's word for the war and the count point apart, which means a row was read
+    /// wrongly. Only when both lists hold as many pairs, as a war's do: until then not all of it has been read.
+    public var contradiction: String? {
+        let lines = lines, score = score
+        let attack = lines.filter { $0.list == .attack }.count, defence = lines.filter { $0.list == .defence }.count
+        let agrees: Bool
+        switch standing {
+        case .victory: agrees = score.ours > score.theirs
+        case .defeat: agrees = score.ours < score.theirs
+        case .draw: agrees = score.ours == score.theirs
+        case .leading, .trailing, .level: return nil
+        }
+        guard !agrees, attack > 0, attack == defence else { return nil }
+        return "war count against the game's \(outcome ?? ""): ours \(score.ours), theirs \(score.theirs), pairs \(attack) and \(defence)"
+    }
+
     /// Every pair in the order it was read, with the player's own kingdom first. A pair whose list is not
     /// known is given as it stands on the page, attacker first, and without a result.
     public var lines: [Line] {
