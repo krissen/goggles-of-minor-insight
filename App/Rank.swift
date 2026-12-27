@@ -54,6 +54,7 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
 /// Everything the player has made in the app, as one file: for a new phone, and for the day the app is removed.
 struct Backup: Codable, Transferable {
     var rank: RankLog?
+    var wars: WarLog?
     var template, layout, calibrationLayout: String?
     var haptics, typesOnTouch, autocorrect, sounds, savePlace: Bool?
     var touchLift: Int?
@@ -70,7 +71,7 @@ struct Backup: Codable, Transferable {
 
     static var current: Backup {
         Backup(
-            rank: RankStore.load(), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
+            rank: RankStore.load(), wars: WarStore.load(), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
             layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
@@ -91,6 +92,7 @@ struct Backup: Codable, Transferable {
     /// Settings in the file replace the app's, and so do its days of the record; see `Import` for what is asked first.
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
+        if let wars { WarStore.update { $0.merge(wars) } }
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
         if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }
