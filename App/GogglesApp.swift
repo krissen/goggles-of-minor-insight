@@ -213,8 +213,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 changed = name
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
-                    : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again."
-                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll down to Slots under DETAILS.")
+                    : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again, slowly."
+                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll slowly down to Slots under DETAILS.")
             }
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
