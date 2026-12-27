@@ -2,6 +2,22 @@
   "sourceLanguage" : "en",
   "version" : "1.0",
   "strings" : {
+    "NSPhotoLibraryAddUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saves the picture of a war to your photos when you choose Save Image."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparar bilden av ett krig bland dina bilder när du väljer Spara bild."
+          }
+        }
+      }
+    },
     "NSLocationWhenInUseUsageDescription" : {
       "localizations" : {
         "en" : {
