@@ -92,12 +92,23 @@ struct Backup: Codable, Transferable {
             file: calibration.map(Self.pairs), fileLayout: calibrationLayout, fileTouches: calibrationTouches, fileRounds: calibrationRounds)
     }
 
+    private func restoreWishlists() {
+        if let wishlists {
+            var added = 0
+            WishlistStore.update { added = $0.add(wishlists) }
+            FrameSink.note("wishlist restore: \(added) lists added")
+        }
+        if let wishlistMark {
+            UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey)
+            FrameSink.note("wishlist mark restored")
+        }
+    }
+
     /// Settings in the file replace the app's, and so do its days of the record; see `Import` for what is asked first.
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
-        if let wishlists { WishlistStore.update { $0.add(wishlists) } }
-        if let wishlistMark { UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey) }
+        restoreWishlists()
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
         if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }

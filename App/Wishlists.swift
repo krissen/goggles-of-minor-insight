@@ -70,8 +70,10 @@ struct WishlistsPage: View {
                 LabeledContent("Mark") {
                     TextField("None", text: $mark)
                         .multilineTextAlignment(.trailing)
-                        // One emoji: the one typed last.
-                        .onChange(of: mark) { if mark.count > 1 { mark = String(mark.suffix(1)) } }
+                        // One emoji: the one typed last. Cutting to it brings the change round again, which logs it.
+                        .onChange(of: mark) {
+                            if mark.count > 1 { mark = String(mark.suffix(1)) } else { FrameSink.note("wishlist mark changed") }
+                        }
                 }
             } footer: {
                 Text("The emoji that begins the title of such a notice. Leave it empty for none.").footerFont()

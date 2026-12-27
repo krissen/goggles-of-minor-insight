@@ -37,6 +37,7 @@ NOT_SHOWN = {
     "\\(Date().formatted(date: .omitted, time: .standard)) \\(line)\\n", "notice '\\(item)': \\(detail)",
     "wishlist import '\\(list.name)', \\(list.entries.count) entries: \\(added ? \"added\" : \"already there\")",
     "wishlist share '\\(list.name)'", "wishlist remove '\\(list.name)'",
+    "wishlist restore: \\(added) lists added", "wishlist mark restored", "wishlist mark changed",
     "\\(time) tick \\(ticks) frame \\(frames) \\(size) ocr \\(Int(ocrSeconds * 1000)) ms [\\(outcome)]: ", "appearance",
     "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
     "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale",
