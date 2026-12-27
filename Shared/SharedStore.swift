@@ -18,9 +18,10 @@ enum SharedStore {
         set { set(newValue ? "on" : "off", for: "typesOnTouch") }
     }
     /// How many points above the reported touch the finger is taken to aim. Fingers land below where they aim,
-    /// by an amount that differs between people; 5 is what the first player's touches showed.
+    /// by an amount that differs between people. Off unless set: on the first player's calibration text a lift
+    /// of 5 changed nothing (10 wrong keys of 157 with and without), since the misses there went sideways.
     static var touchLift: Int {
-        get { setting("touchLift").flatMap { Int($0) } ?? 5 }
+        get { setting("touchLift").flatMap { Int($0) } ?? 0 }
         set { set(String(newValue), for: "touchLift") }
     }
     /// Where the player's touches land on each key, from the calibration in the app: one line per key with the

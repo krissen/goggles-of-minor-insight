@@ -32,6 +32,7 @@ struct Calibration: View {
             // The keyboard's own view, set at the bottom as a plain part of the page and as high as its keys make it.
             // Shown as an app's keyboard instead (inputViewController) it never appeared.
             CalibrationKeyboard(landed: run.landed).frame(height: 266)
+                .background(Color(uiColor: .systemGray5))  // the keys are white, as on the keyboard's own grey
         }
     }
 }
