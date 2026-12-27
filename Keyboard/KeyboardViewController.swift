@@ -8,6 +8,7 @@ final class KeyboardViewController: UIInputViewController {
     private let statusLabel = UILabel()
     private var timer: Timer?
     private var globe = UIButton()
+    private var shift = UIButton()
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -30,9 +31,33 @@ final class KeyboardViewController: UIInputViewController {
         keys.distribution = .fillEqually
         keys.spacing = 8
 
-        let stack = UIStackView(arrangedSubviews: [nameLabel, statusLabel, keys])
+        // Plain keys for searching and small edits, so that the keyboard need not be switched for them.
+        // shortcut: English letters and digits only, with no autocorrect or long-press; add a layout per language if that is asked for
+        let rows = ["1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm"].map { row in
+            let keys = UIStackView(arrangedSubviews: row.map { letter in
+                button(String(letter)) { [weak self] in
+                    guard let self else { return }
+                    textDocumentProxy.insertText(shift.isSelected ? letter.uppercased() : String(letter))
+                    shift.isSelected = false
+                }
+            })
+            keys.distribution = .fillEqually
+            keys.spacing = 4
+            return keys
+        }
+        shift = button("⇧") { [weak self] in self?.shift.isSelected.toggle() }
+        shift.accessibilityLabel = "Shift"
+        shift.changesSelectionAsPrimaryAction = false
+        let space = button("space") { [weak self] in self?.textDocumentProxy.insertText(" ") }
+        let percent = button("%") { [weak self] in self?.textDocumentProxy.insertText("%") }
+        let enter = button("return") { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        let bottom = UIStackView(arrangedSubviews: [shift, percent, space, enter])
+        bottom.spacing = 4
+        space.setContentHuggingPriority(.defaultLow, for: .horizontal)
+
+        let stack = UIStackView(arrangedSubviews: [nameLabel, statusLabel, keys] + rows + [bottom])
         stack.axis = .vertical
-        stack.spacing = 8
+        stack.spacing = 6
         stack.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(stack)
         NSLayoutConstraint.activate([
@@ -40,7 +65,7 @@ final class KeyboardViewController: UIInputViewController {
             stack.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -8),
             stack.topAnchor.constraint(equalTo: view.topAnchor, constant: 8),
             stack.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -8),
-            view.heightAnchor.constraint(equalToConstant: 180),
+            view.heightAnchor.constraint(equalToConstant: 380),
         ])
     }
 
