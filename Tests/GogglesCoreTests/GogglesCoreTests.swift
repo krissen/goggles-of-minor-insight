@@ -137,8 +137,8 @@ final class ScanTests: XCTestCase {
         }
     }
 
-    /// Each anguish level adds 3 to quality: the ANGUISHED STATS box of the level 10 dagger shows
-    /// 888, which is its 171 % plus 12 at Anguished 4.
+    /// YACO adds 3 to quality per anguish level. The ANGUISHED STATS box of the level 10 dagger shows
+    /// 888, which is its 171 % plus 12 at Anguished 4, the only anguish level seen so far.
     func testAnguishedStatIsThePlainQualityPlusThreePerLevel() {
         XCTAssertEqual(Assessment.stat(base: 215, level: 10, quality: 171, bossScaling: true), 830)
         XCTAssertEqual(Assessment.stat(base: 215, level: 10, quality: 171 + 4 * 3, bossScaling: true), 888)
