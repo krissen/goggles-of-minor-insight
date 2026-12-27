@@ -19,7 +19,9 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the s
 sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
 
-SLOTS = {"weapon", "offhand", "off-hand", "head", "headpiece", "armor", "legs", "legwear", "accessory", "accessory 1", "accessory 2"}
+# The label of a slot row, and the slot's name in the item catalog.
+SLOTS = {"weapon": "weapon", "offhand": "off_hand", "off-hand": "off_hand", "head": "head", "headpiece": "head", "armor": "torso",
+         "legs": "legs", "legwear": "legs", "accessory": "accessory", "accessory 1": "accessory", "accessory 2": "accessory"}
 
 
 def norm(s):
@@ -28,27 +30,47 @@ def norm(s):
 
 
 def entries(value):
-    return [n for part in re.split(r"[,/\n]|\bor\b", value) if (n := norm(part))]
+    """(as written, normalised) for each item a cell names. "(Arisen) X" names both X and Arisen X."""
+    out = []
+    for part in re.split(r"[,/\n]|\bor\b", value):
+        part = part.strip()
+        if whole := re.fullmatch(r"\(([^()]*)\)", part):
+            part = whole[1]
+        both = re.fullmatch(r"\(arisen\)\s*(.+)", part, re.I)
+        out += [(p, n) for p in ((both[1], "Arisen " + both[1]) if both else (part,)) if (n := norm(p))]
+    return out
+
+
+def rows_of(sheet):
+    """The non-empty cells of each row as (column, value), in order."""
+    rows = {}
+    for (row, col), (_, value) in sorted(sheet["cells"].items()):
+        rows.setdefault(row, []).append((col, value.strip()))
+    return sorted(rows.items())
+
+
+def label_of(cells):
+    return next((v.lower().rstrip(": ") for c, v in cells if c <= 3), "")
+
+
+def slot_cells(sheet):
+    """(row, column, slot, value) of every cell in a slot row or in the unlabelled rows under it."""
+    slot, last = None, 0
+    for row, cells in rows_of(sheet):
+        label = label_of(cells)
+        if label:
+            slot = SLOTS.get(label)
+        elif row > last + 1:
+            slot = None
+        last = row
+        if slot:
+            yield from ((row, c, slot, v) for c, v in cells if c > 3)
 
 
 def grid(sheet):
     """(number of builds, gear entries) of one sheet."""
-    rows = {}
-    for (row, col), (_, value) in sorted(sheet["cells"].items()):
-        rows.setdefault(row, []).append((col, value.strip()))
-    builds, found, block, last = 0, [], False, 0
-    for row, cells in sorted(rows.items()):
-        label = next((v.lower().rstrip(": ") for c, v in cells if c <= 3), "")
-        if label == "class":
-            builds += sum(c > 3 for c, _ in cells)
-        if label:
-            block = label in SLOTS
-        elif row > last + 1:
-            block = False
-        last = row
-        if block:
-            found += [e for c, v in cells if c > 3 for e in entries(v)]
-    return builds, found
+    builds = sum(c > 3 for _, cells in rows_of(sheet) if label_of(cells) == "class" for c, _ in cells)
+    return builds, [n for *_, v in slot_cells(sheet) for _, n in entries(v)]
 
 
 def classify(entry, names, longest_first):
@@ -64,6 +86,7 @@ def self_test():
     builds, found = grid({"cells": {(r, c): ("", v) for r, c, v in cells}})
     assert builds == 1 and found == ["iron bow", "any lute", "best iron bow you have"], found
     assert [classify(e, {"iron bow"}, ["iron bow"]) for e in found] == ["exact", "other", "contains"]
+    assert [n for _, n in entries("(Arisen) Iron Bow / (Oak Bow)")] == ["iron bow", "arisen iron bow", "oak bow"]
     print("ok")
 
 
