@@ -329,6 +329,28 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(tracker.adornments.kinds.count, 3)
     }
 
+    /// An item the loupe has been used on shows its rating, which gives the quality without any stats.
+    func testTheGamesRatingGivesTheQuality() throws {
+        let pendant = try XCTUnwrap(Scan(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | Rating: 93.5/100 | 6 | STATS | DETAILS | Equip place Accessory"), catalog: Catalog(items: [])))
+        XCTAssertEqual(pendant.generatedName, "187% Stone Pendant")
+        XCTAssertNil(pendant.ratingAgrees)
+        XCTAssertNil(ItemScreen(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | 6 | STATS | DETAILS")))
+
+        // From the app's log on 2026-12-27: the stats and the rating agree.
+        let catalog = Catalog(items: [CatalogItem(id: "c", name: "Ymir Cliffside Cuirass", stats: ["defense": 305, "resistance": 305], boss: 1)])
+        let cuirass = lines("Ornate Ymir Cliffside Cuirass | Inventory | 000000 | Ornate Ymir Cliffside Cuirass | 200% Ymir Cliffside Cuirass | Level 10 | Anguished 10 | Rating: 100.0/100 | STATS | HP: 0 (-59) | Mana: o (-77) Att: o (-23) | Mag: 0 (-23) | Def: 1 390 (+953) | Res: 1 390 (+953) | Ward: 0% (- 4) | ANGUISIED STATS | Def: 1 599 Res: 1 599")
+        let scan = try XCTUnwrap(Scan(lines: cuirass, catalog: catalog))
+        XCTAssertEqual(scan.result.quality, 200)
+        XCTAssertEqual(scan.ratingAgrees, true)
+        // A forged item's rating includes the forge bonus, and a rating the stats contradict shows as a disagreement.
+        let forged = try XCTUnwrap(Scan(lines: cuirass.map { $0 == "Level 10" ? "Level 11" : $0 == "Rating: 100.0/100" ? "Rating: 90.5/100" : $0 }, catalog: catalog))
+        XCTAssertEqual(forged.result.quality, 180)
+        XCTAssertNil(forged.ratingAgrees)  // at level 11 these stats fit no quality, so they cannot say
+        let wrong = try XCTUnwrap(Scan(lines: cuirass.map { $0 == "Rating: 100.0/100" ? "Rating: 99.0/100" : $0 }, catalog: catalog))
+        XCTAssertEqual(wrong.result.quality, 198)
+        XCTAssertEqual(wrong.ratingAgrees, false)
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))

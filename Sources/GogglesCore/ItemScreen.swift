@@ -15,6 +15,8 @@ public struct ItemScreen: Equatable {
     public let anguishLevel: Int
     /// Keys follow the codex: attack, magic, defense, resistance, dexterity, ward, crit, hp, mana, foresight.
     public let stats: [String: Int]
+    /// The game's own rating out of 100, shown on an item that the Appraiser's Loupe has been used on.
+    public let rating: Double?
 
     static let statKeys = [
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
@@ -77,9 +79,13 @@ public struct ItemScreen: Equatable {
     public init?(lines: [String]) {
         guard !Self.isRenaming(lines),
               let header = lines.firstIndex(of: "Inventory"), header > 0,
-              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }), statsStart > header,
-              let stats = Self.statBlock(lines)
+              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }), statsStart > header
         else { return nil }
+        // An item with no stats (some accessories) can still be assessed when the game shows its rating.
+        let stats = Self.statBlock(lines) ?? [:]
+        rating = lines[header..<statsStart].first { $0.hasPrefix("Rating: ") }
+            .flatMap { Double($0.dropFirst(8).prefix { $0.isNumber || $0 == "." }) }
+        guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
         func number(after prefix: String) -> Int? {
             between.first { $0.hasPrefix(prefix) }.flatMap { Int($0.dropFirst(prefix.count)) }

@@ -60,6 +60,9 @@ public struct Scan: Equatable {
     public let item: CatalogItem
     public let screen: ItemScreen
     public let result: Assessment.Result
+    /// Whether the stats give the same quality as the game's rating. Nil without a rating, and when the stats
+    /// alone give no single quality (no stats, or adornments not yet read).
+    public let ratingAgrees: Bool?
 
     /// The name under the standard template, for example "188% Dokkalfar Sword".
     public var generatedName: String { NameTemplate.render(NameTemplate.standard, scan: self) }
@@ -112,18 +115,30 @@ public struct Scan: Equatable {
               }
             }
         }
-        guard let (item, first) = exact.first ?? fallback else { return nil }
-        if exact.contains(where: { $0.1 != first }) {
+        let found = exact.first ?? fallback
+        var fromStats = found?.1
+        if let first = found?.1, exact.contains(where: { $0.1 != first }) {
             let low = exact.map(\.1.range.lowerBound).min()!, high = exact.map(\.1.range.upperBound).max()!
-            self.init(item: item, screen: screen, result: .init(quality: first.quality, range: low...high, exact: false))
-        } else {
-            self.init(item: item, screen: screen, result: first)
+            fromStats = .init(quality: first.quality, range: low...high, exact: false)
         }
+        // The game's rating is (quality + forge bonus) / 2, so it gives the quality outright, also for an item
+        // the catalog does not have.
+        if let rating = screen.rating, screen.levelCertain {
+            let item = found?.0 ?? catalog.matches(name: screen.name).first
+                ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
+            let quality = Int((rating * 2).rounded()) - Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
+            self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
+                      ratingAgrees: fromStats.flatMap { $0.exact ? $0.quality == quality : nil })
+            return
+        }
+        guard let item = found?.0, let fromStats else { return nil }
+        self.init(item: item, screen: screen, result: fromStats)
     }
 
-    init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result) {
+    init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result, ratingAgrees: Bool? = nil) {
         self.item = item
         self.screen = screen
         self.result = result
+        self.ratingAgrees = ratingAgrees
     }
 }
