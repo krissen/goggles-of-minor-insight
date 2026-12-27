@@ -113,6 +113,17 @@ private struct Terminal: ViewModifier {
     }
 }
 
+/// A row's button dims while it is held. On the black ground the list's own highlight does not show.
+private struct Pressed: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+            .opacity(configuration.isPressed ? 0.35 : 1)
+    }
+}
+
 /// A form in the system's look. A form keeps its cards whatever the list style, so the other looks use a list.
 struct ThemedForm<Content: View>: View {
     @Environment(\.look) private var look
@@ -122,7 +133,7 @@ struct ThemedForm<Content: View>: View {
         if look == .system {
             Form { content }
         } else {
-            List { content }.themedPage()
+            List { content }.themedPage().buttonStyle(Pressed())
         }
     }
 }
