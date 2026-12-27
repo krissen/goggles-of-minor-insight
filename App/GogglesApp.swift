@@ -28,13 +28,16 @@ struct GogglesApp: App {
 
     var body: some Scene {
         WindowGroup {
-            // The two things the app does are its two tabs. The settings are behind the gear on both.
+            // The things the app does are its tabs. The settings are behind the gear on each.
             TabView {
                 Tab("Assess", systemImage: "eyeglasses") {
                     NavigationStack { AssessView(capture: capture).toolbar { gear } }
                 }
                 Tab("Record", systemImage: "chart.line.uptrend.xyaxis") {
                     NavigationStack { RankView(capture: capture).toolbar { gear } }
+                }
+                Tab("War", systemImage: "shield.lefthalf.filled") {
+                    NavigationStack { WarView(capture: capture).toolbar { gear } }
                 }
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
@@ -202,6 +205,7 @@ final class Capture: NSObject, ObservableObject {
     @Published var notificationsAllowed = false
     @Published var seen = "–"
     @Published var rank = RankStore.load()
+    @Published var wars = WarStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
     @Published var banners = 0
     /// What reading the chosen screenshots gave, for the dialog shown afterwards.
@@ -210,7 +214,7 @@ final class Capture: NSObject, ObservableObject {
     @Published var asksDay = false
     var chosenDay: String?
     /// What has been read from the screenshots chosen last, until it is told.
-    private var told: (opened: Int, chosen: Int, names: [String])?
+    private var told: (opened: Int, chosen: Int, names: [String], pairs: Int)?
 
     override init() {
         super.init()
@@ -223,6 +227,7 @@ final class Capture: NSObject, ObservableObject {
             }
         }
         sink.onRank = { [weak self] log in Task { @MainActor in self?.rank = log } }
+        sink.onWar = { [weak self] log in Task { @MainActor in self?.wars = log } }
         sink.onBanner = { [weak self] in Task { @MainActor in self?.banners += 1 } }
     }
 
@@ -234,7 +239,8 @@ final class Capture: NSObject, ObservableObject {
         }
         let found = await sink.read(screenshots: images)
         rank = RankStore.load()
-        told = (images.count, screenshots.count, found.names)
+        wars = WarStore.load()
+        told = (images.count, screenshots.count, found.names, found.pairs)
         chosenDay = nil
         if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
     }
@@ -257,7 +263,8 @@ final class Capture: NSObject, ObservableObject {
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
         if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
-        if told.names.isEmpty, days.isEmpty, notSaved == 0 { lines.append(String(localized: "No item and no player record was found in them.")) }
+        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under War.")) }
+        if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
         screenshotResult = lines.joined(separator: "\n")
         status = lines.dropFirst().joined(separator: " ")
     }
@@ -353,6 +360,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     var onScan: ((Scan) -> Void)?
     var onRank: ((RankLog) -> Void)?
     var onBanner: (() -> Void)?
+    var onWar: ((WarLog) -> Void)?
 
     private var frames = 0
     private var lastOCR = Date.distantPast
@@ -371,6 +379,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
+    /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
+    /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
+    private var warScreens: [[War.Row]]?
+    /// How many pairs of the war the player has been told are read.
+    private var warTold = 0
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -380,7 +393,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-            (recordEnd, recordTold, ranksTold) = (false, 0, false)
+            (recordEnd, recordTold, ranksTold, warTold) = (false, 0, false, 0)
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
         }
     }
@@ -400,12 +413,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int) {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
                 (recordEnd, recordTold, ranksTold) = (false, 0, false)
                 (recordDays, undated) = ([], [])
+                warScreens = []
                 let names: [String] = screenshots.compactMap { image in
                     // A screenshot says when it was taken, and its record belongs to that day.
                     let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
@@ -414,7 +428,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 // Asked only when one of them is evidently of the record; others only look like it.
                 let log = RankStore.load()
                 if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
-                done.resume(returning: (names, recordDays, undated.count))
+                let pairs = file(War.filingOrder(warScreens ?? [])).pairs
+                warScreens = nil
+                done.resume(returning: (names, recordDays, undated.count, pairs))
             }
         }
     }
@@ -473,6 +489,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
         let read = found.map { (1 - $0.box.midY, $0.text) }
+        war(found, in: image)
         if sampleBuffer != nil {
             record(found, in: image, day: Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
         } else if let day {
@@ -514,6 +531,53 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
         if tracker.doubtful, waiting == nil, let sampleBuffer { consider(sampleBuffer) }
         return changed
+    }
+
+    /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
+    /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
+    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) {
+        guard found.contains(where: { $0.text == "KINGDOM WAR" }) || found.filter({ $0.text == "VS" }).count > 1 else { return }
+        let rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
+        if warScreens != nil {
+            warScreens?.append(rows)
+            return
+        }
+        let (pairs, changed, log) = file([rows])
+        guard pairs > 0, let war = log.wars.last?.war else { return }
+        lastRecord = Date()
+        // A look that brought nothing new after some that did: the scroll has stopped, and the player is told what there is.
+        if !changed, war.battles.count != warTold {
+            warTold = war.battles.count
+            let lists = war.lines.map(\.list)
+            notify(String(localized: "Kingdom war read"),
+                   detail: String(localized: "\(lists.filter { $0 == .attack }.count) pairs in Attack and \(lists.filter { $0 == .defence }.count) in Defense. Scroll both lists to the end to get them all."), id: "war")
+        }
+    }
+
+    /// Reads screens of the War page into the log, and says how many pairs they held and whether the log changed.
+    private func file(_ screens: [[War.Row]]) -> (pairs: Int, changed: Bool, log: WarLog) {
+        let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
+        var (pairs, changed) = (0, false)
+        let log = WarStore.update { log in
+            let before = log.wars.map(\.war)
+            for rows in screens { pairs += log.read(rows, at: Date(), day: day) }
+            changed = log.wars.map(\.war) != before
+        }
+        if changed { onWar?(log) }
+        return (pairs, changed, log)
+    }
+
+    /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
+    private func lightness(of box: CGRect, in image: CIImage) -> Double {
+        let extent = image.extent
+        let rect = CGRect(x: extent.minX + box.minX * extent.width, y: extent.minY + box.minY * extent.height,
+                          width: box.width * extent.width, height: box.height * extent.height).integral.intersection(extent)
+        let (width, height) = (Int(rect.width), Int(rect.height))
+        guard width > 0, height > 0 else { return 0 }
+        var grey = [UInt8](repeating: 0, count: width * height)
+        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: rect, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        let top = grey.sorted().suffix(max(grey.count / 10, 1))
+        return Double(top.reduce(0) { $0 + Int($1) }) / Double(top.count) / 255
     }
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.

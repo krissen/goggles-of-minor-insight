@@ -1,0 +1,308 @@
+import XCTest
+@testable import GogglesCore
+
+final class WarTests: XCTestCase {
+    /// The top of the page of a finished war, with the first pairs of the Attack list. The names are invented.
+    private let top: [War.Row] = [
+        (0.24, 0.128, 0.95, "KINGDOM WAR"), (0.52, 0.222, 1.00, "VS"),
+        (0.27, 0.245, 0.99, "NORTHREACH"), (0.75, 0.246, 0.99, "SOUTHMARCH"), (0.78, 0.281, 0.98, "9"),
+        (0.10, 0.337, 0.67, "Level 592"), (0.90, 0.337, 0.68, "Level 593"),
+        (0.50, 0.424, 1.00, "DEFEAT"), (0.52, 0.529, 0.96, "120 orns"),
+        (0.28, 0.584, 0.99, "Attack"), (0.72, 0.584, 0.99, "Defense"), (0.22, 0.641, 0.95, "NORTHREACH"),
+        (0.40, 0.672, 0.99, "QUEEN"), (0.40, 0.690, 0.68, "VS"), (0.40, 0.709, 1.00, "KING"), (0.40, 0.737, 0.84, "REPLAY"),
+        (0.20, 0.714, 0.24, "Alder"), (0.20, 0.731, 0.18, "Level 250 Deity Ursa"), (0.20, 0.743, 0.20, "Ascension Level 60"),
+        (0.70, 0.714, 0.85, "Birch the Tall"), (0.70, 0.730, 0.74, "Level 250 Beowulf Hydrus"),
+        (0.53, 0.810, 0.67, "VS"), (0.28, 0.823, 0.88, "Cedar"), (0.76, 0.817, 0.93, "Dogwood"),
+    ]
+    /// Further down the Attack list, without the heading: Cedar again and one pair more.
+    private let further: [War.Row] = [
+        (0.18, 0.039, 1.00, "16:24"),
+        (0.53, 0.336, 0.66, "VS"), (0.28, 0.350, 0.85, "Cedar"), (0.27, 0.365, 0.76, "Level 250 Realmshifter Dorado"),
+        (0.76, 0.344, 0.91, "Dogwood"),
+        (0.56, 0.416, 0.64, "VS"), (0.56, 0.448, 0.85, "REPLAY"), (0.27, 0.440, 0.90, "Elm"), (0.79, 0.440, 0.23, "Fir"),
+        (0.20, 0.939, 0.99, "Chat"),
+    ]
+    /// The Defense list, where the other kingdom attacks: the attacker is still on the left.
+    private let defence: [War.Row] = [
+        (0.28, 0.275, 0.99, "Attack"), (0.72, 0.275, 0.99, "Defense"), (0.18, 0.334, 0.94, "- SOUTHMARCH"),
+        (0.65, 0.363, 0.99, "KING"), (0.66, 0.382, 0.65, "VS"), (0.65, 0.401, 0.99, "QUEEN"), (0.66, 0.429, 0.85, "REPLAY"),
+        (0.32, 0.413, 0.89, "Birch the Tall"), (0.32, 0.429, 0.76, "Beowulf Hydrus"),
+        (0.84, 0.413, 0.25, "Alder"), (0.84, 0.429, 0.19, "Deity Ursa"),
+        (0.46, 0.478, 0.67, "VS"), (0.46, 0.509, 0.86, "REPLAY"), (0.21, 0.510, 0.23, "Dogwood"), (0.75, 0.510, 0.93, "Cedar"),
+    ]
+
+    func testReadsThePairsOfBothLists() {
+        var war = War()
+        XCTAssertEqual(war.read(top), 2)
+        XCTAssertEqual(war.read(further), 2)
+        XCTAssertEqual(war.read(defence), 2)
+        XCTAssertEqual(war.ours, "NORTHREACH")
+        XCTAssertEqual(war.theirs, "SOUTHMARCH")
+        XCTAssertEqual(war.outcome, "DEFEAT")
+        XCTAssertEqual(war.lines, [
+            War.Line(list: .attack, own: "Alder", foe: "Birch the Tall", won: false, fought: true),
+            War.Line(list: .attack, own: "Cedar", foe: "Dogwood", won: nil, fought: false),
+            War.Line(list: .attack, own: "Elm", foe: "Fir", won: true, fought: true),
+            War.Line(list: .defence, own: "Alder", foe: "Birch the Tall", won: false, fought: true),
+            War.Line(list: .defence, own: "Cedar", foe: "Dogwood", won: true, fought: true),
+        ])
+    }
+
+    func testAWarThatIsGoingOnHasNoOutcome() {
+        var war = War()
+        war.read([
+            (0.24, 0.177, 0.50, "KINGDOM WAR"), (0.80, 0.176, 0.48, "Ends: 23:55:43"), (0.42, 0.270, 0.51, "VS"),
+            (0.22, 0.294, 0.51, "NORTHREACH"), (0.69, 0.294, 0.51, "SOUTHMARCH"),
+            (0.22, 0.471, 0.50, "YOUR MATCH"), (0.50, 0.509, 0.50, "VICTORY"),
+            (0.22, 0.625, 0.51, "Alder"), (0.45, 0.619, 0.49, "REPLAY"), (0.73, 0.626, 0.25, "Birch the Tall"),
+        ])
+        XCTAssertNil(war.outcome)
+        XCTAssertEqual(war.ours, "NORTHREACH")
+        XCTAssertTrue(war.battles.isEmpty)
+    }
+
+    func testAScreenGoesToTheWarItBelongsTo() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        // Without the names of the kingdoms the screen begins a war, and the top of the page then names it.
+        XCTAssertEqual(log.read(further, at: start, day: "2026-12-27"), 2)
+        XCTAssertEqual(log.read(top, at: start + 60, day: "2026-12-27"), 2)
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
+        XCTAssertEqual(log.wars[0].war.battles.count, 3)
+        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list read a day later.
+        log.read(top, at: start + 2 * 86400, day: "2026-12-29")
+        XCTAssertEqual(log.wars.count, 1)
+        log.read(top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) }, at: start + 2 * 86400 + 60, day: "2026-12-29")
+        XCTAssertEqual(log.wars.map(\.day), ["2026-12-27", "2026-12-29"])
+        log.read(further, at: start + 4 * 86400, day: "2026-12-31")
+        XCTAssertEqual(log.wars.count, 3)
+        // A screen of something else is not a war.
+        XCTAssertEqual(log.read([(0.5, 0.5, 0.9, "PLAYER")], at: start, day: "2026-12-27"), 0)
+        XCTAssertEqual(log.wars.count, 3)
+    }
+
+    func testACorrectedNameIsKeptForLaterReadings() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        log.read(top, at: start, day: "2026-12-27")
+        log.correct("Birch the Tall", to: "B!rch the Tall")
+        log.correct("SOUTHMARCH", to: "Southmarch [SM]")
+        XCTAssertEqual(log.wars[0].war.lines[0].foe, "B!rch the Tall")
+        XCTAssertEqual(log.wars[0].war.theirs, "Southmarch [SM]")
+        // The same screens again, and the other list: the names come out as corrected, and nothing is added twice.
+        log.read(top, at: start + 60, day: "2026-12-27")
+        log.read(defence, at: start + 120, day: "2026-12-27")
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.theirs, "Southmarch [SM]")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["B!rch the Tall", "Dogwood", "B!rch the Tall", "Dogwood"])
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack, .defence, .defence])
+        // A new war against the same kingdom is known by its corrected name.
+        log.read(top, at: start + 30 * 86400, day: "2027-01-26")
+        XCTAssertEqual(log.wars.map(\.war.theirs), ["Southmarch [SM]", "Southmarch [SM]"])
+    }
+
+    func testNamesAreSpeltAsAWarTrackerHasThem() throws {
+        // The page of a tracker, cut down to what is read from it; a brace inside a name must not end the data.
+        let page = """
+        <script>const DATA = {"kingdoms": [{"id": 1, "name": "Northreach"}], "members": {"1": [{"id": 1, "name": "A1der"}, {"id": 2, "name": "Cedar"}]},
+        "battles": {"1": [{"opponent": "Southmarch", "opponent_name": "Birch the Ta11 }"}, {"opponent": "Eastfold", "opponent_name": "Dogwood!"}]}};
+        const st = {};</script>
+        """
+        let rosters = try XCTUnwrap(WarLog.rosters(inTracker: page))
+        XCTAssertEqual(rosters, ["Northreach": ["A1der", "Cedar"], "Southmarch": ["Birch the Ta11 }"], "Eastfold": ["Dogwood!"]])
+        XCTAssertNil(WarLog.rosters(inTracker: "<html>nothing</html>"))
+
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27")
+        log.learn(rosters)
+        let war = log.wars[0].war
+        XCTAssertEqual([war.ours, war.theirs], ["Northreach", "Southmarch"])
+        // Dogwood is not taken from the roster of a kingdom that the war is not against.
+        XCTAssertEqual(war.lines.map(\.own), ["Alder", "Cedar"])
+        XCTAssertEqual(war.lines.map(\.foe), ["Birch the Ta11 }", "Dogwood"])
+        XCTAssertEqual(war.lines.map(\.list), [.attack, .attack])
+        // A name the player has corrected is not spelt by the roster again.
+        log.correct("Birch the Ta11 }", to: "Birch the Tal1")
+        log.learn(rosters)
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch the Tal1", "Dogwood"])
+        log.correct("Birch the Tal1", to: "Birch the Ta11 }")
+        XCTAssertEqual(log.wars[0].csv, """
+        war_date,opponent,war_result,side,row_index,member_name,opponent_name,status
+        2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss
+        2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action
+
+        """)
+    }
+
+    func testAMisreadLetterIsStillTheSameName() {
+        XCTAssertTrue(War.same("Realmshifter", "Realmshitter"))
+        XCTAssertTrue(War.same("Gurnnink [CZ]", "Gurnnink [CZ)"))
+        XCTAssertFalse(War.same("Alder", "Elder"))
+    }
+
+    /// The owner's own screens of two wars (local/war/*.txt, from tools/ocr.swift --light), which are not in
+    /// the repository. The attacks won on each side are the two counts at the top of the page.
+    func testOwnScreenshots() throws {
+        let finished = try own("light.txt")
+        XCTAssertEqual(finished.outcome, "DEFEAT")
+        XCTAssertEqual(finished.lines.filter { $0.list == .attack && $0.won == true }.count, 1)
+        XCTAssertEqual(finished.lines.filter { $0.list == .defence && $0.won == false }.count, 9)
+    }
+
+    func testOwnRecording() throws {
+        let going = try own("fought.txt")
+        XCTAssertNil(going.outcome)
+        XCTAssertEqual(going.lines.filter { $0.list == .attack && $0.won == true }.count, 6)
+        XCTAssertEqual(going.lines.filter { $0.list == .defence && $0.won == false }.count, 2)
+    }
+
+    /// A second recording of the same war, scrolled fast: 13 pairs in each list, 6 attacks won and 3 defences lost.
+    /// In the frames of the recording one dimmed name of the Attack list is never read, so that pair is left out
+    /// here; the line under the name used to be taken for the name, and a pair of two such lines was added.
+    func testOwnSecondRecording() throws {
+        let war = try own("missed.txt")
+        XCTAssertEqual([War.List.attack, .defence].map { list in war.lines.filter { $0.list == list }.count }, [12, 13])
+        XCTAssertEqual(war.lines.count, 25)
+        XCTAssertFalse(war.lines.contains { $0.own.hasPrefix("Level") || $0.foe.hasPrefix("Level") })
+        XCTAssertEqual(war.lines.filter { $0.list == .attack && $0.won == true }.count, 5)
+        XCTAssertEqual(war.lines.filter { $0.list == .defence && $0.won == false }.count, 3)
+    }
+
+    func testCorrectingAKingdomKeepsItsPairsInTheirList() {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27")
+        log.correct("NORTHREACH", to: "Winterhold")
+        XCTAssertEqual(log.wars[0].war.ours, "Winterhold")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack])
+        // Corrected once more, the first reading leads to the latest spelling.
+        log.correct("Winterhold", to: "Winterhall")
+        XCTAssertEqual(log.spelt("NORTHREACH"), "Winterhall")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack])
+    }
+
+    /// Every place that writes a kingdom's name or a heading, after both lists have been read.
+    func testThePairsKeepTheirListWhenNamesChange() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func renamed(_ rows: [War.Row], _ old: String, _ new: String) -> [War.Row] {
+            rows.map { ($0.x, $0.y, $0.light, $0.text == old ? new : $0.text) }
+        }
+        /// The top of the page with a misread first letter in a kingdom's name above the list, the heading read right.
+        func misread(_ name: String) -> [War.Row] {
+            top.map { ($0.x, $0.y, $0.light, $0.y < 0.3 && $0.text == name ? "M" + name.dropFirst() : $0.text) }
+        }
+        // Other players than in the Attack list, or the one list would lend its pairs to the other.
+        let players = ["Alder": "Hazel", "Birch the Tall": "Ivy", "Cedar": "Juniper", "Dogwood": "Larch"]
+        let others = defence.map { ($0.x, $0.y, $0.light, players[$0.text] ?? $0.text) } as [War.Row]
+        let both: [War.List?] = [.attack, .attack, .defence, .defence]
+        var read = WarLog()
+        read.log(top, others, at: start)
+        XCTAssertEqual(read.wars[0].war.lines.map(\.list), both)
+        let changes: [(String, (inout WarLog) -> Void)] = [
+            ("own header misread", { $0.read(misread("NORTHREACH"), at: start + 60, day: "2026-12-27") }),
+            ("other header misread", { $0.read(misread("SOUTHMARCH"), at: start + 60, day: "2026-12-27") }),
+            ("own kingdom corrected", { $0.correct("NORTHREACH", to: "Winterhold") }),
+            ("other kingdom corrected", { $0.correct("SOUTHMARCH", to: "Winterhold") }),
+            ("spelt by rosters", { $0.learn(["Morthreach": [], "Southmarch": []]) }),
+            ("readings merged", { $0.log(renamed(self.top, "NORTHREACH", "MORTHREACH"), renamed(others, "- SOUTHMARCH", "- MOUTHMARCH"), at: start + 60) }),
+            ("logs merged", { log in var other = WarLog(); other.merge(log); log = other }),
+        ]
+        for (name, change) in changes {
+            var log = read
+            change(&log)
+            XCTAssertEqual(log.wars.count, 1, name)
+            XCTAssertEqual(log.wars[0].war.lines.map(\.list), both, name)
+            // Saved and opened again, and then with another misread header.
+            log = try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log))
+            log.read(misread("NORTHREACH"), at: start + 120, day: "2026-12-27")
+            XCTAssertEqual(log.wars[0].war.lines.map(\.list), both, name)
+        }
+        // A heading that no name matches yet gets its list when the name is read right, and then keeps it.
+        var late = WarLog()
+        late.log(misread("NORTHREACH"), top, misread("NORTHREACH"), at: start)
+        XCTAssertEqual(late.wars[0].war.lines.map(\.list), [.attack, .attack])
+    }
+
+    /// The form of wars.json before the list of a pair was stored.
+    func testASavedWarWithOnlyHeadingsKeepsItsLists() throws {
+        let saved = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-12-27","read":0,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","details":[],"battles":[{"attacker":"Alder","defender":"Birch","title":"NORTHREACH","fought":true},{"attacker":"Elm","defender":"Fir","title":"SOUTHMARCH","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        var log = try JSONDecoder().decode(WarLog.self, from: Data(saved.utf8))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .defence])
+        log.correct("NORTHREACH", to: "Winterhold")
+        log.correct("SOUTHMARCH", to: "Summerhold")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .defence])
+    }
+
+    func testAScreenWithoutNamesIsFiledWithTheNamedScreenItFollows() {
+        let other = top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) } as [War.Row]
+        // Another list than war A's, so that the pairs tell which war they ended up in.
+        for screens in [[top, further, other], [further, top, other]] {
+            var log = WarLog()
+            for rows in War.filingOrder(screens) { log.read(rows, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27") }
+            XCTAssertEqual(log.wars.map(\.war.theirs), ["SOUTHMARCH", "EASTFOLD"])
+            XCTAssertEqual(log.wars.map(\.war.battles.count), [3, 2])
+        }
+        XCTAssertEqual(War.filingOrder([further, defence]).map(\.count), [further.count, defence.count])
+    }
+
+    func testALineUnderANameIsNotTakenForAName() {
+        var war = War()
+        war.read(top)
+        let pairs = war.battles.count
+        // The names of a pair were too dim to read, so their class lines stand first.
+        war.read([(0.25, 0.30, 0.9, "Level 250 Deity Ursa."), (0.75, 0.30, 0.9, "Level 250 Beowulf Hydrus"), (0.25, 0.32, 0.9, "Ascension Level 5"), (0.75, 0.32, 0.9, "Ascension Level 6")])
+        XCTAssertEqual(war.battles.count, pairs)
+        XCTAssertTrue(War.same("HORA BLANÍK ICZ/SKI", "Hora Blanik [CZ/SK]", cut: false))
+    }
+
+    /// The owner's screenshots spelt by the page of the kingdom's own tracker (local/war/tracker.html):
+    /// every player of the kingdom, and those of the other kingdom that the tracker knows, come out as it has them.
+    func testOwnScreenshotsByTheTracker() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let page = try? String(contentsOf: root.appendingPathComponent("local/war/tracker.html"), encoding: .utf8)
+        try XCTSkipIf(page == nil, "no tracker page")
+        let rosters = try XCTUnwrap(WarLog.rosters(inTracker: page ?? ""))
+        var war = try own("light.txt")
+        war.spell(by: rosters)
+        let own = Set(rosters[war.ours ?? ""] ?? []), foe = Set(rosters[war.theirs ?? ""] ?? [])
+        let lines = war.lines
+        print("tracker:", war.ours ?? "-", war.theirs ?? "-", "own", lines.filter { own.contains($0.own) }.count, "foe", lines.filter { foe.contains($0.foe) }.count, "of", lines.count)
+        XCTAssertEqual(lines.filter { own.contains($0.own) }.count, lines.count)
+        // Six of the other kingdom's players in these screenshots are not in the tracker's wars against it.
+        XCTAssertGreaterThanOrEqual(lines.filter { foe.contains($0.foe) }.count, lines.count - 6)
+    }
+
+    private func own(_ name: String) throws -> War {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local/war/" + name)
+        let text = try? String(contentsOf: file, encoding: .utf8)
+        try XCTSkipIf(text == nil, "no screenshots: run tools/ocr.swift --light")
+        var war = War(), rows: [War.Row] = []
+        for line in ((text ?? "") + "\n== end").split(separator: "\n") {
+            if line.hasPrefix("== ") {
+                war.read(rows)
+                rows = []
+                continue
+            }
+            let parts = line.split(separator: " ", maxSplits: 3, omittingEmptySubsequences: true)
+            guard parts.count == 4, let y = Double(parts[0]), let x = Double(parts[1]), let light = Double(parts[2]) else { continue }
+            rows.append((x, y, light, parts[3].trimmingCharacters(in: .whitespaces)))
+        }
+        let lines = war.lines
+        print("war:", war.ours ?? "-", war.theirs ?? "-", war.outcome ?? "-", "pairs", lines.count)
+        for list in [War.List.attack, .defence] {
+            let mine = lines.filter { $0.list == list }
+            print(list.rawValue, "pairs", mine.count, "won", mine.filter { $0.won == true }.count, "lost", mine.filter { $0.won == false }.count,
+                  "no action", mine.filter { $0.won == nil }.count)
+        }
+        if ProcessInfo.processInfo.environment["WAR_LINES"] != nil { for (line, battle) in zip(lines, war.battles) { print(" ", line.list?.rawValue ?? "?", line.own, "|", line.foe, "|", line.won.map { $0 ? "won" : "lost" } ?? "-", "| title:", battle.title ?? "-") } }
+        XCTAssertTrue(lines.allSatisfy { $0.list != nil })
+        return war
+    }
+}
+
+private extension WarLog {
+    mutating func log(_ screens: [War.Row]..., at now: Date) {
+        for rows in screens { read(rows, at: now, day: "2026-12-27") }
+    }
+}

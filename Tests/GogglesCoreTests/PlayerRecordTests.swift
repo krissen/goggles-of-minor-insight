@@ -55,6 +55,19 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(["a", "b", "c", "d", "e"].map(odd.number), [84, 2464687, 2464687, nil, 470])
     }
 
+    func testDaysWithoutAPlaceTakeTheLatestSquare() {
+        var log = RankLog()
+        XCTAssertEqual(log.placeUnplaced(), 0)
+        _ = log.importCSV("2025-01-01;9;30;120\n2025-01-02;9;29;120")
+        XCTAssertEqual(log.placeUnplaced(), 0)
+        log.take(PlayerScreen(rows: screen), day: "2026-01-02", latitude: 59.4, longitude: 13.5)
+        XCTAssertEqual(log.placeUnplaced(), 2)
+        XCTAssertEqual(Set(log.measurements.map(\.region)), ["50–60°N 10–20°E"])
+        // The middle of the square, not the place of another day.
+        XCTAssertEqual(log.measurements[0].latitude, 55)
+        XCTAssertEqual(log.placeUnplaced(), 0)
+    }
+
     func testTheDayGrowsAsThePlayerScrolls() {
         var log = RankLog()
         // Some other screen, before anything is known: nothing is taken.

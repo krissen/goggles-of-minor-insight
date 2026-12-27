@@ -139,6 +139,14 @@ How the game decides a regional rank is described in one source that we could re
 
 The app saves where the phone is. That place differs from the origin town when the player travels. The origin town is not on this screen, so the app cannot read it.
 
+## Kingdom wars, surveyed on 2026-12-27
+
+- We found no tool that reads the Kingdom War page of Orna. Picsew and Scrollie make one long screenshot from a screen recording of any app, which gives a picture of a war and no data.
+- Kingdoms keep their own records. The one we have seen is a web page titled Orna War Tracker, a single HTML file that holds its data as one JSON object: the kingdom's members, its wars with date, opponent and result, and one row for each battle with side, row number, member, opponent and status (Win, Loss or No Action).
+- The table that the app shares has the columns of those battle rows, so that a war read by the app can be added to such a record. We do not know how the page's keeper enters data.
+- The app also takes the spelling of names from that page. Of the names read from two wars, 13 of 15 of the kingdom's own players and 22 of 26 opponents already matched the page exactly.
+- We found no public list of kingdoms and their members.
+
 ## The look of the game
 
 Measured in screenshots of the player record: a black ground, heading bars in a warm dark brown (`#1a1512`) with grey rules (`#746c65`), and white text. The headings are set in Cinzel Decorative Bold, which the heading RANKINGS matches letter for letter. The text is set in Merriweather Sans Light: "Global Rank" is 224 points wide in that typeface and about 222 in the game at the same size. Both have the SIL Open Font Licence and are bundled with the app. The game uses pixel art in pictures and icons only.

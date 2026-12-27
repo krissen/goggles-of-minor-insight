@@ -39,6 +39,12 @@ struct SettingsView: View {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     // Turning it off forgets the place already found, so that no later measurement keeps it.
                     .onChange(of: savePlace) { Place.shared.refresh() }
+                if let region = capture.rank.measurements.last(where: { $0.region != nil })?.region,
+                   case let unplaced = capture.rank.measurements.filter({ $0.region == nil }).count, unplaced > 0 {
+                    Button("Set \(unplaced) measurements without a region to \(region)") {
+                        capture.rank = RankStore.update { $0.placeUnplaced() }
+                    }
+                }
             } header: {
                 Heading("Player record")
             } footer: {
@@ -53,7 +59,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record, the wars, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -85,6 +91,7 @@ struct SettingsView: View {
         let before = capture.rank.measurements.count
         file.run()
         capture.rank = RankStore.load()
+        capture.wars = WarStore.load()
         let added = capture.rank.measurements.count - before
         if file.backup != nil {
             (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)

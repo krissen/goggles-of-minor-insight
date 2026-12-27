@@ -182,9 +182,9 @@ struct ThemedForm<Content: View>: View {
 
     var body: some View {
         if look == .system {
-            Form { content }
+            Form { content }.scrollDismissesKeyboard(.immediately)
         } else {
-            List { content }.themedPage().buttonStyle(Pressed())
+            List { content }.themedPage().buttonStyle(Pressed()).scrollDismissesKeyboard(.immediately)
         }
     }
 }

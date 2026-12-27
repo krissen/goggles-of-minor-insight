@@ -1,0 +1,340 @@
+import Foundation
+
+/// What the game's Kingdom War page shows, put together from one or more screens of it.
+///
+/// The page lists the battles as pairs around a "VS": the attacker on the left, the defender on the right.
+/// A fought pair has a REPLAY button, and the name of its loser is dimmed. The Attack list is headed by
+/// the player's own kingdom and the Defense list by the other one, so the heading tells which list a pair is in.
+public struct War: Equatable, Codable {
+    public enum Winner: String, Codable { case attacker, defender }
+    public enum List: String, Codable { case attack, defence }
+
+    public struct Battle: Equatable, Codable {
+        public var attacker, defender: String
+        /// The kingdom named above the list the pair was read in, when that line was on the screen.
+        public var title: String?
+        /// The list the heading told, kept from the first change of the kingdoms' names that follows.
+        public var list: List?
+        public var fought = false
+        public var winner: Winner?
+    }
+
+    /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
+    /// text is (0 to 1) and what it says.
+    public typealias Row = (x: Double, y: Double, light: Double, text: String)
+
+    /// The two kingdoms as the top of the page names them: the player's own on the left.
+    public var ours, theirs: String?
+    /// The word the page gives a finished war: VICTORY, DEFEAT or DRAW.
+    public var outcome: String?
+    public private(set) var battles: [Battle] = []
+    /// The lines read under a name, class and levels, by their letters. When a name is too dim to be read, the
+    /// line under it stands first in its block, and what has been seen under a name is not taken for a name.
+    private var details: Set<String>?
+
+    public init() {}
+
+    /// Words of the page that are no names; the second row is the kingdom's menu above the page.
+    private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
+                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin"]
+    /// A text by its letters and digits, small and without accents: the reader mistakes signs and accents most.
+    static func letters(_ text: String) -> String {
+        text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
+    }
+    /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
+    /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
+    private static let dimmed = 0.7
+
+    /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
+    /// one it follows, since it is read into the newest war; those before the first named one go with that one.
+    public static func filingOrder(_ screens: [[Row]]) -> [[Row]] {
+        guard let first = screens.firstIndex(where: { $0.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
+        var screens = screens
+        screens.insert(screens.remove(at: first), at: 0)
+        return screens
+    }
+
+    /// Takes in one screen of the page. Returns how many pairs it read.
+    @discardableResult public mutating func read(_ rows: [Row]) -> Int {
+        settle()
+        let top = rows.first { $0.text == "KINGDOM WAR" }
+        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y }).min(by: { $0.y < $1.y }) {
+            let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
+            if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
+            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }
+            // A war that is still going on has a countdown here, and its only such word is for the player's own match.
+            if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
+               let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
+        }
+
+        let tabs = rows.filter { $0.text == "Attack" || $0.text == "Defense" }.map(\.y).max()
+        if top != nil, tabs == nil { return 0 }
+        // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
+        let list = rows.filter { $0.y > (tabs ?? 0.09) && $0.text != "Attack" && $0.text != "Defense" }
+        // A player is a block of lines in one half of the width: the name, then class and levels close under it.
+        // The "VS" between two players is not always read, so the pairs are made from the names.
+        func blocks(_ side: [Row]) -> [[Row]] {
+            side.sorted { $0.y < $1.y }.reduce(into: []) { blocks, row in
+                if let last = blocks.last?.last, row.y - last.y < 0.03 { blocks[blocks.count - 1].append(row) } else { blocks.append([row]) }
+            }
+        }
+        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 && $0.text.contains(where: \.isLetter) }
+        var left = blocks(players.filter { $0.x < 0.5 }), right = blocks(players.filter { $0.x >= 0.5 })
+        // A block at the top with fewer lines than the others has its name above the edge of the screen.
+        let sizes = Dictionary(grouping: left + right, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
+        if let first = left.first, first.count < sizes { left.removeFirst() }
+        if let first = right.first, first.count < sizes { right.removeFirst() }
+        var seen = details ?? []
+        seen.formUnion((left + right).flatMap { $0.dropFirst().map { Self.letters($0.text) } })
+        details = seen
+        battles.removeAll { seen.contains(Self.letters($0.attacker)) || seen.contains(Self.letters($0.defender)) }
+        var pairs: [Battle] = []
+        var title: String?
+        for block in left {
+            let name = block[0]
+            guard let other = right.first(where: { abs($0[0].y - name.y) < 0.02 })?[0] else { continue }
+            if seen.contains(Self.letters(name.text)) || seen.contains(Self.letters(other.text)) { continue }
+            if pairs.isEmpty, let tabs {
+                title = list.first { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }?.text
+            }
+            var battle = Battle(attacker: name.text, defender: other.text)
+            if name.light < other.light * Self.dimmed { battle.winner = .defender }
+            if other.light < name.light * Self.dimmed { battle.winner = .attacker }
+            battle.fought = battle.winner != nil || list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            pairs.append(battle)
+        }
+        // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
+        let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
+        let kept = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
+        for var pair in pairs {
+            (pair.title, pair.list) = (known, kept)
+            take(pair)
+        }
+        return pairs.count
+    }
+
+    /// Writes every name anew, the kingdoms' and the players'.
+    public mutating func rename(_ spell: (String) -> String) {
+        settle()
+        (ours, theirs) = (ours.map(spell), theirs.map(spell))
+        for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
+    }
+
+    /// Stores the list of each pair that its heading tells as the kingdoms are named now. Called before their
+    /// names change: a heading need not match the new name, and a new screen may misread it.
+    private mutating func settle() {
+        for at in battles.indices where battles[at].list == nil { battles[at].list = headed(battles[at]) }
+    }
+
+    private func headed(_ battle: Battle) -> List? {
+        guard let title = battle.title, let ours, let theirs else { return nil }
+        func shared(_ name: String) -> Int {
+            let a = title.uppercased().filter(\.isLetter), b = name.uppercased().filter(\.isLetter)
+            return zip(a, b).prefix { $0 == $1 }.count
+        }
+        return shared(ours) == shared(theirs) ? nil : shared(ours) > shared(theirs) ? .attack : .defence
+    }
+
+    /// Writes the names the way the rosters have them: the kingdoms by the rosters' kingdoms, and each player
+    /// by the roster of the player's own kingdom. A name is taken for one in a roster when it has the same
+    /// letters and digits, give or take a misread letter in six. The names in `kept` stay as they are.
+    public mutating func spell(by rosters: [String: [String]], keeping kept: Set<String> = []) {
+        func pick(_ name: String, among names: [String]) -> String {
+            if kept.contains(name) { return name }
+            let letters = Self.letters(name)
+            return names.first { Self.letters($0) == letters } ?? names.first { Self.same($0, name, cut: false) } ?? name
+        }
+        settle()
+        let lists = battles.map(list)
+        (ours, theirs) = (ours.map { pick($0, among: rosters.keys.sorted()) }, theirs.map { pick($0, among: rosters.keys.sorted()) })
+        let own = ours.flatMap { rosters[$0] } ?? [], foe = theirs.flatMap { rosters[$0] } ?? []
+        for (at, list) in lists.enumerated() where list != nil {
+            battles[at].attacker = pick(battles[at].attacker, among: list == .attack ? own : foe)
+            battles[at].defender = pick(battles[at].defender, among: list == .attack ? foe : own)
+        }
+    }
+
+    /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
+    /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
+    private mutating func take(_ battle: Battle) {
+        guard let at = battles.firstIndex(where: { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }) else {
+            battles.append(battle)
+            return
+        }
+        battles[at].fought = battles[at].fought || battle.fought
+        battles[at].winner = battle.winner ?? battles[at].winner
+        battles[at].title = battles[at].title ?? battle.title
+        battles[at].list = battles[at].list ?? battle.list
+        // A name cut off or misread comes out shorter than the whole one.
+        if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
+        if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
+    }
+
+    /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
+    /// six, or the one cut short of the other.
+    static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool {
+        let a = Array(letters(a)), b = Array(letters(b))
+        let longest = max(a.count, b.count)
+        if a == b { return true }
+        guard min(a.count, b.count) >= 6 else { return false }
+        if cut, a.starts(with: b) || b.starts(with: a) { return true }
+        var row = Array(0...b.count)
+        for (i, letter) in a.enumerated() {
+            var last = row[0]
+            row[0] = i + 1
+            for (j, other) in b.enumerated() {
+                let next = min(row[j] + 1, row[j + 1] + 1, last + (letter == other ? 0 : 1))
+                last = row[j + 1]
+                row[j + 1] = next
+            }
+        }
+        return row[b.count] <= longest / 6
+    }
+
+    /// Which list a pair is in: as stored or by the heading it was read under, or else by a player of it who is in a pair with a list.
+    public func list(of battle: Battle) -> List? {
+        if let list = battle.list ?? headed(battle) { return list }
+        for other in battles {
+            guard let list = other.list ?? headed(other) else { continue }
+            let own = list == .attack ? other.attacker : other.defender, foe = list == .attack ? other.defender : other.attacker
+            if Self.same(own, battle.attacker) || Self.same(foe, battle.defender) { return .attack }
+            if Self.same(own, battle.defender) || Self.same(foe, battle.attacker) { return .defence }
+        }
+        return nil
+    }
+
+    /// A pair as the player's kingdom sees it.
+    public struct Line: Equatable {
+        public var list: List?
+        public var own, foe: String
+        /// True when the player's kingdom won the battle, false when it lost, nil when nobody has fought it.
+        public var won: Bool?
+        public var fought: Bool
+    }
+
+    /// Every pair in the order it was read, with the player's own kingdom first. A pair whose list is not
+    /// known is given as it stands on the page, attacker first, and without a result.
+    public var lines: [Line] {
+        battles.map { battle in
+            let list = list(of: battle)
+            let attacking = list != .defence
+            let won = list == nil ? nil : battle.winner.map { ($0 == .attacker) == attacking }
+            return Line(list: list, own: attacking ? battle.attacker : battle.defender, foe: attacking ? battle.defender : battle.attacker, won: won, fought: battle.fought)
+        }
+    }
+}
+
+/// The wars read so far, the newest last.
+public struct WarLog: Equatable, Codable {
+    public struct Entry: Equatable, Codable, Identifiable {
+        public var id = UUID()
+        public var war = War()
+        /// The day it was first read, and when it was read last.
+        public var day: String
+        public var read: Date
+
+        /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
+        /// each pair, with the date, the other kingdom and the result of the war repeated on each.
+        public var csv: String {
+            func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+            let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            var index: [War.List?: Int] = [:]
+            let rows = war.lines.map { line in
+                index[line.list, default: 0] += 1
+                let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
+                let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
+                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status].joined(separator: ",")
+            }
+            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status"] + rows).joined(separator: "\n") + "\n"
+        }
+    }
+
+    public private(set) var wars: [Entry] = []
+    /// The player's corrections: a name as it was read, by its letters and digits, and how it is spelt.
+    public private(set) var corrections: [String: String] = [:]
+    /// The players known of each kingdom, by the kingdom's name, as a war tracker spells them.
+    public private(set) var rosters: [String: [String]] = [:]
+    public init() {}
+
+    /// The rosters in the page of a war tracker: the kingdom's own members, and for each kingdom it has met
+    /// the players it met there. The page holds its data as one JSON object after "DATA = ". Nil when it does not.
+    public static func rosters(inTracker page: String) -> [String: [String]]? {
+        struct Named: Decodable { var id: Int?; var name: String? }
+        struct Battle: Decodable { var opponent, opponent_name: String? }
+        struct Tracker: Decodable { var kingdoms: [Named]; var members: [String: [Named]]; var battles: [String: [Battle]]? }
+        guard let start = page.range(of: "DATA = ")?.upperBound else { return nil }
+        // The object ends where its braces are even again, outside of strings.
+        var (depth, quoted, escaped, end) = (0, false, false, start)
+        for at in page[start...].indices {
+            let sign = page[at]
+            if escaped { escaped = false } else if sign == "\\" { escaped = quoted } else if sign == "\"" { quoted.toggle() }
+            else if !quoted, sign == "{" { depth += 1 } else if !quoted, sign == "}" { depth -= 1 }
+            if depth == 0 { end = page.index(after: at); break }
+        }
+        guard let tracker = try? JSONDecoder().decode(Tracker.self, from: Data(page[start..<end].utf8)) else { return nil }
+        var rosters: [String: Set<String>] = [:]
+        for kingdom in tracker.kingdoms {
+            guard let name = kingdom.name, let id = kingdom.id else { continue }
+            rosters[name, default: []].formUnion((tracker.members[String(id)] ?? []).compactMap(\.name))
+        }
+        for battle in (tracker.battles ?? [:]).values.joined() {
+            guard let kingdom = battle.opponent, !kingdom.isEmpty, let player = battle.opponent_name, !player.isEmpty else { continue }
+            rosters[kingdom, default: []].insert(player)
+        }
+        return rosters.mapValues { $0.sorted() }
+    }
+
+    /// Takes in rosters, and writes the wars read so far by them.
+    public mutating func learn(_ new: [String: [String]]) {
+        rosters.merge(new) { Array(Set($0 + $1)).sorted() }
+        // What the player has corrected stands: a roster is from another's hand and may be older.
+        for at in wars.indices { wars[at].war.spell(by: rosters, keeping: Set(corrections.values)) }
+    }
+
+    private static func key(_ name: String) -> String { War.letters(name) }
+
+    /// A name as the player has corrected it: by the reading that was corrected, or by a reading close to the right spelling.
+    public func spelt(_ name: String) -> String {
+        corrections[Self.key(name)] ?? corrections.values.sorted().first { War.same($0, name) } ?? name
+    }
+
+    /// Takes the player's spelling of a name that was read. It is written into every war, and used for what is read later.
+    public mutating func correct(_ read: String, to name: String) {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, name != read else { return }
+        // A name corrected a second time: the readings that led to the first spelling lead to the new one.
+        for (reading, spelling) in corrections where spelling == read { corrections[reading] = name }
+        corrections[Self.key(read)] = name
+        for at in wars.indices { wars[at].war.rename(spelt) }
+    }
+
+    /// Reads one screen into the war it belongs to, and returns how many pairs it read. A screen that names
+    /// the kingdoms goes to the newest war if that is against the same kingdom and was read within three
+    /// days. A screen that does not name them goes to the newest war if that was read within the hour.
+    /// Otherwise the screen begins a new war. A screen that is not of the page changes nothing.
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String) -> Int {
+        let rows = corrections.isEmpty ? rows : rows.map { ($0.x, $0.y, $0.light, spelt($0.text)) }
+        var probe = War()
+        let pairs = probe.read(rows)
+        guard pairs > 0 || probe.theirs != nil else { return 0 }
+        let fits = wars.last.map { last in
+            let age = now.timeIntervalSince(last.read)
+            guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
+            return War.same(theirs, known) && age < 3 * 86400
+        } ?? false
+        if !fits { wars.append(Entry(day: day, read: now)) }
+        wars[wars.count - 1].war.read(rows)
+        wars[wars.count - 1].war.spell(by: rosters, keeping: Set(corrections.values))
+        wars[wars.count - 1].read = now
+        return pairs
+    }
+
+    public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
+
+    /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
+    public mutating func merge(_ other: WarLog) {
+        wars = (wars + other.wars.filter { new in !wars.contains { $0.id == new.id } }).sorted { $0.read < $1.read }
+        corrections.merge(other.corrections) { mine, _ in mine }
+        rosters.merge(other.rosters) { Array(Set($0 + $1)).sorted() }
+    }
+}
