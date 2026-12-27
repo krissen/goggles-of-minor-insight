@@ -25,7 +25,8 @@ BRASS, BRASS_LIGHT, BRASS_DARK = (214, 170, 60), (246, 214, 120), (140, 104, 30)
 LENSES = ((9.5, 16.5), (22.5, 16.5))  # the centres of the two glasses
 GLASS_RADIUS, RIM_RADIUS = 4.9, 6.4
 PIVOT, TILT = (16, 16.5), math.radians(14)  # the goggles are turned about this point, clockwise
-FLASK_SCALE = 1.1
+FLASK_SCALE = 1.25
+FLASK_AT = (9.7, 17.9)  # where the middle of the swirl is drawn
 TINT = (96, 140, 150)
 
 
@@ -55,8 +56,8 @@ def turned(x, y, back=False):
 
 
 def scene(x, y):
-    # The flask is drawn larger than its own grid and moved, so that the middle of the swirl lies behind the left glass.
-    cx, cy = turned(*LENSES[0], back=True)
+    # The flask is drawn larger than its own grid and moved, so that the swirl lies behind the left glass.
+    cx, cy = FLASK_AT
     return flask(15 + (x - cx) / FLASK_SCALE - 1.77, 16 + (y - cy) / FLASK_SCALE + 1.77) or BACK
 
 
