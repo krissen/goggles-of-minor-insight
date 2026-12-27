@@ -242,6 +242,28 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(NameTemplate.render("{quality}%", scan: scan), "172%")
     }
 
+    /// Celestial weapons from a screen recording of the game: level 20, no forge bonus, and Titan pieces
+    /// as adornments, some of which lower a stat.
+    func testCelestialWeapons() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let staff = try XCTUnwrap(Scan(lines: lines("Celestial Staff | Inventory | 0000 | Celestial Staff | Celestial Staff of Oceanus | Level 20 | Locked | STATS | Att: 0 (-13) Mag: 1 230 (+551) Def: 0 (-9) | Res: 210 (+201) Dex: 0 (-13) Ward: 22% (+2) | Foresight: 120 (+120) Crit: 2% (+1) | DETAILS | Slots 0/5 g")))
+        XCTAssertTrue(staff.result.exact)
+        XCTAssertEqual(staff.generatedName, "100% Celestial Staff")
+
+        var tracker = Tracker()
+        let top = lines("Celestial Lute | Inventory | Celestial Lute | Celestial Lute of Prometheus | Level 20 | Equipped | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608) | Def: 210 (+201) Res: -345 (-354) Dex: 0 (-13) | Ward: 22% (+2) Crit: 32% (+31) | Follower Stats: +7% | ADORNMENTS | Legendary Steady Hands of Prometheus | Att: 65 Res: -129 Crit: 8%")
+        XCTAssertEqual(tracker.read(lines: top, whole: top).scan?.result.exact, false)
+        // The header slides under the status bar, where the clock stands in for the name: still the same item.
+        let sliding = lines("07:00 | Inventory | 60 | Celestial Lute | Celestial Lute of Prometheus | Level 20 | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608)")
+        XCTAssertNil(ItemScreen(lines: sliding))
+        XCTAssertNil(tracker.read(lines: sliding, whole: sliding).scan)
+        let rest = lines("Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
+        let reading = tracker.read(lines: rest, whole: rest)
+        XCTAssertTrue(reading.slotsRead)
+        XCTAssertEqual(reading.scan?.result.exact, true)
+        XCTAssertEqual(reading.scan?.generatedName, "100% Celestial Lute")
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))
@@ -268,6 +290,34 @@ final class AdornmentTests: XCTestCase {
         adornments.add(lines: ["Slots 12/12"])
         XCTAssertEqual(adornments.kinds.count, 4)
         XCTAssertFalse(try XCTUnwrap(Scan(screen: screen, adornments: adornments)).result.exact)
+    }
+}
+
+/// Replays recordings of the game through the tracker, as the app would see them. The recordings are not
+/// in the repository: each is the output of tools/ocr.swift for the frames of a screen recording, in local/.
+final class ReplayTests: XCTestCase {
+    func names(in recording: String) throws -> [String] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local/\(recording)/ocr.txt")
+        try XCTSkipIf(!FileManager.default.fileExists(atPath: file.path) || Catalog.bundled.items.isEmpty, "no recording")
+        let text = try String(contentsOf: file, encoding: .utf8)
+        var tracker = Tracker(), all: [String] = [], names: [String] = []
+        for line in text.split(separator: "\n") {
+            if line.hasPrefix("all: ") { all = lines(String(line.dropFirst(5))) }
+            guard line.hasPrefix("band: "), let scan = tracker.read(lines: all, whole: lines(String(line.dropFirst(6)))).scan
+            else { continue }
+            let name = "\(scan.generatedName) [\(scan.screen.stats["attack"] ?? 0)]"
+            if names.last != name { names.append(name) }
+        }
+        return names
+    }
+
+    func testCelestialWeaponsRecordedOn20261227() throws {
+        // Three weapons in turn, with attack in brackets to tell the two lutes apart.
+        XCTAssertEqual(try names(in: "recording-2026-12-27"), [
+            "?% Celestial Lute [1625]", "100% Celestial Lute [1625]", "100% Celestial Staff [0]",
+            "?% Celestial Lute [1567]", "100% Celestial Lute [1567]",
+        ])
     }
 }
 
