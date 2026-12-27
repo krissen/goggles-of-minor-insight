@@ -6,7 +6,7 @@ public enum NameTemplate {
     /// Quality first, as players commonly name items: "190% Arisen Qatvanga". Words that make it another item
     /// (Arisen, Fey, Ashen) are part of the item's name; the element (Angelic, Natural) is left out.
     public static let standard = "{quality}% {base}"
-    public static let presets = [standard, "{base} {quality}%", "{quality}% {name}", "{quality}% {base} L{level}"]
+    public static let presets = [standard, "{quality}% {element} {base}", "{base} {quality}%", "{quality}% {name}", "{quality}% {base} L{level}"]
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
