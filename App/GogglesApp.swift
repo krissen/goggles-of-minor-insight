@@ -185,12 +185,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private var frames = 0
     private var lastOCR = Date.distantPast
-    private var lastItem = ""
-    private var lastUnknown = ""
-    private var lastHeld = 0
+    private var announcer = Announcer()
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
-    private var searching = false
     private var waiting: CMSampleBuffer?
     private var scheduled = false
     private var ticks = 0
@@ -200,7 +197,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again, and with a new log.
     func reset() {
         queue.async { [self] in
-            (lastItem, lastUnknown, lastHeld, tracker, searching, waiting) = ("", "", 0, Tracker(), false, nil)
+            (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
         }
     }
@@ -215,7 +212,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
     private func consider(_ frame: CMSampleBuffer) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
-        let pace: TimeInterval = searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
+        let pace: TimeInterval = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 ? 0.5 : 2
         let wait = pace - Date().timeIntervalSince(lastOCR)
         guard wait > 0 else { return read(frame) }
         waiting = frame
@@ -247,46 +244,24 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
         let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
-        if let scan = reading.scan {
-            searching = !scan.result.exact
-            (lastSeen, lastUnknown) = (Date(), "")
-            // An item no single quality explains is adorned or misread: the template shows "?" for it.
-            let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-            let name = NameTemplate.render(template, scan: scan)
-            // Reading the slot count ends the scroll: the player is told the outcome either way.
-            let slotsRead = reading.slotsRead
-            // Another item with the same name is announced too: without that it looks unread.
-            if name != lastItem || tracker.items != lastHeld || (slotsRead && !scan.result.exact) {
-                (lastItem, lastHeld) = (name, tracker.items)
-                changed = name
+        if reading.scan != nil { lastSeen = Date() }
+        let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
+        if let notice = announcer.take(reading, items: tracker.items, template: template) {
+            if let scan = reading.scan {
+                changed = notice.title
                 onScan?(scan)
-                notify(name, detail: scan.result.exact
-                    ? "\(scan.screen.displayName), level \(scan.screen.level)"
-                        + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
-                            ? ", from the game's rating. The stats give another quality." : ", from the game's rating")
-                    : slotsRead ? "The adornments were read, but no single quality fits. A row may have been missed: scroll through them again, slowly."
-                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll slowly down to Slots under DETAILS.")
             }
-        }
-        // An item screen that cannot be assessed must not leave the previous item's name to insert.
-        else if reading.lost {
-            searching = false
-            lastItem = ""
-        }
-        else if let screen = reading.screen, screen.displayName != lastUnknown {
-            searching = false
-            (lastItem, lastUnknown) = ("", screen.displayName)
-            notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
+            notify(notice.title, detail: notice.detail)
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
             diagnose(pixels, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
-                     outcome: "name '\(lastItem)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: lastItem,
+            name: announcer.name,
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
