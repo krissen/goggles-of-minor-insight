@@ -72,6 +72,7 @@ struct WarView: View {
     @State private var correcting: String?
     @State private var spelling = ""
     @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @FocusState private var typingAddress: Bool
     @State private var fetching = false
     @State private var fetched = ""
     @Environment(\.look) private var look
@@ -171,8 +172,10 @@ struct WarView: View {
             Section {
                 TextField("Address of the kingdom's war tracker", text: $tracker)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    // shortcut: a line for each letter typed by hand, until the log folds repeats.
-                    .onChange(of: tracker) { FrameSink.note("setting war tracker address changed") }
+                    .focused($typingAddress)
+                    // What is typed gets one line when it is over, not one for each letter.
+                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
+                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
                 Button {
                     fetching = true
                     Task {
