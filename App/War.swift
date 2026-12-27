@@ -42,6 +42,8 @@ struct WarView: View {
     @ObservedObject var capture: Capture
     @State private var chosen: UUID?
     @State private var asksRemoval = false
+    /// The list in view, Attack until the player chooses.
+    @State private var shown: War.List? = .attack
     @State private var screenshots: [PhotosPickerItem] = []
     /// The name being corrected, as it stands, and what the player has typed for it.
     @State private var correcting: String?
@@ -114,12 +116,19 @@ struct WarView: View {
                 } header: {
                     Heading("War")
                 }
-                ForEach(Self.lists.filter { list in lines.contains { $0.list == list } }, id: \.self) { list in
-                    Section {
-                        ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element, correct: correct) }
-                    } header: {
-                        Heading(LocalizedStringKey(Self.title(list)))
+                // One list at a time, as in the game: both under each other is a long page.
+                let lists = Self.lists.filter { list in lines.contains { $0.list == list } }
+                let list = lists.contains(shown) ? shown : lists.first ?? nil
+                Section {
+                    if lists.count > 1 {
+                        Picker("List", selection: Binding(get: { list }, set: { shown = $0 })) {
+                            ForEach(lists, id: \.self) { Text(LocalizedStringKey(Self.title($0))).tag($0) }
+                        }
+                        .pickerStyle(.segmented)
                     }
+                    ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element, correct: correct) }
+                } header: {
+                    Heading(LocalizedStringKey(Self.title(list)))
                 }
                 Section {
                     let picture = picture(entry)

@@ -1517,6 +1517,16 @@
         }
       }
     },
+    "List" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lista"
+          }
+        }
+      }
+    },
     "List not known" : {
       "localizations" : {
         "sv" : {
