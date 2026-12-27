@@ -19,7 +19,7 @@ final class KeyboardViewController: UIInputViewController {
     private static let acting = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.27, alpha: 1) : UIColor(white: 1, alpha: 0.45) }
 
     private var stack = KeyStack()
-    private var typedCapital = false
+    private var options: [String] = []
     private var built: [String] = []
     private var lastSpace = Date.distantPast
     private var lastShift = Date.distantPast
@@ -55,29 +55,17 @@ final class KeyboardViewController: UIInputViewController {
         // shortcut: no autocorrect or word suggestions; add them if the keyboard is used for more than names and searches
         func row(_ keys: String) -> UIStackView {
             let row = UIStackView(arrangedSubviews: keys.map { key in
-                // Typed when the finger lands, not when it lifts: at speed fingers overlap and slide, and a key
-                // that waited for its finger to lift lost letters ("Dt" for "Det").
-                let made = button(String(key)) {}
-                made.addAction(UIAction { [weak self] _ in
+                let made = button(String(key)) { [weak self] in
                     guard let self else { return }
-                    typedCapital = shift.isSelected
-                    textDocumentProxy.insertText(typedCapital ? key.uppercased() : String(key))
+                    textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
                     if !capsLock { setShift(false) }
-                }, for: .touchDown)
-                if Self.more[key] != nil {
-                    made.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(pickMore)))
                 }
+                // Only these keys pass a sliding finger on to their neighbour (see KeyStack).
+                made.tag = KeyStack.typing
                 // While the finger is down the key shows enlarged above it, since the finger hides the key itself.
                 made.addAction(UIAction { [weak self] _ in self?.showBubble(over: made) }, for: [.touchDown, .touchDragEnter])
-                made.addAction(UIAction { [weak self] _ in
-                    self?.bubble.isHidden = true
-                    // A key held down while shift changed kept its old case (see setShift); it follows once it is let go.
-                    DispatchQueue.main.async {
-                        guard let self else { return }
-                        let title = self.shift.isSelected ? key.uppercased() : String(key)
-                        if made.configuration?.title != title { made.configuration?.title = title }
-                    }
-                }, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+                made.addAction(UIAction { [weak self] _ in self?.bubble.isHidden = true },
+                               for: [.touchUpInside, .touchCancel, .touchDragExit])
                 if key.isLetter { letterKeys.append((made, key)) }
                 return made
             })
@@ -124,6 +112,10 @@ final class KeyboardViewController: UIInputViewController {
         enter.widthAnchor.constraint(equalToConstant: 92).isActive = true
 
         stack = KeyStack(arrangedSubviews: [top, letters, signs, bottom])
+        stack.isMultipleTouchEnabled = true
+        stack.held = { [weak self] in self?.showMore(for: $0) ?? false }
+        stack.slid = { [weak self] in self?.pick(at: $0) }
+        stack.lifted = { [weak self] in self?.endMore(typing: $0) }
         stack.isLayoutMarginsRelativeArrangement = true
         stack.directionalLayoutMargins = .init(top: 8, leading: 4, bottom: 4, trailing: 4)
         stack.axis = .vertical
@@ -168,11 +160,15 @@ final class KeyboardViewController: UIInputViewController {
         let rows = KeyboardLayout.rows(named: SharedStore.layout)
         if rows != built { build(rows); built = rows }
         // Read once per showing: reading the setting from its file at every key press made typing lag.
+        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
         if haptics { haptic.prepare() }
         refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
     }
+
+    // The outer keys must not wait for the system to rule out one of its own edge gestures.
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge { [.left, .right] }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
@@ -196,9 +192,7 @@ final class KeyboardViewController: UIInputViewController {
         shift.configuration?.image = UIImage(systemName: image)
         // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
         UIView.performWithoutAnimation {
-            // A key under a finger is left alone: redrawing it there lost the letter when two keys overlapped,
-            // as in "Dt" for "Det" typed quickly after a full stop.
-            for (key, letter) in letterKeys where !key.isTracking {
+            for (key, letter) in letterKeys {
                 key.configuration?.title = on ? letter.uppercased() : String(letter)
                 key.layoutIfNeeded()
             }
@@ -224,39 +218,38 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
-    @objc private func pickMore(_ press: UILongPressGestureRecognizer) {
-        guard let key = press.view as? UIButton, let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return }
-        let options = (String(letter) + more).map { typedCapital ? $0.uppercased() : String($0) }
-        switch press.state {
-        case .began:
-            // The key typed its own letter when the finger landed; the choice replaces it.
-            textDocumentProxy.deleteBackward()
-            bubble.isHidden = true
-            picker.arrangedSubviews.forEach { $0.removeFromSuperview() }
-            for option in options {
-                let label = UILabel()
-                label.text = option
-                label.textAlignment = .center
-                label.font = .systemFont(ofSize: 26)
-                label.layer.cornerRadius = 7
-                label.layer.masksToBounds = true
-                picker.addArrangedSubview(label)
-            }
-            let frame = key.convert(key.bounds, to: view)
-            let width = CGFloat(options.count) * 36
-            picker.frame = CGRect(x: min(max(frame.midX - 18, 2), view.bounds.width - width - 2), y: max(frame.minY - 56, 0), width: width, height: 52)
-            picker.isHidden = false
-            fallthrough
-        case .changed:
-            picked = min(max(Int(press.location(in: picker).x / 36), 0), options.count - 1)
-            for (index, label) in picker.arrangedSubviews.enumerated() { label.backgroundColor = index == picked ? .systemBlue : .clear }
-        case .ended:
-            textDocumentProxy.insertText(options[picked])
-            picker.isHidden = true
-        default:
-            textDocumentProxy.insertText(options[0])
-            picker.isHidden = true
+    private func showMore(for key: UIButton) -> Bool {
+        guard let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return false }
+        options = (String(letter) + more).map { shift.isSelected ? $0.uppercased() : String($0) }
+        bubble.isHidden = true
+        picker.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        for option in options {
+            let label = UILabel()
+            label.text = option
+            label.textAlignment = .center
+            label.font = .systemFont(ofSize: 26)
+            label.layer.cornerRadius = 7
+            label.layer.masksToBounds = true
+            picker.addArrangedSubview(label)
         }
+        let frame = key.convert(key.bounds, to: view)
+        let width = CGFloat(options.count) * 36
+        picker.frame = CGRect(x: min(max(frame.midX - 18, 2), view.bounds.width - width - 2), y: max(frame.minY - 56, 0), width: width, height: 52)
+        picker.isHidden = false
+        pick(at: CGPoint(x: frame.midX, y: frame.midY))
+        return true
+    }
+
+    private func pick(at point: CGPoint) {
+        picked = min(max(Int((point.x - picker.frame.minX) / 36), 0), options.count - 1)
+        for (index, label) in picker.arrangedSubviews.enumerated() { label.backgroundColor = index == picked ? .systemBlue : .clear }
+    }
+
+    private func endMore(typing: Bool) {
+        picker.isHidden = true
+        guard typing else { return }
+        textDocumentProxy.insertText(options[picked])
+        if !capsLock { setShift(false) }
     }
 
     /// Two quick spaces after a word make a full stop, and the next letter a capital, as on the system keyboard.
@@ -323,18 +316,96 @@ final class KeyboardViewController: UIInputViewController {
     }
 }
 
-/// The keys' container. A touch between two keys goes to the nearest one, as on the system keyboard:
-/// with gaps that typed nothing, fast typing lost letters.
+/// The keys' container, which takes every touch itself and hands it to the nearest key. The keys never track
+/// touches on their own: with a control per key, fast typing lost letters when fingers overlapped, slid off a key
+/// or landed in a gap. The arrangement is the one tasty-imitation-keyboard calls a forwarding view.
 final class KeyStack: UIStackView {
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        guard let hit = super.hitTest(point, with: event), !(hit is UIButton) else { return super.hitTest(point, with: event) }
+    /// Tag of the keys that type a character.
+    static let typing = 1
+    /// Asked when a key has been held for a while; true if the keyboard now shows the key's other letters.
+    var held: (UIButton) -> Bool = { _ in false }
+    /// While those letters show: where the finger is, and then whether it lifted (true) or was cancelled.
+    var slid: (CGPoint) -> Void = { _ in }
+    var lifted: (Bool) -> Void = { _ in }
+
+    private var owner: [UITouch: UIButton] = [:]
+    private var holds: [UITouch: DispatchWorkItem] = [:]
+    private var picking: UITouch?
+
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { bounds.contains(point) ? self : nil }
+
+    private func frame(of key: UIButton) -> CGRect { key.convert(key.bounds, to: self) }
+
+    private func key(at point: CGPoint) -> UIButton? {
         func keys(in view: UIView) -> [UIButton] {
             view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
         }
         func distance(_ key: UIButton) -> CGFloat {
-            let frame = key.convert(key.bounds, to: self)
+            let frame = frame(of: key)
             return hypot(max(frame.minX - point.x, 0, point.x - frame.maxX), max(frame.minY - point.y, 0, point.y - frame.maxY))
         }
-        return keys(in: self).min { distance($0) < distance($1) }.flatMap { distance($0) < 16 ? $0 : hit }
+        return keys(in: self).min { distance($0) < distance($1) }
+    }
+
+    private func press(_ key: UIButton, for touch: UITouch, sending event: UIControl.Event) {
+        owner[touch] = key
+        key.isHighlighted = true
+        key.sendActions(for: event)
+        let hold = DispatchWorkItem { [weak self] in
+            guard let self, owner[touch] === key, held(key) else { return }
+            picking = touch
+        }
+        holds[touch] = hold
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: hold)
+    }
+
+    private func release(_ touch: UITouch, sending event: UIControl.Event) {
+        holds.removeValue(forKey: touch)?.cancel()
+        guard let key = owner.removeValue(forKey: touch) else { return }
+        key.isHighlighted = false
+        key.sendActions(for: event)
+        if event == .touchUpInside { key.sendActions(for: .primaryActionTriggered) }
+    }
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            // A second finger landing types the first finger's key at once, so letters keep their order
+            // when the first finger lifts last.
+            for other in Array(owner.keys) where other != picking { release(other, sending: .touchUpInside) }
+            if let key = key(at: touch.location(in: self)) { press(key, for: touch, sending: .touchDown) }
+        }
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            if touch == picking { slid(touch.location(in: self)); continue }
+            // A finger sliding from one typing key to the next types the one it lifts from.
+            // The other keys (Clear, the name, delete) are not slid onto: they do too much for a slip.
+            guard let old = owner[touch], old.tag == Self.typing, let new = key(at: touch.location(in: self)),
+                  new !== old, new.tag == Self.typing else { continue }
+            release(touch, sending: .touchDragExit)
+            press(new, for: touch, sending: .touchDragEnter)
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            if touch == picking {
+                picking = nil
+                release(touch, sending: .touchCancel)
+                lifted(true)
+            } else if let key = owner[touch] {
+                // A key that does something is let go of by sliding well away from it.
+                let near = key.tag == Self.typing || frame(of: key).insetBy(dx: -30, dy: -30).contains(touch.location(in: self))
+                release(touch, sending: near ? .touchUpInside : .touchCancel)
+            }
+        }
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            if touch == picking { picking = nil; lifted(false) }
+            release(touch, sending: .touchCancel)
+        }
     }
 }

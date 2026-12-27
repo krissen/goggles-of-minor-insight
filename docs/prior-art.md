@@ -111,6 +111,8 @@ The keyboard has its own plain keys, drawn to follow the system keyboard. Three 
 
 Apple gives no way to reuse the system keyboard's keys in an extension, and developers report on Apple's forums that iOS 26 and later draw a glass container around a custom keyboard that the extension cannot change (threads 800971 and 800838).
 
+Fast typing lost letters at first, and others have met that. TastyImitationKeyboard's `ForwardingView.swift` (read on 2026-12-27; its header says all rights reserved, so the idea is used and no code) lets one view take every touch, look up the nearest key and send the key its events, with a table of which touch holds which key. Our `KeyStack` does the same, and types a held key when a second finger lands so that letters keep their order. A thread on Apple's developer forums (654645) reports keys at the left edge answering a second late because of the system's edge gestures; the fix reported there, without confirmation from Apple, is to defer those gestures and turn off the delay on the window's gesture recognisers, which the keyboard also does.
+
 The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters, the enlarged key and a full stop on two spaces. What it lacks compared with the system keyboard is autocorrect and word suggestions.
 
 ## Open questions
