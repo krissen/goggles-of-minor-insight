@@ -169,6 +169,18 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.lines.filter { $0.list == .defence && $0.won == false }.count, 3)
     }
 
+    func testCorrectingAKingdomKeepsItsPairsInTheirList() {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27")
+        log.correct("NORTHREACH", to: "Winterhold")
+        XCTAssertEqual(log.wars[0].war.ours, "Winterhold")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack])
+        // Corrected once more, the first reading leads to the latest spelling.
+        log.correct("Winterhold", to: "Winterhall")
+        XCTAssertEqual(log.spelt("NORTHREACH"), "Winterhall")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack])
+    }
+
     func testALineUnderANameIsNotTakenForAName() {
         var war = War()
         war.read(top)

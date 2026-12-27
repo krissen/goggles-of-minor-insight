@@ -102,8 +102,18 @@ public struct War: Equatable, Codable {
 
     /// Writes every name anew, the kingdoms' and the players'.
     public mutating func rename(_ spell: (String) -> String) {
+        let lists = battles.map(list)
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
+        head(lists)
+    }
+
+    /// Writes the heading of each pair as its kingdom is named now. A pair's list is told by its heading,
+    /// so a heading left as it was read would lose the pair its list when the kingdom gets another name.
+    private mutating func head(_ lists: [List?]) {
+        for (at, list) in lists.enumerated() {
+            if let name = list == .attack ? ours : list == .defence ? theirs : nil { battles[at].title = name }
+        }
     }
 
     /// Writes the names the way the rosters have them: the kingdoms by the rosters' kingdoms, and each player
@@ -122,6 +132,7 @@ public struct War: Equatable, Codable {
             battles[at].attacker = pick(battles[at].attacker, among: list == .attack ? own : foe)
             battles[at].defender = pick(battles[at].defender, among: list == .attack ? foe : own)
         }
+        head(lists)
     }
 
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
@@ -279,6 +290,8 @@ public struct WarLog: Equatable, Codable {
     public mutating func correct(_ read: String, to name: String) {
         let name = name.trimmingCharacters(in: .whitespaces)
         guard !name.isEmpty, name != read else { return }
+        // A name corrected a second time: the readings that led to the first spelling lead to the new one.
+        for (reading, spelling) in corrections where spelling == read { corrections[reading] = name }
         corrections[Self.key(read)] = name
         for at in wars.indices { wars[at].war.rename(spelt) }
     }
