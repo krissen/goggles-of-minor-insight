@@ -298,6 +298,10 @@ final class AdornmentTests: XCTestCase {
         let hidden = lines("Renamed: Ornate Arisen Deathbringer | Godforged Fey Yeti Coat | Level 13 | STATS | HP: 537 (+478) | Mag: 11 (-12) | Att: 11 (-12) | ADORNMENTS | Def: 18 Res: 18 Ward: 2%")
         XCTAssertTrue(tracker.read(lines: hidden, whole: hidden).lost)
         XCTAssertNil(tracker.held)
+        // An accessory with an empty STATS box must not leave the previous item's name to insert.
+        _ = tracker.read(lines: cuirass, whole: cuirass)
+        let pendant = lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | 6 | STATS | DETAILS | Equip place Accessory")
+        XCTAssertTrue(tracker.read(lines: pendant, whole: pendant).lost)
         // Behind the rename dialog nothing is collected.
         _ = tracker.read(lines: cuirass, whole: cuirass)
         let dialog = lines("HP: 9 | RENAME ITEM | Please enter a new name for this item: | Slots 8/8")
@@ -375,6 +379,7 @@ final class ReplayTests: XCTestCase {
 
     func testAdornedCoatRecordedOn20261227() throws {
         XCTAssertEqual(try names(in: "recording-2026-12-27b"), ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
+        // The loupe gave 82.0 for this coat: (161 + 3) / 2.
     }
 
     func testItemsLoggedOn20261227() throws {

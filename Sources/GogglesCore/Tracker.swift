@@ -28,8 +28,11 @@ public struct Tracker {
         }
         // A header can be hidden (a "Renamed" banner covers it) while the stats below it are another item's.
         // One differing stat can be a misread, two are another item.
-        if screen == nil, let held, !ItemScreen.isRenaming(lines), let shown = ItemScreen.statBlock(lines),
-           shown.filter({ held.stats[$0.key] != nil && held.stats[$0.key] != $0.value }).count > 1 {
+        // An item with an empty STATS box (some accessories) has nothing to assess, and is not the held item either.
+        let shown = ItemScreen.statBlock(lines)
+        let statless = shown == nil && lines.contains("Inventory") && lines.contains { $0.hasPrefix("STATS") }
+        if screen == nil, let held, !ItemScreen.isRenaming(lines),
+           statless || (shown ?? [:]).filter({ held.stats[$0.key] != nil && held.stats[$0.key] != $0.value }).count > 1 {
             self.held = nil
             adornments = Adornments()
             return Reading(screen: nil, scan: nil, slotsRead: false, lost: true)
