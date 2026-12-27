@@ -22,3 +22,6 @@ jobs:
       # The item catalog and the recordings are not in the repository, so the tests that need them
       # are skipped here. The tests in OwnCatalogTests.swift run the same paths on invented items.
       - run: swift test
+      # Every text the player reads has a Swedish translation, and no page styles a button itself.
+      - run: python3 -I tools/check_strings.py
+      - run: tools/check_style.sh
