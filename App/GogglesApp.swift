@@ -13,6 +13,15 @@ struct GogglesApp: App {
     init() {
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names { SharedStore.names = words }
+        #if DEBUG
+        // For tools/icon_probe.sh: a notification a few seconds after launch, to see the icon it is shown with.
+        if CommandLine.arguments.contains("-testNotification") {
+            let content = UNMutableNotificationContent()
+            content.title = "Icon test"
+            UNUserNotificationCenter.current().add(UNNotificationRequest(
+                identifier: "icon-test", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false)))
+        }
+        #endif
     }
     @StateObject private var capture = Capture()
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
