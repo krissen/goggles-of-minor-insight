@@ -283,6 +283,29 @@ final class AdornmentTests: XCTestCase {
         XCTAssertTrue(wrong.isEmpty)
     }
 
+    /// From the app's log on 2026-12-27: a long row wraps, a row is cut off at the screen's edge, the header
+    /// reads "STATS-", and a "Renamed" banner hides the next item's header.
+    func testWrappedAndCutRowsAndAHiddenHeader() throws {
+        var rows = Adornments()
+        rows.add(lines: lines("Superior Contraption | of armour when adorned upon it. | HP: 9 Mana: 9 Att: 3 Mag: 3 Def: 3 Res: 3 Dex: 2 | Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | ken. | Def: 26 | DETAILS | Slots 2/6"))
+        XCTAssertEqual(rows.kinds.count, 3)
+        XCTAssertEqual(rows.totals(), [["hp": 9, "mana": 9, "attack": 3, "magic": 3, "defense": 29, "resistance": 29, "dexterity": 2, "ward": 4]])
+
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var tracker = Tracker()
+        let cuirass = lines("Ornate Arisen Deathbringer | Inventory | Ornate Arisen Deathbringer | Anguished 4 | STATS- | Att: 391 (+378) | Mag: 120 (-559) | Dex: 15 (+2)")
+        XCTAssertEqual(tracker.read(lines: cuirass, whole: cuirass).scan?.generatedName, "181% Arisen Deathbringer")
+        let hidden = lines("Renamed: Ornate Arisen Deathbringer | Godforged Fey Yeti Coat | Level 13 | STATS | HP: 537 (+478) | Mag: 11 (-12) | Att: 11 (-12) | ADORNMENTS | Def: 18 Res: 18 Ward: 2%")
+        XCTAssertTrue(tracker.read(lines: hidden, whole: hidden).lost)
+        XCTAssertNil(tracker.held)
+        // Behind the rename dialog nothing is collected.
+        _ = tracker.read(lines: cuirass, whole: cuirass)
+        let dialog = lines("HP: 9 | RENAME ITEM | Please enter a new name for this item: | Slots 8/8")
+        _ = tracker.read(lines: dialog, whole: dialog)
+        XCTAssertTrue(tracker.adornments.kinds.isEmpty)
+        XCTAssertNil(tracker.adornments.used)
+    }
+
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {
         var adornments = Adornments()
         adornments.add(lines: lines(Self.top))
@@ -329,6 +352,37 @@ final class ReplayTests: XCTestCase {
             if names.last != name { names.append(name) }
         }
         return names
+    }
+
+    /// Replays a diagnostics log from the app (local/<folder>/log.txt). A line outside the readable band is
+    /// marked "~"; logs from before 2026-12-27 have no marks, and all their lines count as inside it.
+    func names(inLog folder: String, from start: String) throws -> [String] {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local/\(folder)/log.txt")
+        try XCTSkipIf(!FileManager.default.fileExists(atPath: file.path) || Catalog.bundled.items.isEmpty, "no log")
+        var tracker = Tracker(), names: [String] = [], started = false
+        for line in try String(contentsOf: file, encoding: .utf8).split(separator: "\n") {
+            started = started || line.hasPrefix(start)
+            guard started, let text = line.range(of: "]: ") else { continue }
+            let read = lines(String(line[text.upperBound...]))
+            let reading = tracker.read(
+                lines: read.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }, whole: read.filter { !$0.hasPrefix("~") })
+            guard let name = reading.lost ? "" : reading.scan?.generatedName, names.last != name else { continue }
+            names.append(name)
+        }
+        return names
+    }
+
+    func testAdornedCoatRecordedOn20261227() throws {
+        XCTAssertEqual(try names(in: "recording-2026-12-27b"), ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])
+    }
+
+    func testItemsLoggedOn20261227() throws {
+        // The empty name is the pass where a "Renamed" banner hid the next item's header.
+        XCTAssertEqual(try names(inLog: "diag-2026-12-27c", from: "7:19:01"), [
+            "180% Arisen Stone Dagger", "100% Grand Summoner's Robe", "100% Ortanite Armor", "?% Bulwark", "194% Bulwark",
+            "200% Ymir Cliffside Cuirass", "173% Ymir Cliffside Cuirass", "", "?% Fey Yeti Coat", "161% Fey Yeti Coat",
+        ])
     }
 
     func testCelestialWeaponsRecordedOn20261227() throws {
