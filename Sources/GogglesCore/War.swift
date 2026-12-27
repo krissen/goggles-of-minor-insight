@@ -116,10 +116,12 @@ public struct War: Equatable, Codable {
                let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
         }
 
-        let tabs = rows.filter { $0.text == "Attack" || $0.text == "Defense" }.map(\.y).max()
+        // The buttons of the two lists are misread when the edge of the screen cuts them, and are not a pair of players then.
+        func isTab(_ row: Row) -> Bool { ["Attack", "Defense"].contains { Self.same($0, row.text, cut: false) } }
+        let tabs = rows.filter(isTab).map(\.y).max()
         if top != nil, tabs == nil { return 0 }
         // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
-        let list = rows.filter { $0.y > (tabs ?? 0.09) && $0.text != "Attack" && $0.text != "Defense" }
+        let list = rows.filter { $0.y > (tabs ?? 0.09) && !isTab($0) }
         // A player is a few lines on one side: the name, then class and levels close under it. Measured, their
         // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
         // text too, so the lines of a pair are those that both players have at the same height. The "VS" between

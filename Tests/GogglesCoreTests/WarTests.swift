@@ -437,6 +437,15 @@ final class WarTests: XCTestCase {
         print("matrix cells:", cells)
     }
 
+    func testMisreadButtonsOfTheListsAreNoPair() {
+        let misread = defence.map { ($0.x, $0.y, $0.light, ["Attack": "AttacK", "Defense": "Detense"][$0.text] ?? $0.text) } as [War.Row]
+        for frames in [[misread, defence], [defence, misread], [misread, misread]] {
+            var war = War()
+            for rows in frames { war.read(rows) }
+            XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }, [["Birch the Tall", "Alder"], ["Dogwood", "Cedar"]])
+        }
+    }
+
     func testANameReadInTwoPiecesIsOneName() {
         var war = War()
         let pieces = top.flatMap { row in row.text == "Birch the Tall" ? [(0.76, 0.714, 0.85, "the Tall"), (0.66, 0.715, 0.85, "Birch")] : [row] } as [War.Row]
