@@ -21,6 +21,7 @@ struct Calibration: View {
                         .frame(maxWidth: .infinity)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
                     Text(run.result).font(.footnote)
+                    if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
                         if !run.saved.offsets.isEmpty { Button("Remove calibration") { run.remove() } }
@@ -108,6 +109,60 @@ final class CalibrationRun: ObservableObject {
         let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("calibration-touches.txt")
         try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
         #endif
+    }
+}
+
+/// What the calibration rests on, and a picture of where it has moved each letter.
+private struct CalibrationSummary: View {
+    let saved: SavedCalibration
+
+    var body: some View {
+        // Fewer touches than this and the mean of all keys weighs more than the key's own (the weight in TouchModel.fit).
+        let enough = 5
+        let kept = TouchModel.withoutStrays(saved.touches)
+        let counts = Dictionary(grouping: kept, by: \.aimed).mapValues(\.count)
+        let letters = saved.layout.rows.joined().map(String.init)
+        let few = letters.filter { counts[$0, default: 0] < enough }
+        VStack(spacing: 4) {
+            if saved.rounds > 0 {
+                Text("Rests on \(saved.rounds) \(saved.rounds == 1 ? "round" : "rounds") and \(kept.count) touches\(kept.count == saved.touches.count ? "" : ", with \(saved.touches.count - kept.count) stray ones left out").")
+            }
+            ForEach(saved.layout.rows, id: \.self) { row in
+                HStack(spacing: 1) {
+                    ForEach(row.map(String.init), id: \.self) { letter in
+                        key(letter, count: saved.rounds > 0 ? counts[letter, default: 0] : nil, enough: enough)
+                    }
+                }
+            }
+            Text("The dot shows where each key has been moved from its centre, drawn twice as far.")
+                .foregroundStyle(.secondary)
+            if saved.rounds > 0, !few.isEmpty {
+                Text("Too few touches for an offset of their own, so moved mostly or wholly by the average (dashed): \(few.joined(separator: " "))")
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .font(.footnote)
+    }
+
+    private func key(_ letter: String, count: Int?, enough: Int) -> some View {
+        let offset = saved.offsets[letter] ?? saved.offsets[TouchModel.every] ?? .zero
+        let dot = CGSize(width: min(max(2 * offset.x, -13), 13), height: min(max(2 * offset.y, -18), 18))
+        let across = Int(offset.x.rounded()), down = Int(offset.y.rounded())
+        return ZStack {
+            RoundedRectangle(cornerRadius: 5)
+                .stroke(.secondary, style: StrokeStyle(lineWidth: 1, dash: count.map { $0 < enough } == true ? [3] : []))
+            Path { path in
+                path.move(to: CGPoint(x: 15, y: 20))
+                path.addLine(to: CGPoint(x: 15 + dot.width, y: 20 + dot.height))
+            }
+            .stroke(.tint, lineWidth: 1.5)
+            Circle().fill(.tint).frame(width: 5, height: 5).offset(dot)
+        }
+        .frame(width: 30, height: 40)
+        .overlay(alignment: .topLeading) { Text(letter).padding(.leading, 3) }
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(letter), moved \(abs(across)) points \(across < 0 ? "left" : "right") and \(abs(down)) \(down < 0 ? "up" : "down")\(count.map { ", \($0) touches" } ?? "")")
     }
 }
 
