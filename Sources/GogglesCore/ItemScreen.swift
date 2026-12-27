@@ -72,7 +72,10 @@ public struct ItemScreen: Equatable {
         func number(after prefix: String) -> Int? {
             between.first { $0.hasPrefix(prefix) }.flatMap { Int($0.dropFirst(prefix.count)) }
         }
+        // The game repeats the name under the item's picture. A header that is sliding under the status
+        // bar reads as "07:00 | Inventory", and the clock is not repeated.
         let shown = lines[header - 1]
+        guard between.dropFirst().contains(shown) else { return nil }
         let word = Self.qualityWords.first { shown.hasPrefix($0 + " ") }
         displayName = shown
         qualityWord = word?.lowercased()
