@@ -147,6 +147,35 @@ The app saves where the phone is. That place differs from the origin town when t
 - The app also takes the spelling of names from that page. Of the names read from two wars, 13 of 15 of the kingdom's own players and 22 of 26 opponents already matched the page exactly.
 - We found no public list of kingdoms and their members.
 
+## Joining a scrolled list into one picture, surveyed on 2026-12-27
+
+A kingdom wants a picture of the whole war, and each list is longer than the screen. `tools/stitch_war.swift` makes one picture of each list from a screen recording. It is a prototype on the computer, and nothing of it is in the app. The first version was built before this survey was made.
+
+Three apps on the App Store make long screenshots from scrolling, by their own descriptions. None was tried.
+
+- [Picsew](https://apps.apple.com/us/app/id1208145167) turns scrolling in any app into one picture and joins screenshots by the areas that overlap. The player can adjust each join.
+- [Scrollie](https://apps.apple.com/us/app/id6757146579) joins screen recordings or screenshots on the device, and stops by itself when the scrolling ends.
+- [Tailor](https://apps.apple.com/us/app/id1494098739) records through the screen recording button in Control Center. The player ends the recording by holding still for three seconds.
+
+Four open projects were found on GitHub. The matching code of the first three was read, and only the README of the fourth.
+
+- [stitch-it](https://github.com/edend10/stitch-it) (Python, last changed in 2019, no licence stated) takes a number of evenly spaced frames from a recording and gives them to OpenCV's panorama stitcher. It does not look for frames that stand still.
+- [seamshot](https://github.com/jaeheeMin/seamshot) (Swift, no licence stated) joins screenshots. It looks for the distance that gives the longest unbroken run of matching rows, leaves out rows that stay in place, such as a header, and puts the seam in the middle of the longest part that is the same in both pictures. A picture without a match is skipped and listed.
+- [PinTool](https://github.com/jayson-sheyue/PinTool) (Swift, MIT, for the Mac) compares the columns that change down the page. It turns a match down when another distance scores almost as well, because the rows of a list resemble each other.
+- [LongImageStitcher](https://github.com/Haibo-Zhou/LongImageStitcher) (Swift, last changed in 2021, no licence stated) turns the pictures on their side and uses OpenCV's stitcher.
+
+Apple's Vision framework has [a request that finds how far one picture is moved from another](https://developer.apple.com/documentation/vision/vntranslationalimageregistrationrequest). We tried it on still frames from four recordings of the page. In 15 pairs of frames that shared at least a quarter of the list area, the distance down the page was right to the pixel. In 10 pairs that shared almost nothing, or that came from different lists, it gave a wrong distance, with a confidence of 1.0 each time. It can measure a distance but does not tell whether two frames belong together.
+
+For the still frames, ffmpeg has [freezedetect](https://ffmpeg.org/ffmpeg-filters.html#freezedetect), which compares the mean difference between frames with a limit and reports each period without a significant change. Its usual limit of 0.001 found 17 of the 36 stops in our four recordings, since the characters on the page keep moving. With 0.003 and at least 0.25 seconds it found all 36, and the page was at rest in every frame taken. `tools/measure_stills.py` repeats the measurement.
+
+We took freezedetect for the still frames. The joining is our own. It puts each seam where the two frames differ least, much as seamshot does, though it was written before we read that project. Three things made our own joining worth keeping.
+
+- Two frames are joined by the text lines that both hold. A frame with fewer than three lines in common with the others is reported and left out, so a stretch that was scrolled past is noticed and not guessed. The pixels then only correct the distance, by at most two pixels in our recordings.
+- The Attack and Defense lists look alike and share the top of the page. The text tells them apart, by the heading under the tabs. The player's own match stands above the tabs and again in the list, with the same lines, so lines above the tabs are only compared with each other. Without that rule one frame ended up 1 889 pixels from its place.
+- A phone's notification can cover the top of a frame. Those rows are taken from another frame when there is one.
+
+A recording made in HDR comes out at half the light when macOS converts it to SDR: the game's white became 200 of 255, where a screenshot has 254. The tool corrects this with a fixed factor, measured against screenshots from one phone.
+
 ## The look of the game
 
 Measured in screenshots of the player record: a black ground, heading bars in a warm dark brown (`#1a1512`) with grey rules (`#746c65`), and white text. The headings are set in Cinzel Decorative Bold, which the heading RANKINGS matches letter for letter. The text is set in Merriweather Sans Light: "Global Rank" is 224 points wide in that typeface and about 222 in the game at the same size. Both have the SIL Open Font Licence and are bundled with the app. The game uses pixel art in pictures and icons only.
