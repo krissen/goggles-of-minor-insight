@@ -523,6 +523,46 @@ final class WarTests: XCTestCase {
     }
 }
 
+/// A war of invented players: each letter is a pair of the list, won, lost, idle or fought with no winner read.
+private func scored(attack: String, defence: String, outcome: String? = nil) throws -> War {
+    func battles(_ list: String, _ pairs: String) -> [String] {
+        pairs.enumerated().map { at, pair in
+            // The winner is told by the side on the page: in the Defense list the own player is the defender.
+            let ours = list == "attack" ? "attacker" : "defender", theirs = list == "attack" ? "defender" : "attacker"
+            let winner = pair == "w" ? ",\"winner\":\"\(ours)\"" : pair == "l" ? ",\"winner\":\"\(theirs)\"" : ""
+            return "{\"attacker\":\"\(list)A\(at)\",\"defender\":\"\(list)D\(at)\",\"list\":\"\(list)\",\"fought\":\(pair != "i")\(winner)}"
+        }
+    }
+    let word = outcome.map { "\"outcome\":\"\($0)\"," } ?? ""
+    let all = (battles("attack", attack) + battles("defence", defence)).joined(separator: ",")
+    return try JSONDecoder().decode(War.self, from: Data("{\(word)\"battles\":[\(all)]}".utf8))
+}
+
+final class WarScoreTests: XCTestCase {
+    func testAKingdomScoresEveryBattleItWins() throws {
+        let score = try scored(attack: "wwlif", defence: "wlli").score
+        XCTAssertEqual(score.attack, War.Tally(won: 2, lost: 1, idle: 1))
+        XCTAssertEqual(score.defence, War.Tally(won: 1, lost: 2, idle: 1))
+        XCTAssertEqual([score.ours, score.theirs], [3, 3])
+    }
+
+    func testStandingWhileTheWarRuns() throws {
+        XCTAssertEqual(try scored(attack: "ww", defence: "li").standing, .leading)
+        XCTAssertEqual(try scored(attack: "wi", defence: "ll").standing, .trailing)
+        // All attacks won and all defences lost is level.
+        XCTAssertEqual(try scored(attack: "www", defence: "lll").standing, .level)
+        let idle = try scored(attack: "iii", defence: "iii")
+        XCTAssertEqual([idle.score.ours, idle.score.theirs], [0, 0])
+        XCTAssertEqual(idle.standing, .level)
+    }
+
+    func testTheGamesWordStandsOnceTheWarIsDecided() throws {
+        XCTAssertEqual(try scored(attack: "ww", defence: "ll", outcome: "VICTORY").standing, .victory)
+        XCTAssertEqual(try scored(attack: "ww", defence: "ww", outcome: "DEFEAT").standing, .defeat)
+        XCTAssertEqual(try scored(attack: "ww", defence: "li", outcome: "DRAW").standing, .draw)
+    }
+}
+
 private extension WarLog {
     mutating func log(_ screens: [War.Row]..., at now: Date) {
         for rows in screens { read(rows, at: now, day: "2026-12-27") }

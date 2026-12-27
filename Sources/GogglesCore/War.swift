@@ -284,6 +284,43 @@ public struct War: Equatable, Codable {
         public var fought: Bool
     }
 
+    /// How one list went for the player's kingdom. A pair that was fought with no winner read is in none of the three.
+    public struct Tally: Equatable {
+        public var won = 0, lost = 0, idle = 0
+        public init(won: Int = 0, lost: Int = 0, idle: Int = 0) { (self.won, self.lost, self.idle) = (won, lost, idle) }
+    }
+
+    /// The war as the game counts it: a kingdom's score is every battle it won, attacking and defending. A pair
+    /// whose list is not known is not counted.
+    public struct Score: Equatable {
+        public var attack = Tally(), defence = Tally()
+        public var ours: Int { attack.won + defence.won }
+        public var theirs: Int { attack.lost + defence.lost }
+    }
+
+    public var score: Score {
+        lines.reduce(into: Score()) { score, line in
+            guard let list = line.list else { return }
+            var tally = list == .attack ? score.attack : score.defence
+            if let won = line.won { if won { tally.won += 1 } else { tally.lost += 1 } } else if !line.fought { tally.idle += 1 }
+            if list == .attack { score.attack = tally } else { score.defence = tally }
+        }
+    }
+
+    /// Where the player's kingdom stands: the game's word once the war is decided, the count until then.
+    public enum Standing { case victory, defeat, draw, leading, trailing, level }
+
+    public var standing: Standing {
+        switch outcome {
+        case "VICTORY": return .victory
+        case "DEFEAT": return .defeat
+        case "DRAW": return .draw
+        default:
+            let score = score
+            return score.ours > score.theirs ? .leading : score.ours < score.theirs ? .trailing : .level
+        }
+    }
+
     /// Every pair in the order it was read, with the player's own kingdom first. A pair whose list is not
     /// known is given as it stands on the page, attacker first, and without a result.
     public var lines: [Line] {
