@@ -158,7 +158,7 @@ The app reads the screen and types a name when you tap a key. It does not play t
 
 ## Data
 
-Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. The catalog is generated locally and is not part of this repository.
+Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also records the slot of the item when YACO gives it. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The catalog is generated locally and is not part of this repository.
 
 ## Credits
 
