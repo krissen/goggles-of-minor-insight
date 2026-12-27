@@ -151,7 +151,7 @@ final class WarTests: XCTestCase {
 
     func testAMisreadLetterIsStillTheSameName() {
         XCTAssertTrue(War.same("Realmshifter", "Realmshitter"))
-        XCTAssertTrue(War.same("Gurnnink [CZ]", "Gurnnink [CZ)"))
+        XCTAssertTrue(War.same("Thornnik [QX]", "Thornnik [QX)"))
         XCTAssertFalse(War.same("Alder", "Elder"))
     }
 
@@ -266,7 +266,7 @@ final class WarTests: XCTestCase {
         // The names of a pair were too dim to read, so their class lines stand first.
         war.read([(0.25, 0.30, 0.9, "Level 250 Deity Ursa."), (0.75, 0.30, 0.9, "Level 250 Beowulf Hydrus"), (0.25, 0.32, 0.9, "Ascension Level 5"), (0.75, 0.32, 0.9, "Ascension Level 6")])
         XCTAssertEqual(war.battles.count, pairs)
-        XCTAssertTrue(War.same("HORA BLANÍK ICZ/SKI", "Hora Blanik [CZ/SK]", cut: false))
+        XCTAssertTrue(War.same("DOLM VARNÍK IQX/ZWI", "Dolm Varnik [QX/ZW]", cut: false))
     }
 
     /// The first pair of each list is the two monarchs, with their titles around the "VS". The picture above a
