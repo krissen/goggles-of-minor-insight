@@ -180,6 +180,17 @@ public struct RankLog: Equatable, Codable {
         })
     }
 
+    /// Gives the days without a place the square of the latest day that has one, at the square's middle, and
+    /// returns how many days that was. For measurements from before places were saved that are from the same region.
+    @discardableResult public mutating func placeUnplaced() -> Int {
+        guard let last = measurements.last(where: { $0.region != nil }), let latitude = last.latitude, let longitude = last.longitude else { return 0 }
+        let unplaced = measurements.indices.filter { measurements[$0].region == nil }
+        for at in unplaced {
+            (measurements[at].latitude, measurements[at].longitude) = ((latitude / 10).rounded(.down) * 10 + 5, (longitude / 10).rounded(.down) * 10 + 5)
+        }
+        return unplaced.count
+    }
+
     /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.
     /// A day the log already has is kept as it is; to bring a file into the record, read it into an empty log and `merge`.
     public mutating func importCSV(_ text: String) -> [String] {

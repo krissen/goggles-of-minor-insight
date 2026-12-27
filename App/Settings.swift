@@ -39,6 +39,12 @@ struct SettingsView: View {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     // Turning it off forgets the place already found, so that no later measurement keeps it.
                     .onChange(of: savePlace) { Place.shared.refresh() }
+                if let region = capture.rank.measurements.last(where: { $0.region != nil })?.region,
+                   case let unplaced = capture.rank.measurements.filter({ $0.region == nil }).count, unplaced > 0 {
+                    Button("Set \(unplaced) measurements without a region to \(region)") {
+                        capture.rank = RankStore.update { $0.placeUnplaced() }
+                    }
+                }
             } header: {
                 Heading("Player record")
             } footer: {
