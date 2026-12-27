@@ -28,6 +28,7 @@ final class KeyboardViewController: UIInputViewController {
     private var options: [String] = []
     private var showLayer: (Int) -> Void = { _ in }
     private var deleting: Timer?
+    private var clearing: DispatchWorkItem?
     private var enter = UIButton()
     private var returnName: String?
     private var sounds = false
@@ -178,6 +179,8 @@ final class KeyboardViewController: UIInputViewController {
         stack = KeyStack(arrangedSubviews: [top] + panels + [bottom])
         stack.isMultipleTouchEnabled = true
         stack.landed = { [weak self] point in
+            // Any new touch ends a clearing still under way, which would otherwise delete what is typed next.
+            self?.clearing?.cancel()
             guard let self, let landed else { return }
             landed(point, stack.frames())
         }
@@ -295,6 +298,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidDisappear(animated)
         timer?.invalidate()
         deleting?.invalidate()
+        clearing?.cancel()
         // A touch that was down when the keyboard went away never ends; it must not type when the keyboard is back.
         stack.forget()
         (movingCursor, picker.isHidden, bubble.isHidden) = (false, true, true)
@@ -474,11 +478,16 @@ final class KeyboardViewController: UIInputViewController {
         bubble.isHidden = false
     }
 
-    private func clearField() {
+    /// Empties the field in rounds, since the app tells of the text further away only after a moment.
+    private func clearField(rounds: Int = 200) {
         let proxy = textDocumentProxy
-        proxy.adjustTextPosition(byCharacterOffset: proxy.documentContextAfterInput?.count ?? 0)
-        // The proxy shows only the text near the cursor, so delete until nothing is left before it.
-        for _ in 0..<500 where proxy.hasText { proxy.deleteBackward() }
+        guard rounds > 0, proxy.hasText else { return }
+        let step = Typing.clearStep(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput)
+        if step.move != 0 { proxy.adjustTextPosition(byCharacterOffset: step.move) }
+        for _ in 0..<step.delete { proxy.deleteBackward() }
+        let next = DispatchWorkItem { [weak self] in self?.clearField(rounds: rounds - 1) }
+        clearing = next
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: next)
     }
 
     private func refresh() {

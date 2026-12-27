@@ -20,6 +20,14 @@ public enum Typing {
     /// Whether a finger resting on a held key has moved far enough to be choosing another letter.
     public static func hasSlid(from: Double, to: Double) -> Bool { abs(to - from) >= 10 }
 
+    /// One round of emptying a field, of which the app shows only the text near the cursor: move to the end
+    /// of what shows after it, or else delete what shows before it. With neither, step over a line break.
+    public static func clearStep(before: String?, after: String?) -> (move: Int, delete: Int) {
+        if let after, !after.isEmpty { return (after.count, 0) }
+        let count = before?.count ?? 0
+        return count == 0 ? (1, 1) : (0, count)
+    }
+
     /// Where the row of a key's other letters goes, and which place in it lies under the finger. The key's own
     /// letter is put in that place, so that a finger that does not move types the letter it pressed.
     public static func row(overKeyAt keyMidX: Double, places: Int, placeWidth: Double, within width: Double) -> (minX: Double, own: Int) {

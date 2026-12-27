@@ -21,6 +21,12 @@ final class TypingTests: XCTestCase {
         XCTAssertNil(Typing.wordToCorrect(before: "an aaru", known: ["aaru"]))
     }
 
+    func testClearingGoesToTheEndAndThenDeletes() {
+        XCTAssertTrue(Typing.clearStep(before: "ab", after: "cde") == (3, 0))
+        XCTAssertTrue(Typing.clearStep(before: "ab", after: nil) == (0, 2))
+        XCTAssertTrue(Typing.clearStep(before: nil, after: "") == (1, 1))
+    }
+
     func testARestingFingerDoesNotChoose() {
         XCTAssertFalse(Typing.hasSlid(from: 100, to: 109))
         XCTAssertTrue(Typing.hasSlid(from: 100, to: 90))
