@@ -186,6 +186,10 @@ struct RankView: View {
                         Text("No measurements in this time. Choose a longer one below.").font(.footnote).foregroundStyle(.secondary)
                     } else if points.isEmpty {
                         Text("Tap a preset above, or a line in the lists below, to draw it.").font(.footnote).foregroundStyle(.secondary)
+                    } else if !series.contains(where: { $0.points.count > 1 }) {
+                        // One measurement is a dot in an empty frame, which says nothing.
+                        Text("One measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. Choose a longer time below if you have older measurements.")
+                            .font(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
                             let point = points[at]
