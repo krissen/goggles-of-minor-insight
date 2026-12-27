@@ -16,6 +16,7 @@ import sys
 from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
 
 SLOTS = {"weapon", "offhand", "off-hand", "head", "headpiece", "armor", "legs", "legwear", "accessory", "accessory 1", "accessory 2"}
