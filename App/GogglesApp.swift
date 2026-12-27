@@ -68,7 +68,7 @@ struct AssessView: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading) {
                         Text("Orna Goggles").lookFont(.title2, heading: true)
-                        Text(capture.status).lookFont(.footnote).foregroundStyle(.secondary)
+                        Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -80,12 +80,22 @@ struct AssessView: View {
                 } label: {
                     Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).controlSize(.large)
+                .prominentButton().controlSize(.large)
+                // What the press led to is felt as well as read: a tap for started and stopped, a buzz for failed.
+                .sensoryFeedback(trigger: capture.isCapturing) { _, on in on ? .success : .impact }
+                .sensoryFeedback(.error, trigger: capture.failed) { _, failed in failed }
                 // A card gives the button its margin; without cards the row has to.
                 .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
-                PhotosPicker("Read screenshots", selection: $screenshots, matching: .screenshots)
+                PhotosPicker(selection: $screenshots, matching: .screenshots) {
+                    Text("Read screenshots").frame(maxWidth: .infinity)
+                }
+                    .secondaryButton().controlSize(.large)
+                    .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                     .onChange(of: screenshots) { _, chosen in
                         guard !chosen.isEmpty else { return }
                         Task {
@@ -115,9 +125,9 @@ struct AssessView: View {
             } header: {
                 Heading("Name template")
             } footer: {
-                Text("With this on, the key with the name on the keyboard replaces what is in the field.").footerFont()
+                Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
             }
-            if capture.notifications != "allowed" {
+            if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
@@ -132,7 +142,11 @@ struct AssessView: View {
 extension View {
     /// Tells what reading the chosen screenshots gave.
     func screenshotResult(_ capture: Capture) -> some View {
-        alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
+        sheet(isPresented: Binding(get: { capture.asksDay }, set: { capture.asksDay = $0 }),
+              onDismiss: { let day = capture.chosenDay; Task { await capture.finishScreenshots(day: day) } }) {
+            DayQuestion { capture.chosenDay = $0; capture.asksDay = false }
+        }
+        .alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
             Button("OK") {}
         } message: {
             Text(capture.screenshotResult ?? "")
@@ -140,22 +154,63 @@ extension View {
     }
 }
 
+/// Asks which day screenshots without a date of their own were taken. No day is chosen beforehand, so that
+/// none is saved by a tap that was not meant as an answer.
+struct DayQuestion: View {
+    /// The day, or nil for Cancel.
+    let answer: (String?) -> Void
+    @State private var days: Set<DateComponents> = []
+
+    var body: some View {
+        NavigationStack {
+            ThemedForm {
+                Section {
+                    // The range ends on today: the calendar takes the whole day of its bound.
+                    MultiDatePicker("Which day?", selection: $days, in: ..<Date.now)
+                        // It can hold several days: the one tapped last is the answer.
+                        .onChange(of: days) { old, new in if new.count > 1 { days = new.subtracting(old) } }
+                } footer: {
+                    Text("These screenshots of the player record carry no date. Choose the day they were taken.").footerFont()
+                }
+            }
+            .themedTitle("Which day?")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { answer(nil) } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        answer(days.first.flatMap { Calendar.current.date(from: $0) }.map { RankLog.day(of: $0) })
+                    }
+                    .disabled(days.count != 1)
+                }
+            }
+        }
+    }
+}
+
 @MainActor
 final class Capture: NSObject, ObservableObject {
-    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : "Idle"
+    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : String(localized: "Idle")
     /// Without the catalog nothing can be assessed, and the player must be told why nothing happens.
-    static let noCatalog = "No item catalog in this build. See Building in the README."
+    static let noCatalog = String(localized: "No item catalog in this build. See Building in the README.")
     @Published var frames = 0
     @Published var lastItem = "–"
     @Published var lastScan: Scan?
     @Published var isCapturing = false
-    @Published var notifications = "not asked"
+    /// The last press on Start did not start a capture; the page shows and says it.
+    @Published var failed = false
+    @Published var notifications = String(localized: "not asked")
+    @Published var notificationsAllowed = false
     @Published var seen = "–"
     @Published var rank = RankStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
     @Published var banners = 0
     /// What reading the chosen screenshots gave, for the dialog shown afterwards.
     @Published var screenshotResult: String?
+    /// Screenshots of the record without a date wait for the player to say their day.
+    @Published var asksDay = false
+    var chosenDay: String?
+    /// What has been read from the screenshots chosen last, until it is told.
+    private var told: (opened: Int, chosen: Int, names: [String])?
 
     override init() {
         super.init()
@@ -179,14 +234,30 @@ final class Capture: NSObject, ObservableObject {
         }
         let found = await sink.read(screenshots: images)
         rank = RankStore.load()
-        // Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
-        var lines = ["\(images.count) of \(screenshots.count) screenshots could be opened."]
-        if !found.names.isEmpty { lines.append("Items: " + found.names.joined(separator: ", ") + ".") }
-        for day in found.days {
+        told = (images.count, screenshots.count, found.names)
+        chosenDay = nil
+        if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
+    }
+
+    /// Saves the screenshots that waited for a day, or with nil leaves them unsaved, and tells what was read.
+    func finishScreenshots(day: String?) async {
+        let done = await sink.finishUndated(day: day)
+        rank = RankStore.load()
+        tell(days: done.days, notSaved: done.notSaved)
+    }
+
+    /// Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
+    private func tell(days: [String], notSaved: Int) {
+        guard let told else { return }
+        self.told = nil
+        var lines = [String(localized: "\(told.opened) of \(told.chosen) screenshots could be opened.")]
+        if !told.names.isEmpty { lines.append(String(localized: "Items: \(told.names.joined(separator: ", ")).")) }
+        for day in days {
             let count = rank.measurements.last { $0.day == day }?.stats.count ?? 0
-            lines.append("Player record of \(day): \(count) values saved.")
+            lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
-        if found.names.isEmpty, found.days.isEmpty { lines.append("No item and no player record was found in them.") }
+        if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
+        if told.names.isEmpty, days.isEmpty, notSaved == 0 { lines.append(String(localized: "No item and no player record was found in them.")) }
         screenshotResult = lines.joined(separator: "\n")
         status = lines.dropFirst().joined(separator: " ")
     }
@@ -194,9 +265,10 @@ final class Capture: NSObject, ObservableObject {
     func requestNotifications() async {
         do {
             let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
-            notifications = granted ? "allowed" : "denied"
+            notificationsAllowed = granted
+            notifications = granted ? String(localized: "allowed") : String(localized: "denied")
         } catch {
-            notifications = "error: \(error.localizedDescription)"
+            notifications = String(localized: "error: \(error.localizedDescription)")
         }
     }
 
@@ -218,7 +290,7 @@ final class Capture: NSObject, ObservableObject {
             try? await stream?.stopCapture()
             stream = nil
             isCapturing = false
-            status = "Stopped"
+            status = String(localized: "Stopped")
             sink.end(status: "capture stopped")
         }
     }
@@ -233,9 +305,11 @@ final class Capture: NSObject, ObservableObject {
             try await new.startCapture()
             stream = new
             isCapturing = true
-            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : "Capturing. Switch to Orna."
+            failed = false
+            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
-            status = "Start failed: \(error.localizedDescription)"
+            status = String(localized: "Start failed: \(error.localizedDescription)")
+            failed = true
         }
     }
 }
@@ -250,7 +324,10 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
     nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
-        Task { @MainActor in status = "Picker failed: \(error.localizedDescription)" }
+        Task { @MainActor in
+            status = String(localized: "Picker failed: \(error.localizedDescription)")
+            failed = true
+        }
     }
 
     nonisolated func stream(_ stream: SCStream, didStopWithError error: Error) {
@@ -260,7 +337,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
             sink.end(status: "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
-            status = "Stopped by system: \(error.localizedDescription)"
+            status = String(localized: "Stopped by system: \(error.localizedDescription)")
         }
     }
 }
@@ -292,6 +369,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var ranksTold = false
     /// The days whose record was read from the screenshots chosen last.
     private var recordDays: [String] = []
+    /// Screenshots with values of the record and no date of their own, until the player says the day.
+    private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -321,21 +400,39 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> (names: [String], days: [String]) {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
                 (recordEnd, recordTold, ranksTold) = (false, 0, false)
-                recordDays = []
+                (recordDays, undated) = ([], [])
                 let names: [String] = screenshots.compactMap { image in
-                    // A screenshot says when it was taken, as "2026:12:27 11:17:34", and its record belongs to that day.
-                    let taken = ((image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String)?.prefix(10)
-                    let day = taken.map { $0.replacingOccurrences(of: ":", with: "-") }
-                    return read(image, from: nil, day: day?.count == 10 ? day : nil)
+                    // A screenshot says when it was taken, and its record belongs to that day.
+                    let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
+                    return read(image, from: nil, day: RankLog.day(exif: taken))
                 }
-                done.resume(returning: (names, recordDays))
+                // Asked only when one of them is evidently of the record; others only look like it.
+                let log = RankStore.load()
+                if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
+                done.resume(returning: (names, recordDays, undated.count))
             }
         }
+    }
+
+    /// The record of the waiting screenshots under the day the player gave, or dropped without one.
+    func finishUndated(day: String?) async -> (days: [String], notSaved: Int) {
+        await withCheckedContinuation { done in
+            queue.async { [self] in
+                if let day { for picture in undated { record(picture.found, in: picture.image, day: day, live: false) } }
+                let notSaved = day == nil ? undated.count : 0
+                undated = []
+                done.resume(returning: (recordDays, notSaved))
+            }
+        }
+    }
+
+    private static func screen(_ found: [(box: CGRect, text: String)]) -> PlayerScreen {
+        PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
     }
 
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
@@ -376,7 +473,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
         let read = found.map { (1 - $0.box.midY, $0.text) }
-        record(found, in: image, day: day ?? Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: sampleBuffer != nil)
+        if sampleBuffer != nil {
+            record(found, in: image, day: Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
+        } else if let day {
+            record(found, in: image, day: day, live: false)
+        } else if Self.screen(found).stats.isEmpty {
+            // Nothing that belongs to a day: at most the banner is kept, as from any picture.
+            record(found, in: image, day: "", live: false)
+        } else {
+            undated.append((found, image))
+        }
         let lines = read.map(\.1)
         let ocrSeconds = Date().timeIntervalSince(started)
 
@@ -412,7 +518,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
-        let screen = PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
+        let screen = Self.screen(found)
         if !screen.stats.isEmpty {
             if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
@@ -438,12 +544,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
-                notify(news.count == 3 ? "Rank saved" : "Rank read, same as earlier today",
-                       detail: "Global #\(today[0]) · Regional #\(today[1]) · Competitive #\(today[2]). Keep scrolling to add the rest of the record.", id: "rank")
+                notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
+                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank")
             } else if !changed, recordEnd, count != recordTold {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
                 recordTold = count
-                notify("Player record saved", detail: "\(count) values read today.", id: "rank")
+                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank")
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.

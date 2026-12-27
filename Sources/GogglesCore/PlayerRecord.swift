@@ -156,8 +156,32 @@ public struct RankLog: Equatable, Codable {
         return row[b.count] <= min(sameValue ? 3 : 2, min(a.count, b.count) / 4)
     }
 
+    /// The day a picture belongs to, from its EXIF date "2026:12:27 11:17:34"; nil when it has none that is a date.
+    public static func day(exif: String?) -> String? {
+        let parts = (exif ?? "").prefix(10).split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 3, DateComponents(calendar: Calendar(identifier: .gregorian), year: parts[0], month: parts[1], day: parts[2]).isValidDate
+        else { return nil }
+        return String(format: "%04d-%02d-%02d", parts[0], parts[1], parts[2])
+    }
+
+    /// The day of a moment, as the player's own clock and the Gregorian calendar have it.
+    public static func day(of date: Date, in zone: TimeZone = .current) -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", parts.year!, parts.month!, parts.day!)
+    }
+
+    /// Whether the screen is evidently of the record, and so worth asking the day of: it has a heading, or it
+    /// continues a day the log has, with two values the same.
+    public func holds(_ screen: PlayerScreen) -> Bool {
+        !screen.stats.isEmpty && (screen.headed || measurements.contains { day in
+            screen.stats.filter { day.stats[$0.key] == $0.value }.count >= 2
+        })
+    }
+
     /// Adds the rows of a file written as "Date;Global;Regional;Competitive", and returns the rows it could not read.
-    /// A day the log already has is kept as it is: what the app read itself holds more than the file does.
+    /// A day the log already has is kept as it is; to bring a file into the record, read it into an empty log and `merge`.
     public mutating func importCSV(_ text: String) -> [String] {
         var unread: [String] = []
         for line in text.split(whereSeparator: \.isNewline).map(String.init) {
@@ -175,6 +199,15 @@ public struct RankLog: Equatable, Codable {
         return unread
     }
 
+    /// The days of this log that merging the file would change or take values from.
+    public func daysLost(to file: RankLog, wholeDays: Bool) -> Int {
+        file.measurements.filter { new in
+            guard let own = measurements.first(where: { $0.day == new.day }) else { return false }
+            if wholeDays { return own.stats.contains { new.stats[$0.key] != $0.value } }
+            return own.stats.contains { label, value in new.stats[label].map { Self.number($0) != Self.number(value) } ?? false }
+        }.count
+    }
+
     /// Takes a value out of a day: for a line the text reader got wrong.
     public mutating func remove(_ label: String, day: String) {
         guard let at = measurements.firstIndex(where: { $0.day == day }) else { return }
@@ -183,9 +216,27 @@ public struct RankLog: Equatable, Codable {
         if !measurements.contains(where: { $0.stats[label] != nil }) { sections?[label] = nil }
     }
 
-    /// Adds another log's days, as from a file the player exported. A day this log already has is kept.
-    public mutating func merge(_ other: RankLog) {
-        measurements += other.measurements.filter { new in !measurements.contains { $0.day == new.day } }
+    /// Adds another log's days, as from a file the player brings in. Where both have a day, the file's values
+    /// are taken; ask first when `daysLost` says that some of this log's would go. With `wholeDays` the file
+    /// holds each day as it was, as the app's export does; without, only some values of it, as a list of ranks.
+    public mutating func merge(_ other: RankLog, wholeDays: Bool = true) {
+        for new in other.measurements {
+            guard let at = measurements.firstIndex(where: { $0.day == new.day }) else {
+                measurements.append(new)
+                continue
+            }
+            var day = measurements[at]
+            if !wholeDays {
+                for (label, value) in new.stats where day.stats[label] == nil || Self.number(day.stats[label]!) != Self.number(value) {
+                    day.stats[label] = value
+                }
+            } else if day.stats != new.stats {
+                day = new
+                // A day without a place, as from a screenshot, does not take away the one the phone has.
+                if new.latitude == nil { (day.latitude, day.longitude) = (measurements[at].latitude, measurements[at].longitude) }
+            }
+            measurements[at] = day
+        }
         measurements.sort { $0.day < $1.day }
         // The headings come along, so that a restored record is not all under Other. This log's own are kept.
         if let theirs = other.sections { sections = theirs.merging(sections ?? [:]) { _, own in own } }

@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""Lists texts that are not translated. Run from anywhere: python3 -I tools/check_strings.py
+
+It prints, and exits 1 when there is any of them:
+- "not in catalog": a string literal in App/ or Keyboard/ with no entry in that target's Localizable.xcstrings,
+  and a String(localized:) in the shared package with none in the app's. Add the entry, or, for a literal the
+  player never reads, add it to NOT_SHOWN below.
+- "no Swedish": a catalog entry without a Swedish translation.
+
+It reads the source text only, so it does not see that a literal with a catalog entry is used as a plain String,
+which shows it untranslated: write String(localized:) wherever the type is String.
+"""
+
+import json
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+LANGUAGE = "sv"
+# The app also builds the keyboard's view controller, for calibration.
+SOURCES = {"App": ["App/*.swift", "Keyboard/*.swift"], "Keyboard": ["Keyboard/*.swift"]}
+# Package files whose String(localized:) texts are looked up in the app's catalog.
+PACKAGE = "Sources/GogglesCore/*.swift"
+# Arguments that name a picture, never a text.
+PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
+# Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
+# fmt: off
+NOT_SHOWN = {
+    # app: keys, identifiers, file names, formats, log lines, the game's words
+    "-testNotification", "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
+    "The bundled fonts are missing",
+    "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",
+    "\\(Date().formatted(date: .omitted, time: .standard)) notice '\\(item)': \\(detail)\\n",
+    "\\(time) tick \\(ticks) frame \\(frames) \\(size) ocr \\(Int(ocrSeconds * 1000)) ms [\\(outcome)]: ", "appearance",
+    "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
+    "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale",
+    "en_US_POSIX", "frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
+    "goggles.frames", "icon-test", "latest-scan", "log.txt",
+    "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
+    "nameTemplate", "orna-goggles.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "yyyy-MM-dd",
+    "{Exif}",
+    # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
+    "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
+}
+# fmt: on
+
+
+def literals(source):
+    """(line, text before on that line, content) of every string literal outside comments."""
+    i, line, start = 0, 1, 0
+    while i < len(source):
+        if source.startswith("//", i):
+            end = source.find("\n", i)
+            i = len(source) if end < 0 else end
+        elif source.startswith('#"', i):
+            i = source.index('"#', i + 2) + 2
+        elif source[i] == '"':
+            end = closing_quote(source, i)
+            yield line, source[start:i], source[i + 1 : end]
+            i = end + 1
+        else:
+            if source[i] == "\n":
+                line, start = line + 1, i + 1
+            i += 1
+
+
+def closing_quote(source, i):
+    i += 1
+    while source[i] != '"':
+        if source.startswith("\\(", i):
+            i = closing_parenthesis(source, i + 1)
+        elif source[i] == "\\":
+            i += 1
+        i += 1
+    return i
+
+
+def closing_parenthesis(source, i):
+    depth = 0
+    while True:
+        if source[i] == '"':
+            i = closing_quote(source, i)
+        elif source[i] == "(":
+            depth += 1
+        elif source[i] == ")":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+
+
+def shape(literal):
+    """A literal as the catalog key it becomes, with every value in it as \\0."""
+    out, i = "", 0
+    while i < len(literal):
+        if literal.startswith("\\(", i):
+            out, i = out + "\0", closing_parenthesis(literal, i + 1) + 1
+        elif literal[i] == "\\":
+            out, i = out + {"n": "\n", "t": "\t"}.get(literal[i + 1], literal[i + 1]), i + 2
+        else:
+            out, i = out + literal[i], i + 1
+    return out
+
+
+def key_shape(key):
+    return re.sub(r"%(\d+\$)?(lld|@)", "\0", key)
+
+
+def translated(node):
+    """Whether a localization, with its plural forms and substitutions, has text everywhere."""
+    if "stringUnit" in node:
+        own = node["stringUnit"].get("state") == "translated" and bool(node["stringUnit"].get("value"))
+    else:
+        own = "variations" in node
+    nested = [form for forms in node.get("variations", {}).values() for form in forms.values()]
+    return own and all(translated(n) for n in nested + list(node.get("substitutions", {}).values()))
+
+
+def main():
+    missing, untranslated = [], []
+    for target, patterns in SOURCES.items():
+        catalog = ROOT / target / "Localizable.xcstrings"
+        strings = json.loads(catalog.read_text(encoding="utf-8"))["strings"]
+        known = {key_shape(key) for key in strings}
+        files = [(path, False) for pattern in patterns for path in sorted(ROOT.glob(pattern))]
+        if target == "App":
+            files += [(path, True) for path in sorted(ROOT.glob(PACKAGE))]
+        for path, package in files:
+            for line, before, text in literals(path.read_text(encoding="utf-8")):
+                if package:
+                    wanted = before.endswith("String(localized: ")
+                else:
+                    plain = shape(text).replace("\0", "")
+                    wanted = before.endswith("String(localized: ") or (
+                        len(plain) > 1
+                        and any(c.isalpha() for c in plain)
+                        and text not in NOT_SHOWN
+                        and not PICTURE.search(before)
+                    )
+                if wanted and shape(text) not in known:
+                    missing.append(f"{path.relative_to(ROOT)}:{line}: not in {target} catalog: {text!r}")
+        untranslated += [
+            f"{catalog.relative_to(ROOT)}: no Swedish: {key!r}"
+            for key, entry in sorted(strings.items())
+            if entry.get("shouldTranslate", True) and not translated(entry.get("localizations", {}).get(LANGUAGE, {}))
+        ]
+    info = ROOT / "App" / "InfoPlist.xcstrings"
+    untranslated += [
+        f"{info.relative_to(ROOT)}: no Swedish: {key!r}"
+        for key, entry in json.loads(info.read_text(encoding="utf-8"))["strings"].items()
+        if not translated(entry.get("localizations", {}).get(LANGUAGE, {}))
+    ]
+    print("\n".join(missing + untranslated) or "All texts are in the catalogs and have Swedish.")
+    print(f"{len(missing)} not in catalog, {len(untranslated)} without Swedish")
+    return 1 if missing or untranslated else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

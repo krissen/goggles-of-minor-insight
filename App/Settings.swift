@@ -6,6 +6,12 @@ struct SettingsView: View {
     @AppStorage(Place.key) private var savePlace = false
     @State private var importing = false
     @State private var message = ""
+    @State private var messageFailed = false
+    /// Counts the imports done, so that each is felt, also one with the same words as the last.
+    @State private var imports = 0
+    /// A file that waits for the player to say that what it would replace may go.
+    @State private var asked: (file: Import, losses: [String])?
+    @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
 
     var body: some View {
@@ -15,6 +21,14 @@ struct SettingsView: View {
                     Text("Game").tag(Appearance.game)
                     Text("System").tag(Appearance.system)
                 }
+            }
+            // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
+            Section {
+                Button("Language") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            } footer: {
+                Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -33,6 +47,8 @@ struct SettingsView: View {
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
+                    // A file that could not be read, or was read in part, is felt as a failure.
+                    .sensoryFeedback(trigger: imports) { _, _ in messageFailed ? .error : .success }
                 if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
                 Heading("Data")
@@ -48,19 +64,37 @@ struct SettingsView: View {
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { return message = "The file could not be read." }
-            let before = capture.rank.measurements.count
-            if let backup = try? JSONDecoder().decode(Backup.self, from: data) {
-                backup.restore()
-                capture.rank = RankStore.load()
-                message = "Settings restored, \(capture.rank.measurements.count - before) days added."
-            } else {
-                var unread: [String] = []
-                capture.rank = RankStore.update { unread = $0.importCSV(String(decoding: data, as: UTF8.self)) }
-                message = "\(capture.rank.measurements.count - before) days added, \(unread.count) lines not read."
-                    + (unread.isEmpty ? "" : " First: \(unread[0])")
+            guard let data = try? Data(contentsOf: url) else {
+                (message, messageFailed) = (String(localized: "The file could not be read."), true)
+                imports += 1
+                return
             }
+            let file = Import(data)
+            let losses = file.losses
+            if losses.isEmpty { take(file) } else { asked = (file, losses) }
         }
+        .alert("Replace what is on this phone?", isPresented: Binding(get: { asked != nil }, set: { if !$0 { asked = nil } }), presenting: asked) { asked in
+            Button("Replace", role: .destructive) { take(asked.file) }
+            Button("Cancel", role: .cancel) {}
+        } message: { asked in
+            Text(verbatim: asked.losses.joined(separator: "\n"))
+        }
+    }
+
+    private func take(_ file: Import) {
+        let before = capture.rank.measurements.count
+        file.run()
+        capture.rank = RankStore.load()
+        let added = capture.rank.measurements.count - before
+        if file.backup != nil {
+            (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
+        } else {
+            messageFailed = !file.unread.isEmpty
+            message = String(localized: "\(added) days added.") + " "
+                + String(localized: "\(file.unread.count) lines not read.")
+                + (file.unread.isEmpty ? "" : " " + String(localized: "First: \(file.unread[0])"))
+        }
+        imports += 1
     }
 }
 

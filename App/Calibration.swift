@@ -15,7 +15,7 @@ struct Calibration: View {
                     Text("Calibrate keyboard to your touch").lookFont(.title3, heading: true)
                     Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
-                    (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
+                    Text("\(Text(run.text.prefix(run.at)).foregroundStyle(.secondary))\(Text(run.text.dropFirst(run.at)).bold())")
                         .font(.callout.monospaced())
                         .padding(10)
                         .frame(maxWidth: .infinity)
@@ -23,9 +23,9 @@ struct Calibration: View {
                     Text(run.result).lookFont(.footnote).frame(maxWidth: .infinity, alignment: .leading)
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
-                        if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
-                        if !run.saved.offsets.isEmpty { Button("Remove calibration") { run.remove() } }
-                        Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                        if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() }.secondaryButton() }
+                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { run.remove() }.secondaryButton() }
+                        Button("Done") { dismiss() }.prominentButton()
                     }
                 }
                 .padding()
@@ -59,10 +59,10 @@ final class CalibrationRun: ObservableObject {
     func restart() {
         (at, touches, saved) = (0, [], SavedCalibration())
         let layout = KeyboardLayout.named(SharedStore.layout)
-        result = saved.offsets.isEmpty ? "No calibration yet."
-            : saved.layout != layout ? "The calibration in use is for the \(saved.layout.name) letters. One saved for \(layout.name) replaces it."
-            : saved.rounds == 0 ? "A calibration is in use, from before touches were kept. The next one saved replaces it."
-            : "A calibration is in use. Typing the text again adds to it."
+        result = saved.offsets.isEmpty ? String(localized: "No calibration yet.")
+            : saved.layout != layout ? String(localized: "The calibration in use is for the \(saved.layout.name) letters. One saved for \(layout.name) replaces it.")
+            : saved.rounds == 0 ? String(localized: "A calibration is in use, from before touches were kept. The next one saved replaces it.")
+            : String(localized: "A calibration is in use. Typing the text again adds to it.")
     }
 
     func remove() {
@@ -82,11 +82,6 @@ final class CalibrationRun: ObservableObject {
         if at == characters.count { finish(frames) }
     }
 
-    /// "3 pt below", or "2 pt above" for a negative distance.
-    private func side(_ distance: Double, _ positive: String, _ negative: String) -> String {
-        "\(Int(abs(distance).rounded())) pt \(distance < 0 ? negative : positive)"
-    }
-
     private func finish(_ frames: [String: CGRect]) {
         let keys = frames.mapValues { TouchModel.Key(x: $0.midX, y: $0.midY, width: $0.width, height: $0.height) }
         // Earlier rounds count too, if they were typed on the same letters.
@@ -100,7 +95,8 @@ final class CalibrationRun: ObservableObject {
         let mean = fitted[TouchModel.every] ?? .init(dx: 0, dy: 0)
         // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
         guard checked <= plain else {
-            result = "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.\(earlier.isEmpty ? "" : " The calibration from before is unchanged. If you now hold the phone in another way, remove it first.")"
+            result = String(localized: "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.")
+                + (earlier.isEmpty ? "" : " " + String(localized: "The calibration from before is unchanged. If you now hold the phone in another way, remove it first."))
             return
         }
         SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
@@ -108,7 +104,11 @@ final class CalibrationRun: ObservableObject {
         SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }
         SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1
         saved = SavedCalibration()
-        result = "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(SharedStore.touchLift == 0 ? "" : ", \(lifted) with the fixed \(SharedStore.touchLift) pt") and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(side(mean.dx, "to the right of", "to the left of")) and \(side(mean.dy, "below", "above")) the key's centre."
+        let lift = SharedStore.touchLift == 0 ? "" : String(localized: ", \(lifted) with the fixed \(SharedStore.touchLift) pt")
+        let x = Int(abs(mean.dx).rounded()), y = Int(abs(mean.dy).rounded())
+        let across = mean.dx < 0 ? String(localized: "\(x) pt to the left of") : String(localized: "\(x) pt to the right of")
+        let down = mean.dy < 0 ? String(localized: "\(y) pt above") : String(localized: "\(y) pt below")
+        result = String(localized: "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(lift) and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(across) and \(down) the key's centre.")
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
@@ -131,7 +131,10 @@ private struct CalibrationSummary: View {
         let few = letters.filter { counts[$0, default: 0] < enough }
         VStack(spacing: 4) {
             if saved.rounds > 0 {
-                Text("Rests on \(saved.rounds) \(saved.rounds == 1 ? "round" : "rounds") and \(kept.count) touches\(kept.count == saved.touches.count ? "" : ", with \(saved.touches.count - kept.count) stray ones left out").")
+                let rounds = String(localized: "\(saved.rounds) rounds"), touches = String(localized: "\(kept.count) touches")
+                let stray = saved.touches.count - kept.count
+                let left = stray == 0 ? "" : String(localized: ", with \(stray) stray ones left out")
+                Text("Rests on \(rounds) and \(touches)\(left).")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(saved.layout.rows, id: \.self) { row in
@@ -151,6 +154,15 @@ private struct CalibrationSummary: View {
         .font(.footnote)
     }
 
+    /// What VoiceOver says for a key.
+    private static func spoken(_ letter: String, across: Int, down: Int, count: Int?) -> String {
+        let x = abs(across), y = abs(down)
+        let sideways = across < 0 ? String(localized: "\(x) points left") : String(localized: "\(x) points right")
+        let upright = down < 0 ? String(localized: "\(y) points up") : String(localized: "\(y) points down")
+        let said = String(localized: "\(letter), moved \(sideways) and \(upright)")
+        return count.map { said + ", " + String(localized: "\($0) touches") } ?? said
+    }
+
     private func key(_ letter: String, count: Int?, enough: Int) -> some View {
         let offset = saved.offsets[letter] ?? saved.offsets[TouchModel.every] ?? .zero
         let dot = CGSize(width: min(max(2 * offset.x, -13), 13), height: min(max(2 * offset.y, -18), 18))
@@ -166,10 +178,10 @@ private struct CalibrationSummary: View {
             Circle().fill(.tint).frame(width: 5, height: 5).offset(dot)
         }
         .frame(width: 30, height: 40)
-        .overlay(alignment: .topLeading) { Text(letter).padding(.leading, 3) }
+        .overlay(alignment: .topLeading) { Text(verbatim: letter).padding(.leading, 3) }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(letter), moved \(abs(across)) points \(across < 0 ? "left" : "right") and \(abs(down)) \(down < 0 ? "up" : "down")\(count.map { ", \($0) touches" } ?? "")")
+        .accessibilityLabel(Self.spoken(letter, across: across, down: down, count: count))
     }
 }
 

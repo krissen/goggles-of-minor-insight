@@ -1,0 +1,2605 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "" : {
+      "shouldTranslate" : false
+    },
+    "%@ If it is adorned, scroll slowly down to Slots under DETAILS." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Är det utsmyckat, bläddra långsamt ned till Slots under DETAILS."
+          }
+        }
+      }
+    },
+    "%@ Scroll slowly down to Slots under DETAILS." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Bläddra långsamt ned till Slots under DETAILS."
+          }
+        }
+      }
+    },
+    "%@ Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.%@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll in en rad för att ta bort ett felläst värde.%2$@"
+          }
+        }
+      }
+    },
+    "%@%@" : {
+      "shouldTranslate" : false
+    },
+    "%@, level %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, level %2$@"
+          }
+        }
+      }
+    },
+    "%@, moved %@ and %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, flyttad %2$@ och %3$@"
+          }
+        }
+      }
+    },
+    "%lld days added." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day added."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days added."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag tillagd."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dagar tillagda."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld days of the record will be replaced by the file's." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day of the record will be replaced by the file's."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days of the record will be replaced by the file's."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag i spelarstatistiken ersätts med filens."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dagar i spelarstatistiken ersätts med filens."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld lines not read." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line not read."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines not read."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rad inte läst."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rader inte lästa."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values when the lines are of one size, and change in per cent when they are not." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld mätningar visas. Den första är från %3$@, den senaste från %4$@. Auto ritar värden när linjerna är av samma storlek, annars förändring i procent."
+          }
+        }
+      }
+    },
+    "%lld of %lld screenshots could be opened." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld of %#@n@ could be opened."
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg screenshot"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg screenshots"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %#@n@ kunde öppnas."
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg skärmbild"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg skärmbilder"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points down" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point down"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points down"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkt nedåt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkter nedåt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points left"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkt åt vänster"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkter åt vänster"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points right" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point right"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points right"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkt åt höger"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkter åt höger"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld points up" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld point up"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld points up"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkt uppåt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld punkter uppåt"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld pt above" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt ovanför"
+          }
+        }
+      }
+    },
+    "%lld pt below" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt under"
+          }
+        }
+      }
+    },
+    "%lld pt to the left of" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt till vänster om"
+          }
+        }
+      }
+    },
+    "%lld pt to the right of" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt till höger om"
+          }
+        }
+      }
+    },
+    "%lld rounds" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld round"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld rounds"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld omgång"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld omgångar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld screenshots of the player record had no date and were not saved." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld screenshot of the player record had no date and was not saved."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld screenshots of the player record had no date and were not saved."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skärmbild av Player Record saknade datum och sparades inte."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld skärmbilder av Player Record saknade datum och sparades inte."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld touches" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld touch"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld touches"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tryck"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tryck"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld values read today." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld value read today."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld values read today."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld värde läst i dag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld värden lästa i dag."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    ", %lld with the fixed %lld pt" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", %1$lld med de fasta %2$lld pt"
+          }
+        }
+      }
+    },
+    ", from the game's rating" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", från spelets betyg"
+          }
+        }
+      }
+    },
+    ", from the game's rating. The stats give another quality." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", från spelets betyg. Värdena ger en annan kvalitet."
+          }
+        }
+      }
+    },
+    ", with %lld stray ones left out" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", with %lld stray one left out"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", with %lld stray ones left out"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld avvikande tryck borträknat"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : ", %lld avvikande tryck borträknade"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "1M" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mån"
+          }
+        }
+      }
+    },
+    "1Y" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 år"
+          }
+        }
+      }
+    },
+    "3M" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 mån"
+          }
+        }
+      }
+    },
+    "6M" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 mån"
+          }
+        }
+      }
+    },
+    "A calibration is in use, from before touches were kept. The next one saved replaces it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kalibrering används, från tiden innan trycken sparades. Nästa som sparas ersätter den."
+          }
+        }
+      }
+    },
+    "A calibration is in use. Typing the text again adds to it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En kalibrering används. Skriv texten igen så byggs den på."
+          }
+        }
+      }
+    },
+    "A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fingret hamnar lite under den tangent det siktar på. Öka värdet om du ofta får tangenten under den du menade, minska det om du får den ovanför."
+          }
+        }
+      }
+    },
+    "A hyphen" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett bindestreck"
+          }
+        }
+      }
+    },
+    "A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett felstavat ord byts ut när du avslutar det med mellanslag eller punkt, enligt språket för bokstäverna ovan. Radera direkt efteråt så får du tillbaka ditt eget ord. Ord ur spelets föremålsnamn lämnas ifred. Ord med stor bokstav inne i en mening räknas som namn och lämnas ifred."
+          }
+        }
+      }
+    },
+    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning var telefonen var när avläsningen startade, på ungefär en kilometer när, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+          }
+        }
+      }
+    },
+    "A slash" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett snedstreck"
+          }
+        }
+      }
+    },
+    "A space" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett mellanslag"
+          }
+        }
+      }
+    },
+    "Add a block" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till ett block"
+          }
+        }
+      }
+    },
+    "Aim %lld pt above the touch" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sikta %lld pt ovanför trycket"
+          }
+        }
+      }
+    },
+    "All" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla"
+          }
+        }
+      }
+    },
+    "An example, until an item has been read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett exempel, tills ett föremål har lästs."
+          }
+        }
+      }
+    },
+    "Another round" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En omgång till"
+          }
+        }
+      }
+    },
+    "Appearance" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utseende"
+          }
+        }
+      }
+    },
+    "Assess" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedöm"
+          }
+        }
+      }
+    },
+    "Attack" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto"
+          }
+        }
+      }
+    },
+    "Both ends when the stats allow more than one quality, such as 182–183" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Båda ändarna när värdena medger flera kvaliteter, till exempel 182–183"
+          }
+        }
+      }
+    },
+    "Calibrate keyboard to your touch" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibrera tangentbordet efter dina tryck"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avbryt"
+          }
+        }
+      }
+    },
+    "Caps lock" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skiftlås"
+          }
+        }
+      }
+    },
+    "Capturing. Switch to Orna." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser av. Byt till Orna."
+          }
+        }
+      }
+    },
+    "Change" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förändring"
+          }
+        }
+      }
+    },
+    "Change since the first measurement, %" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förändring sedan första mätningen, %"
+          }
+        }
+      }
+    },
+    "Change the template" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändra mallen"
+          }
+        }
+      }
+    },
+    "Changed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ändrade"
+          }
+        }
+      }
+    },
+    "Choose a longer time below, or lines with more measurements." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Välj en längre tid nedan, eller linjer med fler mätningar."
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa"
+          }
+        }
+      }
+    },
+    "Correct misspelt words" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rätta felstavade ord"
+          }
+        }
+      }
+    },
+    "Crit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crit"
+          }
+        }
+      }
+    },
+    "Data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data"
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dag"
+          }
+        }
+      }
+    },
+    "Defense" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Radera"
+          }
+        }
+      }
+    },
+    "Dexterity" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dexterity"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostik"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klar"
+          }
+        }
+      }
+    },
+    "Empty the field before the name is inserted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töm fältet innan namnet skrivs in"
+          }
+        }
+      }
+    },
+    "Enable the keyboard under Settings › General › Keyboard › Keyboards." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktivera tangentbordet under Inställningar › Allmänt › Tangentbord › Tangentbord."
+          }
+        }
+      }
+    },
+    "Export all data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exportera all data"
+          }
+        }
+      }
+    },
+    "First: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den första: %@"
+          }
+        }
+      }
+    },
+    "Foresight" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foresight"
+          }
+        }
+      }
+    },
+    "Frames" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildrutor"
+          }
+        }
+      }
+    },
+    "Game" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelet"
+          }
+        }
+      }
+    },
+    "Global #%@ · Regional #%@ · Competitive #%@. Keep scrolling to add the rest of the record." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global #%1$@ · Regional #%2$@ · Competitive #%3$@. Bläddra vidare för att få med resten."
+          }
+        }
+      }
+    },
+    "HP" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HP"
+          }
+        }
+      }
+    },
+    "Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptik kräver också Tillåt full åtkomst för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Inget annat kräver det, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+          }
+        }
+      }
+    },
+    "Hold a block to drag it to another place. Tap Edit to remove a block or change its text." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Håll in ett block för att dra det till en annan plats. Tryck på Ändra för att ta bort ett block eller ändra dess text."
+          }
+        }
+      }
+    },
+    "Idle" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilar"
+          }
+        }
+      }
+    },
+    "Import data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importera data"
+          }
+        }
+      }
+    },
+    "Item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremål"
+          }
+        }
+      }
+    },
+    "Items: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremål: %@."
+          }
+        }
+      }
+    },
+    "Key clicks" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangentklick"
+          }
+        }
+      }
+    },
+    "Keyboard" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangentbord"
+          }
+        }
+      }
+    },
+    "Keyboard haptics" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Haptik i tangentbordet"
+          }
+        }
+      }
+    },
+    "Keyboard letters" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bokstäver"
+          }
+        }
+      }
+    },
+    "Keys type at the touch" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv direkt vid trycket"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språk"
+          }
+        }
+      }
+    },
+    "Last item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste föremålet"
+          }
+        }
+      }
+    },
+    "Latest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste"
+          }
+        }
+      }
+    },
+    "Latest item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste föremålet"
+          }
+        }
+      }
+    },
+    "Letters" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bokstäver"
+          }
+        }
+      }
+    },
+    "Level %@. Celestial weapons have no quality." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %@. Celestial-vapen har ingen kvalitet."
+          }
+        }
+      }
+    },
+    "Line" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Linje"
+          }
+        }
+      }
+    },
+    "Longer than the %lld characters the game takes. An emoji counts as two or more." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längre än de %lld tecken spelet tar emot. En emoji räknas som två eller fler."
+          }
+        }
+      }
+    },
+    "Magic" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Magic"
+          }
+        }
+      }
+    },
+    "Mana" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mana"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namn"
+          }
+        }
+      }
+    },
+    "Name as shown, with the element, without the quality word" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namnet som det visas, med element, utan kvalitetsord"
+          }
+        }
+      }
+    },
+    "Name of the item, with what makes it another item (Arisen, Fey), without the element" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålets namn, med det som gör det till ett annat föremål (Arisen, Fey), utan elementet"
+          }
+        }
+      }
+    },
+    "Name template" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namnmall"
+          }
+        }
+      }
+    },
+    "Name, for an example" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namn, som exempel"
+          }
+        }
+      }
+    },
+    "No calibration yet." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen kalibrering än."
+          }
+        }
+      }
+    },
+    "No item and no player record was found in them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varken något föremål eller någon Player Record hittades i dem."
+          }
+        }
+      }
+    },
+    "No item catalog in this build. See Building in the README." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här bygget saknar föremålskatalog. Se Building i README."
+          }
+        }
+      }
+    },
+    "No item seen yet" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget föremål sett än"
+          }
+        }
+      }
+    },
+    "No measurements in this time. Choose a longer one below." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga mätningar under den här tiden. Välj en längre tid nedan."
+          }
+        }
+      }
+    },
+    "No single quality fits (%@)." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen enskild kvalitet stämmer (%@)."
+          }
+        }
+      }
+    },
+    "None of the chosen lines has a number in this time." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen av de valda linjerna har något tal under den här tiden."
+          }
+        }
+      }
+    },
+    "Not in the catalog, or no stat to assess" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i katalogen, eller har inget värde att bedöma"
+          }
+        }
+      }
+    },
+    "Not saved. Of %lld touches, the wrong key would have come from %lld with no correction and %lld with a calibration like this one, so it would not help. Typing the text again may give another result." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inte sparad. Av %1$lld tryck hade %2$lld gett fel tangent utan korrigering och %3$lld med en sådan här kalibrering, så den hjälper inte. Skriv texten igen så kan resultatet bli ett annat."
+          }
+        }
+      }
+    },
+    "Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget har lästs än. Starta en avläsning och öppna Player Record i spelet, under Achievements, eller läs en skärmbild av sidan."
+          }
+        }
+      }
+    },
+    "Notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiser"
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Just nu"
+          }
+        }
+      }
+    },
+    "Numbers" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Siffror"
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På: tangenten skriver så fort fingret når den, vilket ger snabbast svar. Av: den skriver när fingret lyfts, som på systemets tangentbord, och fingret kan först glida till nästa tangent."
+          }
+        }
+      }
+    },
+    "Orna Goggles" : {
+      "shouldTranslate" : false
+    },
+    "Orna Goggles data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data från Orna Goggles"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Övrigt"
+          }
+        }
+      }
+    },
+    "Over time" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Över tid"
+          }
+        }
+      }
+    },
+    "Picker failed: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skärmvalet misslyckades: %@"
+          }
+        }
+      }
+    },
+    "Player record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelarstatistik"
+          }
+        }
+      }
+    },
+    "Player record of %@: %lld values saved." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Player record of %1$@: %#@n@ saved."
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg value"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg values"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelarstatistik för %1$@: %#@n@."
+          },
+          "substitutions" : {
+            "n" : {
+              "argNum" : 2,
+              "formatSpecifier" : "lld",
+              "variations" : {
+                "plural" : {
+                  "one" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg värde sparat"
+                    }
+                  },
+                  "other" : {
+                    "stringUnit" : {
+                      "state" : "translated",
+                      "value" : "%arg värden sparade"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Player record saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelarstatistiken sparad"
+          }
+        }
+      }
+    },
+    "Presets" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förval"
+          }
+        }
+      }
+    },
+    "Preview" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förhandsvisning"
+          }
+        }
+      }
+    },
+    "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet i procent, den lägsta när värdena medger flera, ? när inget passar"
+          }
+        }
+      }
+    },
+    "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet med smidesbonus, talet som spelets betyg räknar på: 173 för ett Masterforged-föremål på 172"
+          }
+        }
+      }
+    },
+    "Quality word: Ornate, Legendary, Godforged …" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitetsord: Ornate, Legendary, Godforged …"
+          }
+        }
+      }
+    },
+    "Rank read, same as earlier today" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeringar lästa, samma som tidigare i dag"
+          }
+        }
+      }
+    },
+    "Rank saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeringar sparade"
+          }
+        }
+      }
+    },
+    "Rankings has the most measurements." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rankings har flest mätningar."
+          }
+        }
+      }
+    },
+    "Read %@ in %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läst %1$@ i %2$@."
+          }
+        }
+      }
+    },
+    "Read %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läst %@."
+          }
+        }
+      }
+    },
+    "Read screenshots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs skärmbilder"
+          }
+        }
+      }
+    },
+    "Record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistik"
+          }
+        }
+      }
+    },
+    "Region not saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Region inte sparad"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort %@"
+          }
+        }
+      }
+    },
+    "Remove calibration" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kalibreringen"
+          }
+        }
+      }
+    },
+    "Replace" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätt"
+          }
+        }
+      }
+    },
+    "Replace what is on this phone?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätta det som finns på telefonen?"
+          }
+        }
+      }
+    },
+    "Resistance" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resistance"
+          }
+        }
+      }
+    },
+    "Rests on %@ and %@%@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bygger på %1$@ och %2$@%3$@."
+          }
+        }
+      }
+    },
+    "Return" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retur"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara"
+          }
+        }
+      }
+    },
+    "Save diagnostics" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara diagnostik"
+          }
+        }
+      }
+    },
+    "Save place with measurements" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara plats med mätningarna"
+          }
+        }
+      }
+    },
+    "Saved. Of %lld touches, the wrong key would have come from %lld with no correction%@ and %lld with a calibration like this one (each half judged by the other half). On average you land %@ and %@ the key's centre." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad. Av %1$lld tryck hade %2$lld gett fel tangent utan korrigering%3$@ och %4$lld med en sådan här kalibrering (varje halva bedömd mot den andra). I snitt hamnar du %5$@ och %6$@ tangentens mitt."
+          }
+        }
+      }
+    },
+    "Scale" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skala"
+          }
+        }
+      }
+    },
+    "Screenshots read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skärmbilder lästa"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inställningar"
+          }
+        }
+      }
+    },
+    "Settings restored, %lld days added." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Settings restored, %lld day added."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Settings restored, %lld days added."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inställningarna återställda, %lld dag tillagd."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Inställningarna återställda, %lld dagar tillagda."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, läses som en enda bläddring. Skärmbilder av Player Record sparas under Statistik."
+          }
+        }
+      }
+    },
+    "Shift" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skift"
+          }
+        }
+      }
+    },
+    "Space" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mellanslag"
+          }
+        }
+      }
+    },
+    "Start capture" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta avläsning"
+          }
+        }
+      }
+    },
+    "Start failed: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunde inte starta: %@"
+          }
+        }
+      }
+    },
+    "Start from" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utgå från"
+          }
+        }
+      }
+    },
+    "Start over" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja om"
+          }
+        }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Status"
+          }
+        }
+      }
+    },
+    "Stop capture" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppa avläsningen"
+          }
+        }
+      }
+    },
+    "Stopped" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppad"
+          }
+        }
+      }
+    },
+    "Stopped by system: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppad av systemet: %@"
+          }
+        }
+      }
+    },
+    "System" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "System"
+          }
+        }
+      }
+    },
+    "Tap a preset above, or a line in the lists below, to draw it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på ett förval ovan, eller en rad i listorna nedan, för att rita den."
+          }
+        }
+      }
+    },
+    "Text last read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast lästa text"
+          }
+        }
+      }
+    },
+    "Text of your own" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egen text"
+          }
+        }
+      }
+    },
+    "The adornments were read. %@ A row may have been missed: scroll through them again, slowly." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utsmyckningarna är lästa. %@ En rad kan ha missats: bläddra långsamt igenom dem igen."
+          }
+        }
+      }
+    },
+    "The calibration from before is unchanged. If you now hold the phone in another way, remove it first." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den tidigare kalibreringen är oförändrad. Håller du telefonen på ett annat sätt nu, ta först bort den."
+          }
+        }
+      }
+    },
+    "The calibration in use is for the %@ letters. One saved for %@ replaces it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen som används gäller bokstäverna för %1$@. En som sparas för %2$@ ersätter den."
+          }
+        }
+      }
+    },
+    "The calibration on this phone will be removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen på den här telefonen tas bort."
+          }
+        }
+      }
+    },
+    "The calibration on this phone will be replaced by the file's." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen på den här telefonen ersätts med filens."
+          }
+        }
+      }
+    },
+    "The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De valda linjerna har bara en mätning under den här tiden, så det finns inget att jämföra än. En linje ritas från och med den andra. %@"
+          }
+        }
+      }
+    },
+    "The dot shows where each key has been moved from its centre, drawn twice as far." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pricken visar hur varje tangent har flyttats från sin mitt, ritat dubbelt så långt."
+          }
+        }
+      }
+    },
+    "The element word in front of the name: Angelic, Natural …" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elementordet framför namnet: Angelic, Natural …"
+          }
+        }
+      }
+    },
+    "The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten innehåller spelarstatistiken, namnmallen, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+          }
+        }
+      }
+    },
+    "The file could not be read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen kunde inte läsas."
+          }
+        }
+      }
+    },
+    "The highest quality the stats allow" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högsta kvaliteten som värdena medger"
+          }
+        }
+      }
+    },
+    "The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Språket väljs på appens sida i Inställningar. Finns ingen rad för språk där, lägg först till språket under Inställningar › Allmänt › Språk och region."
+          }
+        }
+      }
+    },
+    "The quality is not certain (found %@)." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvaliteten är osäker (hittade %@)."
+          }
+        }
+      }
+    },
+    "The quality of an item is told in a notification." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett föremåls kvalitet visas i en notis."
+          }
+        }
+      }
+    },
+    "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Betyget från spelets Appraiser's Loupe, av 100: halva kvaliteten med smidesbonus"
+          }
+        }
+      }
+    },
+    "The region is the square the phone was in, which is yours if you were near your origin town." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Regionen är den ruta telefonen befann sig i, alltså din om du var nära din hemstad i spelet."
+          }
+        }
+      }
+    },
+    "The stats give %@, more than any item has, so it is adorned." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdena ger %@, mer än något föremål har, så det är utsmyckat."
+          }
+        }
+      }
+    },
+    "These screenshots of the player record carry no date. Choose the day they were taken." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De här skärmbilderna av Player Record saknar datum. Välj dagen då de togs."
+          }
+        }
+      }
+    },
+    "Time" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tid"
+          }
+        }
+      }
+    },
+    "Too few touches for an offset of their own, so moved mostly or wholly by the average (dashed): %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För få tryck för en egen förskjutning, så dessa flyttas mest eller helt efter snittet (streckade): %@"
+          }
+        }
+      }
+    },
+    "Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriv texten nedan i din vanliga takt och håll telefonen som du brukar. Rätta ingenting: även ett tryck som missar räknas, och texten går vidare."
+          }
+        }
+      }
+    },
+    "Upgrade level" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppgraderingsnivå"
+          }
+        }
+      }
+    },
+    "Value" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värde"
+          }
+        }
+      }
+    },
+    "Values" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värden"
+          }
+        }
+      }
+    },
+    "Ward" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ward"
+          }
+        }
+      }
+    },
+    "Which day?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vilken dag?"
+          }
+        }
+      }
+    },
+    "With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med detta på ersätter namntangenten det som står i fältet, och tangenten Rensa visas inte, så att namnet får mer plats."
+          }
+        }
+      }
+    },
+    "Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skriver all text på skärmen, från vilken app som helst, och de senaste bildrutorna till appens mapp Documents medan avläsningen pågår."
+          }
+        }
+      }
+    },
+    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above. Each time you type it again adds to what is known." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du skriver en kort text och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet ovan. Varje gång du skriver texten igen lär det sig mer."
+          }
+        }
+      }
+    },
+    "Your text" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Din text"
+          }
+        }
+      }
+    },
+    "allowed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tillåtna"
+          }
+        }
+      }
+    },
+    "continue" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fortsätt"
+          }
+        }
+      }
+    },
+    "denied" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nekade"
+          }
+        }
+      }
+    },
+    "done" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "klar"
+          }
+        }
+      }
+    },
+    "error: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fel: %@"
+          }
+        }
+      }
+    },
+    "go" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "gå"
+          }
+        }
+      }
+    },
+    "join" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "anslut"
+          }
+        }
+      }
+    },
+    "next" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nästa"
+          }
+        }
+      }
+    },
+    "not asked" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "inte tillfrågat"
+          }
+        }
+      }
+    },
+    "route" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "rutt"
+          }
+        }
+      }
+    },
+    "search" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sök"
+          }
+        }
+      }
+    },
+    "send" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "skicka"
+          }
+        }
+      }
+    },
+    "space" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mellanslag"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

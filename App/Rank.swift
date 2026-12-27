@@ -79,7 +79,16 @@ struct Backup: Codable, Transferable {
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert)
     }
 
-    /// Settings in the file replace the app's; the record's days are added to those the app has.
+    private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
+
+    var calibrationLoss: CalibrationLoss? {
+        CalibrationLoss.of(
+            phone: SharedStore.calibration.mapValues { [$0.x, $0.y] }, layout: SharedStore.calibrationLayout,
+            touches: SharedStore.calibrationTouches, rounds: SharedStore.calibrationRounds,
+            file: calibration.map(Self.pairs), fileLayout: calibrationLayout, fileTouches: calibrationTouches, fileRounds: calibrationRounds)
+    }
+
+    /// Settings in the file replace the app's, and so do its days of the record; see `Import` for what is asked first.
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
@@ -92,13 +101,51 @@ struct Backup: Codable, Transferable {
         if let sounds { SharedStore.sounds = sounds }
         if let clearsBeforeInsert { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
         if let touchLift { SharedStore.touchLift = touchLift }
-        if let calibration, !calibration.isEmpty {
-            SharedStore.calibration = calibration.filter { $0.value.count == 2 }.mapValues { CGPoint(x: $0[0], y: $0[1]) }
-            SharedStore.calibrationLayout = calibrationLayout
+        guard let calibration else { return }
+        let new = Self.pairs(calibration)
+        if new != SharedStore.calibration.mapValues({ [$0.x, $0.y] }) {
+            SharedStore.calibration = new.mapValues { CGPoint(x: $0[0], y: $0[1]) }
+            SharedStore.calibrationLayout = new.isEmpty ? nil : calibrationLayout
             // A file from before these were kept: the app's own touches do not belong to its offsets.
             SharedStore.calibrationRounds = calibrationRounds ?? 0
             SharedStore.calibrationTouches = calibrationTouches ?? []
+        } else {
+            // The same offsets: what the file lacks is kept.
+            if let calibrationLayout { SharedStore.calibrationLayout = calibrationLayout }
+            if let calibrationRounds { SharedStore.calibrationRounds = calibrationRounds }
+            if let calibrationTouches { SharedStore.calibrationTouches = calibrationTouches }
         }
+    }
+}
+
+/// A file the player chose, read but not yet taken in: one of the app's own, or a list of ranks.
+struct Import {
+    let backup: Backup?
+    let ranks: RankLog
+    let unread: [String]
+
+    init(_ data: Data) {
+        backup = try? JSONDecoder().decode(Backup.self, from: data)
+        var ranks = RankLog()
+        unread = backup == nil ? ranks.importCSV(String(decoding: data, as: UTF8.self)) : []
+        self.ranks = ranks
+    }
+
+    /// What the phone would lose, in words for the player; empty when nothing.
+    var losses: [String] {
+        var losses: [String] = []
+        switch backup?.calibrationLoss {
+        case .removed: losses.append(String(localized: "The calibration on this phone will be removed."))
+        case .replaced: losses.append(String(localized: "The calibration on this phone will be replaced by the file's."))
+        case nil: break
+        }
+        let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
+        if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
+        return losses
+    }
+
+    func run() {
+        if let backup { backup.restore() } else { RankStore.update { $0.merge(ranks, wholeDays: false) } }
     }
 }
 
@@ -110,7 +157,10 @@ struct RankView: View {
     @AppStorage("chartRange") private var range = "1Y"
     /// The times the chart can show, back from today. A year is the default: long enough for a trend, short
     /// enough to leave out a step from an old change in how the game counts.
-    private static let ranges: [(tag: String, days: Int?)] = [("1M", 31), ("3M", 92), ("6M", 183), ("1Y", 366), ("All", nil)]
+    private static let ranges: [(tag: String, days: Int?, label: String)] = [
+        ("1M", 31, String(localized: "1M")), ("3M", 92, String(localized: "3M")), ("6M", 183, String(localized: "6M")),
+        ("1Y", 366, String(localized: "1Y")), ("All", nil, String(localized: "All")),
+    ]
     /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
     @State private var open: Set<String> = []
     @State private var folded: Set<String> = []
@@ -160,12 +210,25 @@ struct RankView: View {
         let asChange = scale == "change" || scale == "auto" && apart
         // A regional rank alone is drawn as a line for each region: it is a place on that region's board.
         let byRegion = lines == [RankLog.regional]
+        // Beside other lines it is split too, once the measurements are from more than one region:
+        // joined into one line, a move to another region would look like a change in rank.
+        let unsaved = String(localized: "Region not saved")
+        let regions = Set(series.first { $0.label == RankLog.regional }?.points.map { $0.region ?? unsaved } ?? []).sorted()
+        let split = !byRegion && regions.count > 1
+        let named = { (label: String, region: String?) in
+            split && label == RankLog.regional ? "\(label), \(region ?? unsaved)" : label
+        }
         let points = series.flatMap { line in
             line.points.map { point in
-                (date: point.date, line: byRegion ? point.region ?? "Region not saved" : line.label,
-                 value: asChange ? (point.value / (line.points.first { $0.value != 0 }?.value ?? 1) - 1) * 100 : point.value)
+                // The change is counted within the region, from its own first measurement.
+                let first = line.points.first { $0.value != 0 && named(line.label, $0.region) == named(line.label, point.region) }
+                return (date: point.date, line: byRegion ? point.region ?? unsaved : named(line.label, point.region),
+                        value: asChange ? (point.value / (first?.value ?? 1) - 1) * 100 : point.value)
             }
         }
+        // The first region keeps the colour the regional rank has in the list; the others take the colours after the lines'.
+        let drawn = byRegion ? Array(Set(points.map(\.line))).sorted()
+            : lines.map { split && $0 == RankLog.regional ? named($0, regions[0]) : $0 } + (split ? regions.dropFirst().map { named(RankLog.regional, $0) } : [])
         // What differs from the measurement before, for the preset that shows what moved.
         let moved = numbers.sorted().filter { label in
             let values = days.compactMap { $0.number(label) }
@@ -182,12 +245,12 @@ struct RankView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(Self.headings.filter { groups[$0] != nil }, id: \.self) { heading in
-                                Button(heading.isEmpty ? "Other" : heading.capitalized) { choose(groups[heading]!) }
+                                Button(heading.isEmpty ? String(localized: "Other") : heading.capitalized) { choose(groups[heading]!) }
                             }
                             if !moved.isEmpty { Button("Changed") { choose(moved) } }
                             Button("Clear") { choose([]) }
                         }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .chipButton()
                     }
                     if points.isEmpty, !lines.isEmpty, !ranged.isEmpty || from == nil {
                         Text("None of the chosen lines has a number in this time.").lookFont(.footnote).foregroundStyle(.secondary)
@@ -197,7 +260,8 @@ struct RankView: View {
                         Text("Tap a preset above, or a line in the lists below, to draw it.").lookFont(.footnote).foregroundStyle(.secondary)
                     } else if !series.contains(where: { $0.points.count > 1 }) {
                         // One measurement is a dot in an empty frame, which says nothing.
-                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one." + (from == nil ? " Rankings has the most measurements." : " Choose a longer time below, or lines with more measurements."))
+                        let hint = from == nil ? String(localized: "Rankings has the most measurements.") : String(localized: "Choose a longer time below, or lines with more measurements.")
+                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. \(hint)")
                             .lookFont(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
@@ -212,8 +276,7 @@ struct RankView: View {
                             }
                         }
                         // The lines have the colours of their marks in the lists below; the legend names them here too.
-                        .chartForegroundStyleScale(domain: byRegion ? Array(Set(points.map(\.line))).sorted() : lines,
-                                                   range: Array(Self.colours.prefix(max(byRegion ? Set(points.map(\.line)).count : lines.count, 1))))
+                        .chartForegroundStyleScale(domain: drawn, range: drawn.indices.map { Self.colours[$0 % Self.colours.count] })
                         .chartLegend(.visible)
                         // A rank is better the lower it is, so ranks rise towards the top of the chart.
                         .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }))
@@ -221,7 +284,7 @@ struct RankView: View {
                         .frame(height: 240)
                     }
                     Picker("Time", selection: $range) {
-                        ForEach(Self.ranges, id: \.tag) { Text($0.tag).tag($0.tag) }
+                        ForEach(Self.ranges, id: \.tag) { Text($0.label).tag($0.tag) }
                     }
                     .pickerStyle(.segmented)
                     Picker("Scale", selection: $scale) {
@@ -255,7 +318,7 @@ struct RankView: View {
                                             Circle().fill(colour(stat.key))
                                                 .overlay(Circle().stroke(.secondary, lineWidth: numbers.contains(stat.key) && !self.lines.contains(stat.key) ? 1 : 0))
                                                 .frame(width: 9, height: 9)
-                                            Text(stat.key)
+                                            Text(verbatim: stat.key)
                                             Spacer()
                                             if values.count > 1 {
                                                 // For a rank down is better; for everything else the sign is all that is said.
@@ -265,7 +328,7 @@ struct RankView: View {
                                                     Text((change > 0 ? "+" : "−") + "\(abs(change))").foregroundStyle(better ? .green : .red)
                                                 }
                                             }
-                                            Text(stat.value).foregroundStyle(.secondary)
+                                            Text(verbatim: stat.value).foregroundStyle(.secondary)
                                         }
                                         .monospacedDigit()
                                     }
@@ -280,14 +343,17 @@ struct RankView: View {
                                 .lookFont(.footnote)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 0, trailing: 16))
                             } label: {
-                                Text(heading.isEmpty ? "Other" : heading.capitalized)
-                                + Text("  \(grouped[heading]!.count)").foregroundStyle(.secondary)
+                                let name = heading.isEmpty ? String(localized: "Other") : heading.capitalized
+                                let count = Text(verbatim: "  \(grouped[heading]!.count)").foregroundStyle(.secondary)
+                                Text("\(Text(verbatim: name))\(count)")
                             }
                         }
                     } header: {
                         Heading("Latest")
                     } footer: {
-                        Text("Read \(latest.day)" + (latest.region.map { " in \($0)" } ?? "") + ". Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
+                        let read = latest.region.map { String(localized: "Read \(latest.day) in \($0).") } ?? String(localized: "Read \(latest.day).")
+                        let region = latest.region == nil ? "" : " " + String(localized: "The region is the square the phone was in, which is yours if you were near your origin town.")
+                        Text("\(read) Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.\(region)")
                             .footerFont()
                     }
                 }

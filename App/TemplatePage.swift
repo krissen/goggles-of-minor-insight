@@ -12,7 +12,7 @@ struct TemplatePage: View {
         ThemedForm {
             Section(header: Heading("Preview")) {
                 let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample)
-                Text(shown)
+                Text(verbatim: shown)
                 if !NameTemplate.fits(shown) {
                     Text("Longer than the \(NameTemplate.limit) characters the game takes. An emoji counts as two or more.")
                         .lookFont(.footnote).foregroundStyle(.orange)
@@ -23,7 +23,7 @@ struct TemplatePage: View {
                 if editing.isEditing {
                     ForEach($name.blocks) { $block in
                         switch block.kind {
-                        case .variable: Text(block.text).monospaced()
+                        case .variable: Text(verbatim: block.text).monospaced()
                         case .space: Text("Space").foregroundStyle(.secondary)
                         case .text:
                             TextField("Your text", text: $block.text)
@@ -37,12 +37,20 @@ struct TemplatePage: View {
                     // Read as the name is: the blocks side by side, a space as the mark typesetters use for one.
                     Flow {
                         ForEach(name.blocks) { block in
-                            Text(block.kind == .space ? "␣" : block.text.isEmpty ? "…" : block.text)
+                            Text(verbatim: block.kind == .space ? "␣" : block.text.isEmpty ? "…" : block.text)
                                 .monospaced()
                                 .foregroundStyle(block.kind == .variable ? .primary : .secondary)
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
-                                .accessibilityLabel(block.kind == .space ? "Space" : block.text)
+                                .accessibilityLabel(block.kind == .space ? String(localized: "Space") : block.text)
+                                // Held, a block can be dragged onto another and takes its place.
+                                .draggable(String(block.id))
+                                .dropDestination(for: String.self) { ids, _ in
+                                    guard let from = name.blocks.firstIndex(where: { String($0.id) == ids.first }),
+                                          let to = name.blocks.firstIndex(where: { $0.id == block.id }), from != to else { return false }
+                                    name.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+                                    return true
+                                }
                         }
                     }
                     .padding(.vertical, 4)
@@ -50,7 +58,7 @@ struct TemplatePage: View {
             } header: {
                 Heading("Name")
             } footer: {
-                Text("Tap Edit to move a block, remove it or change its text.").footerFont()
+                Text("Hold a block to drag it to another place. Tap Edit to remove a block or change its text.").footerFont()
             }
             Section {
                 // Not among the blocks: there they looked like blocks that would not move.
@@ -74,7 +82,7 @@ struct TemplatePage: View {
                         name.add("{\(variable.name)}", as: .variable)
                     } label: {
                         VStack(alignment: .leading) {
-                            Text("{\(variable.name)}").monospaced()
+                            Text(verbatim: "{\(variable.name)}").monospaced()
                             Text(variable.meaning).lookFont(.footnote).foregroundStyle(.secondary)
                         }
                     }
@@ -83,6 +91,8 @@ struct TemplatePage: View {
         }
         .themedTitle("Name template")
         .toolbar { EditButton() }
+        // A block added or a preset chosen changes the page further up, out of sight on a small phone.
+        .sensoryFeedback(.selection, trigger: template)
         .environment(\.editMode, $editing)
         // Also when the template is set from elsewhere: a preset, or an import while this page stays open.
         .onChange(of: template, initial: true) { if name.template != template { name = NameBlocks(template) } }

@@ -1,5 +1,7 @@
 // Decides, from what the tracker read, which name is offered to the keyboard and what the player is told.
 
+import Foundation
+
 public struct Announcer {
     /// The name to insert; empty when the item on screen cannot be assessed.
     public private(set) var name = ""
@@ -33,25 +35,27 @@ public struct Announcer {
             let range = scan.result.range
             let found = range.count == 1 ? "\(range.lowerBound)%" : "\(range.lowerBound)–\(range.upperBound)%"
             // Stats above the cap are those of an adorned item: what it wears is counted in them.
-            let problem = range.lowerBound > ItemScreen.qualityCap ? "The stats give \(found), more than any item has, so it is adorned."
-                : range.count == 1 ? "The quality is not certain (found \(found))."
-                : "No single quality fits (\(found))."
+            // Looked up in the app's catalog. Under `swift test` there is none, and the English key is the text.
+            let problem = range.lowerBound > ItemScreen.qualityCap ? String(localized: "The stats give \(found), more than any item has, so it is adorned.")
+                : range.count == 1 ? String(localized: "The quality is not certain (found \(found)).")
+                : String(localized: "No single quality fits (\(found)).")
+            let level = String(scan.screen.level)
             return Notice(title: new, detail: scan.item.celestial
-                ? "Level \(scan.screen.level). Celestial weapons have no quality."
+                ? String(localized: "Level \(level). Celestial weapons have no quality.")
                 : scan.result.exact
-                ? "\(scan.screen.displayName), level \(scan.screen.level)"
+                ? String(localized: "\(scan.screen.displayName), level \(level)")
                     + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
-                        ? ", from the game's rating. The stats give another quality." : ", from the game's rating")
-                : slotsRead ? "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly."
-                : range.lowerBound > ItemScreen.qualityCap ? "\(problem) Scroll slowly down to Slots under DETAILS."
-                : "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
+                        ? String(localized: ", from the game's rating. The stats give another quality.") : String(localized: ", from the game's rating"))
+                : slotsRead ? String(localized: "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly.")
+                : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
+                : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS."))
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
         if reading.lost {
             (name, searching) = ("", false)
         } else if let screen = reading.screen, screen.displayName != lastUnknown {
             (name, searching, lastUnknown) = ("", false, screen.displayName)
-            return Notice(title: screen.displayName, detail: "Not in the catalog, or no stat to assess")
+            return Notice(title: screen.displayName, detail: String(localized: "Not in the catalog, or no stat to assess"))
         }
         return nil
     }

@@ -43,7 +43,7 @@ The app saves every line that has a label and a value: the player's details, the
 
 The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
 
-A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken.
+A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken. When a screenshot carries no date of its own, the app asks for the day, and saves nothing from it if you cancel.
 
 ### Regional rank
 
@@ -53,7 +53,7 @@ The app can save where the phone is with each measurement. The switch is off unt
 
 ### Moving your data
 
-Export and import are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
+Export and import are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
 
 Deleting the app deletes its data, so export first if you want to keep it.
 
@@ -63,13 +63,17 @@ The app reads the screen through ScreenCaptureKit while Orna is in the foregroun
 
 The stats on screen are then compared with the item's base stats. All stats must agree on the quality. When they do not, the app shows a question mark. The usual reason is that the item is adorned.
 
+## Language
+
+The app, its notifications and the keyboard are in English and Swedish, and follow the phone's language. To use another language for Orna Goggles alone, tap Language behind the gear, which opens the app's page in iOS Settings. What the game writes, such as item names, stats and headings, stays in English.
+
 ## Appearance
 
 The app looks like the game: black ground, the game's two typefaces and headings between grey rules. The Diagnostics page is drawn as a green terminal. Under Appearance, behind the gear, you can choose the system's look instead. Text follows the phone's text size in both.
 
 ## The name
 
-The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on). You build the template from blocks on the page that Change the template opens. There is a block for each variable, and you can put spaces and text of your own between them and drag the blocks into the order you want. The game takes names of up to 64 characters, where an emoji counts as two or more, and the preview says when a name is longer. With Empty the field before the name is inserted turned on, the key with the name on the keyboard replaces what is in the field, so you do not have to clear it first.
+The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on). You build the template from blocks on the page that Change the template opens. There is a block for each variable, and you can put spaces and text of your own between them and drag the blocks into the order you want. The game takes names of up to 64 characters, where an emoji counts as two or more, and the preview says when a name is longer. With Empty the field before the name is inserted turned on, the key with the name on the keyboard replaces what is in the field, so you do not have to clear it first. The Clear key is then left out, which gives the name more room.
 
 When the stats allow more than one quality, the name takes the lowest. `{quality.max}` and `{quality.range}` give the other readings. A celestial weapon has no quality of its own, so its name carries none.
 
@@ -86,7 +90,7 @@ The keyboard's settings are on a page of their own in the app:
 - Key clicks.
 - Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
 
-Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape. The return key names what it does in English only.
+Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
 ## Privacy
 

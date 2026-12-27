@@ -3,6 +3,7 @@
 name: OrnaGoggles
 options:
   bundleIdPrefix: io.github.krissen
+  developmentLanguage: en
   deploymentTarget:
     iOS: "27.0"
 settings:
@@ -33,6 +34,7 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Orna Goggles
+        CFBundleLocalizations: [en, sv]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
@@ -56,6 +58,7 @@ targets:
       path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: Orna Goggles
+        CFBundleLocalizations: [en, sv]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:

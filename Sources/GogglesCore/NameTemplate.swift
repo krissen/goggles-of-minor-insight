@@ -14,18 +14,18 @@ public enum NameTemplate {
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
-        ("quality", "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits"),
-        ("quality.max", "The highest quality the stats allow"),
-        ("quality.range", "Both ends when the stats allow more than one quality, such as 182–183"),
-        ("forged", "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172"),
-        ("rating", "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus"),
-        ("base", "Name of the item, with what makes it another item (Arisen, Fey), without the element"),
-        ("element", "The element word in front of the name: Angelic, Natural …"),
-        ("name", "Name as shown, with the element, without the quality word"),
-        ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
-        ("level", "Upgrade level"),
-        ("att", "Attack"), ("mag", "Magic"), ("def", "Defense"), ("res", "Resistance"), ("dex", "Dexterity"),
-        ("ward", "Ward"), ("crit", "Crit"), ("hp", "HP"), ("mana", "Mana"), ("foresight", "Foresight"),
+        ("quality", String(localized: "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits")),
+        ("quality.max", String(localized: "The highest quality the stats allow")),
+        ("quality.range", String(localized: "Both ends when the stats allow more than one quality, such as 182–183")),
+        ("forged", String(localized: "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172")),
+        ("rating", String(localized: "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus")),
+        ("base", String(localized: "Name of the item, with what makes it another item (Arisen, Fey), without the element")),
+        ("element", String(localized: "The element word in front of the name: Angelic, Natural …")),
+        ("name", String(localized: "Name as shown, with the element, without the quality word")),
+        ("rarity", String(localized: "Quality word: Ornate, Legendary, Godforged …")),
+        ("level", String(localized: "Upgrade level")),
+        ("att", String(localized: "Attack")), ("mag", String(localized: "Magic")), ("def", String(localized: "Defense")), ("res", String(localized: "Resistance")), ("dex", String(localized: "Dexterity")),
+        ("ward", String(localized: "Ward")), ("crit", String(localized: "Crit")), ("hp", String(localized: "HP")), ("mana", String(localized: "Mana")), ("foresight", String(localized: "Foresight")),
     ]
 
     private static let statKeys = [

@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "version" : "1.0",
+  "strings" : {
+    "NSLocationWhenInUseUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparas med dina placeringar, för att veta vilken region en regional placering gäller. Den stannar på den här telefonen."
+          }
+        }
+      }
+    }
+  }
+}
