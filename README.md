@@ -105,7 +105,7 @@ Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au
 ## Credits
 
 - The scaling and quality formulas are ported from YACO's `src/utils/assess.ts` (MIT, © 67au). Its licence is reproduced in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). `tools/yaco_reference.mjs` runs YACO's own code to produce a table that the tests check the port against.
-- [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) does live assessment from the screen on Android and showed that it works. The list of element words comes from its source.
+- [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) showed that live assessment from screen reading worked. However, it is Android-only. The list of element words comes from its source.
 - Like Poke Genie, the app works through notifications and a keyboard.
 - The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). No code is taken from it.
 
