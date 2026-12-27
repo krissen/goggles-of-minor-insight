@@ -150,3 +150,13 @@ Measured in screenshots of the player record: a black ground, heading bars in a 
 3. Will the Fight Tracker author grant a licence?
 4. Is the app name acceptable to Apple and to Northern Forge?
 5. Does the regional rank follow the origin town or the place where the player is, and where do the squares start?
+
+## Localisation
+
+Surveyed on 2026-12-27. Apple's current format is the [String Catalog](https://developer.apple.com/documentation/xcode/localizing-and-varying-text-with-a-string-catalog): one `.xcstrings` file per target and table, with plural variations, and Xcode can extract the strings from the code (`SWIFT_EMIT_LOC_STRINGS`). A catalog named `InfoPlist.xcstrings` translates the usage descriptions.
+
+No XcodeGen documentation on catalogs was found by searching. Tried here with the installed XcodeGen: `.xcstrings` files among a target's sources are picked up, their languages become the project's `knownRegions`, and `developmentLanguage` and `CFBundleLocalizations` can be set in `project.yml`.
+
+Catalogs in Swift packages have had trouble with `swift build` on the command line ([Apple Developer Forums](https://developer.apple.com/forums/thread/739447)), and `GogglesCore` is tested that way. So the package has no catalog. It calls `String(localized:)`, which looks in the main bundle: the app's catalog on the phone, and no catalog under `swift test`, where the English key is returned whatever the Mac's language.
+
+The keyboard extension has its own bundle and therefore its own catalog. Whether a language chosen for the app alone in iOS Settings also reaches its keyboard is *unverified*.
