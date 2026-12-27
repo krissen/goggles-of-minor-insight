@@ -54,15 +54,6 @@ KNOWN_GAPS = {
         "SharedStore.write(name: \"\", status: status)": "the capture ended",
         "let log = WarStore.update { log in": "save the pairs of a war",
     },
-    "App/War.swift": {
-        "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "share a war as a picture",
-        'ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }': "share a war as a table",
-        "if let log = try await WarStore.learn(from: tracker) {": "fetch names and save them",
-        "} catch {": "a failed fetch of names",
-        "capture.wars = WarStore.update { $0.remove(entry.id) }": "remove a war",
-        'Button("Save") { capture.wars = WarStore.update { $0.correct(read, to: spelling) } }': "correct a name",
-        '@AppStorage(WarStore.trackerKey) private var tracker = ""': "setting: address of the war tracker",
-    },
 }
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
@@ -77,6 +68,10 @@ NOT_LOGGED = {
     },
     "App/Settings.swift": {
         'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+    },
+    "App/War.swift": {
+        "ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by SharedPicture",
+        "ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"))) { Text(\"Share as a table\").frame(maxWidth: .infinity) }": "logged by SharedTable",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
