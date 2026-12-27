@@ -64,8 +64,15 @@ final class KeyboardViewController: UIInputViewController {
                 }
                 // While the finger is down the key shows enlarged above it, since the finger hides the key itself.
                 made.addAction(UIAction { [weak self] _ in self?.showBubble(over: made) }, for: [.touchDown, .touchDragEnter])
-                made.addAction(UIAction { [weak self] _ in self?.bubble.isHidden = true },
-                               for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
+                made.addAction(UIAction { [weak self] _ in
+                    self?.bubble.isHidden = true
+                    // A key held down while shift changed kept its old case (see setShift); it follows once it is let go.
+                    DispatchQueue.main.async {
+                        guard let self else { return }
+                        let title = self.shift.isSelected ? key.uppercased() : String(key)
+                        if made.configuration?.title != title { made.configuration?.title = title }
+                    }
+                }, for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
                 if key.isLetter { letterKeys.append((made, key)) }
                 return made
             })
@@ -182,7 +189,9 @@ final class KeyboardViewController: UIInputViewController {
         shift.configuration?.image = UIImage(systemName: image)
         // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
         UIView.performWithoutAnimation {
-            for (key, letter) in letterKeys {
+            // A key under a finger is left alone: redrawing it there lost the letter when two keys overlapped,
+            // as in "Dt" for "Det" typed quickly after a full stop.
+            for (key, letter) in letterKeys where !key.isTracking {
                 key.configuration?.title = on ? letter.uppercased() : String(letter)
                 key.layoutIfNeeded()
             }
