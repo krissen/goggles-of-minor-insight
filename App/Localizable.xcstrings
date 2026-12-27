@@ -97,6 +97,46 @@
         }
       }
     },
+    "%lld days of the record will be replaced by the file's." : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld day of the record will be replaced by the file's."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld days of the record will be replaced by the file's."
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dag i spelarstatistiken ersätts med filens."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld dagar i spelarstatistiken ersätts med filens."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld lines not read." : {
       "localizations" : {
         "en" : {
@@ -1810,6 +1850,26 @@
         }
       }
     },
+    "Replace" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätt"
+          }
+        }
+      }
+    },
+    "Replace what is on this phone?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ersätta det som finns på telefonen?"
+          }
+        }
+      }
+    },
     "Resistance" : {
       "localizations" : {
         "sv" : {
@@ -2136,6 +2196,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalibreringen som används gäller bokstäverna för %1$@. En som sparas för %2$@ ersätter den."
+          }
+        }
+      }
+    },
+    "The calibration on this phone will be removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen på den här telefonen tas bort."
+          }
+        }
+      }
+    },
+    "The calibration on this phone will be replaced by the file's." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen på den här telefonen ersätts med filens."
           }
         }
       }

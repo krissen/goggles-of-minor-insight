@@ -104,7 +104,7 @@ final class PlayerRecordTests: XCTestCase {
         var other = RankLog()
         _ = other.importCSV("2026-01-01;5;5;5;\n2026-01-02;5;5;5;")
         other.merge(saved)
-        XCTAssertEqual(other.measurements.map { $0.number(RankLog.global) }, [5, 5])
+        XCTAssertEqual(other.measurements.map { $0.number(RankLog.global) }, [5, 4321])
         log.merge(other)
         XCTAssertEqual(log.measurements.map { $0.number(RankLog.global) }, [5, 4321])
     }

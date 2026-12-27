@@ -79,7 +79,16 @@ struct Backup: Codable, Transferable {
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert)
     }
 
-    /// Settings in the file replace the app's; the record's days are added to those the app has.
+    private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
+
+    var calibrationLoss: CalibrationLoss? {
+        CalibrationLoss.of(
+            phone: SharedStore.calibration.mapValues { [$0.x, $0.y] }, layout: SharedStore.calibrationLayout,
+            touches: SharedStore.calibrationTouches, rounds: SharedStore.calibrationRounds,
+            file: calibration.map(Self.pairs), fileLayout: calibrationLayout, fileTouches: calibrationTouches, fileRounds: calibrationRounds)
+    }
+
+    /// Settings in the file replace the app's, and so do its days of the record; see `Import` for what is asked first.
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
@@ -92,13 +101,51 @@ struct Backup: Codable, Transferable {
         if let sounds { SharedStore.sounds = sounds }
         if let clearsBeforeInsert { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
         if let touchLift { SharedStore.touchLift = touchLift }
-        if let calibration, !calibration.isEmpty {
-            SharedStore.calibration = calibration.filter { $0.value.count == 2 }.mapValues { CGPoint(x: $0[0], y: $0[1]) }
-            SharedStore.calibrationLayout = calibrationLayout
+        guard let calibration else { return }
+        let new = Self.pairs(calibration)
+        if new != SharedStore.calibration.mapValues({ [$0.x, $0.y] }) {
+            SharedStore.calibration = new.mapValues { CGPoint(x: $0[0], y: $0[1]) }
+            SharedStore.calibrationLayout = new.isEmpty ? nil : calibrationLayout
             // A file from before these were kept: the app's own touches do not belong to its offsets.
             SharedStore.calibrationRounds = calibrationRounds ?? 0
             SharedStore.calibrationTouches = calibrationTouches ?? []
+        } else {
+            // The same offsets: what the file lacks is kept.
+            if let calibrationLayout { SharedStore.calibrationLayout = calibrationLayout }
+            if let calibrationRounds { SharedStore.calibrationRounds = calibrationRounds }
+            if let calibrationTouches { SharedStore.calibrationTouches = calibrationTouches }
         }
+    }
+}
+
+/// A file the player chose, read but not yet taken in: one of the app's own, or a list of ranks.
+struct Import {
+    let backup: Backup?
+    let ranks: RankLog
+    let unread: [String]
+
+    init(_ data: Data) {
+        backup = try? JSONDecoder().decode(Backup.self, from: data)
+        var ranks = RankLog()
+        unread = backup == nil ? ranks.importCSV(String(decoding: data, as: UTF8.self)) : []
+        self.ranks = ranks
+    }
+
+    /// What the phone would lose, in words for the player; empty when nothing.
+    var losses: [String] {
+        var losses: [String] = []
+        switch backup?.calibrationLoss {
+        case .removed: losses.append(String(localized: "The calibration on this phone will be removed."))
+        case .replaced: losses.append(String(localized: "The calibration on this phone will be replaced by the file's."))
+        case nil: break
+        }
+        let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
+        if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
+        return losses
+    }
+
+    func run() {
+        if let backup { backup.restore() } else { RankStore.update { $0.merge(ranks, wholeDays: false) } }
     }
 }
 
