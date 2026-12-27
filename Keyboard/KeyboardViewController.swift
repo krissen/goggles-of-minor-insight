@@ -13,9 +13,10 @@ final class KeyboardViewController: UIInputViewController {
     private let bubble = UILabel()
 
     // The system keyboard's two greys: one for the keys that type, a darker one for the keys that do something.
-    private static let typing = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.42, alpha: 1) : .white }
+    // In light mode the system's keys are a faint wash over the background, and the two kinds differ very little.
+    private static let typing = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.42, alpha: 1) : UIColor(white: 1, alpha: 0.75) }
     private static let raised = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : .white }
-    private static let acting = UIColor { UIColor(white: $0.userInterfaceStyle == .dark ? 0.27 : 0.70, alpha: 1) }
+    private static let acting = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.27, alpha: 1) : UIColor(white: 1, alpha: 0.45) }
 
     private var stack = UIStackView()
     private var built: [String] = []
@@ -178,7 +179,7 @@ final class KeyboardViewController: UIInputViewController {
         button.accessibilityLabel = title
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
-            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? .systemGray : acting ? Self.acting : Self.typing
+            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? .systemGray2 : acting ? Self.acting : Self.typing
             key.configuration?.baseForegroundColor = key.isSelected ? .black : .label
         }
         // Felt when the finger lands, not when it lifts. Off unless the player turns it on in the app.
