@@ -479,13 +479,14 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// Empties the field in rounds, since the app tells of the text further away only after a moment.
-    private func clearField(rounds: Int = 200) {
+    private func clearField(rounds: Int = 200, field: UUID? = nil) {
         let proxy = textDocumentProxy
-        guard rounds > 0, proxy.hasText else { return }
+        // Only the field that Clear was pressed in is emptied, not one the player has moved to since.
+        guard rounds > 0, proxy.hasText, field == nil || field == proxy.documentIdentifier else { return }
         let step = Typing.clearStep(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput)
         if step.move != 0 { proxy.adjustTextPosition(byCharacterOffset: step.move) }
         for _ in 0..<step.delete { proxy.deleteBackward() }
-        let next = DispatchWorkItem { [weak self] in self?.clearField(rounds: rounds - 1) }
+        let next = DispatchWorkItem { [weak self] in self?.clearField(rounds: rounds - 1, field: proxy.documentIdentifier) }
         clearing = next
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: next)
     }
