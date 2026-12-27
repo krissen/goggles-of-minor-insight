@@ -392,7 +392,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var scheduled = false
     private var ticks = 0
     /// Whether this run of the app has named its build in the log.
-    private var named = false
+    private static var named = false
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
@@ -648,7 +648,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
-        log(line)
+        Self.log(line)
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
@@ -656,8 +656,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    private func log(_ line: String) {
-        let log = documents.appendingPathComponent("log.txt")
+    private static let logLock = NSLock()
+
+    /// A line in the diagnostics log with its time, when diagnostics are on.
+    static func note(_ line: String) {
+        guard UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
+        log("\(Date().formatted(date: .omitted, time: .standard)) \(line)\n")
+    }
+
+    /// The pages write to the log as well as the frame queue does.
+    private static func log(_ line: String) {
+        logLock.lock()
+        defer { logLock.unlock() }
+        let log = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
         // A new file names its build, and so does a run that adds to a file that an earlier build may have begun.
         let head = "\(Date().formatted(date: .omitted, time: .standard)) \(BuildInfo.identity)\n"
         if let handle = try? FileHandle(forWritingTo: log) {
@@ -672,9 +683,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan") {
         // The log shows what the player was told, not only what was read.
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
-            log("\(Date().formatted(date: .omitted, time: .standard)) notice '\(item)': \(detail)\n")
-        }
+        Self.note("notice '\(item)': \(detail)")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail

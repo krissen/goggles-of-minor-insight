@@ -58,6 +58,7 @@ import SwiftUI
 enum FrameSink {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
+    static func note(_ line: String) {}
 }
 
 @main struct Preview: App {
