@@ -51,6 +51,18 @@ public struct RankLog: Equatable, Codable {
         public init(day: String, stats: [String: String], latitude: Double? = nil, longitude: Double? = nil) {
             (self.day, self.stats, self.latitude, self.longitude) = (day, stats, latitude, longitude)
         }
+        /// The square of the map that the place is in, as "50–60°N 10–20°E"; nil without a place. A community guide
+        /// from 2020 says that the regional board takes players by squares of ten degrees. That the squares
+        /// start at whole tens is assumed here, and the game has not confirmed either.
+        public var region: String? {
+            guard let latitude, let longitude else { return nil }
+            func band(_ degrees: Double, _ plus: String, _ minus: String) -> String {
+                let low = Int((abs(degrees) / 10).rounded(.down)) * 10
+                return "\(low)–\(low + 10)°\(degrees < 0 ? minus : plus)"
+            }
+            return band(latitude, "N", "S") + " " + band(longitude, "E", "W")
+        }
+
         /// The value as a number, when it is one: "#2 516" is 2516, "Rank 65" is 65 and "2 464 687m" is 2464687.
         /// "84d, 5h" and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
         /// last part is not of the number: it is the question mark beside it, read as a digit.

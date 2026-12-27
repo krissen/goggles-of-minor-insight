@@ -271,7 +271,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-                done.resume(returning: screenshots.compactMap { read($0, from: nil) })
+                done.resume(returning: screenshots.compactMap { image in
+                    // A screenshot says when it was taken, as "2026:12:27 11:17:34", and its record belongs to that day.
+                    let taken = ((image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String)?.prefix(10)
+                    let day = taken.map { $0.replacingOccurrences(of: ":", with: "-") }
+                    return read(image, from: nil, day: day?.count == 10 ? day : nil)
+                })
             }
         }
     }
@@ -302,7 +307,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Returns the name given to the item in the picture, when the picture brought a new one.
     @discardableResult
-    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?) -> String? {
+    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil) -> String? {
         waiting = nil
         lastOCR = Date()
 
@@ -314,7 +319,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
         let read = found.map { (1 - $0.box.midY, $0.text) }
-        record(found, in: image)
+        record(found, in: image, day: day ?? Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: sampleBuffer != nil)
         let lines = read.map(\.1)
         let ocrSeconds = Date().timeIntervalSince(started)
 
@@ -349,14 +354,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
-    private func record(_ found: [(box: CGRect, text: String)], in image: CIImage) {
+    private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
         if !screen.stats.isEmpty {
-            // shortcut: a screenshot counts as today's, whenever it was taken; read its date when old screenshots are to be imported.
-            let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
-            let place = Place.shared.last.map { (($0.latitude * 100).rounded() / 100, ($0.longitude * 100).rounded() / 100) }
+            // The place is where the phone is now, which says nothing about where a screenshot was taken.
+            let place = (live ? Place.shared.last : nil).map { (($0.latitude * 100).rounded() / 100, ($0.longitude * 100).rounded() / 100) }
             var (changed, news) = (false, [Int]())
             let log = RankStore.update { log in
                 let before = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) }

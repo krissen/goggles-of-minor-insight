@@ -64,6 +64,16 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(log.measurements[0].latitude, 59.4)
     }
 
+    func testTheRegionIsASquareOfTenDegrees() {
+        func region(_ latitude: Double, _ longitude: Double) -> String? {
+            RankLog.Measurement(day: "", stats: [:], latitude: latitude, longitude: longitude).region
+        }
+        XCTAssertEqual(region(59.4, 13.5), "50–60°N 10–20°E")
+        XCTAssertEqual(region(-5.2, -73.9), "0–10°S 70–80°W")
+        XCTAssertEqual(region(60, 0), "60–70°N 0–10°E")
+        XCTAssertNil(RankLog.Measurement(day: "", stats: [:]).region)
+    }
+
     func testImportOfTheOldFile() {
         var log = RankLog()
         log.take(PlayerScreen(rows: screen), day: "2025-03-02")

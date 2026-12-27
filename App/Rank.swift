@@ -109,8 +109,11 @@ struct RankView: View {
 
     var body: some View {
         let days = capture.rank.measurements
+        // A regional rank is a place on the board of one region, so each region is a line of its own.
         let points = days.compactMap { day in
-            Self.days.date(from: day.day).flatMap { date in day.number(shown).map { (date: date, value: $0) } }
+            Self.days.date(from: day.day).flatMap { date in
+                day.number(shown).map { (date: date, value: $0, region: shown == RankLog.regional ? day.region ?? "Region not saved" : shown) }
+            }
         }
         // The three ranks first, then every statistic that has been a number, by name.
         let labels = Self.ranks + Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
@@ -140,15 +143,19 @@ struct RankView: View {
                     Picker("Show", selection: $shown) { ForEach(labels, id: \.self) { Text($0) } }
                     Chart(points, id: \.date) { point in
                         LineMark(x: .value("Day", point.date), y: .value(shown, point.value))
+                            .foregroundStyle(by: .value("Region", point.region))
                         PointMark(x: .value("Day", point.date), y: .value(shown, point.value)).symbolSize(20)
+                            .foregroundStyle(by: .value("Region", point.region))
                     }
                     // A rank is better the lower it is, so the ranks rise towards the top of the chart.
                     .chartYScale(domain: .automatic(includesZero: false, reversed: Self.ranks.contains(shown)))
+                    .chartLegend(Set(points.map(\.region)).count > 1 ? .visible : .hidden)
                     .frame(height: 220)
                     Text("\(points.count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? "")").font(.footnote).foregroundStyle(.secondary)
                 }
                 if let latest = days.last {
                     Section("Read \(latest.day)") {
+                        if let region = latest.region { LabeledContent("Region, if it follows where you were", value: region) }
                         ForEach(latest.stats.sorted { $0.key < $1.key }, id: \.key) { LabeledContent($0.key, value: $0.value) }
                     }
                 }
@@ -157,7 +164,7 @@ struct RankView: View {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     .onChange(of: savePlace) { Place.shared.refresh() }
             } footer: {
-                Text("A regional rank is for a region of the map. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre. It stays on this phone and in the files you export.")
+                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.")
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
