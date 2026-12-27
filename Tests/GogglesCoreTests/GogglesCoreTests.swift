@@ -350,6 +350,12 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(wrong.result.quality, 198)
         XCTAssertEqual(wrong.ratingAgrees, false)
 
+        // From the app's log on 2026-12-27: the stats allow 182 and 183, and the loupe's 91.0 says 182.
+        let crowns = Catalog(items: [CatalogItem(id: "k", name: "Ring", stats: ["defense": 7], boss: -1)])
+        let crown = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "Rating: 95.0/100", "STATS", "Def: 14 (+5)", "DETAILS"], catalog: crowns))
+        XCTAssertEqual(crown.result.quality, 190)
+        XCTAssertEqual(crown.ratingAgrees, true)  // 190 lies in the 186–200 that the stats allow
+
         // From a screenshot on 2026-12-27: renamed, adorned and not scrolled, so only the rating can tell.
         let adorned = try XCTUnwrap(Scan(lines: lines("Demonforged Arisen Plagued Cuirass | Diabolus | Inventory | Demonforged Arisen Plagued Cuirass Diabolus | 174% Arisen Plagued Cuirass Diabolus | Level 12 | Exotic | Locked Rating: 88.0/100 | STATS | HP: -434 (-493) | Def: 1 547 (+1 110) Res: 591 (+154)"), catalog: Catalog(items: [])))
         XCTAssertEqual(adorned.generatedName, "174% Arisen Plagued Cuirass Diabolus")

@@ -128,7 +128,7 @@ public struct Scan: Equatable {
                 ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
             let quality = Int((rating * 2).rounded()) - Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
             self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
-                      ratingAgrees: fromStats.flatMap { $0.exact ? $0.quality == quality : nil })
+                      ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
             return
         }
         guard let item = found?.0, let fromStats else { return nil }
