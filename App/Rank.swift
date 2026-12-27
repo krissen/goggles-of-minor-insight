@@ -94,7 +94,6 @@ struct Backup: Codable, Transferable {
 /// The player's record: the banner, the ranks now and since last time, any statistic over time, and the data's way in and out.
 struct RankView: View {
     @ObservedObject var capture: Capture
-    @AppStorage(Place.key) private var savePlace = false
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
     @AppStorage("chartScale") private var scale = "auto"
     @AppStorage("chartRange") private var range = "1Y"
@@ -104,8 +103,6 @@ struct RankView: View {
     /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
     @State private var open: Set<String> = []
     @State private var folded: Set<String> = []
-    @State private var importing = false
-    @State private var message = ""
 
     private static let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
     private static let days: DateFormatter = {
@@ -282,39 +279,9 @@ struct RankView: View {
                     }
                 }
             }
-            Section {
-                Toggle("Save place with measurements", isOn: $savePlace)
-                    .onChange(of: savePlace) { Place.shared.refresh() }
-            } footer: {
-                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.")
-            }
-            Section {
-                ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
-                Button("Import data") { importing = true }
-                if !message.isEmpty { Text(message).font(.footnote) }
-            } footer: {
-                Text("The export holds the record, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.")
-            }
         }
         .navigationTitle("Player record")
         // The values are many and short: their lines are lower than a list's usual ones.
         .environment(\.defaultMinListRowHeight, 26)
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
-            guard let url = try? result.get() else { return }
-            let scoped = url.startAccessingSecurityScopedResource()
-            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { return message = "The file could not be read." }
-            let before = capture.rank.measurements.count
-            if let backup = try? JSONDecoder().decode(Backup.self, from: data) {
-                backup.restore()
-                capture.rank = RankStore.load()
-                message = "Settings restored, \(capture.rank.measurements.count - before) days added."
-            } else {
-                var unread: [String] = []
-                capture.rank = RankStore.update { unread = $0.importCSV(String(decoding: data, as: UTF8.self)) }
-                message = "\(capture.rank.measurements.count - before) days added, \(unread.count) lines not read."
-                    + (unread.isEmpty ? "" : " First: \(unread[0])")
-            }
-        }
     }
 }

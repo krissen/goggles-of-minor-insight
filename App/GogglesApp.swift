@@ -25,30 +25,61 @@ struct GogglesApp: App {
         #endif
     }
     @StateObject private var capture = Capture()
+
+    var body: some Scene {
+        WindowGroup {
+            // The two things the app does are its two tabs. The settings are behind the gear on both.
+            TabView {
+                Tab("Assess", systemImage: "eyeglasses") {
+                    NavigationStack { AssessView(capture: capture).toolbar { gear } }
+                }
+                Tab("Record", systemImage: "chart.line.uptrend.xyaxis") {
+                    NavigationStack { RankView(capture: capture).toolbar { gear } }
+                }
+            }
+            // Asked at launch: asked together with the system picker, the prompt never appeared.
+            .task { await capture.requestNotifications() }
+            .screenshotResult(capture)
+        }
+    }
+
+    @ToolbarContentBuilder private var gear: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            NavigationLink { SettingsView(capture: capture) } label: { Label("Settings", systemImage: "gearshape") }
+        }
+    }
+}
+
+/// Assessing items: the capture, the item last read and the name it gets.
+struct AssessView: View {
+    @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
     @State private var screenshots: [PhotosPickerItem] = []
 
-    var body: some Scene {
-        WindowGroup {
-            NavigationStack {
-            ScrollView {
-            VStack(spacing: 16) {
+    var body: some View {
+        List {
+            Section {
                 HStack(spacing: 12) {
                     // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
                     Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
-                    Text("Orna Goggles").font(.title)
+                    VStack(alignment: .leading) {
+                        Text("Orna Goggles").font(.title2)
+                        Text(capture.status).font(.footnote).foregroundStyle(.secondary)
+                    }
                 }
-                Text(capture.status).multilineTextAlignment(.center)
-                Text("Frames: \(capture.frames)").monospacedDigit()
-                Text("Last item: \(capture.lastItem)")
-                Text("Notifications: \(capture.notifications)")
-                Text("OCR saw: \(capture.seen)").font(.footnote).lineLimit(6)
-                Button(capture.isCapturing ? "Stop capture" : "Start capture") {
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                // The one thing most visits are for, so the one prominent button of the page.
+                Button {
                     capture.isCapturing ? capture.stop() : capture.start()
+                } label: {
+                    Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.borderedProminent).controlSize(.large)
+                .listRowInsets(EdgeInsets()).listRowBackground(Color.clear)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
                 PhotosPicker("Read screenshots", selection: $screenshots, matching: .screenshots)
                     .onChange(of: screenshots) { _, chosen in
@@ -58,48 +89,61 @@ struct GogglesApp: App {
                             screenshots = []
                         }
                     }
-                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Player record.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                NavigationLink("Player record") { RankView(capture: capture) }
-                templateEditor
-                NavigationLink("Keyboard settings") { KeyboardSettings() }
-                Toggle("Save diagnostics", isOn: $saveDiagnostics)
-                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
-                    .font(.footnote).foregroundStyle(.secondary)
-                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.")
-                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            } footer: {
+                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record.")
             }
-            .padding()
+            Section("Latest item") {
+                LabeledContent("Item", value: capture.lastItem)
+                // The item last scanned shows what the template does to the player's own item; before that, an example.
+                LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
+                               value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
             }
-            // Asked at launch: asked together with the system picker, the prompt never appeared.
-            .task { await capture.requestNotifications() }
-            .screenshotResult(capture)
+            Section("Name template") {
+                Text(template).monospaced()
+                NavigationLink("Change the template") { TemplatePage(capture: capture) }
+            }
+            if capture.notifications != "allowed" {
+                Section {
+                    LabeledContent("Notifications", value: capture.notifications)
+                } footer: {
+                    Text("The quality of an item is told in a notification.")
+                }
+            }
+            if saveDiagnostics {
+                Section("Diagnostics") {
+                    LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
+                    Text("OCR saw: \(capture.seen)").font(.footnote).lineLimit(6)
+                }
             }
         }
     }
 }
 
-extension GogglesApp {
-    /// The name template: free text with variables, presets to start from, and a live preview.
-    private var templateEditor: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Name template").font(.headline)
-            HStack {
+/// The name template: free text with variables, presets to start from, and a live preview.
+struct TemplatePage: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+
+    var body: some View {
+        Form {
+            Section {
                 TextField("Name template", text: $template)
-                    .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
                     .textInputAutocapitalization(.never)
+                    .monospaced()
                 Menu("Presets") {
                     ForEach(NameTemplate.presets, id: \.self) { preset in
                         Button(preset) { template = preset }
                     }
                 }
+            } footer: {
+                Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
             }
-            // The item last scanned shows what the template does to the player's own item; before that, an example.
-            Text("Preview: \(NameTemplate.render(template, scan: capture.lastScan ?? .sample))")
-            Text(NameTemplate.variables.map { "{\($0.name)}" }.joined(separator: " "))
-                .font(.footnote).foregroundStyle(.secondary)
+            Section("Preview") {
+                Text(NameTemplate.render(template, scan: capture.lastScan ?? .sample))
+            }
         }
+        .navigationTitle("Name template")
     }
 }
 

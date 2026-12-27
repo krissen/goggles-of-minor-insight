@@ -41,7 +41,7 @@ Start a capture. In the game, tap Achievements in the menu and then the Player R
 
 The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
 
-The Player record page in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
+The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
 
 A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken.
 
@@ -53,7 +53,7 @@ The app can save where the phone is with each measurement. The switch is off unt
 
 ### Moving your data
 
-Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
+Both are behind the gear at the top right. Export all data makes one file with your record, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. Days that the app already has are kept as they are.
 
 Deleting the app deletes its data, so export first if you want to keep it.
 
@@ -94,7 +94,7 @@ The player record and the banner are files in the app. The place of a measuremen
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 
-Save diagnostics is a switch in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log starts anew with each capture. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
+Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log starts anew with each capture. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
 
