@@ -2,6 +2,7 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
+# APP_LANGUAGE=sv renders in that language (default en).
 # The pictures are named <look>-<page>.png. Needs xcodegen and an iOS simulator runtime.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -11,7 +12,7 @@ device=""
 trap 'rm -rf "$work"; [ -z "$device" ] || xcrun simctl delete "$device"' EXIT
 mkdir -p "$out" "$work/Sources"
 
-cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$work/Sources/"
+cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
@@ -24,7 +25,7 @@ import GogglesCore
 import SwiftUI
 
 @MainActor final class Capture: ObservableObject {
-    var status = "Idle", lastItem = "–", notifications = "allowed", seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
+    var status = String(localized: "Idle"), lastItem = "–", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
     var lastScan: Scan?
     var isCapturing = false
     var failed = false
@@ -73,7 +74,7 @@ targets:
     sources: [Sources]
     dependencies: [{package: GogglesCore}]
     settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: preview.goggles, SWIFT_VERSION: "5.0"}}
-    info: {path: Info.plist, properties: {UILaunchScreen: {}, UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
+    info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
 (cd "$work" && xcodegen generate >/dev/null)
 xcodebuild -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
@@ -87,11 +88,12 @@ xcrun simctl bootstatus "$device" >/dev/null
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
-xcrun simctl launch "$device" preview.goggles >/dev/null
+language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
+xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
     for page in assess record settings keyboard calibration diagnostics template; do
-        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" >/dev/null
+        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
         xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1
     done
