@@ -16,6 +16,12 @@ enum SharedStore {
         get { setting("typesOnTouch") != "off" }
         set { set(newValue ? "on" : "off", for: "typesOnTouch") }
     }
+    /// How many points above the reported touch the finger is taken to aim. Fingers land below where they aim,
+    /// by an amount that differs between people; 5 is what the first player's touches showed.
+    static var touchLift: Int {
+        get { setting("touchLift").flatMap { Int($0) } ?? 5 }
+        set { set(String(newValue), for: "touchLift") }
+    }
     static var layout: String {
         get { setting("layout") ?? KeyboardLayout.all[0].name }
         set { set(newValue, for: "layout") }

@@ -199,6 +199,7 @@ final class KeyboardViewController: UIInputViewController {
         let layout = KeyboardLayout.named(SharedStore.layout)
         if layout != built { build(layout); built = layout }
         stack.typesOnTouch = SharedStore.typesOnTouch
+        stack.lift = CGFloat(SharedStore.touchLift)
         // Read once per showing: reading the setting from its file at every key press made typing lag.
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
@@ -388,6 +389,8 @@ final class KeyStack: UIStackView {
     var lifted: (Bool) -> Void = { _ in }
     /// Whether a typing key types when the finger lands, not when it lifts. The player's choice.
     var typesOnTouch = false
+    /// How far above the reported touch the finger is taken to aim. The player's choice.
+    var lift: CGFloat = 0
     private var typed: Set<UITouch> = []
 
     #if DEBUG
@@ -402,7 +405,8 @@ final class KeyStack: UIStackView {
 
     private func frame(of key: UIButton) -> CGRect { key.convert(key.bounds, to: self) }
 
-    private func key(at point: CGPoint) -> UIButton? {
+    private func key(at touched: CGPoint) -> UIButton? {
+        let point = CGPoint(x: touched.x, y: touched.y - lift)
         func keys(in view: UIView) -> [UIButton] {
             view.subviews.filter { !$0.isHidden }.flatMap { ($0 as? UIButton).map { [$0] } ?? keys(in: $0) }
         }

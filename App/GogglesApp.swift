@@ -27,6 +27,7 @@ struct GogglesApp: App {
     @State private var keyboardHaptics = SharedStore.haptics
     @State private var keyboardLayout = SharedStore.layout
     @State private var typesOnTouch = SharedStore.typesOnTouch
+    @State private var touchLift = SharedStore.touchLift
 
     var body: some Scene {
         WindowGroup {
@@ -50,6 +51,10 @@ struct GogglesApp: App {
                 Toggle("Keys type at the touch", isOn: $typesOnTouch)
                     .onChange(of: typesOnTouch) { SharedStore.typesOnTouch = typesOnTouch }
                 Text("On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first.")
+                    .font(.footnote).foregroundStyle(.secondary)
+                Stepper("Aim \(touchLift) pt above the touch", value: $touchLift, in: 0...12)
+                    .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
+                Text("A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above.")
                     .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Keyboard haptics", isOn: $keyboardHaptics)
                     .onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }
