@@ -105,7 +105,7 @@ The app reads the screen and types a name when you tap a key. It does not play t
 ## Requirements
 
 - A physical iPhone with iOS 27 or later. ScreenCaptureKit does not build for the simulator.
-- The game set to English. The app finds an item by its English name and reads the English words on the item screen.
+- The game set to English. The app finds an item by its English name and reads the English words on the item screen. If you play in another language you can help the app learn it: see [issue #8](https://github.com/krissen/orna-goggles/issues/8).
 - Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
 - Python 3 for the catalog tool, and Node 22.13 or later for the reference table (tested with Node 26).
 

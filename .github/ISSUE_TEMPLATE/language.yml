@@ -1,0 +1,34 @@
+name: Add a language
+description: Help the app read the game in a language other than English
+title: "Add <language>"
+labels: ["language", "help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app finds an item by its English name and reads the English words on the item screen. To read the game in your language it needs the item names, the element words and the words on the item screen in that language. No code is needed to help, and a few items are enough to start with. Issue #8 keeps track of the languages.
+  - type: input
+    id: language
+    attributes:
+      label: Language
+      description: The language as it is named in the game's settings.
+    validations:
+      required: true
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: |
+        What helps most is two screenshots of the same item, one with the game in your language and one with the game in English. Please scroll so that the screenshots together show the item's screen from the name down to the slots. Drag the pictures into this field. Crop or blur anything that you do not want to be public.
+  - type: textarea
+    id: names
+    attributes:
+      label: Item names
+      description: Typed names work as well, one item per line. A link to a list of item names in your language is as welcome.
+      placeholder: "<name in your language> = <name in English>"
+  - type: textarea
+    id: words
+    attributes:
+      label: Element and quality words
+      description: The element words (Angelic, Natural and so on) and the quality words (Ornate, Legendary, Godforged and so on) in your language, if you know them.
+      placeholder: "<word in your language> = <word in English>"
