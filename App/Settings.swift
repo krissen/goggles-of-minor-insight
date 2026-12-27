@@ -16,6 +16,8 @@ struct SettingsView: View {
             }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
+                    // Turning it off forgets the place already found, so that no later measurement keeps it.
+                    .onChange(of: savePlace) { Place.shared.refresh() }
             } header: {
                 Text("Player record")
             } footer: {
