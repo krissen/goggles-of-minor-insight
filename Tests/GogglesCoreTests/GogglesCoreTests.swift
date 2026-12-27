@@ -235,6 +235,9 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(scan.item.name, "Ymir Brilliant Feathers")
         XCTAssertTrue(scan.result.exact)
         XCTAssertEqual(scan.result.quality, 172)
+        // The game's loupe rates this item 86.5 of 100: half of 172 plus 1 for Masterforged.
+        XCTAssertEqual(NameTemplate.render("{forged}% {base}", scan: scan), "173% Ymir Brilliant Feathers")
+        XCTAssertEqual(NameTemplate.render("{quality}%", scan: scan), "172%")
     }
 
     func testAnguishedStatsAndTheItemsOwnStatsAreNotAdornments() {

@@ -10,6 +10,7 @@ public enum NameTemplate {
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
         ("quality", "Quality in percent, a range such as 186–200 when the stats cannot tell, ? when nothing fits"),
+        ("forged", "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172"),
         ("name", "Name as shown, with element prefix, without the quality word"),
         ("base", "Name of the base item, without element prefix"),
         ("rarity", "Quality word: Ornate, Legendary, Godforged …"),
@@ -26,8 +27,12 @@ public enum NameTemplate {
     /// Replaces each `{variable}`. A stat the item lacks becomes empty; unknown variables are left as written.
     public static func render(_ template: String, scan: Scan) -> String {
         let range = scan.result.range
+        func quality(plus bonus: Int) -> String {
+            !scan.result.exact ? "?" : range.count > 1 ? "\(range.lowerBound + bonus)–\(range.upperBound + bonus)" : "\(scan.result.quality + bonus)"
+        }
         var values = [
-            "quality": !scan.result.exact ? "?" : range.count > 1 ? "\(range.lowerBound)–\(range.upperBound)" : "\(scan.result.quality)",
+            "quality": quality(plus: 0),
+            "forged": quality(plus: Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)),
             "name": scan.screen.name,
             "base": scan.item.name,
             "rarity": scan.screen.qualityWord?.capitalized ?? "",
