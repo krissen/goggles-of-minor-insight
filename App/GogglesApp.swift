@@ -386,7 +386,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
     /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
     /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
-    private var warScreens: [[War.Row]]?
+    private var warScreens: [War.Screen]?
     /// How many pairs of the war the player has been told are read.
     private var warTold = 0
     private var scheduled = false
@@ -549,10 +549,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard found.contains(where: { $0.text == "KINGDOM WAR" }) || found.filter({ $0.text == "VS" }).count > 1 else { return }
         let rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         if warScreens != nil {
-            warScreens?.append(rows)
+            let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
+            warScreens?.append((rows, WarLog.moment(exif: taken)))
             return
         }
-        let (pairs, changed, log) = file([rows])
+        let (pairs, changed, log) = file([(rows, Date())])
         guard pairs > 0, let war = log.wars.last?.war else { return }
         lastRecord = Date()
         // A look that brought nothing new after some that did: the scroll has stopped, and the player is told what there is.
@@ -565,12 +566,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held and whether the log changed.
-    private func file(_ screens: [[War.Row]]) -> (pairs: Int, changed: Bool, log: WarLog) {
+    private func file(_ screens: [War.Screen]) -> (pairs: Int, changed: Bool, log: WarLog) {
         let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
         var (pairs, changed) = (0, false)
         let log = WarStore.update { log in
             let before = log.wars.map(\.war)
-            for rows in screens { pairs += log.read(rows, at: Date(), day: day) }
+            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken) }
             changed = log.wars.map(\.war) != before
         }
         if changed { onWar?(log) }
