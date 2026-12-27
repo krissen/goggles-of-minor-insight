@@ -238,6 +238,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastRecord = Date.distantPast
     private var recordEnd = false
     private var recordTold = 0
+    /// Whether the ranks have been told in this capture, so that reading them again says so once.
+    private var ranksTold = false
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -247,7 +249,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-            (recordEnd, recordTold) = (false, 0)
+            (recordEnd, recordTold, ranksTold) = (false, 0, false)
             try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
         }
     }
@@ -271,6 +273,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+                (recordEnd, recordTold, ranksTold) = (false, 0, false)
                 done.resume(returning: screenshots.compactMap { image in
                     // A screenshot says when it was taken, as "2026:12:27 11:17:34", and its record belongs to that day.
                     let taken = ((image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String)?.prefix(10)
@@ -369,14 +372,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if after != before { news = after.compactMap { $0 } }
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
-            if changed {
+            if changed { onRank?(log) }
+            // A record that was read earlier today changes nothing, and the player is told all the same:
+            // what counts is that the record is in view under one of its headings, not that it is new.
+            if changed || screen.headed {
                 lastRecord = Date()
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
-                onRank?(log)
             }
-            if news.count == 3 {
+            let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
+            if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
-                notify("Rank saved", detail: "Global #\(news[0]) · Regional #\(news[1]) · Competitive #\(news[2]). Keep scrolling to add the rest of the record.", id: "rank")
+                ranksTold = true
+                notify(news.count == 3 ? "Rank saved" : "Rank read, same as earlier today",
+                       detail: "Global #\(today[0]) · Regional #\(today[1]) · Competitive #\(today[2]). Keep scrolling to add the rest of the record.", id: "rank")
             } else if !changed, recordEnd, count != recordTold {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
                 recordTold = count
