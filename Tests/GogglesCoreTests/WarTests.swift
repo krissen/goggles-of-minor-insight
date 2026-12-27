@@ -97,6 +97,48 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.last?.war.ended, [.attack])
     }
 
+    /// The Attack list read to its end, under the pair of Elm and Fir.
+    private func readToTheEndOfAttack() -> WarLog {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        log.read(further + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        return log
+    }
+
+    func testAnEndStandsWhenTheNamesOfItsPairChange() {
+        // Read longer later, with no line in view: the attacker, then the defender.
+        for (left, right) in [("Elmm", "Fir"), ("Elm", "Firr")] {
+            var log = readToTheEndOfAttack()
+            log.read(further + [(0.20, 0.600, 0.9, left), (0.80, 0.600, 0.9, right)], at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            XCTAssertEqual(log.wars[0].war.ended, [.attack], left + right)
+            // The end in view again, with the shorter reading of the name.
+            XCTAssertEqual(log.end(of: further + attackEnd), .attack, left + right)
+        }
+        var log = readToTheEndOfAttack()
+        log.correct("Fir", to: "Rowan")
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+        log = readToTheEndOfAttack()
+        log.learn(["NORTHREACH": ["E1m"], "SOUTHMARCH": ["F1r"]])
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+    }
+
+    func testAnEndStandsWhenAPairAboveItIsAddedOrTheScreenJoinsByTheCountdown() {
+        var log = readToTheEndOfAttack()
+        log.read(further + [(0.20, 0.600, 0.9, "Hazel"), (0.80, 0.600, 0.9, "Ivy")] + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+        var (joined, teller) = (WarLog(), WarTeller())
+        func look(_ rows: [War.Row]) -> WarNotice? {
+            joined.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", taken: Date(timeIntervalSince1970: 0))
+            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows))
+        }
+        XCTAssertEqual(look(going("Ends: 20:00:00")), .begun)
+        XCTAssertEqual(look(further + attackEnd), .ended(.attack))
+        // The other kingdom's name is misread, and the countdown tells that it is the same war.
+        XCTAssertNil(look(going("Ends: 20:00:00", "SQUTHNLARCII")))
+        XCTAssertEqual(joined.wars.count, 1)
+        XCTAssertEqual(joined.wars[0].war.ended, [.attack])
+    }
+
     func testALineElsewhereIsNoEndOfAList() {
         var war = War()
         war.read(top)

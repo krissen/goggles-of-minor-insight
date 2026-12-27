@@ -17,6 +17,9 @@ public struct War: Equatable, Codable {
         public var list: List?
         public var fought = false
         public var winner: Winner?
+        /// True when a list's bottom has been seen under this pair. The pair carries it and not its list,
+        /// which a capture started down a list learns only later.
+        var bottom: Bool?
     }
 
     /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
@@ -32,12 +35,9 @@ public struct War: Equatable, Codable {
     public private(set) var battles: [Battle] = []
     /// The classes read in lines that say "Level 250 <class>", by their letters. The Defense list gives the class alone.
     private var classes: Set<String>?
-    /// The attacker of each pair that a list's bottom has been seen under. The pair is kept and not its list,
-    /// which a capture started down a list learns only later. Optional for the wars saved without it.
-    private var last: [String]?
     /// The lists that have been read to their ends.
     public var ended: Set<List> {
-        Set((last ?? []).compactMap { name in battles.first { Self.same($0.attacker, name) }.flatMap(list) })
+        Set(battles.filter { $0.bottom == true }.compactMap(list))
     }
 
     public init() {}
@@ -201,6 +201,8 @@ public struct War: Equatable, Codable {
         }
         var pairs: [Battle] = []
         var title: String?
+        // Without the tabs under it, the frame around the player's own match looks like the end of a list.
+        let lines = tabs == nil && rows.contains { $0.text == "YOUR MATCH" } ? [] : rows.filter { $0.text == Self.frameLine }.map(\.y)
         for block in blocks {
             guard let (name, other) = names(block) else { continue }
             if pairs.isEmpty, let tabs {
@@ -210,6 +212,8 @@ public struct War: Equatable, Codable {
             if name.light < other.light * Self.dimmed { battle.winner = .defender }
             if other.light < name.light * Self.dimmed { battle.winner = .attacker }
             battle.fought = battle.winner != nil || list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            // Measured from a name down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
+            if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
             pairs.append(battle)
         }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
@@ -219,31 +223,21 @@ public struct War: Equatable, Codable {
             (pair.title, pair.list) = (known, kept)
             take(pair)
         }
-        if let pair = lastPair(of: rows), !(last ?? []).contains(pair.attacker) { last = (last ?? []) + [pair.attacker] }
         return pairs.count
     }
 
     /// The list whose end this screen shows, when it is known which one that is.
-    func end(of rows: [Row]) -> List? { lastPair(of: rows).flatMap(list) }
-
-    /// The last pair of a list, when this screen shows a frame's line close under it. Measured from a name
-    /// down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
-    private func lastPair(of rows: [Row]) -> Battle? {
-        let tabs = rows.filter { $0.text == "Attack" || $0.text == "Defense" }.map(\.y).max()
-        // Without the tabs under it, the frame around the player's own match looks like the end of a list.
-        if tabs == nil, rows.contains(where: { $0.text == "YOUR MATCH" || $0.text == "KINGDOM WAR" }) { return nil }
-        let lines = rows.filter { $0.text == Self.frameLine }.map(\.y)
-        for row in rows where row.x < 0.5 && row.y > (tabs ?? 0.09) && lines.contains(where: { (0.04..<0.08).contains($0 - row.y) }) {
-            if let battle = battles.first(where: { Self.same($0.attacker, row.text) }) { return battle }
-        }
-        return nil
+    func end(of rows: [Row]) -> List? {
+        var screen = self
+        screen.battles = []
+        screen.read(rows)
+        return screen.battles.first { $0.bottom == true }.flatMap(index).flatMap { list(of: battles[$0]) }
     }
 
     /// Writes every name anew, the kingdoms' and the players'.
     public mutating func rename(_ spell: (String) -> String) {
         settle()
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
-        last = last?.map(spell)
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
     }
 
@@ -284,7 +278,7 @@ public struct War: Equatable, Codable {
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
     /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
     private mutating func take(_ battle: Battle) {
-        guard let at = battles.firstIndex(where: { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }) else {
+        guard let at = index(of: battle) else {
             battles.append(battle)
             return
         }
@@ -292,9 +286,14 @@ public struct War: Equatable, Codable {
         battles[at].winner = battle.winner ?? battles[at].winner
         battles[at].title = battles[at].title ?? battle.title
         battles[at].list = battles[at].list ?? battle.list
+        battles[at].bottom = battle.bottom ?? battles[at].bottom
         // A name cut off or misread comes out shorter than the whole one.
         if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
         if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
+    }
+
+    private func index(of battle: Battle) -> Int? {
+        battles.firstIndex { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }
     }
 
     /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
