@@ -274,7 +274,9 @@ struct WarCard: View {
         let lines = entry.war.lines
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
-            Text(verbatim: "\(entry.day) · \(WarView.result(entry.war)) · \(WarView.score(entry.war))").font(.subheadline).foregroundStyle(.gray)
+            // The score says what it counts, in the words the page has for it: the picture travels without the page.
+            let attacks = String(localized: "Attacks won")
+            Text(verbatim: "\(entry.day) · \(WarView.result(entry.war)) · \(attacks): \(WarView.score(entry.war))").font(.subheadline).foregroundStyle(.gray)
             ForEach(WarView.lists.filter { list in lines.contains { $0.list == list } }, id: \.self) { list in
                 Text(verbatim: WarView.title(list)).font(.headline).padding(.top, 8)
                 ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element).font(.footnote) }
