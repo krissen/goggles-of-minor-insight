@@ -290,12 +290,12 @@ public struct War: Equatable, Codable {
         public init(won: Int = 0, lost: Int = 0, idle: Int = 0) { (self.won, self.lost, self.idle) = (won, lost, idle) }
     }
 
-    /// The war as the game counts it: a kingdom's score is every battle it won, attacking and defending. A pair
-    /// whose list is not known is not counted.
+    /// The war as the game counts it, in the counters under the kingdoms' names: a kingdom's score is the attacks
+    /// it won, so the other kingdom's is the defenses lost. A pair whose list is not known is not counted.
     public struct Score: Equatable {
         public var attack = Tally(), defence = Tally()
-        public var ours: Int { attack.won + defence.won }
-        public var theirs: Int { attack.lost + defence.lost }
+        public var ours: Int { attack.won }
+        public var theirs: Int { defence.lost }
     }
 
     public var score: Score {
