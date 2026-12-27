@@ -56,6 +56,7 @@ struct AssessView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @State private var screenshots: [PhotosPickerItem] = []
+    @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
     @Environment(\.look) private var look
 
     var body: some View {
@@ -107,8 +108,14 @@ struct AssessView: View {
             Section {
                 Text(template).monospaced()
                 NavigationLink("Change the template") { TemplatePage(capture: capture) }
+                Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
+                    .onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
+                    // An import behind the gear may have changed it while this page was underneath.
+                    .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
             } header: {
                 Heading("Name template")
+            } footer: {
+                Text("With this on, the key with the name on the keyboard replaces what is in the field.").footerFont()
             }
             if capture.notifications != "allowed" {
                 Section {

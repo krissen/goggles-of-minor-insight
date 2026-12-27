@@ -55,6 +55,11 @@ enum SharedStore {
         get { setting("autocorrect") != "off" }
         set { set(newValue ? "on" : "off", for: "autocorrect") }
     }
+    /// Whether the key that inserts the name empties the field first. Off unless turned on.
+    static var clearsBeforeInsert: Bool {
+        get { setting("clearsBeforeInsert") == "on" }
+        set { set(newValue ? "on" : "off", for: "clearsBeforeInsert") }
+    }
     /// Whether keys click, where the phone's own Keyboard Clicks setting allows it. Off unless turned on.
     static var sounds: Bool {
         get { setting("sounds") == "on" }

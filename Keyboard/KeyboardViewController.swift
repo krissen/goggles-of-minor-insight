@@ -73,8 +73,12 @@ final class KeyboardViewController: UIInputViewController {
         insert = button("", acting: true) { [weak self] in
             // No name means no assessed item on screen; inserting anything else would misname the item.
             guard let self, let name = SharedStore.read()?.name, !name.isEmpty else { return }
-            textDocumentProxy.insertText(name)
-            if !capsLock { setShift(false) }
+            let type = { [weak self] in
+                guard let self else { return }
+                textDocumentProxy.insertText(name)
+                if !capsLock { setShift(false) }
+            }
+            if SharedStore.clearsBeforeInsert { clearField(then: type) } else { type() }
         }
         insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
@@ -479,14 +483,16 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     /// Empties the field in rounds, since the app tells of the text further away only after a moment.
-    private func clearField(rounds: Int = 200, field: UUID? = nil) {
+    /// `then` runs when the field is empty, and not when the player has moved to another field meanwhile.
+    private func clearField(rounds: Int = 200, field: UUID? = nil, then: (() -> Void)? = nil) {
         let proxy = textDocumentProxy
         // Only the field that Clear was pressed in is emptied, not one the player has moved to since.
-        guard rounds > 0, proxy.hasText, field == nil || field == proxy.documentIdentifier else { return }
+        guard field == nil || field == proxy.documentIdentifier else { return }
+        guard rounds > 0, proxy.hasText else { then?(); return }
         let step = Typing.clearStep(before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput)
         if step.move != 0 { proxy.adjustTextPosition(byCharacterOffset: step.move) }
         for _ in 0..<step.delete { proxy.deleteBackward() }
-        let next = DispatchWorkItem { [weak self] in self?.clearField(rounds: rounds - 1, field: proxy.documentIdentifier) }
+        let next = DispatchWorkItem { [weak self] in self?.clearField(rounds: rounds - 1, field: proxy.documentIdentifier, then: then) }
         clearing = next
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05, execute: next)
     }

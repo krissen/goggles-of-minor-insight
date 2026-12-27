@@ -61,6 +61,7 @@ struct Backup: Codable, Transferable {
     var calibrationRounds: Int?
     var calibrationTouches: [TouchModel.Touch]?
     var appearance: String?
+    var clearsBeforeInsert: Bool?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }
@@ -75,7 +76,7 @@ struct Backup: Codable, Transferable {
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
-            appearance: UserDefaults.standard.string(forKey: Appearance.key))
+            appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert)
     }
 
     /// Settings in the file replace the app's; the record's days are added to those the app has.
@@ -89,6 +90,7 @@ struct Backup: Codable, Transferable {
         if let typesOnTouch { SharedStore.typesOnTouch = typesOnTouch }
         if let autocorrect { SharedStore.autocorrect = autocorrect }
         if let sounds { SharedStore.sounds = sounds }
+        if let clearsBeforeInsert { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
         if let touchLift { SharedStore.touchLift = touchLift }
         if let calibration, !calibration.isEmpty {
             SharedStore.calibration = calibration.filter { $0.value.count == 2 }.mapValues { CGPoint(x: $0[0], y: $0[1]) }
