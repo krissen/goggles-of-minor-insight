@@ -85,8 +85,9 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(look(further, &log, &teller), .begun)
         XCTAssertNil(look(further + [War.frameLine(at: 0.41)], &log, &teller))
         XCTAssertEqual(log.wars.last?.war.ended, [])
+        // The heading tells which list the end was of.
+        XCTAssertEqual(look(top, &log, &teller), .ended(.attack))
         XCTAssertNil(look(top, &log, &teller))
-        XCTAssertEqual(log.wars.last?.war.ended, [.attack])
     }
 
     func testAnEndStandsAfterTheNameUnderItIsCorrected() {
@@ -137,6 +138,25 @@ final class WarTests: XCTestCase {
         XCTAssertNil(look(going("Ends: 20:00:00", "SQUTHNLARCII")))
         XCTAssertEqual(joined.wars.count, 1)
         XCTAssertEqual(joined.wars[0].war.ended, [.attack])
+    }
+
+    func testAPairAddedAboveTheLastOnesCompletesAShortList() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = look(top, &log, &teller)
+        _ = look(further + attackEnd, &log, &teller)
+        XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
+        // Scrolled back up, with no end in view.
+        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        XCTAssertEqual(look(defence + third, &log, &teller), .read(pairs: 3))
+        XCTAssertNil(look(defence + third, &log, &teller))
+    }
+
+    func testAWarReadBeforeTheCaptureIsNotToldAgainWithoutAnEndInView() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in [top, further + attackEnd, defence + defenceEnd] { _ = look(rows, &log, &teller) }
+        teller = WarTeller()
+        XCTAssertEqual(look(top, &log, &teller), .begun)
+        XCTAssertNil(look(further, &log, &teller))
     }
 
     func testALineElsewhereIsNoEndOfAList() {

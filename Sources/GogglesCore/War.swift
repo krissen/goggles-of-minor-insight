@@ -518,19 +518,25 @@ public enum WarNotice: Equatable {
 public struct WarTeller {
     private var war: UUID?
     private var told: WarNotice?
+    /// The lists that had been read to their ends at the screen before.
+    private var ended: Set<War.List> = []
     public init() {}
 
-    /// `end` is the list whose end the screen shows, after the screen was read into `entry`.
+    /// `end` is the list whose end the screen shows, after the screen was read into `entry`. What the war has
+    /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
     public mutating func notice(for entry: WarLog.Entry, end: War.List?) -> WarNotice? {
-        let new = entry.id != war
-        war = entry.id
+        let new = entry.id != war, now = entry.war.ended
+        let learnt = new ? nil : now.subtracting(ended).first
+        (war, ended) = (entry.id, now)
+        let lists = entry.war.lines.map(\.list)
+        let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
+        var short = false
+        if !new, case .short = told { short = true }
         var next = new ? WarNotice.begun : nil
-        if let end {
-            let lists = entry.war.lines.map(\.list)
-            let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
-            if entry.war.ended.count != 2 { next = .ended(end) }
-            else if attack == defence { next = .read(pairs: attack) }
-            else { next = .short(attack < defence ? .attack : .defence, attack: attack, defence: defence) }
+        if now.count == 2, end != nil || learnt != nil || short && attack == defence {
+            next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
+        } else if let list = end ?? learnt {
+            next = .ended(list)
         }
         guard let next, new || next != told else { return nil }
         told = next
