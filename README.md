@@ -8,7 +8,7 @@ Orna Goggles is a fan project. It is not affiliated with or endorsed by Northern
 
 ## Status
 
-Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. One forged and adorned item has been assessed from screenshots, but its quality has not been confirmed in the game. Celestial weapons are untested.
+Early and experimental. It runs on the developer's phone and is not on the App Store. Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Two forged and adorned items have been assessed from screenshots, and the game's Appraiser's Loupe confirmed both. Celestial weapons are untested.
 
 ## How it works
 
