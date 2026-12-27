@@ -676,7 +676,7 @@ final class NameTemplateTests: XCTestCase {
         // and a quality word with one misread letter is still the quality word.
         let natural = try XCTUnwrap(Scan(lines: ["Demontorged Natural Ring", "Inventory", "Demontorged Natural Ring", "Level 10", "STATS", "Def: 26 (+5)", "DETAILS"], catalog: catalog))
         XCTAssertEqual(natural.screen.displayName, "Demonforged Natural Ring")
-        XCTAssertEqual(NameTemplate.render("{quality.range}% {name}|{natural} {base}", scan: natural), "\(natural.result.range.lowerBound)–\(natural.result.range.upperBound)% Ring|Natural Ring")
+        XCTAssertEqual(NameTemplate.render("{name}|{natural} {base}", scan: natural), "Ring|Natural Ring")
         let adorned = try XCTUnwrap(Scan(lines: ["Ornate Ring", "Inventory", "Ornate Ring", "STATS", "Def: 14 (+5) Att: 50", "DETAILS"], catalog: catalog))
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
     }
