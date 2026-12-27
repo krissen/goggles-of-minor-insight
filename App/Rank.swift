@@ -44,8 +44,13 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
         manager.requestLocation()
     }
 
-    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) { last = locations.last?.coordinate }
-    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {}
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        last = locations.last?.coordinate
+        FrameSink.note("place found")
+    }
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        FrameSink.note("place not found: \((error as NSError).domain) \((error as NSError).code)")
+    }
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         if manager.authorizationStatus == .authorizedWhenInUse, UserDefaults.standard.bool(forKey: Self.key) { manager.requestLocation() }
     }
@@ -67,7 +72,10 @@ struct Backup: Codable, Transferable {
     var clearsBeforeInsert: Bool?
 
     static var transferRepresentation: some TransferRepresentation {
-        DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }
+        DataRepresentation(exportedContentType: .json) { backup in
+            FrameSink.note("export all data")
+            return try JSONEncoder().encode(backup)
+        }
             .suggestedFileName("orna-goggles.json")
     }
 
@@ -109,6 +117,7 @@ struct Backup: Codable, Transferable {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
         restoreWishlists()
+        FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
         if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }
@@ -127,6 +136,7 @@ struct Backup: Codable, Transferable {
             // A file from before these were kept: the app's own touches do not belong to its offsets.
             SharedStore.calibrationRounds = calibrationRounds ?? 0
             SharedStore.calibrationTouches = calibrationTouches ?? []
+            FrameSink.note("restore: calibration replaced")
         } else {
             // The same offsets: what the file lacks is kept.
             if let calibrationLayout { SharedStore.calibrationLayout = calibrationLayout }
@@ -163,6 +173,7 @@ struct Import {
     }
 
     func run() {
+        FrameSink.note(backup == nil ? "import: a list of ranks, \(unread.count) lines not read" : "import: a file of all data")
         if let backup { backup.restore() } else { RankStore.update { $0.merge(ranks, wholeDays: false) } }
     }
 }
@@ -355,6 +366,7 @@ struct RankView: View {
                                     .contextMenu {
                                         Button("Remove \(stat.key)", role: .destructive) {
                                             capture.rank = RankStore.update { $0.remove(stat.key, day: latest.day) }
+                                            FrameSink.note("record: a value removed")
                                         }
                                     }
                                 }
