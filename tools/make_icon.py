@@ -84,6 +84,9 @@ def pixel(col, row):
     level = v - LENSES[0][1]
     if left < u < right and abs(level) <= 1.2:
         return BRASS  # the bridge between the two glasses
+    # A dark line around the brass, so that the goggles stand out from the flask and the background.
+    if any(math.hypot(u - lens[0], v - lens[1]) <= RIM_RADIUS + 1 for lens in LENSES) or (left < u < right and abs(level) <= 2.2):
+        return OUTLINE
     return scene(x, y)
 
 
