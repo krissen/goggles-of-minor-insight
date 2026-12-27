@@ -94,9 +94,10 @@ public struct War: Equatable, Codable {
 
     /// Writes the names the way the rosters have them: the kingdoms by the rosters' kingdoms, and each player
     /// by the roster of the player's own kingdom. A name is taken for one in a roster when it has the same
-    /// letters and digits, give or take a misread letter in six.
-    public mutating func spell(by rosters: [String: [String]]) {
+    /// letters and digits, give or take a misread letter in six. The names in `kept` stay as they are.
+    public mutating func spell(by rosters: [String: [String]], keeping kept: Set<String> = []) {
         func pick(_ name: String, among names: [String]) -> String {
+            if kept.contains(name) { return name }
             let letters = name.lowercased().filter { $0.isLetter || $0.isNumber }
             return names.first { $0.lowercased().filter { $0.isLetter || $0.isNumber } == letters } ?? names.first { Self.same($0, name, cut: false) } ?? name
         }
@@ -249,7 +250,8 @@ public struct WarLog: Equatable, Codable {
     /// Takes in rosters, and writes the wars read so far by them.
     public mutating func learn(_ new: [String: [String]]) {
         rosters.merge(new) { Array(Set($0 + $1)).sorted() }
-        for at in wars.indices { wars[at].war.spell(by: rosters) }
+        // What the player has corrected stands: a roster is from another's hand and may be older.
+        for at in wars.indices { wars[at].war.spell(by: rosters, keeping: Set(corrections.values)) }
     }
 
     private static func key(_ name: String) -> String { name.lowercased().filter { $0.isLetter || $0.isNumber } }
@@ -283,7 +285,7 @@ public struct WarLog: Equatable, Codable {
         } ?? false
         if !fits { wars.append(Entry(day: day, read: now)) }
         wars[wars.count - 1].war.read(rows)
-        wars[wars.count - 1].war.spell(by: rosters)
+        wars[wars.count - 1].war.spell(by: rosters, keeping: Set(corrections.values))
         wars[wars.count - 1].read = now
         return pairs
     }

@@ -122,6 +122,11 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.lines.map(\.own), ["Alder", "Cedar"])
         XCTAssertEqual(war.lines.map(\.foe), ["Birch the Ta11 }", "Dogwood"])
         XCTAssertEqual(war.lines.map(\.list), [.attack, .attack])
+        // A name the player has corrected is not spelt by the roster again.
+        log.correct("Birch the Ta11 }", to: "Birch the Tal1")
+        log.learn(rosters)
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch the Tal1", "Dogwood"])
+        log.correct("Birch the Tal1", to: "Birch the Ta11 }")
         XCTAssertEqual(log.wars[0].csv, """
         war_date,opponent,war_result,side,row_index,member_name,opponent_name,status
         2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss

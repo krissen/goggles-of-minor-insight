@@ -177,6 +177,16 @@
         }
       }
     },
+    "%lld names of %lld kingdoms are known." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld namn i %2$lld riken är kända."
+          }
+        }
+      }
+    },
     "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values when the lines are of one size, and change in per cent when they are not." : {
       "localizations" : {
         "sv" : {
@@ -767,6 +777,16 @@
         }
       }
     },
+    "A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett rike som för sina krig på en webbsida har namnen rättstavade där. Appen hämtar sidan när du trycker på knappen, aldrig annars, och stavar riken och spelare efter den. Ett namn som du själv har rättat står kvar som du skrev det."
+          }
+        }
+      }
+    },
     "A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
       "localizations" : {
         "sv" : {
@@ -823,6 +843,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till ett block"
+          }
+        }
+      }
+    },
+    "Address of the kingdom's war tracker" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adress till rikets krigssida"
           }
         }
       }
@@ -1183,6 +1213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Exportera all data"
+          }
+        }
+      }
+    },
+    "Fetch names" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämta namn"
           }
         }
       }
@@ -1577,6 +1617,16 @@
         }
       }
     },
+    "Names" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Namn"
+          }
+        }
+      }
+    },
     "No action" : {
       "localizations" : {
         "sv" : {
@@ -1633,6 +1683,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inga mätningar under den här tiden. Välj en längre tid nedan."
+          }
+        }
+      }
+    },
+    "No names were found on that page." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga namn hittades på sidan."
           }
         }
       }
@@ -2200,6 +2260,16 @@
         }
       }
     },
+    "Set %lld measurements without a region to %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sätt %1$lld mätningar utan region till %2$@"
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "sv" : {
@@ -2536,6 +2606,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Språket väljs på appens sida i Inställningar. Finns ingen rad för språk där, lägg först till språket under Inställningar › Allmänt › Språk och region."
+          }
+        }
+      }
+    },
+    "The page could not be fetched." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sidan kunde inte hämtas."
           }
         }
       }

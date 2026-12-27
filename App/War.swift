@@ -11,6 +11,19 @@ enum WarStore {
         (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(WarLog.self, from: $0) } ?? WarLog()
     }
 
+    /// Where the kingdom keeps its wars on the web, as the player has typed it. Empty until then.
+    static let trackerKey = "warTracker"
+
+    /// Fetches the page of the kingdom's war tracker and takes in its rosters. Throws when the page cannot
+    /// be fetched, and returns nil when it holds no rosters. The app reaches the network for nothing else.
+    static func learn(from address: String) async throws -> WarLog? {
+        let typed = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let url = URL(string: typed.contains("://") ? typed : "https://" + typed), url.scheme == "https" else { throw URLError(.badURL) }
+        let (data, _) = try await URLSession.shared.data(from: url)
+        guard let rosters = WarLog.rosters(inTracker: String(decoding: data, as: UTF8.self)) else { return nil }
+        return update { $0.learn(rosters) }
+    }
+
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout WarLog) -> Void) -> WarLog {
@@ -33,6 +46,9 @@ struct WarView: View {
     /// The name being corrected, as it stands, and what the player has typed for it.
     @State private var correcting: String?
     @State private var spelling = ""
+    @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @State private var fetching = false
+    @State private var fetched = ""
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -114,6 +130,36 @@ struct WarView: View {
                 }
             } else {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
+            }
+            Section {
+                TextField("Address of the kingdom's war tracker", text: $tracker)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                Button {
+                    fetching = true
+                    Task {
+                        do {
+                            if let log = try await WarStore.learn(from: tracker) {
+                                capture.wars = log
+                                fetched = String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")
+                            } else {
+                                fetched = String(localized: "No names were found on that page.")
+                            }
+                        } catch {
+                            fetched = String(localized: "The page could not be fetched.")
+                        }
+                        fetching = false
+                    }
+                } label: {
+                    Text("Fetch names").frame(maxWidth: .infinity)
+                }
+                .secondaryButton().controlSize(.large).buttonRow(look)
+                .disabled(fetching || tracker.trimmingCharacters(in: .whitespaces).isEmpty)
+                if !fetched.isEmpty { Text(fetched).footerFont() }
+            } header: {
+                Heading("Names")
+            } footer: {
+                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
+                    .footerFont()
             }
             Section {
                 PhotosPicker(selection: $screenshots, matching: .screenshots) {
