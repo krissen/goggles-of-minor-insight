@@ -164,6 +164,8 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 }
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
+/// While the item on screen has no exact quality it may be adorned, and OCR runs twice a second
+/// so that no adornment row scrolls past unread.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
@@ -173,6 +175,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var lastItem = ""
+    private var held: ItemScreen?
+    private var adornments = Adornments()
+    private var searching = false
     private var ticks = 0
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
@@ -180,21 +185,33 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, let pixels = sampleBuffer.imageBuffer else { return }
         frames += 1
-        guard Date().timeIntervalSince(lastOCR) >= 2 else { return }
+        guard Date().timeIntervalSince(lastOCR) >= (searching ? 0.5 : 2) else { return }
         lastOCR = Date()
 
         let started = Date()
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         try? VNImageRequestHandler(cvPixelBuffer: pixels).perform([request])
-        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        let read = (request.results ?? []).compactMap { result in
+            result.topCandidates(1).first.map { (1 - result.boundingBox.midY, $0.string) }
+        }
+        let lines = read.map(\.1)
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             diagnose(pixels, lines: lines, ocrSeconds: Date().timeIntervalSince(started))
         }
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
+        // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        if let scan = Scan(lines: lines) {
+        let screen = ItemScreen(lines: lines)
+        if let screen, screen != held {
+            held = screen
+            adornments = Adornments()
+        }
+        let before = adornments
+        if held != nil { adornments.add(lines: read.filter { Adornments.readable.contains($0.0) }.map(\.1)) }
+        if let held, screen != nil || adornments != before, let scan = Scan(screen: held, adornments: adornments) {
+            searching = !scan.result.exact
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
             let name = NameTemplate.render(template, scan: scan)
@@ -203,11 +220,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 changed = name
                 notify(name, detail: scan.result.exact
                     ? "\(scan.screen.displayName), level \(scan.screen.level)"
-                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%): adorned, unknown scaling, or misread")
+                    : "No single quality fits (\(scan.result.range.lowerBound)–\(scan.result.range.upperBound)%). If it is adorned, scroll down to Slots under DETAILS.")
             }
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
-        else if let screen = ItemScreen(lines: lines), !lastItem.isEmpty {
+        else if let screen, !lastItem.isEmpty {
+            searching = false
             lastItem = ""
             notify(screen.displayName, detail: "Not in the catalog, or no stat to assess")
         }
