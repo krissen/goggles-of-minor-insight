@@ -15,13 +15,18 @@ struct Calibration: View {
                 .font(.footnote).foregroundStyle(.secondary)
             (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
                 .font(.title3.monospaced())
+                .padding()
+                .frame(maxWidth: .infinity)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
+                // The field lies over the text: it is what the keyboard types into, and a tap on it brings the keyboard up.
+                .overlay(CalibrationField(landed: run.landed))
+            Text("Tap the text if the keyboard is not showing.").font(.footnote).foregroundStyle(.secondary)
             Text(run.result).font(.footnote)
             HStack {
                 Button("Start over") { run.restart() }
                 Button("Remove calibration") { SharedStore.calibration = [:]; run.restart() }
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
             }
-            CalibrationField(landed: run.landed).frame(width: 1, height: 1)
             Spacer()
         }
         .padding()
@@ -71,14 +76,14 @@ final class CalibrationRun: ObservableObject {
     }
 }
 
-/// An invisible field that takes the keyboard's own view as its keyboard, inside the app.
+/// A see-through field that takes the keyboard's own view as its keyboard, inside the app.
 private struct CalibrationField: UIViewRepresentable {
     let landed: (CGPoint, [String: CGRect]) -> Void
 
     func makeUIView(context: Context) -> Field {
         let field = Field()
         field.keyboard.landed = landed
-        DispatchQueue.main.async { field.becomeFirstResponder() }
+        field.addGestureRecognizer(UITapGestureRecognizer(target: field, action: #selector(Field.focus)))
         return field
     }
     func updateUIView(_ field: Field, context: Context) {}
@@ -86,6 +91,12 @@ private struct CalibrationField: UIViewRepresentable {
     final class Field: UIView, UIKeyInput {
         let keyboard = KeyboardViewController()
         override var canBecomeFirstResponder: Bool { true }
+        @objc func focus() { becomeFirstResponder() }
+        // Asked for once the field is on screen: asked earlier, the keyboard never came up.
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            if window != nil { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.focus() } }
+        }
         override var inputViewController: UIInputViewController? { keyboard }
         var hasText: Bool { false }
         func insertText(_ text: String) {}
