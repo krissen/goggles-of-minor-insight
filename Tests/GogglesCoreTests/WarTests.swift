@@ -102,6 +102,20 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.map(\.war.theirs), ["Southmarch [SM]", "Southmarch [SM]"])
     }
 
+    /// The correction is of the roster's spelling, which is not what the page is read as.
+    func testACorrectedRosterNameIsKeptForLaterReadings() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        log.learn(["Southmarsh": ["Birch the Ta11"]])
+        log.read(top, at: start, day: "2026-12-27")
+        XCTAssertEqual([log.wars[0].war.theirs, log.wars[0].war.lines[0].foe], ["Southmarsh", "Birch the Ta11"])
+        log.correct("Southmarsh", to: "Southern March of the Kings")
+        log.correct("Birch the Ta11", to: "Birch")
+        log.read(top, at: start + 60, day: "2026-12-27")
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual([log.wars[0].war.theirs, log.wars[0].war.lines[0].foe], ["Southern March of the Kings", "Birch"])
+    }
+
     func testNamesAreSpeltAsAWarTrackerHasThem() throws {
         // The page of a tracker, cut down to what is read from it; a brace inside a name must not end the data.
         let page = """

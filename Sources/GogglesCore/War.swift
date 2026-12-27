@@ -327,6 +327,7 @@ public struct WarLog: Equatable, Codable {
         let rows = corrections.isEmpty ? rows : rows.map { ($0.x, $0.y, $0.light, spelt($0.text)) }
         var probe = War()
         let pairs = probe.read(rows)
+        spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
         let fits = wars.last.map { last in
             let age = now.timeIntervalSince(last.read)
@@ -335,9 +336,15 @@ public struct WarLog: Equatable, Codable {
         } ?? false
         if !fits { wars.append(Entry(day: day, read: now)) }
         wars[wars.count - 1].war.read(rows)
-        wars[wars.count - 1].war.spell(by: rosters, keeping: Set(corrections.values))
+        spell(&wars[wars.count - 1].war)
         wars[wars.count - 1].read = now
         return pairs
+    }
+
+    /// Writes a war's names by the rosters and then as corrected: the player may have corrected a roster's spelling.
+    private func spell(_ war: inout War) {
+        war.spell(by: rosters, keeping: Set(corrections.values))
+        if !corrections.isEmpty { war.rename(spelt) }
     }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
