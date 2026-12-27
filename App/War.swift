@@ -37,18 +37,6 @@ enum WarStore {
     }
 }
 
-/// A ShareLink runs no code of the app's, so the line is written as the content is handed over.
-private struct SharedTable: Transferable {
-    let csv: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        ProxyRepresentation { (table: SharedTable) -> String in
-            FrameSink.note("war share as a table")
-            return table.csv
-        }
-    }
-}
-
 /// The kingdom's wars: the pairs of the one chosen with their results, and a picture of them to share.
 struct WarView: View {
     @ObservedObject var capture: Capture
@@ -151,8 +139,9 @@ struct WarView: View {
                     .prominentButton().controlSize(.large).buttonRow(look)
                     // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
                     .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
-                    ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"))) { Text("Share as a table").frame(maxWidth: .infinity) }
+                    ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }
                         .secondaryButton().controlSize(.large).buttonRow(look)
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped") })
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
                         .footerFont()
