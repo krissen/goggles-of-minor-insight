@@ -68,7 +68,7 @@ private struct Page: ViewModifier {
 
 private struct PageTitle: ViewModifier {
     @Environment(\.look) private var look
-    let title: String
+    let title: LocalizedStringKey
 
     func body(content: Content) -> some View {
         // The plain title stays for the back button; the look's own is drawn over it.
@@ -167,9 +167,9 @@ struct ThemedForm<Content: View>: View {
 /// and with digits, so a heading is a word or two; dates and other detail go in the text under it.
 struct Heading: View {
     @Environment(\.look) private var look
-    private let title: String
+    private let title: LocalizedStringKey
 
-    init(_ title: String) { self.title = title }
+    init(_ title: LocalizedStringKey) { self.title = title }
 
     var body: some View {
         switch look {
@@ -221,7 +221,7 @@ extension View {
         return modifier(Themed())
     }
     func themedPage() -> some View { modifier(Page()) }
-    func themedTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+    func themedTitle(_ title: LocalizedStringKey) -> some View { modifier(PageTitle(title: title)) }
     func terminalPage() -> some View { modifier(Terminal()) }
     /// In place of `font` wherever a page asks for a text style of its own.
     func lookFont(_ style: Font.TextStyle, heading: Bool = false) -> some View { modifier(LookFont(style: style, heading: heading)) }

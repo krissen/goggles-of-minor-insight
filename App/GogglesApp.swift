@@ -120,7 +120,7 @@ struct AssessView: View {
             } footer: {
                 Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
             }
-            if capture.notifications != "allowed" {
+            if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
@@ -145,16 +145,17 @@ extension View {
 
 @MainActor
 final class Capture: NSObject, ObservableObject {
-    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : "Idle"
+    @Published var status = Catalog.bundled.items.isEmpty ? Capture.noCatalog : String(localized: "Idle")
     /// Without the catalog nothing can be assessed, and the player must be told why nothing happens.
-    static let noCatalog = "No item catalog in this build. See Building in the README."
+    static let noCatalog = String(localized: "No item catalog in this build. See Building in the README.")
     @Published var frames = 0
     @Published var lastItem = "–"
     @Published var lastScan: Scan?
     @Published var isCapturing = false
     /// The last press on Start did not start a capture; the page shows and says it.
     @Published var failed = false
-    @Published var notifications = "not asked"
+    @Published var notifications = String(localized: "not asked")
+    @Published var notificationsAllowed = false
     @Published var seen = "–"
     @Published var rank = RankStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
@@ -185,13 +186,13 @@ final class Capture: NSObject, ObservableObject {
         let found = await sink.read(screenshots: images)
         rank = RankStore.load()
         // Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
-        var lines = ["\(images.count) of \(screenshots.count) screenshots could be opened."]
-        if !found.names.isEmpty { lines.append("Items: " + found.names.joined(separator: ", ") + ".") }
+        var lines = [String(localized: "\(images.count) of \(screenshots.count) screenshots could be opened.")]
+        if !found.names.isEmpty { lines.append(String(localized: "Items: \(found.names.joined(separator: ", ")).")) }
         for day in found.days {
             let count = rank.measurements.last { $0.day == day }?.stats.count ?? 0
-            lines.append("Player record of \(day): \(count) values saved.")
+            lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
-        if found.names.isEmpty, found.days.isEmpty { lines.append("No item and no player record was found in them.") }
+        if found.names.isEmpty, found.days.isEmpty { lines.append(String(localized: "No item and no player record was found in them.")) }
         screenshotResult = lines.joined(separator: "\n")
         status = lines.dropFirst().joined(separator: " ")
     }
@@ -199,9 +200,10 @@ final class Capture: NSObject, ObservableObject {
     func requestNotifications() async {
         do {
             let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
-            notifications = granted ? "allowed" : "denied"
+            notificationsAllowed = granted
+            notifications = granted ? String(localized: "allowed") : String(localized: "denied")
         } catch {
-            notifications = "error: \(error.localizedDescription)"
+            notifications = String(localized: "error: \(error.localizedDescription)")
         }
     }
 
@@ -223,7 +225,7 @@ final class Capture: NSObject, ObservableObject {
             try? await stream?.stopCapture()
             stream = nil
             isCapturing = false
-            status = "Stopped"
+            status = String(localized: "Stopped")
             sink.end(status: "capture stopped")
         }
     }
@@ -239,9 +241,9 @@ final class Capture: NSObject, ObservableObject {
             stream = new
             isCapturing = true
             failed = false
-            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : "Capturing. Switch to Orna."
+            status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
-            status = "Start failed: \(error.localizedDescription)"
+            status = String(localized: "Start failed: \(error.localizedDescription)")
             failed = true
         }
     }
@@ -258,7 +260,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
         Task { @MainActor in
-            status = "Picker failed: \(error.localizedDescription)"
+            status = String(localized: "Picker failed: \(error.localizedDescription)")
             failed = true
         }
     }
@@ -270,7 +272,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
             sink.end(status: "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
-            status = "Stopped by system: \(error.localizedDescription)"
+            status = String(localized: "Stopped by system: \(error.localizedDescription)")
         }
     }
 }
@@ -448,12 +450,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
-                notify(news.count == 3 ? "Rank saved" : "Rank read, same as earlier today",
-                       detail: "Global #\(today[0]) · Regional #\(today[1]) · Competitive #\(today[2]). Keep scrolling to add the rest of the record.", id: "rank")
+                notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
+                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank")
             } else if !changed, recordEnd, count != recordTold {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
                 recordTold = count
-                notify("Player record saved", detail: "\(count) values read today.", id: "rank")
+                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank")
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.

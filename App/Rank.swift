@@ -110,7 +110,10 @@ struct RankView: View {
     @AppStorage("chartRange") private var range = "1Y"
     /// The times the chart can show, back from today. A year is the default: long enough for a trend, short
     /// enough to leave out a step from an old change in how the game counts.
-    private static let ranges: [(tag: String, days: Int?)] = [("1M", 31), ("3M", 92), ("6M", 183), ("1Y", 366), ("All", nil)]
+    private static let ranges: [(tag: String, days: Int?, label: String)] = [
+        ("1M", 31, String(localized: "1M")), ("3M", 92, String(localized: "3M")), ("6M", 183, String(localized: "6M")),
+        ("1Y", 366, String(localized: "1Y")), ("All", nil, String(localized: "All")),
+    ]
     /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
     @State private var open: Set<String> = []
     @State private var folded: Set<String> = []
@@ -162,7 +165,7 @@ struct RankView: View {
         let byRegion = lines == [RankLog.regional]
         let points = series.flatMap { line in
             line.points.map { point in
-                (date: point.date, line: byRegion ? point.region ?? "Region not saved" : line.label,
+                (date: point.date, line: byRegion ? point.region ?? String(localized: "Region not saved") : line.label,
                  value: asChange ? (point.value / (line.points.first { $0.value != 0 }?.value ?? 1) - 1) * 100 : point.value)
             }
         }
@@ -182,7 +185,7 @@ struct RankView: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
                             ForEach(Self.headings.filter { groups[$0] != nil }, id: \.self) { heading in
-                                Button(heading.isEmpty ? "Other" : heading.capitalized) { choose(groups[heading]!) }
+                                Button(heading.isEmpty ? String(localized: "Other") : heading.capitalized) { choose(groups[heading]!) }
                             }
                             if !moved.isEmpty { Button("Changed") { choose(moved) } }
                             Button("Clear") { choose([]) }
@@ -197,7 +200,8 @@ struct RankView: View {
                         Text("Tap a preset above, or a line in the lists below, to draw it.").lookFont(.footnote).foregroundStyle(.secondary)
                     } else if !series.contains(where: { $0.points.count > 1 }) {
                         // One measurement is a dot in an empty frame, which says nothing.
-                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one." + (from == nil ? " Rankings has the most measurements." : " Choose a longer time below, or lines with more measurements."))
+                        let hint = from == nil ? String(localized: "Rankings has the most measurements.") : String(localized: "Choose a longer time below, or lines with more measurements.")
+                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. \(hint)")
                             .lookFont(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
@@ -221,7 +225,7 @@ struct RankView: View {
                         .frame(height: 240)
                     }
                     Picker("Time", selection: $range) {
-                        ForEach(Self.ranges, id: \.tag) { Text($0.tag).tag($0.tag) }
+                        ForEach(Self.ranges, id: \.tag) { Text($0.label).tag($0.tag) }
                     }
                     .pickerStyle(.segmented)
                     Picker("Scale", selection: $scale) {
@@ -255,7 +259,7 @@ struct RankView: View {
                                             Circle().fill(colour(stat.key))
                                                 .overlay(Circle().stroke(.secondary, lineWidth: numbers.contains(stat.key) && !self.lines.contains(stat.key) ? 1 : 0))
                                                 .frame(width: 9, height: 9)
-                                            Text(stat.key)
+                                            Text(verbatim: stat.key)
                                             Spacer()
                                             if values.count > 1 {
                                                 // For a rank down is better; for everything else the sign is all that is said.
@@ -265,7 +269,7 @@ struct RankView: View {
                                                     Text((change > 0 ? "+" : "−") + "\(abs(change))").foregroundStyle(better ? .green : .red)
                                                 }
                                             }
-                                            Text(stat.value).foregroundStyle(.secondary)
+                                            Text(verbatim: stat.value).foregroundStyle(.secondary)
                                         }
                                         .monospacedDigit()
                                     }
@@ -280,14 +284,16 @@ struct RankView: View {
                                 .lookFont(.footnote)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 0, trailing: 16))
                             } label: {
-                                Text(heading.isEmpty ? "Other" : heading.capitalized)
-                                + Text("  \(grouped[heading]!.count)").foregroundStyle(.secondary)
+                                Text(heading.isEmpty ? String(localized: "Other") : heading.capitalized)
+                                + Text(verbatim: "  \(grouped[heading]!.count)").foregroundStyle(.secondary)
                             }
                         }
                     } header: {
                         Heading("Latest")
                     } footer: {
-                        Text("Read \(latest.day)" + (latest.region.map { " in \($0)" } ?? "") + ". Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
+                        let read = latest.region.map { String(localized: "Read \(latest.day) in \($0).") } ?? String(localized: "Read \(latest.day).")
+                        let region = latest.region == nil ? "" : " " + String(localized: "The region is the square the phone was in, which is yours if you were near your origin town.")
+                        Text("\(read) Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.\(region)")
                             .footerFont()
                     }
                 }

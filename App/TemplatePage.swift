@@ -12,7 +12,7 @@ struct TemplatePage: View {
         ThemedForm {
             Section(header: Heading("Preview")) {
                 let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample)
-                Text(shown)
+                Text(verbatim: shown)
                 if !NameTemplate.fits(shown) {
                     Text("Longer than the \(NameTemplate.limit) characters the game takes. An emoji counts as two or more.")
                         .lookFont(.footnote).foregroundStyle(.orange)
@@ -23,7 +23,7 @@ struct TemplatePage: View {
                 if editing.isEditing {
                     ForEach($name.blocks) { $block in
                         switch block.kind {
-                        case .variable: Text(block.text).monospaced()
+                        case .variable: Text(verbatim: block.text).monospaced()
                         case .space: Text("Space").foregroundStyle(.secondary)
                         case .text:
                             TextField("Your text", text: $block.text)
@@ -37,12 +37,12 @@ struct TemplatePage: View {
                     // Read as the name is: the blocks side by side, a space as the mark typesetters use for one.
                     Flow {
                         ForEach(name.blocks) { block in
-                            Text(block.kind == .space ? "␣" : block.text.isEmpty ? "…" : block.text)
+                            Text(verbatim: block.kind == .space ? "␣" : block.text.isEmpty ? "…" : block.text)
                                 .monospaced()
                                 .foregroundStyle(block.kind == .variable ? .primary : .secondary)
                                 .padding(.horizontal, 8).padding(.vertical, 4)
                                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 6))
-                                .accessibilityLabel(block.kind == .space ? "Space" : block.text)
+                                .accessibilityLabel(block.kind == .space ? String(localized: "Space") : block.text)
                         }
                     }
                     .padding(.vertical, 4)
@@ -74,7 +74,7 @@ struct TemplatePage: View {
                         name.add("{\(variable.name)}", as: .variable)
                     } label: {
                         VStack(alignment: .leading) {
-                            Text("{\(variable.name)}").monospaced()
+                            Text(verbatim: "{\(variable.name)}").monospaced()
                             Text(variable.meaning).lookFont(.footnote).foregroundStyle(.secondary)
                         }
                     }

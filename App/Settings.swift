@@ -6,6 +6,8 @@ struct SettingsView: View {
     @AppStorage(Place.key) private var savePlace = false
     @State private var importing = false
     @State private var message = ""
+    @State private var messageFailed = false
+    @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
 
     var body: some View {
@@ -15,6 +17,14 @@ struct SettingsView: View {
                     Text("Game").tag(Appearance.game)
                     Text("System").tag(Appearance.system)
                 }
+            }
+            // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
+            Section {
+                Button("Language") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+            } footer: {
+                Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -33,8 +43,8 @@ struct SettingsView: View {
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
-                    // The words for a file that could not be read, or was read in part, are the ones with "not" in them.
-                    .sensoryFeedback(trigger: message) { _, new in new.isEmpty ? nil : new.contains("not ") ? .error : .success }
+                    // A file that could not be read, or was read in part, is felt as a failure.
+                    .sensoryFeedback(trigger: message) { _, new in new.isEmpty ? nil : messageFailed ? .error : .success }
                 if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
                 Heading("Data")
@@ -50,17 +60,19 @@ struct SettingsView: View {
             guard let url = try? result.get() else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url) else { return message = "The file could not be read." }
+            guard let data = try? Data(contentsOf: url) else { return (message, messageFailed) = (String(localized: "The file could not be read."), true) }
             let before = capture.rank.measurements.count
             if let backup = try? JSONDecoder().decode(Backup.self, from: data) {
                 backup.restore()
                 capture.rank = RankStore.load()
-                message = "Settings restored, \(capture.rank.measurements.count - before) days added."
+                (message, messageFailed) = (String(localized: "Settings restored, \(capture.rank.measurements.count - before) days added."), false)
             } else {
                 var unread: [String] = []
                 capture.rank = RankStore.update { unread = $0.importCSV(String(decoding: data, as: UTF8.self)) }
-                message = "\(capture.rank.measurements.count - before) days added, \(unread.count) lines not read."
-                    + (unread.isEmpty ? "" : " First: \(unread[0])")
+                messageFailed = !unread.isEmpty
+                message = String(localized: "\(capture.rank.measurements.count - before) days added.") + " "
+                    + String(localized: "\(unread.count) lines not read.")
+                    + (unread.isEmpty ? "" : " " + String(localized: "First: \(unread[0])"))
             }
         }
     }
