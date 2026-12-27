@@ -151,6 +151,8 @@ Orna Goggles is built by a player for other players. It is a fan project and is 
 
 All faults in the app are mine. I will gladly fix them if I hear of them, so please [open an issue](https://github.com/krissen/orna-goggles/issues).
 
+Like it? [Buy me a coffee!](https://coff.ee/krissen)
+
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
