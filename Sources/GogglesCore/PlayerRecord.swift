@@ -103,7 +103,7 @@ public struct RankLog: Equatable, Codable {
     public mutating func take(_ screen: PlayerScreen, day: String, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
         let at = measurements.firstIndex { $0.day == day }
         var today = at.map { measurements[$0] } ?? Measurement(day: day, stats: [:], latitude: latitude, longitude: longitude)
-        let before = today.stats
+        let before = today.stats, headed = sections
         // A day first read without a place, as from a screenshot, takes the place of a later reading.
         let placed = today.latitude == nil && latitude != nil && longitude != nil
         if placed { (today.latitude, today.longitude) = (latitude, longitude) }
@@ -137,7 +137,8 @@ public struct RankLog: Equatable, Codable {
         today.seen = seen
         if let at { measurements[at] = today } else { measurements.append(today) }
         measurements.sort { $0.day < $1.day }
-        return today.stats != before || placed
+        // A heading learnt for a known line moves it on the page, so that counts as a change too.
+        return today.stats != before || placed || sections != headed
     }
 
     /// Whether two labels are one, misread: a few letters apart, and a letter more when their values are the same.

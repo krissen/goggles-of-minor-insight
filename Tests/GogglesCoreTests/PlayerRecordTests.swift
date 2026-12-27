@@ -188,7 +188,7 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertTrue(RankLog.near("Caliseurn wins", "Coliseum wins", sameValue: true))
     }
 
-    func testARestoredLogKeepsItsHeadingsAndALaterReadingGivesThePlace() {
+    func testARestoredLogKeepsItsHeadingsAndALaterReadingGivesThePlace() throws {
         func events(_ value: String) -> PlayerScreen {
             PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, "Frostfallen"), (0.8, 0.96, 0.2, value)])
         }
@@ -202,6 +202,14 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertTrue(fresh.take(events("Rank 44"), day: "2026-01-01", latitude: 59.4, longitude: 13.5))
         XCTAssertEqual(fresh.measurements[0].latitude, 59.4)
         XCTAssertFalse(fresh.take(events("Rank 44"), day: "2026-01-01", latitude: 10, longitude: 10))
+        // A line first read without its heading is told as changed when the heading is learnt.
+        var bare = RankLog()
+        bare.take(PlayerScreen(rows: [(0.4, 0.6, 0.1, "EVENTS"), (0.1, 0.3, 0.2, "Frostfallen"), (0.8, 0.96, 0.2, "Rank 44")]), day: "2026-01-01")
+        var file = try JSONSerialization.jsonObject(with: JSONEncoder().encode(bare)) as! [String: Any]
+        file["sections"] = nil
+        bare = try JSONDecoder().decode(RankLog.self, from: JSONSerialization.data(withJSONObject: file))
+        XCTAssertNil(bare.sections)
+        XCTAssertTrue(bare.take(events("Rank 44"), day: "2026-01-01"))
         XCTAssertEqual(fresh.measurements[0].latitude, 59.4)
     }
 }
