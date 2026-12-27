@@ -69,16 +69,20 @@ public struct War: Equatable, Codable {
         }.first
     }
 
-    /// What a line under a name says. A name is told from it by the text and not by where it stands, since the
-    /// line above it may be unread, and other text may be read above a name. Measured on the owner's readings, 99
-    /// of 100 lines under names are told so, and none of 892 names of players and kingdoms.
+    /// What a line looks like by its text: "Level 250 <class>", a class alone as the Defense list has it, or
+    /// "Ascension Level 60". Measured on the owner's readings, 99 of 100 lines under names look like one of them. A
+    /// player's name may too, so where the line stands among the others of its block has the last word, in `names`.
     /// shortcut: the constellations are the seven seen there; a class of another one in the Defense list is known once the Attack list is read.
-    private enum Detail { case level, ascension }
+    private enum Detail { case level, kind, ascension }
     private func detail(_ text: String) -> Detail? {
-        let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
-        if plain.prefixMatch(of: #/\W*ascension/#) != nil { return .ascension }
-        if plain.prefixMatch(of: #/\W*l?evel[\W\d]/#) != nil || classes?.contains(Self.letters(text)) == true { return .level }
-        return plain.firstMatch(of: #/(^|\W)(ursa|hydrus|ara|dorado|auriga|corvus|hercules)\W*$/#) == nil ? nil : .level
+        let words = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).split { !$0.isLetter && !$0.isNumber }
+        guard let first = words.first, let last = words.last else { return nil }
+        if first.hasPrefix("ascension") { return .ascension }
+        // The number may be read together with the word before it, and the edge of the screen may cut the first letter.
+        let level = ["level", "evel"].contains(first.prefix(while: \.isLetter))
+        if level, first.last?.isNumber == true || words.dropFirst().first?.first?.isNumber == true { return .level }
+        let known = ["ursa", "hydrus", "ara", "dorado", "auriga", "corvus", "hercules"].contains(last) || classes?.contains(Self.letters(text)) == true
+        return known ? level ? .level : .kind : nil
     }
 
     /// The lines of two players that are at the same height, both given from the top. Each line is matched once
@@ -144,13 +148,18 @@ public struct War: Equatable, Codable {
         for line in players {
             if let match = line.text.firstMatch(of: #/^\W*[Ll]?evel \d+ (.*\w.*)$/#) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
         }
-        battles = battles.filter { detail($0.attacker) == nil && detail($0.defender) == nil }
-        /// The names of a block: right above the class line, or two above the ascension level when the class line was not
-        /// told by its text. With neither, a line more than the others have is text from the pictures. Nil when the names are missing.
+        /// The names of a block: the line above its class line, whatever the names look like. The last line that looks like
+        /// a class is that one, so a name that looks like one stands above it. Nil when the block cannot tell its names.
         func names(_ block: [(left: Row, right: Row)]) -> (left: Row, right: Row)? {
-            func first(_ kind: Detail) -> Int? { block.firstIndex { detail($0.left.text) == kind || detail($0.right.text) == kind } }
-            if let at = first(.level) { return at > 0 ? block[at - 1] : nil }
-            if let at = first(.ascension) { return at > 0 ? block[max(at - 2, 0)] : nil }
+            func last(_ kinds: [Detail]) -> Int? { block.lastIndex { [detail($0.left.text), detail($0.right.text)].contains { $0.map(kinds.contains) == true } } }
+            if let at = last([.level, .kind]) {
+                if at > 0 { return block[at - 1] }
+                // Nothing but a name has a line under it and no number: a class alone is the last line of its block.
+                return block.count > 1 && last([.level]) == nil ? block[0] : nil
+            }
+            // The class line was not read, or not told by its text: the name is at most two above the ascension level.
+            if let at = last([.ascension]) { return block.count > 1 ? block[max(at - 2, 0)] : nil }
+            // A line more than the others have is text from the pictures.
             return block[max(block.count - sizes, 0)]
         }
         var pairs: [Battle] = []

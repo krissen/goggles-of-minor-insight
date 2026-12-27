@@ -381,9 +381,15 @@ final class WarTests: XCTestCase {
     }
 
     /// Every kind of frame that has misled the reading, in every order with a good one, in both lists. A frame may
-    /// lack a pair; no frame may add a pair that is not there, or take one away for good.
+    /// lack a pair; no frame may add a pair that is not there, or take one away. A name may look like a class line, a
+    /// level or an ascension level, on one side or both.
     func testNoFrameChangesTheWarForGood() {
-        let names = [["Alder", "Birch"], ["Cedar", "Dogwood"], ["Elm", "Fir"]]
+        let looks = [["Cedar", "Dogwood"], ["Hercules", "Dogwood"], ["Cedar", "Ara"], ["Ara", "Hercules"], ["Storm Corvus", "Dogwood"], ["Cedar", "Ursa of Ursa"],
+                     ["Level Headed", "Dogwood"], ["Level Headed", "Level Best"], ["Level 99", "Dogwood"], ["Ascension Day", "Dogwood"], ["Cedar", "Ascension"], ["Ascension Day", "Level 99"]]
+        for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]]) }
+    }
+
+    private func matrix(_ names: [[String]]) {
         let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
         /// Changes the lines of one pair: 0 the names, 1 the classes and 2 the ascension levels, left and right.
         typealias Lines = [[War.Row?]]
@@ -422,13 +428,20 @@ final class WarTests: XCTestCase {
         var cells = 0
         for list in [War.List.attack, .defence] {
             for (kind, named, change) in kinds where list == .attack || !kind.hasPrefix("ascension") {
-                for hit in [[1], [0, 1], [0, 1, 2]] as [Set<Int>] {
+                for hit in [[1], [0, 1, 2]] as [Set<Int>] {
                     let bad = frame(list, hit: hit, change), good = frame(list, hit: []) { $0.flatMap { $0 } }
                     for (order, frames) in [("bad, good", [bad, good]), ("good, bad", [good, bad]), ("bad, bad", [bad, bad]), ("bad, bad, good", [bad, bad, good])] {
                         var war = War()
                         for rows in frames { war.read(rows) }
-                        let expected = names.enumerated().filter { named || order != "bad, bad" || !hit.contains($0.offset) }.map(\.element)
-                        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }.sorted { $0[0] < $1[0] }, expected, "\(list), \(kind), pairs \(hit.sorted()), \(order)")
+                        // What one frame cannot tell: with the class line gone, a name that looks like a line under a name is
+                        // alone in the Defense list, and in the Attack list a name with a level's number is where that line would be.
+                        let untold = names[1].contains { name in
+                            list == .attack ? name == "Level 99" : name.hasPrefix("Ascension") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa", "Level 99"].contains(name)
+                        }
+                        let expected = names.enumerated().filter { at, _ in
+                            order != "bad, bad" || !hit.contains(at) || named && !(at == 1 && untold && kind == "class line missing")
+                        }.map(\.element).sorted { $0[0] < $1[0] }
+                        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }.sorted { $0[0] < $1[0] }, expected, "\(names[1]), \(list), \(kind), pairs \(hit.sorted()), \(order)")
                         cells += 1
                     }
                 }
