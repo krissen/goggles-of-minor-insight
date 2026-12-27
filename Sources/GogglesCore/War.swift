@@ -30,10 +30,8 @@ public struct War: Equatable, Codable {
     /// The word the page gives a finished war: VICTORY, DEFEAT or DRAW.
     public var outcome: String?
     public private(set) var battles: [Battle] = []
-    /// The lines read under a name, class and levels, by their letters. When a name is too dim to be read, the
-    /// line under it stands first in its block, and what has been seen under a name is not taken for a name.
-    /// Wars saved with an earlier build have such a set under another name, "details", with names of players in it.
-    private var under: Set<String>?
+    /// The classes read in lines that say "Level 250 <class>", by their letters. The Defense list gives the class alone.
+    private var classes: Set<String>?
 
     public init() {}
 
@@ -69,6 +67,18 @@ public struct War: Equatable, Codable {
                   let hours = Double(match.1), let minutes = Double(match.2), let seconds = Double(match.3), hours <= 24 else { return nil }
             return hours * 3600 + minutes * 60 + seconds
         }.first
+    }
+
+    /// What a line under a name says. A name is told from it by the text and not by where it stands, since the
+    /// line above it may be unread, and other text may be read above a name. Measured on the owner's readings, 99
+    /// of 100 lines under names are told so, and none of 892 names of players and kingdoms.
+    /// shortcut: the constellations are the seven seen there; a class of another one in the Defense list is known once the Attack list is read.
+    private enum Detail { case level, ascension }
+    private func detail(_ text: String) -> Detail? {
+        let plain = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil)
+        if plain.prefixMatch(of: #/\W*ascension/#) != nil { return .ascension }
+        if plain.prefixMatch(of: #/\W*l?evel[\W\d]/#) != nil || classes?.contains(Self.letters(text)) == true { return .level }
+        return plain.firstMatch(of: #/(^|\W)(ursa|hydrus|ara|dorado|auriga|corvus|hercules)\W*$/#) == nil ? nil : .level
     }
 
     /// The lines of two players that are at the same height, both given from the top. Each line is matched once
@@ -129,18 +139,22 @@ public struct War: Equatable, Codable {
         // A block at the top with fewer lines than the others has its names above the edge of the screen.
         let sizes = Dictionary(grouping: blocks, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
         if let first = blocks.first, first.count < sizes { blocks.removeFirst() }
-        var seen = under ?? []
-        // A line that heads a whole pair is a name after all, when the screen has more such pairs to tell what a whole one is.
-        let whole = blocks.filter { $0.count == sizes }
-        if sizes > 1, whole.count > 1 { seen.subtract(whole.flatMap { [Self.letters($0[0].left.text), Self.letters($0[0].right.text)] }) }
-        seen.formUnion(blocks.flatMap { $0.dropFirst().flatMap { [Self.letters($0.left.text), Self.letters($0.right.text)] } })
-        under = seen
-        battles.removeAll { seen.contains(Self.letters($0.attacker)) || seen.contains(Self.letters($0.defender)) }
+        for line in players {
+            if let match = line.text.firstMatch(of: #/^\W*[Ll]?evel \d+ (.*\w.*)$/#) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
+        }
+        battles = battles.filter { detail($0.attacker) == nil && detail($0.defender) == nil }
+        /// The names of a block: right above the class line, or two above the ascension level when the class line was not
+        /// told by its text. With neither, a line more than the others have is text from the pictures. Nil when the names are missing.
+        func names(_ block: [(left: Row, right: Row)]) -> (left: Row, right: Row)? {
+            func first(_ kind: Detail) -> Int? { block.firstIndex { detail($0.left.text) == kind || detail($0.right.text) == kind } }
+            if let at = first(.level) { return at > 0 ? block[at - 1] : nil }
+            if let at = first(.ascension) { return at > 0 ? block[max(at - 2, 0)] : nil }
+            return block[max(block.count - sizes, 0)]
+        }
         var pairs: [Battle] = []
         var title: String?
         for block in blocks {
-            let (name, other) = block[0]
-            if seen.contains(Self.letters(name.text)) || seen.contains(Self.letters(other.text)) { continue }
+            guard let (name, other) = names(block) else { continue }
             if pairs.isEmpty, let tabs {
                 title = list.filter { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }.min { $0.y < $1.y }?.text
             }

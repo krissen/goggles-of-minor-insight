@@ -380,21 +380,61 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }, [["Alder", "Birch"]])
     }
 
-    func testANameTakenForALineUnderANameComesBack() {
-        let screen: [War.Row] = [
-            (0.25, 0.300, 0.9, "Alder"), (0.75, 0.300, 0.9, "Birch"), (0.25, 0.316, 0.7, "Deity Ursa"), (0.75, 0.316, 0.7, "Beowulf Hydrus"),
-            (0.25, 0.390, 0.9, "Cedar"), (0.75, 0.390, 0.9, "Dogwood"), (0.25, 0.406, 0.7, "Hera Ara"), (0.75, 0.406, 0.7, "Deity Ursa"),
+    /// Every kind of frame that has misled the reading, in every order with a good one, in both lists. A frame may
+    /// lack a pair; no frame may add a pair that is not there, or take one away for good.
+    func testNoFrameChangesTheWarForGood() {
+        let names = [["Alder", "Birch"], ["Cedar", "Dogwood"], ["Elm", "Fir"]]
+        let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
+        /// Changes the lines of one pair: 0 the names, 1 the classes and 2 the ascension levels, left and right.
+        typealias Lines = [[War.Row?]]
+        func scrap(_ x: Double, _ lines: Lines, _ text: String) -> War.Row { (x, (lines[0][0]?.y ?? 0) - 0.015, 0.6, text) }
+        func shifted(_ by: Double, step: Double? = nil) -> (Lines) -> [War.Row?] {
+            { lines in lines.enumerated().flatMap { at, line -> [War.Row?] in
+                let top = lines[0][0]!.y, y = step.map { top + $0 * Double(at) } ?? line[0]?.y ?? top
+                return line.enumerated().map { side, row in row.map { ($0.x, y + (side == 1 ? by : 0), $0.light, $0.text) } }
+            } }
+        }
+        // What the frame does, and whether the names of the pair are still in it.
+        let kinds: [(String, Bool, (Lines) -> [War.Row?])] = [
+            ("whole", true, { $0.flatMap { $0 } }),
+            ("left name missing", false, { [$0[0][1]] + $0[1] + $0[2] }),
+            ("right name missing", false, { [$0[0][0]] + $0[1] + $0[2] }),
+            ("both names missing", false, { $0[1] + $0[2] }),
+            ("class line missing", true, { $0[0] + $0[2] }),
+            ("ascension line missing", true, { $0[0] + $0[1] }),
+            ("scrap on the left", true, { $0.flatMap { $0 } + [scrap(0.25, $0, "packete")] }),
+            ("scrap on the right", true, { $0.flatMap { $0 } + [scrap(0.75, $0, "• -2E00")] }),
+            ("scraps on both sides", true, { $0.flatMap { $0 } + [scrap(0.25, $0, "packete"), scrap(0.75, $0, "• -2E00")] }),
+            ("right side lower", true, shifted(0.006)), ("right side higher", true, shifted(-0.006)),
+            ("right side lower, lines close", true, shifted(0.007, step: 0.010)), ("right side higher, lines close", true, shifted(-0.007, step: 0.010)),
+            ("versus misread", true, { $0.flatMap { $0 } + [(0.46, $0[0][0]!.y - 0.012, 0.6, "VSI")] }),
         ]
-        var war = War()
-        war.read(screen)
-        // Both pictures of a pair read as text, at one height: the names under them are taken for lines under names.
-        war.read([(0.25, 0.285, 0.6, "packete"), (0.75, 0.285, 0.6, "• -2E00")] + screen)
-        XCTAssertFalse(war.battles.contains { $0.attacker == "Alder" })
-        war.read(screen)
-        XCTAssertTrue(war.battles.contains { $0.attacker == "Alder" && $0.defender == "Birch" })
-        // Class lines heading the only pair of a screen are still no names.
-        war.read([(0.25, 0.300, 0.9, "Hera Ara"), (0.75, 0.300, 0.9, "Deity Ursa"), (0.25, 0.313, 0.9, "Ascension Level 5"), (0.75, 0.313, 0.9, "Ascension Level 6")])
-        XCTAssertFalse(war.battles.contains { $0.attacker == "Hera Ara" })
+        func frame(_ list: War.List, hit: Set<Int>, _ change: (Lines) -> [War.Row?]) -> [War.Row] {
+            [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense"), (0.22, 0.205, 0.9, "NORTHREACH")] + names.indices.flatMap { at -> [War.Row] in
+                let y = 0.30 + 0.10 * Double(at)
+                func line(_ down: Double, _ texts: [String]) -> [War.Row?] { [(0.25, y + down, 0.9, texts[0]), (0.75, y + down, 0.9, texts[1])] }
+                let attack = list == .attack
+                let lines: Lines = [line(0, names[at]), line(0.015, classes[at].map { attack ? "Level 250 " + $0 : $0 }),
+                                    attack ? line(0.028, ["Ascension Level 5\(at)", "Ascension Level 6\(at)"]) : [nil, nil]]
+                return (hit.contains(at) ? change(lines) : lines.flatMap { $0 }).compactMap { $0 }
+            }
+        }
+        var cells = 0
+        for list in [War.List.attack, .defence] {
+            for (kind, named, change) in kinds where list == .attack || !kind.hasPrefix("ascension") {
+                for hit in [[1], [0, 1], [0, 1, 2]] as [Set<Int>] {
+                    let bad = frame(list, hit: hit, change), good = frame(list, hit: []) { $0.flatMap { $0 } }
+                    for (order, frames) in [("bad, good", [bad, good]), ("good, bad", [good, bad]), ("bad, bad", [bad, bad]), ("bad, bad, good", [bad, bad, good])] {
+                        var war = War()
+                        for rows in frames { war.read(rows) }
+                        let expected = names.enumerated().filter { named || order != "bad, bad" || !hit.contains($0.offset) }.map(\.element)
+                        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }.sorted { $0[0] < $1[0] }, expected, "\(list), \(kind), pairs \(hit.sorted()), \(order)")
+                        cells += 1
+                    }
+                }
+            }
+        }
+        print("matrix cells:", cells)
     }
 
     func testANameReadInTwoPiecesIsOneName() {
