@@ -214,6 +214,6 @@ We take from this: a small text file that a player can edit and share, matching 
 
 ## Log coverage, surveyed on 2026-12-27
 
-Two short searches found no ready-made rule that requires a log line for each action in SwiftUI: [SwiftLint](https://github.com/realm/SwiftLint) has regular-expression custom rules, and [Harmonize](https://itnext.io/goodbye-code-reviews-hello-harmonize-0a49e2872b5a) writes architecture rules as unit tests with a baseline for existing code.
+There is no ready-made rule that requires a log line for each action in SwiftUI. [SwiftLint](https://github.com/realm/SwiftLint) has custom rules written as regular expressions. [Harmonize](https://github.com/perrystreetsoftware/Harmonize) lets architecture rules be written as unit tests, with a baseline for violations that are already known.
 
-We take the baseline: `tools/check_log.py` lists the gaps of today and fails on new ones, without a new dependency. It judges each save or hand-over by its innermost function or closure, since a whole SwiftUI `body` is one function and one log line anywhere in it would pass every action in it.
+`tools/check_log.py` works with a baseline in the same way: it lists the gaps that are known and fails on new ones. It needs no new dependency. It judges each save or hand-over by its innermost function or closure, since a whole SwiftUI `body` is one function and one log line anywhere in it would pass every action in it.

@@ -31,7 +31,7 @@ A workflow on GitHub runs `swift test` on every pull request. It has no catalog,
 - `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here and has a line at its top on how to run it.
 - The texts the player reads are in `App/Localizable.xcstrings` and `Keyboard/Localizable.xcstrings`, with English in the code as the key. A text in the keyboard's file needs an entry in both, since the app builds that file too. The texts of notifications are made in `GogglesCore` and looked up in the app's catalog. After adding or changing a text, run `python3 -I tools/check_strings.py`: it lists literals with no entry and entries without Swedish.
 - How a page is put together, and which role a button has, is in `docs/style.md`. `tools/check_style.sh` fails when a page styles a button itself.
-- Every new action writes a line to the diagnostics log, so that a test on a phone can be confirmed from the log. `python3 -I tools/check_log.py` enforces it for what is saved, removed, sent out, started, stopped or caught, and its top says what it does not see.
+- Every new action writes a line to the diagnostics log, so that a test on a phone can be confirmed from the log. `python3 -I tools/check_log.py` checks this wherever the app saves, removes, shares, starts or stops something, or catches an error. The comment at the head of the tool says what the check cannot see.
 - `docs/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
 
 ## What must stay out
