@@ -116,6 +116,63 @@ final class WarTests: XCTestCase {
         XCTAssertEqual([log.wars[0].war.theirs, log.wars[0].war.lines[0].foe], ["Southern March of the Kings", "Birch"])
     }
 
+    /// The top of the page of a war that is going on, with the countdown and the other kingdom's name as they are read.
+    private func going(_ left: String, _ name: String = "SOUTHMARCH") -> [War.Row] {
+        top.filter { $0.text != "DEFEAT" }.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? name : $0.text) } + [(0.80, 0.128, 0.95, left)]
+    }
+
+    func testTheTimeLeftIsReadBesideTheTitle() {
+        XCTAssertEqual(War.timeLeft(going("Ends: 20:48:07")), 74887)
+        XCTAssertEqual(War.timeLeft(going("Lnas: 1:02:03")), 3723)
+        for text in ["Ends: 23:55:4", "thas: 20:4/:44", "tnas. 20.47h", "Ends: 28:00:00", "Ends: 20:61:00", "21:12 1"] { XCTAssertNil(War.timeLeft(going(text)), text) }
+        XCTAssertNil(War.timeLeft(top))
+        XCTAssertNil(War.timeLeft(further + [(0.80, 0.128, 0.95, "Ends: 20:48:07")]))
+    }
+
+    func testAScreenGoesToTheWarWithTheSameEnd() throws {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        /// How many wars there are after the top of the page and then another screen some time later.
+        func wars(_ rows: [War.Row], after: TimeInterval, taken: Bool = true) -> WarLog {
+            var log = WarLog()
+            log.read(going("Ends: 20:00:00"), at: start, day: "2026-12-27", taken: start)
+            log.read(rows, at: start + after, day: "2026-12-27", taken: taken ? start + after : nil)
+            return log
+        }
+        // An hour later the end is the same, to a few minutes: the name does not matter, and the one read first stands.
+        for left in ["Ends: 19:00:00", "Ends: 18:57:00", "Ends: 19:04:00"] {
+            let log = wars(going(left, "SQUTHNLARCII"), after: 3600)
+            XCTAssertEqual(log.wars.map(\.war.theirs), ["SOUTHMARCH"], left)
+            XCTAssertEqual(log.wars[0].war.battles.count, 2, left)
+        }
+        // The game was in the background, so the countdown is behind: the name tells that it is the same war.
+        XCTAssertEqual(wars(going("Ends: 19:45:30"), after: 3600).wars.count, 1)
+        // Another name and another end is another war, also when it began soon after.
+        XCTAssertEqual(wars(going("Ends: 23:59:00", "EASTFOLD"), after: 3600).wars.map(\.war.theirs), ["SOUTHMARCH", "EASTFOLD"])
+        // The same kingdom again the next day.
+        XCTAssertEqual(wars(going("Ends: 23:59:00"), after: 86400).wars.count, 2)
+        // Without a countdown, or without the moment of the screen, the name decides.
+        XCTAssertEqual(wars(top, after: 86400).wars.count, 1)
+        XCTAssertEqual(wars(going("Ends: 23:59:00"), after: 86400, taken: false).wars.count, 1)
+        XCTAssertEqual(wars(going("Ends: 19:00:00", "SQUTHNLARCII"), after: 3600, taken: false).wars.count, 2)
+        // The end is kept when a later screen has none, and in the saved file.
+        var log = wars(further, after: 60)
+        log = try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log))
+        XCTAssertEqual(log.wars.map(\.ends), [start + 72000])
+    }
+
+    func testANameInTheRostersReplacesAMisreadOneOfTheSameWar() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        log.learn(["Southmarch": []])
+        for name in ["SQUTHNLARCII", "SOUTHMARCH", "SQUTHNLARCII"] { log.read(going("Ends: 20:00:00", name), at: start, day: "2026-12-27", taken: start) }
+        XCTAssertEqual(log.wars.map(\.war.theirs), ["Southmarch"])
+    }
+
+    func testTheMomentOfAScreenshot() {
+        XCTAssertEqual(WarLog.moment(exif: "2027:01:15 09:00:00", in: TimeZone(secondsFromGMT: 3600)!), Date(timeIntervalSince1970: 1_800_000_000))
+        for none in [nil, "", "2027:01:15", "nonsense"] { XCTAssertNil(WarLog.moment(exif: none), none ?? "nil") }
+    }
+
     func testNamesAreSpeltAsAWarTrackerHasThem() throws {
         // The page of a tracker, cut down to what is read from it; a brace inside a name must not end the data.
         let page = """
@@ -252,11 +309,11 @@ final class WarTests: XCTestCase {
         // Another list than war A's, so that the pairs tell which war they ended up in.
         for screens in [[top, further, other], [further, top, other]] {
             var log = WarLog()
-            for rows in War.filingOrder(screens) { log.read(rows, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27") }
+            for screen in War.filingOrder(screens.map { ($0, nil) }) { log.read(screen.rows, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27") }
             XCTAssertEqual(log.wars.map(\.war.theirs), ["SOUTHMARCH", "EASTFOLD"])
             XCTAssertEqual(log.wars.map(\.war.battles.count), [3, 2])
         }
-        XCTAssertEqual(War.filingOrder([further, defence]).map(\.count), [further.count, defence.count])
+        XCTAssertEqual(War.filingOrder([(further, nil), (defence, nil)]).map(\.rows.count), [further.count, defence.count])
     }
 
     func testALineUnderANameIsNotTakenForAName() {

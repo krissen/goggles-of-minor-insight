@@ -22,6 +22,8 @@ public struct War: Equatable, Codable {
     /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
     /// text is (0 to 1) and what it says.
     public typealias Row = (x: Double, y: Double, light: Double, text: String)
+    /// The lines of one screen, and the moment it was shown when that is known.
+    public typealias Screen = (rows: [Row], taken: Date?)
 
     /// The two kingdoms as the top of the page names them: the player's own on the left.
     public var ours, theirs: String?
@@ -51,13 +53,25 @@ public struct War: Equatable, Codable {
 
     /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
     /// one it follows, since it is read into the newest war; those before the first named one go with that one.
-    public static func filingOrder(_ screens: [[Row]]) -> [[Row]] {
-        guard let first = screens.firstIndex(where: { $0.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
+    public static func filingOrder(_ screens: [Screen]) -> [Screen] {
+        guard let first = screens.firstIndex(where: { $0.rows.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
         var screens = screens
         screens.insert(screens.remove(at: first), at: 0)
         return screens
     }
 
+    /// The time left of the war in seconds, from "Ends: 20:48:07" beside the page's title. A finished war has none.
+    static func timeLeft(_ rows: [Row]) -> TimeInterval? {
+        guard let top = rows.first(where: { $0.text == "KINGDOM WAR" }) else { return nil }
+        return rows.lazy.filter { abs($0.y - top.y) < level }.compactMap { row in
+            // The word is misread at the edge of the screen; the digits have to be there in full.
+            guard let match = row.text.wholeMatch(of: #/\D*(\d{1,2}):([0-5]\d):([0-5]\d)/#),
+                  let hours = Double(match.1), let minutes = Double(match.2), let seconds = Double(match.3), hours <= 24 else { return nil }
+            return hours * 3600 + minutes * 60 + seconds
+        }.first
+    }
+
+    /// The lines of two players that are at the same height, both given from the top. Each line is matched once
     /// and in order, or a name could be matched to a class line: as many as can be, and of those the nearest.
     private static func matched(_ left: [Row], _ right: [Row]) -> [(left: Row, right: Row)] {
         // The best that can be had from each line on, filled in from the bottom.
@@ -265,6 +279,8 @@ public struct WarLog: Equatable, Codable {
         /// The day it was first read, and when it was read last.
         public var day: String
         public var read: Date
+        /// When the war ends by the countdown of the screen that showed one last. Nil in wars saved before this was kept.
+        public var ends: Date?
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
         /// each pair, with the date, the other kingdom and the result of the war repeated on each.
@@ -341,26 +357,52 @@ public struct WarLog: Equatable, Codable {
         for at in wars.indices { wars[at].war.rename(spelt) }
     }
 
-    /// Reads one screen into the war it belongs to, and returns how many pairs it read. A screen that names
-    /// the kingdoms goes to the newest war if that is against the same kingdom and was read within three
-    /// days. A screen that does not name them goes to the newest war if that was read within the hour.
-    /// Otherwise the screen begins a new war. A screen that is not of the page changes nothing.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String) -> Int {
+    /// Two screens whose countdowns end this close are of one war, whatever names were read. Within a recording
+    /// the end varies by a second and between readings by up to four minutes. The next war begins at least a
+    /// quarter of an hour after the last one began, so it ends that much later.
+    private static let sameEnd: TimeInterval = 5 * 60
+    /// The countdown stands still while the game is in the background, and then shows an end that is too late, by 45
+    /// minutes in one recording. So a war of the same name is another one only when its end is this far off.
+    private static let otherEnd: TimeInterval = 12 * 3600
+
+    /// Reads one screen into the war it belongs to, and returns how many pairs it read. `taken` is the moment
+    /// the screen was shown, when known, which with the countdown gives the end of the war. A screen goes to the
+    /// newest war when their ends agree. Otherwise one that names the kingdoms goes there if that is against
+    /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
+    /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil) -> Int {
         let rows = corrections.isEmpty ? rows : rows.map { ($0.x, $0.y, $0.light, spelt($0.text)) }
         var probe = War()
         let pairs = probe.read(rows)
         spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
+        let ends = taken.flatMap { taken in War.timeLeft(rows).map { taken + $0 } }
         let fits = wars.last.map { last in
+            let gap = ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } }
+            if let gap, gap <= Self.sameEnd { return true }
+            if let gap, gap >= Self.otherEnd { return false }
             let age = now.timeIntervalSince(last.read)
             guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
             return War.same(theirs, known) && age < 3 * 86400
         } ?? false
         if !fits { wars.append(Entry(day: day, read: now)) }
-        wars[wars.count - 1].war.read(rows)
-        spell(&wars[wars.count - 1].war)
-        wars[wars.count - 1].read = now
+        let at = wars.count - 1, known = wars[at].war.theirs
+        wars[at].war.read(rows)
+        spell(&wars[at].war)
+        // A screen that joined by its end may have the name misread: the first name stands, unless only the new one is in the rosters.
+        if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
+            wars[at].war.theirs = known
+        }
+        wars[at].read = now
+        wars[at].ends = ends ?? wars[at].ends
         return pairs
+    }
+
+    /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
+    public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
+        let reader = DateFormatter()
+        (reader.locale, reader.timeZone, reader.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, "yyyy:MM:dd HH:mm:ss")
+        return exif.flatMap(reader.date)
     }
 
     /// Writes a war's names by the rosters and then as corrected: the player may have corrected a roster's spelling.
