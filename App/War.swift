@@ -188,6 +188,8 @@ struct WarView: View {
             }
         }
         .themedPage()
+        // Scrolling the page puts the keyboard away; nothing else on the page does.
+        .scrollDismissesKeyboard(.immediately)
         .themedTitle("Kingdom war")
         .alert("Correct the name", isPresented: Binding(get: { correcting != nil }, set: { if !$0 { correcting = nil } }), presenting: correcting) { read in
             TextField("Name", text: $spelling).autocorrectionDisabled().textInputAutocapitalization(.never)
