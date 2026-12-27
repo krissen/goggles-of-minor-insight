@@ -34,6 +34,8 @@ final class KeyboardViewController: UIInputViewController {
     private var movingCursor = false
     private var cursorAt: CGFloat?
     private var startedOnNumbers = false
+    /// The kind of field the keys are set for.
+    private var field: [Int?] = []
     private let checker = UITextChecker()
     /// The spelling language, or nil when autocorrection is off or the phone has no dictionary for the language.
     private var spelling: String?
@@ -257,22 +259,26 @@ final class KeyboardViewController: UIInputViewController {
         stack.lift = CGFloat(SharedStore.touchLift)
         // A calibration belongs to the layout it was typed on: the keys of another are elsewhere.
         stack.offsets = KeyboardLayout.named(SharedStore.calibrationLayout ?? layout.name) == layout ? SharedStore.calibration : [:]
-        // Nothing carries over from the last text field.
-        capsLock = false
-        setShift(false)
-        showLayer(0)
+        startOver()
+        field = []
         // Read once per showing: reading the setting from its file at every key press made typing lag.
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
         sounds = SharedStore.sounds
         spelling = SharedStore.autocorrect ? UITextChecker.availableLanguages.first { $0.hasPrefix(layout.language) } : nil
         names = spelling == nil ? [] : SharedStore.names
-        startedOnNumbers = false
         updateReturn()
         if haptics { haptic.prepare() }
         refresh()
         timer?.invalidate()
         timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.refresh() }
+    }
+
+    /// Nothing carries over from the last text field.
+    private func startOver() {
+        (capsLock, startedOnNumbers) = (false, false)
+        setShift(false)
+        showLayer(0)
     }
 
     // The outer keys must not wait for the system to rule out one of its own edge gestures.
@@ -316,6 +322,9 @@ final class KeyboardViewController: UIInputViewController {
     override func textDidChange(_ textInput: UITextInput?) {
         super.textDidChange(textInput)
         updateReturn()
+        // The keyboard can stay up while the cursor moves to another field.
+        let kind = [textDocumentProxy.keyboardType?.rawValue, textDocumentProxy.autocapitalizationType?.rawValue]
+        if kind != field { field = kind; startOver() }
         // A field for numbers starts on the number layer.
         if !startedOnNumbers, let type = textDocumentProxy.keyboardType, [.numberPad, .decimalPad, .phonePad, .numbersAndPunctuation].contains(type) {
             startedOnNumbers = true
