@@ -37,18 +37,7 @@ enum WarStore {
     }
 }
 
-/// A war as it is shared. A ShareLink runs no code of the app's, so the line is written as the content is handed over.
-private struct SharedPicture: Transferable {
-    let file: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .png) {
-            FrameSink.note("war share as a picture")
-            return SentTransferredFile($0.file)
-        }
-    }
-}
-
+/// A ShareLink runs no code of the app's, so the line is written as the content is handed over.
 private struct SharedTable: Transferable {
     let csv: String
 
@@ -156,10 +145,12 @@ struct WarView: View {
                 }
                 Section {
                     let picture = picture(entry)
-                    ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
+                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
                         Text("Share as a picture").frame(maxWidth: .infinity)
                     }
                     .prominentButton().controlSize(.large).buttonRow(look)
+                    // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
+                    .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
                     ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"))) { Text("Share as a table").frame(maxWidth: .infinity) }
                         .secondaryButton().controlSize(.large).buttonRow(look)
                 } footer: {
