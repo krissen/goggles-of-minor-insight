@@ -21,6 +21,8 @@ final class KeyboardViewController: UIInputViewController {
 
     private var stack = KeyStack()
     private var options: [String] = []
+    private var showLayer: (Int) -> Void = { _ in }
+    private var deleting: Timer?
     private var typedCapital = false
     private var built: KeyboardLayout?
     private var lastSpace = Date.distantPast
@@ -63,6 +65,8 @@ final class KeyboardViewController: UIInputViewController {
                     typedCapital = shift.isSelected
                     textDocumentProxy.insertText(typedCapital && text.count == 1 ? text.uppercased() : text)
                     if !capsLock { setShift(false) }
+                    // A sign is mostly a single one between letters, so the letters come back after it; digits come in runs.
+                    if !text.allSatisfy(\.isNumber) { showLayer(0) }
                 }
                 // Only these keys pass a sliding finger on to their neighbour (see KeyStack).
                 made.tag = KeyStack.typing
@@ -85,7 +89,11 @@ final class KeyboardViewController: UIInputViewController {
             return row
         }
         func delete() -> UIButton {
-            button("Delete", symbol: "delete.left", acting: true) { [weak self] in self?.textDocumentProxy.deleteBackward() }
+            // Deletes when the finger lands and, held, keeps deleting (see the stack's held below).
+            let made = button("Delete", symbol: "delete.left", acting: true) {}
+            made.addAction(UIAction { [weak self] _ in self?.textDocumentProxy.deleteBackward() }, for: .touchDown)
+            made.addAction(UIAction { [weak self] _ in self?.deleting?.invalidate() }, for: [.touchUpInside, .touchCancel])
+            return made
         }
         shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
         shift.changesSelectionAsPrimaryAction = false
@@ -120,6 +128,7 @@ final class KeyboardViewController: UIInputViewController {
             other.configuration?.title = shown == 0 ? "123" : "ABC"
         }
         show(0)
+        showLayer = show
         // The space bar has no word on it, as on the system keyboard.
         let space = button("space", symbol: "", acting: false) { [weak self] in self?.typeSpace() }
         let enter = button("Return", symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
@@ -133,7 +142,16 @@ final class KeyboardViewController: UIInputViewController {
         // In a keyboard extension iOS does not deliver touches on fully transparent points, so the gaps between
         // the keys took no touches at all until they were given this faint tint.
         stack.backgroundColor = UIColor(white: 0.5, alpha: 0.02)
-        stack.held = { [weak self] in self?.showMore(for: $0) ?? false }
+        stack.held = { [weak self] key in
+            guard let self else { return false }
+            guard key.accessibilityLabel == "Delete" else { return showMore(for: key) }
+            deleting?.invalidate()
+            deleting = Timer.scheduledTimer(withTimeInterval: 0.09, repeats: true) { [weak self] _ in
+                self?.textDocumentProxy.deleteBackward()
+                if self?.haptics == true { self?.haptic.impactOccurred() }
+            }
+            return false
+        }
         stack.slid = { [weak self] in self?.pick(at: $0) }
         stack.lifted = { [weak self] in self?.endMore(typing: $0) }
         stack.isLayoutMarginsRelativeArrangement = true
@@ -216,6 +234,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         timer?.invalidate()
+        deleting?.invalidate()
     }
 
     /// The letter keys show what they will type, and shift is lit while it is on, as on the system keyboard.
@@ -293,6 +312,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// Two quick spaces after a word make a full stop, and the next letter a capital, as on the system keyboard.
     private func typeSpace() {
+        showLayer(0)
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let quick = Date().timeIntervalSince(lastSpace) < 0.7
         lastSpace = Date()
