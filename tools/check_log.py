@@ -3,8 +3,9 @@
 (add --self-test to test the check itself).
 
 A site in App/ where something is saved, removed, sent out, taken in, started, stopped or caught must have a call
-to log, note, notify or diagnose in the same function or closure. An if, guard, for, switch or do block counts
-as part of the function or closure around it; a catch block needs its own line.
+to log, note, notify or diagnose in the same function or closure. An if, guard, for, switch, do or defer block
+counts as part of the function or closure around it; a closure inside it does not, and a catch block and a
+DataRepresentation need a call in their own.
 
 It prints, and exits 1 when there is any of them:
 - "no log line": such a site without a call. Add the line, or, for a site that is rightly not logged, add it to
@@ -35,7 +36,10 @@ SITE = re.compile(
 # A setting bound straight to a control has no site of its own: it needs an .onChange with a log line.
 STORED = re.compile(r"@AppStorage\(.*\bvar (\w+)")
 LOG = re.compile(r"(?<!func )\b(log|note|notify|diagnose)\(")
-CONTROL_FLOW = re.compile(r"\s*(\}\s*)?(if|else|for|while|switch|guard|do)\b|.*\belse\s*$")
+CONTROL_FLOW = re.compile(r"\s*(if|else|for|while|repeat|switch|guard|do|defer)\b|.*\belse\s*$")
+# How a line ends, or the next one begins, when a statement goes on over both.
+ENDS_OPEN = re.compile(r"[,&|(\[=+*/?:-]\s*$")
+GOES_ON = re.compile(r"\s*(&&|\|\||[.,?:)+=]|!=|where\b)")
 
 # Gaps that were there when the check was written, by file and line of code, with the action's name. A line that
 # is there more than once has a list, one name for each.
@@ -128,58 +132,84 @@ NOT_LOGGED = {
 
 def code(line):
     """The line without comments and the insides of strings, so that only its own braces are counted."""
-    return re.sub(r'"(?:\\.|[^"\\])*"|//.*', '""', line)
+    return re.sub(r'"(?:\\.|[^"\\])*"|//.*', lambda m: '""' if m[0][0] == '"' else "", line)
 
 
-def blocks(lines):
-    """(first line, last line) of every function and closure."""
-    opened, found = [], []
-    for number, line in enumerate(map(code, lines)):
-        since = 0
-        for brace in re.finditer(r"[{}]", line):
-            if brace[0] == "{":
-                header = line[since : brace.start()]
-                opened.append((number, brace.start(), not CONTROL_FLOW.match(header)))
-            elif opened:
-                first, column, own = opened.pop()
-                if own:
-                    found.append(((first, column), (number, brace.start())))
-            since = brace.end()
+def open_parentheses(text):
+    return text.count("(") - text.count(")")
+
+
+def statement(text):
+    """The last statement in the text before a brace, on one line: a condition can take several."""
+    lines = text.rstrip().split("\n")
+    start = len(lines) - 1
+    while start and (
+        ENDS_OPEN.search(lines[start - 1])
+        or GOES_ON.match(lines[start])
+        or open_parentheses("\n".join(lines[start:])) < 0
+    ):
+        start -= 1
+    return " ".join(lines[start:])
+
+
+def blocks(text):
+    """(opening, closing) position of every function and closure."""
+    opened, found, since, before = [], [], 0, ""
+    for brace in re.finditer(r"[{}]", text):
+        before += text[since : brace.start()]
+        since = brace.end()
+        if brace[0] == "{":
+            opened.append((brace.start(), before, not CONTROL_FLOW.match(statement(before))))
+            before = ""
+        elif opened:
+            start, header, own = opened.pop()
+            if own:
+                found.append((start, brace.start()))
+            # A closure given inside parentheses is part of the statement around it, which goes on after it.
+            before = header + "{}" if open_parentheses(statement(header)) > 0 else ""
     return found
 
 
 def unlogged(source):
     """The lines of code, stripped, that hold a site with no log call where it needs one."""
     lines = source.splitlines()
-    spans = blocks(lines)
+    text = "\n".join(map(code, lines))
+    spans = blocks(text)
 
     def body(first, last):
-        part = [code(line) for line in lines[first[0] : last[0] + 1]]
-        part[-1] = part[-1][: last[1]]
-        part[0] = part[0][first[1] :]
-        return "\n".join(part)
+        """The block without the functions and closures inside it, which may never run."""
+        part, since = "", first
+        for start, end in sorted(spans):
+            if since < start and end < last:
+                part, since = part + text[since : start + 1], end
+        return part + text[since:last]
 
     def logged_at(at):
-        around = [span for span in spans if span[0] < at < span[1]]
+        around = [span for span in spans if span[0] < at <= span[1]]
         return bool(around) and bool(LOG.search(body(*max(around))))
 
-    found = []
-    for number, line in enumerate(lines):
+    found, offset = [], 0
+    for line in lines:
         plain = code(line)
         stored = STORED.search(line)
         if stored:
             name = stored[1]
             written = re.search(rf"\${name}\b|(?<![\w.])(?<!let )(?<!var ){name} = ", source)
-            changes = [(first, last) for first, last in spans if f".onChange(of: {name})" in lines[first[0]]]
+            changes = [
+                span for span in spans if f".onChange(of: {name})" in text[text.rfind("\n", 0, span[0]) + 1 : span[0]]
+            ]
             if written and not any(LOG.search(body(*span)) for span in changes):
                 found.append(line.strip())
         for site in SITE.finditer(plain):
-            # A catch is judged by its own block, which opens after the word.
-            at = (number, plain.index("{", site.end()) + 1 if site[0] == "catch" else site.start())
+            # A catch and a DataRepresentation are judged by their own block, which opens after the word: that
+            # block is what runs when the failure comes or the data is handed over.
+            own = site[0] in ("catch", "DataRepresentation(")
+            at = text.find("{", offset + site.end()) + 1 if own else offset + site.start()
             # A ShareLink runs no code of the app's, so a call beside it says nothing about it.
             if site[0].startswith("ShareLink") or not logged_at(at):
                 found.append(line.strip())
                 break
+        offset += len(plain) + 1
     return found
 
 
@@ -219,6 +249,20 @@ def self_test():
         'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n    }\n}': 1,
         'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View {\n        Toggle("t", isOn: $on)\n            .onChange(of: on) { note("on \\(on)") }\n    }\n}': 0,
         'struct A {\n    @AppStorage("k") private var on = false\n    var body: some View { Text(on) }\n}': 0,
+        # A call in a closure beside the site does not count: it may never run.
+        'func f() {\n    WarStore.update { $0.remove(id) }\n    let later = { note("unrelated") }\n}': 1,
+        # A call in a condition's block of the same function does.
+        'func f() {\n    WarStore.update { $0.remove(id) }\n    if done {\n        note("removed")\n    }\n}': 0,
+        # A condition on several lines is still a condition: if, guard, for, and one that holds a closure.
+        'func f() {\n    if let x = optional, // why\n        x.isValid {\n        WarStore.update { $0.remove(id) }\n    }\n    note("removed")\n}': 0,
+        'func f() {\n    guard let x = optional\n        .first else {\n        SharedStore.sounds = false\n        return\n    }\n    note("x")\n}': 0,
+        'func f() {\n    for x in all(of: a,\n                 and: b) {\n        WarStore.update { $0.remove(x) }\n    }\n    note("removed")\n}': 0,
+        'func f() {\n    if ids.contains(where: { $0 == id }) {\n        SharedStore.sounds = true\n    }\n    note("x")\n}': 0,
+        # A trailing closure after arguments on several lines is its own scope.
+        'func f() {\n    Button("a",\n           role: .destructive) {\n        WarStore.update { $0 = [] }\n    }\n    note("x")\n}': 1,
+        # The closure of a DataRepresentation is the hand-over: a call there counts, and one beside it does not.
+        'var t: T {\n    DataRepresentation(exportedContentType: .json) { list in\n        note("share")\n        return data\n    }\n}': 0,
+        'var t: T {\n    note("x")\n    DataRepresentation(exportedContentType: .json) { list in\n        data\n    }\n}': 1,
         # A ShareLink is not covered by a call beside it.
         'var body: some View {\n    ShareLink(item: file)\n    Button("b") {\n        note("b")\n    }\n    log("x")\n}': 1,
         # A local of the same name is not a write of the setting.
