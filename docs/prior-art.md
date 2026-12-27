@@ -111,7 +111,7 @@ The keyboard has its own plain keys, drawn to follow the system keyboard. Three 
 
 Apple gives no way to reuse the system keyboard's keys in an extension, and developers report on Apple's forums that iOS 26 and later draw a glass container around a custom keyboard that the extension cannot change (threads 800971 and 800838).
 
-The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. What is missing compared with the system keyboard is listed in the code as a shortcut: autocorrect, long-press alternatives, caps lock and the joined callout shape.
+The keyboard stays our own for now. A closed-source dependency fits badly in an MIT repo that others should be able to build, and what we need is small: letters, a few signs and one key that inserts the name. It has caps lock, long-press letters, the enlarged key and a full stop on two spaces. What it lacks compared with the system keyboard is autocorrect and word suggestions.
 
 ## Open questions
 

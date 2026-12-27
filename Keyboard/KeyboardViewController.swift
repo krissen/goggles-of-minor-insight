@@ -21,6 +21,16 @@ final class KeyboardViewController: UIInputViewController {
     private var stack = UIStackView()
     private var built: [String] = []
     private var lastSpace = Date.distantPast
+    private var lastShift = Date.distantPast
+    private var capsLock = false
+    private let picker = UIStackView()
+    private var picked = 0
+
+    /// The letters a long press on a key offers, as on the system keyboard.
+    private static let more: [Character: String] = [
+        "a": "àáâäæãåā", "e": "èéêëēėę", "i": "îïíīįì", "o": "ôöòóœøōõ", "u": "ûüùúū",
+        "c": "çćč", "n": "ñń", "s": "ßśš", "y": "ÿ", "z": "žźż", "l": "ł",
+    ]
 
     /// Builds the keys for the letter rows of the language chosen in the app.
     private func build(_ letterRows: [String]) {
@@ -39,13 +49,16 @@ final class KeyboardViewController: UIInputViewController {
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
-        // shortcut: no autocorrect, long-press or caps lock; add them if the keyboard is used for more than names and searches
+        // shortcut: no autocorrect or word suggestions; add them if the keyboard is used for more than names and searches
         func row(_ keys: String) -> UIStackView {
             let row = UIStackView(arrangedSubviews: keys.map { key in
                 let made = button(String(key)) { [weak self] in
                     guard let self else { return }
                     textDocumentProxy.insertText(shift.isSelected ? key.uppercased() : String(key))
-                    setShift(false)
+                    if !capsLock { setShift(false) }
+                }
+                if Self.more[key] != nil {
+                    made.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(pickMore)))
                 }
                 // While the finger is down the key shows enlarged above it, since the finger hides the key itself.
                 made.addAction(UIAction { [weak self] _ in self?.showBubble(over: made) }, for: [.touchDown, .touchDragEnter])
@@ -67,7 +80,7 @@ final class KeyboardViewController: UIInputViewController {
         func delete() -> UIButton {
             button("Delete", symbol: "delete.left", acting: true) { [weak self] in self?.textDocumentProxy.deleteBackward() }
         }
-        shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self.map { $0.setShift(!$0.shift.isSelected) } }
+        shift = button("Shift", symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
         shift.changesSelectionAsPrimaryAction = false
         let middle = row(letterRows[1])
         // A middle row with fewer keys than the top one is set in by half a key, as on the system keyboard.
@@ -121,6 +134,15 @@ final class KeyboardViewController: UIInputViewController {
         bubble.layer.shadowOffset = CGSize(width: 0, height: 3)
         bubble.isHidden = true
         view.addSubview(bubble)
+
+        picker.distribution = .fillEqually
+        picker.backgroundColor = Self.raised
+        picker.layer.cornerRadius = 10
+        picker.layer.shadowOpacity = 0.6
+        picker.layer.shadowRadius = 7
+        picker.layer.shadowOffset = CGSize(width: 0, height: 3)
+        picker.isHidden = true
+        view.addSubview(picker)
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -141,8 +163,51 @@ final class KeyboardViewController: UIInputViewController {
     /// The letter keys show what they will type, and shift is lit while it is on, as on the system keyboard.
     private func setShift(_ on: Bool) {
         shift.isSelected = on
-        shift.configuration?.image = UIImage(systemName: on ? "shift.fill" : "shift")
+        shift.configuration?.image = UIImage(systemName: capsLock ? "capslock.fill" : on ? "shift.fill" : "shift")
         for (key, letter) in letterKeys { key.configuration?.title = on ? letter.uppercased() : String(letter) }
+    }
+
+    /// One tap is for the next letter only; two quick taps lock the capitals until the next tap.
+    private func tapShift() {
+        let quick = Date().timeIntervalSince(lastShift) < 0.4
+        lastShift = Date()
+        let wasLocked = capsLock
+        capsLock = !wasLocked && quick
+        setShift(capsLock || (!wasLocked && !quick && !shift.isSelected))
+    }
+
+    /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
+    @objc private func pickMore(_ press: UILongPressGestureRecognizer) {
+        guard let key = press.view as? UIButton, let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return }
+        let options = (String(letter) + more).map { shift.isSelected ? $0.uppercased() : String($0) }
+        switch press.state {
+        case .began:
+            bubble.isHidden = true
+            picker.arrangedSubviews.forEach { $0.removeFromSuperview() }
+            for option in options {
+                let label = UILabel()
+                label.text = option
+                label.textAlignment = .center
+                label.font = .systemFont(ofSize: 26)
+                label.layer.cornerRadius = 7
+                label.layer.masksToBounds = true
+                picker.addArrangedSubview(label)
+            }
+            let frame = key.convert(key.bounds, to: view)
+            let width = CGFloat(options.count) * 36
+            picker.frame = CGRect(x: min(max(frame.midX - 18, 2), view.bounds.width - width - 2), y: max(frame.minY - 56, 0), width: width, height: 52)
+            picker.isHidden = false
+            fallthrough
+        case .changed:
+            picked = min(max(Int(press.location(in: picker).x / 36), 0), options.count - 1)
+            for (index, label) in picker.arrangedSubviews.enumerated() { label.backgroundColor = index == picked ? .systemBlue : .clear }
+        case .ended:
+            textDocumentProxy.insertText(options[picked])
+            if !capsLock { setShift(false) }
+            picker.isHidden = true
+        default:
+            picker.isHidden = true
+        }
     }
 
     /// Two quick spaces after a word make a full stop, and the next letter a capital, as on the system keyboard.
@@ -164,7 +229,7 @@ final class KeyboardViewController: UIInputViewController {
         bubble.text = key.configuration?.title
         // Kept inside the keyboard's own view: a keyboard cannot draw outside it.
         let width = frame.width * 1.6
-        bubble.frame = CGRect(x: min(max(frame.midX - width / 2, 2), view.bounds.width - width - 2), y: max(frame.minY - 60, 0), width: width, height: 58)
+        bubble.frame = CGRect(x: min(max(frame.midX - width / 2, 2), view.bounds.width - width - 2), y: max(frame.minY - 56, 0), width: width, height: 58)
         bubble.layer.backgroundColor = Self.raised.resolvedColor(with: traitCollection).cgColor
         bubble.isHidden = false
     }
@@ -194,7 +259,7 @@ final class KeyboardViewController: UIInputViewController {
         button.accessibilityLabel = title
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
-            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? .systemGray2 : acting ? Self.acting : Self.typing
+            key.configuration?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray2 : Self.raised) : acting ? Self.acting : Self.typing
             key.configuration?.baseForegroundColor = key.isSelected ? .black : .label
         }
         // Felt when the finger lands, not when it lifts. Off unless the player turns it on in the app.
