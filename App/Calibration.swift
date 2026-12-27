@@ -12,15 +12,15 @@ struct Calibration: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(spacing: 12) {
-                    Text("Calibrate keyboard to your touch").font(.title3)
+                    Text("Calibrate keyboard to your touch").lookFont(.title3, heading: true)
                     Text("Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on.")
-                        .font(.footnote).foregroundStyle(.secondary)
+                        .lookFont(.footnote).foregroundStyle(.secondary)
                     (Text(run.text.prefix(run.at)).foregroundColor(.secondary) + Text(run.text.dropFirst(run.at)).bold())
                         .font(.callout.monospaced())
                         .padding(10)
                         .frame(maxWidth: .infinity)
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(.secondary))
-                    Text(run.result).font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(run.result).lookFont(.footnote).frame(maxWidth: .infinity, alignment: .leading)
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() } }
@@ -30,6 +30,7 @@ struct Calibration: View {
                 }
                 .padding()
             }
+            .themedPage()
             // The keyboard's own view, set at the bottom as a plain part of the page and as high as its keys make it.
             // Shown as an app's keyboard instead (inputViewController) it never appeared.
             CalibrationKeyboard(landed: run.landed).frame(height: 266)

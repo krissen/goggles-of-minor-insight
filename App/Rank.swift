@@ -60,6 +60,7 @@ struct Backup: Codable, Transferable {
     var calibration: [String: [Double]]?
     var calibrationRounds: Int?
     var calibrationTouches: [TouchModel.Touch]?
+    var appearance: String?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { try JSONEncoder().encode($0) }
@@ -73,7 +74,8 @@ struct Backup: Codable, Transferable {
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
-            calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches)
+            calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
+            appearance: UserDefaults.standard.string(forKey: Appearance.key))
     }
 
     /// Settings in the file replace the app's; the record's days are added to those the app has.
@@ -81,6 +83,7 @@ struct Backup: Codable, Transferable {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
+        if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }
         if let layout { SharedStore.layout = layout }
         if let haptics { SharedStore.haptics = haptics }
         if let typesOnTouch { SharedStore.typesOnTouch = typesOnTouch }
@@ -109,6 +112,7 @@ struct RankView: View {
     /// The headings unfolded in the list. The rankings are open until folded; the rest are folded until opened.
     @State private var open: Set<String> = []
     @State private var folded: Set<String> = []
+    @Environment(\.look) private var look
 
     private static let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
     private static let days: DateFormatter = {
@@ -184,15 +188,15 @@ struct RankView: View {
                         .buttonStyle(.bordered).controlSize(.small)
                     }
                     if points.isEmpty, !lines.isEmpty, !ranged.isEmpty || from == nil {
-                        Text("None of the chosen lines has a number in this time.").font(.footnote).foregroundStyle(.secondary)
+                        Text("None of the chosen lines has a number in this time.").lookFont(.footnote).foregroundStyle(.secondary)
                     } else if points.isEmpty, !lines.isEmpty {
-                        Text("No measurements in this time. Choose a longer one below.").font(.footnote).foregroundStyle(.secondary)
+                        Text("No measurements in this time. Choose a longer one below.").lookFont(.footnote).foregroundStyle(.secondary)
                     } else if points.isEmpty {
-                        Text("Tap a preset above, or a line in the lists below, to draw it.").font(.footnote).foregroundStyle(.secondary)
+                        Text("Tap a preset above, or a line in the lists below, to draw it.").lookFont(.footnote).foregroundStyle(.secondary)
                     } else if !series.contains(where: { $0.points.count > 1 }) {
                         // One measurement is a dot in an empty frame, which says nothing.
                         Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one." + (from == nil ? " Rankings has the most measurements." : " Choose a longer time below, or lines with more measurements."))
-                            .font(.footnote).foregroundStyle(.secondary)
+                            .lookFont(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
                             let point = points[at]
@@ -225,9 +229,9 @@ struct RankView: View {
                     }
                     .pickerStyle(.segmented)
                 } header: {
-                    Text("Over time")
+                    Heading("Over time")
                 } footer: {
-                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.")
+                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.").footerFont()
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
@@ -271,7 +275,7 @@ struct RankView: View {
                                         }
                                     }
                                 }
-                                .font(.footnote)
+                                .lookFont(.footnote)
                                 .listRowInsets(EdgeInsets(top: 0, leading: 28, bottom: 0, trailing: 16))
                             } label: {
                                 Text(heading.isEmpty ? "Other" : heading.capitalized)
@@ -279,15 +283,18 @@ struct RankView: View {
                             }
                         }
                     } header: {
-                        Text("Read \(latest.day)" + (latest.region.map { ", in \($0)" } ?? ""))
+                        Heading("Latest")
                     } footer: {
-                        Text("Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
+                        Text("Read \(latest.day)" + (latest.region.map { " in \($0)" } ?? "") + ". Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
+                            .footerFont()
                     }
                 }
             }
         }
-        .navigationTitle("Player record")
-        // The values are many and short: their lines are lower than a list's usual ones.
-        .environment(\.defaultMinListRowHeight, 26)
+        .themedPage()
+        .themedTitle("Player record")
+        // The values are many and short: their lines are lower than a list's usual ones. The game's look has 32,
+        // the least that is recommended for a dense table.
+        .environment(\.defaultMinListRowHeight, look == .game ? 32 : 26)
     }
 }

@@ -63,6 +63,10 @@ The app reads the screen through ScreenCaptureKit while Orna is in the foregroun
 
 The stats on screen are then compared with the item's base stats. All stats must agree on the quality. When they do not, the app shows a question mark. The usual reason is that the item is adorned.
 
+## Appearance
+
+The app looks like the game: black ground, the game's two typefaces and headings between grey rules. The Diagnostics page is drawn as a green terminal. Under Appearance, behind the gear, you can choose the system's look instead. Text follows the phone's text size in both.
+
 ## The name
 
 The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on). You build the template from blocks on the page that Change the template opens. There is a block for each variable, and you can put spaces and text of your own between them and drag the blocks into the order you want.

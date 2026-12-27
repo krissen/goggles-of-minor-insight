@@ -1,0 +1,191 @@
+import SwiftUI
+import UIKit
+
+/// The app's two looks, as chosen in the settings. The game's is the default.
+enum Appearance: String, CaseIterable {
+    case game, system
+    static let key = "appearance"
+}
+
+/// How a page is drawn. In the system's look every piece here leaves the page as SwiftUI draws it.
+enum Look {
+    case game, system, terminal
+
+    // Measured in screenshots of the game.
+    static let bar = Color(red: 0x1a / 255, green: 0x15 / 255, blue: 0x12 / 255)
+    static let rule = Color(red: 0x74 / 255, green: 0x6c / 255, blue: 0x65 / 255)
+    // The rules' grey made lighter, so that a button's text can be read on black.
+    static let tint = Color(red: 0x8a / 255, green: 0x80 / 255, blue: 0x78 / 255)
+    static let phosphor = Color(red: 0.2, green: 1, blue: 0.4)
+
+    static let text = "MerriweatherSansRoman-Light"
+    static let headings = "CinzelDecorative-Bold"
+
+    /// The look's font for a text style, growing with the phone's text size; nil leaves the system's.
+    func font(_ style: Font.TextStyle, heading: Bool = false) -> Font? {
+        switch self {
+        case .system: return nil
+        case .terminal: return .system(style, design: .monospaced)
+        case .game:
+            // The system's own sizes at the standard text size.
+            let sizes: [Font.TextStyle: CGFloat] = [.title2: 22, .title3: 20, .headline: 17, .callout: 16, .footnote: 13]
+            return .custom(heading ? Self.headings : Self.text, size: sizes[style] ?? 17, relativeTo: style)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    @Entry var look = Look.system
+}
+
+/// Set once around the whole app. Only values change with the choice, so that no page is rebuilt and the player
+/// stays where they are.
+private struct Themed: ViewModifier {
+    @AppStorage(Appearance.key) private var appearance = Appearance.game
+
+    func body(content: Content) -> some View {
+        let look: Look = appearance == .game ? .game : .system
+        content
+            .environment(\.look, look)
+            .environment(\.font, look.font(.body))
+            .tint(look == .game ? Look.tint : nil)
+            .preferredColorScheme(look == .game ? .dark : nil)
+    }
+}
+
+/// A list or form on the look's ground, with rows as wide as the screen.
+private struct Page: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        if look == .system {
+            content
+        } else {
+            content.listStyle(.plain).scrollContentBackground(.hidden).background(.black)
+        }
+    }
+}
+
+private struct PageTitle: ViewModifier {
+    @Environment(\.look) private var look
+    let title: String
+
+    func body(content: Content) -> some View {
+        // The plain title stays for the back button; the look's own is drawn over it.
+        content.navigationTitle(title)
+            .navigationBarTitleDisplayMode(look == .system ? .automatic : .inline)
+            .toolbar {
+                if look != .system {
+                    ToolbarItem(placement: .principal) {
+                        Text(title).font(look.font(.headline, heading: true))
+                            .foregroundStyle(look == .terminal ? Look.phosphor : .white)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                }
+            }
+    }
+}
+
+/// The diagnostics page as a green phosphor screen.
+private struct Terminal: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        if look == .system {
+            content
+        } else {
+            content
+                .foregroundStyle(Look.phosphor)
+                .tint(Color(red: 0.1, green: 0.55, blue: 0.22))
+                .font(Look.terminal.font(.body))
+                .environment(\.look, .terminal)
+                .overlay {
+                    Canvas { context, size in
+                        for y in stride(from: 0, to: size.height, by: 3) {
+                            context.fill(Path(CGRect(x: 0, y: y, width: size.width, height: 1)), with: .color(.black.opacity(0.25)))
+                        }
+                    }
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                }
+        }
+    }
+}
+
+/// A form in the system's look. A form keeps its cards whatever the list style, so the other looks use a list.
+struct ThemedForm<Content: View>: View {
+    @Environment(\.look) private var look
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        if look == .system {
+            Form { content }
+        } else {
+            List { content }.themedPage()
+        }
+    }
+}
+
+/// A section's heading: in the game's look a bar between two rules. Its typeface is hard to read at length
+/// and with digits, so a heading is a word or two; dates and other detail go in the text under it.
+struct Heading: View {
+    @Environment(\.look) private var look
+    private let title: String
+
+    init(_ title: String) { self.title = title }
+
+    var body: some View {
+        switch look {
+        case .system: Text(title)
+        case .terminal: Text(title).font(look.font(.headline)).textCase(nil).foregroundStyle(Look.phosphor)
+        case .game:
+            Text(title).font(look.font(.headline, heading: true)).textCase(nil).foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .background(Look.bar)
+                .overlay(alignment: .top) { Look.rule.frame(height: 1) }
+                .overlay(alignment: .bottom) { Look.rule.frame(height: 1) }
+                .listRowInsets(EdgeInsets())
+        }
+    }
+}
+
+private struct LookFont: ViewModifier {
+    @Environment(\.look) private var look
+    let style: Font.TextStyle
+    let heading: Bool
+
+    func body(content: Content) -> some View {
+        content.font(look.font(style, heading: heading) ?? .system(style))
+    }
+}
+
+/// For a section's footer, which in the system's look keeps the style the list gives it.
+private struct FooterFont: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        if look == .system {
+            content
+        } else {
+            content.font(look.font(.footnote))
+        }
+    }
+}
+
+extension View {
+    func footerFont() -> some View { modifier(FooterFont()) }
+    func themed() -> some View {
+        #if DEBUG
+        // A misnamed font is replaced without a word, so a debug build says so.
+        assert(UIFont(name: Look.text, size: 17) != nil && UIFont(name: Look.headings, size: 17) != nil, "The bundled fonts are missing")
+        #endif
+        return modifier(Themed())
+    }
+    func themedPage() -> some View { modifier(Page()) }
+    func themedTitle(_ title: String) -> some View { modifier(PageTitle(title: title)) }
+    func terminalPage() -> some View { modifier(Terminal()) }
+    /// In place of `font` wherever a page asks for a text style of its own.
+    func lookFont(_ style: Font.TextStyle, heading: Bool = false) -> some View { modifier(LookFont(style: style, heading: heading)) }
+}
