@@ -4,11 +4,32 @@
 // them, then only those in the band where adornment rows are whole (Adornments.readable).
 //
 //   swift tools/ocr.swift local/screens-2026-12-27/*.jpg
+//
+// With --light first, each row instead gives the line's horizontal middle (0 is the left edge) and how
+// light its text is (0 to 1: the mean of the lightest tenth of the pixels in its box), which is how the
+// game's War page tells the loser of a battle: the name is dimmed.
+//
+//   swift tools/ocr.swift --light local/war/*.jpg
 
 import AppKit
 import Vision
 
-for path in CommandLine.arguments.dropFirst() {
+let light = CommandLine.arguments.dropFirst().first == "--light"
+
+/// How light the text in a box is: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
+func lightness(of box: CGRect, in image: CGImage) -> Double {
+    let width = image.width, height = image.height
+    let rect = CGRect(x: box.minX * Double(width), y: (1 - box.maxY) * Double(height), width: box.width * Double(width), height: box.height * Double(height)).integral
+    guard let part = image.cropping(to: rect), part.width > 0, part.height > 0 else { return 0 }
+    var grey = [UInt8](repeating: 0, count: part.width * part.height)
+    let context = CGContext(data: &grey, width: part.width, height: part.height, bitsPerComponent: 8, bytesPerRow: part.width,
+                            space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)
+    context?.draw(part, in: CGRect(x: 0, y: 0, width: part.width, height: part.height))
+    let top = grey.sorted().suffix(max(grey.count / 10, 1))
+    return Double(top.reduce(0) { $0 + Int($1) }) / Double(top.count) / 255
+}
+
+for path in CommandLine.arguments.dropFirst() where path != "--light" {
     guard let image = NSImage(contentsOfFile: path)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
         print("\(path): not an image")
         continue
@@ -20,6 +41,13 @@ for path in CommandLine.arguments.dropFirst() {
         result.topCandidates(1).first.map { (1 - result.boundingBox.midY, $0.string) }
     }
     print("== \(path)")
+    if light {
+        for result in request.results ?? [] {
+            guard let text = result.topCandidates(1).first?.string else { continue }
+            print(String(format: "%.3f  %.2f  %.2f  %@", 1 - result.boundingBox.midY, result.boundingBox.midX, lightness(of: result.boundingBox, in: image), text))
+        }
+        continue
+    }
     for (y, text) in read { print(String(format: "%.3f  %@", y, text)) }
     print("all: " + read.map(\.1).joined(separator: " | "))
     print("band: " + read.filter { (0.09...0.85).contains($0.0) }.map(\.1).joined(separator: " | "))
