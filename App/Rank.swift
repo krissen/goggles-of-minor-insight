@@ -95,7 +95,7 @@ struct Backup: Codable, Transferable {
 struct RankView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
-    @State private var shown = RankLog.global
+    @State private var shown = "\u{1}RANKINGS"
     @State private var importing = false
     @State private var message = ""
 
@@ -107,56 +107,104 @@ struct RankView: View {
         return format
     }()
 
+    /// The game's headings, in its order. What was read without a heading in view comes last, under none.
+    private static let headings = ["PLAYER", "RANKINGS", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS", ""]
+    /// A whole heading in the menu of what the chart shows, told from a label by its first character.
+    private static let all = "\u{1}"
+
+    private func heading(_ label: String) -> String {
+        Self.ranks.contains(label) ? "RANKINGS" : capture.rank.sections?[label] ?? ""
+    }
+
     var body: some View {
         let days = capture.rank.measurements
-        // A regional rank is a place on the board of one region, so each region is a line of its own.
-        let points = days.compactMap { day in
-            Self.days.date(from: day.day).flatMap { date in
-                day.number(shown).map { (date: date, value: $0, region: shown == RankLog.regional ? day.region ?? "Region not saved" : shown) }
+        // Every statistic that has been a number, under its heading.
+        let numbers = Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
+        let groups = Dictionary(grouping: numbers.sorted()) { heading($0) }
+        let lines = shown.hasPrefix(Self.all) ? groups[String(shown.dropFirst())] ?? [] : [shown]
+        let points = lines.flatMap { label in
+            days.compactMap { day in
+                Self.days.date(from: day.day).flatMap { date in
+                    // A regional rank alone is drawn as a line for each region: it is a place on that region's board.
+                    day.number(label).map { (date: date, value: $0, line: lines.count == 1 && label == RankLog.regional ? day.region ?? "Region not saved" : label) }
+                }
             }
         }
-        // The three ranks first, then every statistic that has been a number, by name.
-        let labels = Self.ranks + Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
-            .subtracting(Self.ranks).sorted()
         List {
             if let banner = UIImage(contentsOfFile: RankStore.banner.path) {
                 Image(uiImage: banner).resizable().scaledToFit().listRowInsets(EdgeInsets()).id(capture.banners)
             }
             if days.isEmpty {
-                Text("Nothing read yet. Start a capture and open Player Record in the game, under Status › Achievements, or read a screenshot of it.")
+                Text("Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it.")
             } else {
                 Section("Rankings") {
                     ForEach(Self.ranks, id: \.self) { label in
                         // A rank is compared with the measurement before the latest one that has it.
                         let values = days.compactMap { $0.number(label) }
                         LabeledContent(label) {
-                            Text(values.last.map { "#\($0)" } ?? "–").monospacedDigit()
-                            if values.count > 1, let last = values.last {
-                                let change = values[values.count - 2] - last
-                                Text(change == 0 ? "±0" : change > 0 ? "▲\(change)" : "▼\(-change)")
-                                    .foregroundStyle(change == 0 ? Color.secondary : change > 0 ? .green : .red).monospacedDigit()
+                            HStack {
+                                if values.count > 1, let last = values.last {
+                                    let change = values[values.count - 2] - last
+                                    Text(change == 0 ? "±0" : change > 0 ? "▲\(change)" : "▼\(-change)")
+                                        .foregroundStyle(change == 0 ? Color.secondary : change > 0 ? .green : .red).monospacedDigit()
+                                }
+                                Text(values.last.map { "#\($0)" } ?? "–").monospacedDigit()
                             }
                         }
                     }
                 }
                 Section("Over time") {
-                    Picker("Show", selection: $shown) { ForEach(labels, id: \.self) { Text($0) } }
-                    Chart(points, id: \.date) { point in
-                        LineMark(x: .value("Day", point.date), y: .value(shown, point.value))
-                            .foregroundStyle(by: .value("Region", point.region))
-                        PointMark(x: .value("Day", point.date), y: .value(shown, point.value)).symbolSize(20)
-                            .foregroundStyle(by: .value("Region", point.region))
+                    Picker("Show", selection: $shown) {
+                        ForEach(Self.headings.filter { groups[$0] != nil }, id: \.self) { heading in
+                            Section(heading.isEmpty ? "Other" : heading.capitalized) {
+                                if groups[heading]!.count > 1 { Text("All of \(heading.isEmpty ? "the others" : heading.lowercased())").tag(Self.all + heading) }
+                                ForEach(groups[heading]!, id: \.self) { Text($0).tag($0) }
+                            }
+                        }
                     }
-                    // A rank is better the lower it is, so the ranks rise towards the top of the chart.
-                    .chartYScale(domain: .automatic(includesZero: false, reversed: Self.ranks.contains(shown)))
-                    .chartLegend(Set(points.map(\.region)).count > 1 ? .visible : .hidden)
-                    .frame(height: 220)
-                    Text("\(points.count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? "")").font(.footnote).foregroundStyle(.secondary)
+                    Chart(points, id: \.date) { point in
+                        LineMark(x: .value("Day", point.date), y: .value("Value", point.value))
+                            .interpolationMethod(.monotone)
+                            .foregroundStyle(by: .value("Line", point.line))
+                        // With few measurements each one is marked; with many, the marks would be the whole line.
+                        if points.count <= 40 {
+                            PointMark(x: .value("Day", point.date), y: .value("Value", point.value)).symbolSize(20)
+                                .foregroundStyle(by: .value("Line", point.line))
+                        }
+                    }
+                    // A rank is better the lower it is, so ranks rise towards the top of the chart. Several lines
+                    // share a scale of ratios, so that a rank of a hundred and one of thousands can both be seen moving.
+                    .chartYScale(domain: .automatic(includesZero: false, reversed: lines.allSatisfy { heading($0) == "RANKINGS" }),
+                                 type: lines.count > 1 && points.allSatisfy { $0.value > 0 } ? .log : .linear)
+                    .chartLegend(Set(points.map(\.line)).count > 1 ? .visible : .hidden)
+                    .frame(height: 240)
+                    Text("\(Set(points.map(\.date)).count) measurements, \(days.first?.day ?? "") to \(days.last?.day ?? "")").font(.footnote).foregroundStyle(.secondary)
                 }
                 if let latest = days.last {
-                    Section("Read \(latest.day)") {
-                        if let region = latest.region { LabeledContent("Region, if it follows where you were", value: region) }
-                        ForEach(latest.stats.sorted { $0.key < $1.key }, id: \.key) { LabeledContent($0.key, value: $0.value) }
+                    let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
+                    Section {
+                        ForEach(Self.headings.filter { grouped[$0] != nil }, id: \.self) { heading in
+                            DisclosureGroup("\(heading.isEmpty ? "Other" : heading.capitalized) (\(grouped[heading]!.count))") {
+                                Grid(alignment: .leading, verticalSpacing: 4) {
+                                    ForEach(grouped[heading]!, id: \.key) { stat in
+                                        GridRow {
+                                            Text(stat.key)
+                                            Text(stat.value).monospacedDigit().foregroundStyle(.secondary).gridColumnAlignment(.trailing)
+                                        }
+                                        .contextMenu {
+                                            Button("Remove \(stat.key)", role: .destructive) {
+                                                capture.rank = RankStore.update { $0.remove(stat.key, day: latest.day) }
+                                            }
+                                        }
+                                    }
+                                }
+                                .font(.footnote).frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    } header: {
+                        Text("Read \(latest.day)" + (latest.region.map { ", in \($0)" } ?? ""))
+                    } footer: {
+                        Text("Hold a line to remove it, if it was read wrong." + (latest.region == nil ? "" : " The region is the square the phone was in, which is yours if you were near your origin town."))
                     }
                 }
             }

@@ -33,6 +33,12 @@ final class PlayerRecordTests: XCTestCase {
         let odd = PlayerScreen(rows: screen + [(0.04, 0.3, 0.7, "Towers cleared"), (0.8, 0.96, 0.7, "96 ?"), (0.04, 0.2, 0.8, "ATTACK"), (0.7, 0.96, 0.8, "(+882) 2088")])
         XCTAssertEqual(odd.stats["Towers cleared"], "96")
         XCTAssertNil(odd.stats["ATTACK"])
+        XCTAssertEqual(odd.under["Towers cleared"], "EQUIPMENT")
+        XCTAssertEqual(odd.under["Kingdom"], "PLAYER")
+        // A row half hidden at the top of the list, as the phone read it, and the app's own page with its "Rankings".
+        let cut = PlayerScreen(rows: [(0.4, 0.6, 0.02, "EVENTS"), (0.04, 0.3, 0.05, "ste Froctfallen"), (0.8, 0.96, 0.05, "Rank 1.I.")])
+        XCTAssertEqual(cut.stats, [:])
+        XCTAssertFalse(PlayerScreen(rows: [(0.04, 0.2, 0.1, "Rankings"), (0.04, 0.2, 0.2, "Global Rank"), (0.8, 0.96, 0.2, "#5")]).headed)
         XCTAssertEqual(read.stats.count, 8)
     }
 
@@ -62,6 +68,11 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(log.measurements[0].number("Endless record"), 31)
         XCTAssertEqual(log.measurements[0].number(RankLog.competitive), 1005)
         XCTAssertEqual(log.measurements[0].latitude, 59.4)
+        XCTAssertEqual(log.sections?["Bosses slain"], "STATISTICS")
+        XCTAssertEqual(log.sections?[RankLog.regional], "RANKINGS")
+        log.remove("Bosses slain", day: "2026-01-02")
+        XCTAssertNil(log.measurements[0].stats["Bosses slain"])
+        XCTAssertNil(log.sections?["Bosses slain"])
     }
 
     func testTheRegionIsASquareOfTenDegrees() {

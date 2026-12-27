@@ -5,6 +5,8 @@ import Foundation
 public struct PlayerScreen: Equatable {
     public static let headers: Set<String> = ["PLAYER", "RANKINGS", "EQUIPMENT", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS"]
     public var stats: [String: String] = [:]
+    /// The heading each label stood under, for the labels that had one in view.
+    public var under: [String: String] = [:]
     /// The section headings in view. Without one the lines could be from any screen.
     public var sections: Set<String> = []
     public var headed: Bool { !sections.isEmpty }
@@ -12,24 +14,30 @@ public struct PlayerScreen: Equatable {
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
     public init(rows: [(left: Double, right: Double, y: Double, text: String)]) {
-        let tops = rows.filter { Self.headers.contains($0.text.uppercased()) }.sorted { $0.y < $1.y }
-        sections = Set(tops.map { $0.text.uppercased() })
+        // In capitals only: the app's own page has a "Rankings" too, and must not be read as the game.
+        let tops = rows.filter { Self.headers.contains($0.text) }.sorted { $0.y < $1.y }
+        sections = Set(tops.map(\.text))
         // The player's own details are words; everywhere else a value has a digit in it.
-        let player = tops.firstIndex { $0.text.uppercased() == "PLAYER" }
+        let player = tops.firstIndex { $0.text == "PLAYER" }
             .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
         // A value stands on its label's line, at the right edge: it is paired by height, not by order.
         for value in rows where value.right > 0.85 && value.left > 0.5 && value.y > (tops.first?.y ?? 0) {
-            guard value.text.contains(where: \.isNumber) || player?.contains(value.y) == true else { continue }
+            // The question mark in a ring after a value is read as a character of its own: "84 3", "2 ?".
+            var words = value.text.split(separator: " ")
+            if words.count > 1, words.last!.count < 3, words[words.count - 2].last?.isNumber == true { words.removeLast() }
+            let text = words.joined(separator: " ")
+            // A row half hidden at the edge of the list is read as nonsense, "Rank 1.I.".
+            guard RankLog.number(text) != nil || player?.contains(value.y) == true else { continue }
             // A label starts at the left edge. What the close button cuts a heading into does not, and an icon
             // read as letters is shorter than the label beside it.
             let label = rows.filter { $0.left < 0.15 && $0.right < 0.6 && abs($0.y - value.y) < 0.012 }
                 .map { String($0.text.drop { !$0.isLetter }) }.max { $0.count < $1.count }
-            // The question mark in a ring after a value is read as a character of its own: "84 3", "2 ?".
-            var words = value.text.split(separator: " ")
-            if words.count > 1, words.last!.count < 3, words[words.count - 2].last?.isNumber == true { words.removeLast() }
             // While the record slides in or out, the screen behind it shows through. Its labels are in capitals
             // (ATTACK, DEFENSE), which no label of the record is.
-            if let label, label.count > 2, label != label.uppercased() { stats[label] = words.joined(separator: " ") }
+            if let label, label.count > 2, label != label.uppercased() {
+                stats[label] = text
+                under[label] = tops.last { $0.y < value.y }?.text
+            }
         }
     }
 }
@@ -66,18 +74,23 @@ public struct RankLog: Equatable, Codable {
         /// The value as a number, when it is one: "#2 516" is 2516, "Rank 65" is 65 and "2 464 687m" is 2464687.
         /// "84d, 5h" and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
         /// last part is not of the number: it is the question mark beside it, read as a digit.
-        public func number(_ label: String) -> Int? {
-            let groups = (stats[label] ?? "").drop { !$0.isNumber }.split(separator: " ")
-            guard let first = groups.first else { return nil }
-            var digits = String(first)
-            for group in groups.dropFirst() {
-                guard group.prefix(3).allSatisfy(\.isNumber), group.count >= 3, group.dropFirst(3).allSatisfy(\.isLetter) else { break }
-                digits += group.prefix(3)
-            }
-            if groups.count == 1 { digits = String(digits.prefix { $0.isNumber }) + digits.drop { $0.isNumber }.filter { !$0.isLetter } }
-            return digits.count < 12 && digits.allSatisfy(\.isNumber) ? Int(digits) : nil
-        }
+        public func number(_ label: String) -> Int? { stats[label].flatMap(RankLog.number) }
     }
+
+    static func number(_ text: String) -> Int? {
+        let groups = text.drop { !$0.isNumber }.split(separator: " ")
+        guard let first = groups.first else { return nil }
+        var digits = String(first)
+        for group in groups.dropFirst() {
+            guard group.prefix(3).allSatisfy(\.isNumber), group.count >= 3, group.dropFirst(3).allSatisfy(\.isLetter) else { break }
+            digits += group.prefix(3)
+        }
+        if groups.count == 1 { digits = String(digits.prefix { $0.isNumber }) + digits.drop { $0.isNumber }.filter { !$0.isLetter } }
+        return digits.count < 12 && digits.allSatisfy(\.isNumber) ? Int(digits) : nil
+    }
+
+    /// The game's heading for each label that has been read under one, so that the values can be shown in the game's order.
+    public private(set) var sections: [String: String]?
 
     public private(set) var measurements: [Measurement] = []
     public init() {}
@@ -108,6 +121,7 @@ public struct RankLog: Equatable, Codable {
                 key = label
             }
             today.stats[key] = value
+            if let heading = screen.under[label] { sections = (sections ?? [:]).merging([key: heading]) { $1 } }
         }
         today.seen = seen
         if let at { measurements[at] = today } else { measurements.append(today) }
@@ -147,6 +161,14 @@ public struct RankLog: Equatable, Codable {
             measurements.sort { $0.day < $1.day }
         }
         return unread
+    }
+
+    /// Takes a value out of a day: for a line the text reader got wrong.
+    public mutating func remove(_ label: String, day: String) {
+        guard let at = measurements.firstIndex(where: { $0.day == day }) else { return }
+        measurements[at].stats[label] = nil
+        measurements[at].seen?[label] = nil
+        if !measurements.contains(where: { $0.stats[label] != nil }) { sections?[label] = nil }
     }
 
     /// Adds another log's days, as from a file the player exported. A day this log already has is kept.
