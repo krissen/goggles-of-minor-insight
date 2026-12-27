@@ -46,7 +46,6 @@ final class WarTests: XCTestCase {
             War.Line(list: .defence, own: "Alder", foe: "Birch the Tall", won: false, fought: true),
             War.Line(list: .defence, own: "Cedar", foe: "Dogwood", won: true, fought: true),
         ])
-        XCTAssertTrue(war.csv.contains("attack,\"Elm\",\"Fir\",won\n"))
     }
 
     func testAWarThatIsGoingOnHasNoOutcome() {
@@ -83,6 +82,54 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.count, 3)
     }
 
+    func testACorrectedNameIsKeptForLaterReadings() {
+        var log = WarLog()
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        log.read(top, at: start, day: "2026-12-27")
+        log.correct("Birch the Tall", to: "B!rch the Tall")
+        log.correct("SOUTHMARCH", to: "Southmarch [SM]")
+        XCTAssertEqual(log.wars[0].war.lines[0].foe, "B!rch the Tall")
+        XCTAssertEqual(log.wars[0].war.theirs, "Southmarch [SM]")
+        // The same screens again, and the other list: the names come out as corrected, and nothing is added twice.
+        log.read(top, at: start + 60, day: "2026-12-27")
+        log.read(defence, at: start + 120, day: "2026-12-27")
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.theirs, "Southmarch [SM]")
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["B!rch the Tall", "Dogwood", "B!rch the Tall", "Dogwood"])
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack, .defence, .defence])
+        // A new war against the same kingdom is known by its corrected name.
+        log.read(top, at: start + 30 * 86400, day: "2027-01-26")
+        XCTAssertEqual(log.wars.map(\.war.theirs), ["Southmarch [SM]", "Southmarch [SM]"])
+    }
+
+    func testNamesAreSpeltAsAWarTrackerHasThem() throws {
+        // The page of a tracker, cut down to what is read from it; a brace inside a name must not end the data.
+        let page = """
+        <script>const DATA = {"kingdoms": [{"id": 1, "name": "Northreach"}], "members": {"1": [{"id": 1, "name": "A1der"}, {"id": 2, "name": "Cedar"}]},
+        "battles": {"1": [{"opponent": "Southmarch", "opponent_name": "Birch the Ta11 }"}, {"opponent": "Eastfold", "opponent_name": "Dogwood!"}]}};
+        const st = {};</script>
+        """
+        let rosters = try XCTUnwrap(WarLog.rosters(inTracker: page))
+        XCTAssertEqual(rosters, ["Northreach": ["A1der", "Cedar"], "Southmarch": ["Birch the Ta11 }"], "Eastfold": ["Dogwood!"]])
+        XCTAssertNil(WarLog.rosters(inTracker: "<html>nothing</html>"))
+
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2026-12-27")
+        log.learn(rosters)
+        let war = log.wars[0].war
+        XCTAssertEqual([war.ours, war.theirs], ["Northreach", "Southmarch"])
+        // Dogwood is not taken from the roster of a kingdom that the war is not against.
+        XCTAssertEqual(war.lines.map(\.own), ["Alder", "Cedar"])
+        XCTAssertEqual(war.lines.map(\.foe), ["Birch the Ta11 }", "Dogwood"])
+        XCTAssertEqual(war.lines.map(\.list), [.attack, .attack])
+        XCTAssertEqual(log.wars[0].csv, """
+        war_date,opponent,war_result,side,row_index,member_name,opponent_name,status
+        2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss
+        2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action
+
+        """)
+    }
+
     func testAMisreadLetterIsStillTheSameName() {
         XCTAssertTrue(War.same("Realmshifter", "Realmshitter"))
         XCTAssertTrue(War.same("Gurnnink [CZ]", "Gurnnink [CZ)"))
@@ -103,6 +150,23 @@ final class WarTests: XCTestCase {
         XCTAssertNil(going.outcome)
         XCTAssertEqual(going.lines.filter { $0.list == .attack && $0.won == true }.count, 6)
         XCTAssertEqual(going.lines.filter { $0.list == .defence && $0.won == false }.count, 2)
+    }
+
+    /// The owner's screenshots spelt by the page of the kingdom's own tracker (local/war/tracker.html):
+    /// every player of the kingdom, and those of the other kingdom that the tracker knows, come out as it has them.
+    func testOwnScreenshotsByTheTracker() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let page = try? String(contentsOf: root.appendingPathComponent("local/war/tracker.html"), encoding: .utf8)
+        try XCTSkipIf(page == nil, "no tracker page")
+        let rosters = try XCTUnwrap(WarLog.rosters(inTracker: page ?? ""))
+        var war = try own("light.txt")
+        war.spell(by: rosters)
+        let own = Set(rosters[war.ours ?? ""] ?? []), foe = Set(rosters[war.theirs ?? ""] ?? [])
+        let lines = war.lines
+        print("tracker:", war.ours ?? "-", war.theirs ?? "-", "own", lines.filter { own.contains($0.own) }.count, "foe", lines.filter { foe.contains($0.foe) }.count, "of", lines.count)
+        XCTAssertEqual(lines.filter { own.contains($0.own) }.count, lines.count)
+        // Six of the other kingdom's players in these screenshots are not in the tracker's wars against it.
+        XCTAssertGreaterThanOrEqual(lines.filter { foe.contains($0.foe) }.count, lines.count - 6)
     }
 
     private func own(_ name: String) throws -> War {
