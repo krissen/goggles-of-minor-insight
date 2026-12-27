@@ -130,6 +130,11 @@ struct AssessView: View {
             } footer: {
                 Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
             }
+            Section {
+                NavigationLink("Your lists") { WishlistsPage() }
+            } header: {
+                Heading("Wishlists")
+            }
             if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
@@ -387,7 +392,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var scheduled = false
     private var ticks = 0
     /// Whether this run of the app has named its build in the log.
-    private var named = false
+    private static var named = false
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
@@ -512,11 +517,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if reading.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         if let notice = announcer.take(reading, items: tracker.items, template: template) {
+            var told = notice
             if let scan = reading.scan {
                 changed = notice.title
                 onScan?(scan)
+                told = WishlistStore.load().marked(notice, item: scan.item.id,
+                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
             }
-            notify(notice.title, detail: notice.detail)
+            notify(told.title, detail: told.detail)
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
@@ -640,7 +648,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
-        log(line)
+        Self.log(line)
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
@@ -648,8 +656,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    private func log(_ line: String) {
-        let log = documents.appendingPathComponent("log.txt")
+    private static let logLock = NSLock()
+
+    /// A line in the diagnostics log with its time, when diagnostics are on.
+    static func note(_ line: String) {
+        guard UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
+        log("\(Date().formatted(date: .omitted, time: .standard)) \(line)\n")
+    }
+
+    /// The pages write to the log as well as the frame queue does.
+    private static func log(_ line: String) {
+        logLock.lock()
+        defer { logLock.unlock() }
+        let log = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
         // A new file names its build, and so does a run that adds to a file that an earlier build may have begun.
         let head = "\(Date().formatted(date: .omitted, time: .standard)) \(BuildInfo.identity)\n"
         if let handle = try? FileHandle(forWritingTo: log) {
@@ -664,9 +683,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan") {
         // The log shows what the player was told, not only what was read.
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
-            log("\(Date().formatted(date: .omitted, time: .standard)) notice '\(item)': \(detail)\n")
-        }
+        Self.note("notice '\(item)': \(detail)")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail

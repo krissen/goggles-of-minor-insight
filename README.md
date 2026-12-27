@@ -53,9 +53,32 @@ The app can save where the phone is with each measurement. The switch is off unt
 
 ### Moving your data
 
-Export and import are behind the gear at the top right. Export all data makes one file with your record, the wars, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
+Export and import are behind the gear at the top right. Export all data makes one file with your record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. Wishlists in the file are added to those in the app. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
 
 Deleting the app deletes its data, so export first if you want to keep it.
+
+## Wishlists
+
+A wishlist holds the items wanted for a build, slot by slot. When the app assesses an item that is on one of your lists, the title of the notification begins with an emoji and the text names the list, with the rank of the item if it has one. The emoji is a party face unless you choose another. Leave it empty for none.
+
+Tap Your lists under Wishlists on the Assess tab to import a list from a file, to see its entries, to share it or to remove it. Lists cannot be written or changed in the app, and the app comes with none. A list that you have already imported is not added again. A changed list is added beside the old one, which you can then remove.
+
+One file holds one list, written as JSON:
+
+```json
+{
+  "format": 1,
+  "name": "Ember build",
+  "class": "Mage",
+  "purpose": "Raids",
+  "inspiredBy": "A friend",
+  "entries": [
+    {"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "rank": 1, "note": "Any element"}
+  ]
+}
+```
+
+`format` is 1. `name` and `entries` are required, while `class`, `purpose` and `inspiredBy` are optional. `inspiredBy` is free text or a link. Each entry has a `slot` (`weapon`, `off_hand`, `head`, `torso`, `legs` or `accessory`), an `item`, which is the id in the item catalog, and a `name` for the reader. `note` and `rank` are optional, and rank 1 is the first choice in the slot. The app ignores other keys. An entry whose id is not in the catalog is kept, shown by its name and marked as unknown.
 
 ## Kingdom wars
 

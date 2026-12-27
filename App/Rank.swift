@@ -55,6 +55,8 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
 struct Backup: Codable, Transferable {
     var rank: RankLog?
     var wars: WarLog?
+    var wishlists: [Wishlist]?
+    var wishlistMark: String?
     var template, layout, calibrationLayout: String?
     var haptics, typesOnTouch, autocorrect, sounds, savePlace: Bool?
     var touchLift: Int?
@@ -71,7 +73,8 @@ struct Backup: Codable, Transferable {
 
     static var current: Backup {
         Backup(
-            rank: RankStore.load(), wars: WarStore.load(), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
+            rank: RankStore.load(), wars: WarStore.load(), wishlists: WishlistStore.load(),
+            wishlistMark: UserDefaults.standard.string(forKey: WishlistStore.markKey), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
             layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
@@ -89,10 +92,23 @@ struct Backup: Codable, Transferable {
             file: calibration.map(Self.pairs), fileLayout: calibrationLayout, fileTouches: calibrationTouches, fileRounds: calibrationRounds)
     }
 
+    private func restoreWishlists() {
+        if let wishlists {
+            var added = 0
+            WishlistStore.update { added = $0.add(wishlists) }
+            FrameSink.note("wishlist restore: \(added) lists added")
+        }
+        if let wishlistMark {
+            UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey)
+            FrameSink.note("wishlist mark restored")
+        }
+    }
+
     /// Settings in the file replace the app's, and so do its days of the record; see `Import` for what is asked first.
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
+        restoreWishlists()
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
         if let appearance { UserDefaults.standard.set(appearance, forKey: Appearance.key) }
