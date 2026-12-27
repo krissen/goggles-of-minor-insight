@@ -16,6 +16,7 @@ struct GogglesApp: App {
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
     @State private var keyboardHaptics = SharedStore.haptics
     @State private var keyboardLayout = SharedStore.layout
+    @State private var typesOnTouch = SharedStore.typesOnTouch
 
     var body: some Scene {
         WindowGroup {
@@ -36,6 +37,10 @@ struct GogglesApp: App {
                     ForEach(KeyboardLayout.all, id: \.name) { Text($0.name).tag($0.name) }
                 }
                 .onChange(of: keyboardLayout) { SharedStore.layout = keyboardLayout }
+                Toggle("Keys type at the touch", isOn: $typesOnTouch)
+                    .onChange(of: typesOnTouch) { SharedStore.typesOnTouch = typesOnTouch }
+                Text("On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first.")
+                    .font(.footnote).foregroundStyle(.secondary)
                 Toggle("Keyboard haptics", isOn: $keyboardHaptics)
                     .onChange(of: keyboardHaptics) { SharedStore.haptics = keyboardHaptics }
                 Text("Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.")

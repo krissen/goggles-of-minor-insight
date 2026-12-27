@@ -16,10 +16,12 @@ final class KeyboardViewController: UIInputViewController {
     // In light mode all the system's keys are white.
     private static let typing = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.42, alpha: 1) : .white }
     private static let raised = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : .white }
+    private static let pressed = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.62, alpha: 1) : UIColor(white: 0.78, alpha: 1) }
     private static let acting = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.27, alpha: 1) : .white }
 
     private var stack = KeyStack()
     private var options: [String] = []
+    private var typedCapital = false
     private var built: KeyboardLayout?
     private var lastSpace = Date.distantPast
     private var lastShift = Date.distantPast
@@ -58,7 +60,8 @@ final class KeyboardViewController: UIInputViewController {
             let row = UIStackView(arrangedSubviews: keys.map { text in
                 let made = button(text) { [weak self] in
                     guard let self else { return }
-                    textDocumentProxy.insertText(shift.isSelected && text.count == 1 ? text.uppercased() : text)
+                    typedCapital = shift.isSelected
+                    textDocumentProxy.insertText(typedCapital && text.count == 1 ? text.uppercased() : text)
                     if !capsLock { setShift(false) }
                 }
                 // Only these keys pass a sliding finger on to their neighbour (see KeyStack).
@@ -174,6 +177,7 @@ final class KeyboardViewController: UIInputViewController {
         // crashed the keyboard here every second time it came up, leaving it empty.
         let layout = KeyboardLayout.named(SharedStore.layout)
         if layout != built { build(layout); built = layout }
+        stack.typesOnTouch = SharedStore.typesOnTouch
         // Read once per showing: reading the setting from its file at every key press made typing lag.
         setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
         haptics = SharedStore.haptics
@@ -235,7 +239,9 @@ final class KeyboardViewController: UIInputViewController {
     /// A long press shows the key's other letters; the finger slides to one and lifts to type it.
     private func showMore(for key: UIButton) -> Bool {
         guard let letter = key.accessibilityLabel?.first, let more = Self.more[letter] else { return false }
-        options = (String(letter) + more).map { shift.isSelected ? $0.uppercased() : String($0) }
+        // When keys type at the touch, the letter is already typed and shift already let go.
+        let capital = stack.typesOnTouch ? typedCapital : shift.isSelected
+        options = (String(letter) + more).map { capital ? $0.uppercased() : String($0) }
         bubble.isHidden = true
         picker.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for option in options {
@@ -263,6 +269,7 @@ final class KeyboardViewController: UIInputViewController {
     private func endMore(typing: Bool) {
         picker.isHidden = true
         guard typing else { return }
+        if stack.typesOnTouch { textDocumentProxy.deleteBackward() }
         textDocumentProxy.insertText(options[picked])
         if !capsLock { setShift(false) }
     }
@@ -317,7 +324,7 @@ final class KeyboardViewController: UIInputViewController {
         // A pressed key lightens, and a key that is on (shift) turns white.
         button.configurationUpdateHandler = { key in
             var config = key.configuration
-            config?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray3 : Self.raised) : acting ? Self.acting : Self.typing
+            config?.baseBackgroundColor = key.isSelected ? .white : key.isHighlighted ? (acting ? .systemGray3 : Self.pressed) : acting ? Self.acting : Self.typing
             config?.baseForegroundColor = key.isSelected ? .black : .label
             key.configuration = config
         }
@@ -342,6 +349,9 @@ final class KeyStack: UIStackView {
     /// While those letters show: where the finger is, and then whether it lifted (true) or was cancelled.
     var slid: (CGPoint) -> Void = { _ in }
     var lifted: (Bool) -> Void = { _ in }
+    /// Whether a typing key types when the finger lands, not when it lifts. The player's choice.
+    var typesOnTouch = false
+    private var typed: Set<UITouch> = []
 
     private var owner: [UITouch: UIButton] = [:]
     private var holds: [UITouch: DispatchWorkItem] = [:]
@@ -366,6 +376,10 @@ final class KeyStack: UIStackView {
         owner[touch] = key
         key.isHighlighted = true
         key.sendActions(for: event)
+        if typesOnTouch, key.tag == Self.typing, event == .touchDown {
+            key.sendActions(for: .primaryActionTriggered)
+            typed.insert(touch)
+        }
         let hold = DispatchWorkItem { [weak self] in
             guard let self, owner[touch] === key, held(key) else { return }
             picking = touch
@@ -378,6 +392,8 @@ final class KeyStack: UIStackView {
         holds.removeValue(forKey: touch)?.cancel()
         guard let key = owner.removeValue(forKey: touch) else { return }
         key.isHighlighted = false
+        // A key that typed when the finger landed has nothing left to do when it lifts.
+        let event: UIControl.Event = typed.remove(touch) != nil && event == .touchUpInside ? .touchCancel : event
         // For a button, touchUpInside also triggers its primary action; sending that too typed every key twice.
         key.sendActions(for: event)
     }
@@ -396,7 +412,7 @@ final class KeyStack: UIStackView {
             if touch == picking { slid(touch.location(in: self)); continue }
             // A finger sliding from one typing key to the next types the one it lifts from.
             // The other keys (Clear, the name, delete) are not slid onto: they do too much for a slip.
-            guard let old = owner[touch], old.tag == Self.typing, let new = key(at: touch.location(in: self)),
+            guard !typed.contains(touch), let old = owner[touch], old.tag == Self.typing, let new = key(at: touch.location(in: self)),
                   new !== old, new.tag == Self.typing else { continue }
             release(touch, sending: .touchDragExit)
             press(new, for: touch, sending: .touchDragEnter)

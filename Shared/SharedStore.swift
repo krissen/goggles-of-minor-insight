@@ -11,6 +11,11 @@ enum SharedStore {
         get { setting("haptics") == "on" }
         set { set(newValue ? "on" : "off", for: "haptics") }
     }
+    /// Whether a key types when the finger lands (the default) or, as on the system keyboard, when it lifts.
+    static var typesOnTouch: Bool {
+        get { setting("typesOnTouch") != "off" }
+        set { set(newValue ? "on" : "off", for: "typesOnTouch") }
+    }
     static var layout: String {
         get { setting("layout") ?? KeyboardLayout.all[0].name }
         set { set(newValue, for: "layout") }
