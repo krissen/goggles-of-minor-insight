@@ -96,6 +96,27 @@ public struct War: Equatable, Codable {
         }
         return marks
     }
+    /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground
+    /// does not count. `box` is in parts of the picture from its foot, as Vision gives it; `grey` has a byte a pixel,
+    /// the top row first.
+    public static func lightness(of box: CGRect, in grey: [UInt8], width: Int, height: Int) -> Double {
+        let rect = CGRect(x: box.minX * Double(width), y: box.minY * Double(height), width: box.width * Double(width), height: box.height * Double(height))
+            .integral.intersection(CGRect(x: 0, y: 0, width: width, height: height))
+        guard rect.width >= 1, rect.height >= 1 else { return 0 }
+        var counts = [Int](repeating: 0, count: 256)
+        for y in Int(rect.minY)..<Int(rect.maxY) {
+            let start = (height - 1 - y) * width
+            for byte in grey[(start + Int(rect.minX))..<(start + Int(rect.maxX))] { counts[Int(byte)] += 1 }
+        }
+        let tenth = max(Int(rect.width) * Int(rect.height) / 10, 1)
+        var (left, sum, value) = (tenth, 0, 255)
+        while left > 0 {
+            let taken = min(left, counts[value])
+            (left, sum, value) = (left - taken, sum + taken * value, value - 1)
+        }
+        return Double(sum) / Double(tenth) / 255
+    }
+
     /// The Gauntlet, the kingdom's dungeon, sets its fights out as the war page does, and numbers their floors.
     public static func isGauntlet(_ lines: [String]) -> Bool { lines.contains { $0.hasPrefix("FLOOR:") } }
     public static func isAnchor(_ text: String) -> Bool { text == "VS" || text == "REPLAY" }

@@ -945,8 +945,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
         guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return false }
-        var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
-        rows += marks(rows, in: image)
+        let page = grey(image)
+        var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: War.lightness(of: $0.box, in: page.pixels, width: page.width, height: page.height), text: $0.text) }
+        // The frame lines and the tabs, which text recognition does not see.
+        rows += War.marks(rows, in: page.pixels, width: page.width, height: page.height)
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
@@ -1037,12 +1039,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         notify(title, detail: detail, id: "war", readAgain: again, logged: logged)
     }
 
-    /// The frame lines of the page and its chosen tab, which text recognition does not see.
-    private func marks(_ rows: [War.Row], in image: CIImage) -> [War.Row] {
+    /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
+    private func grey(_ image: CIImage) -> (pixels: [UInt8], width: Int, height: Int) {
         let (width, height) = (Int(image.extent.width), Int(image.extent.height))
-        var grey = [UInt8](repeating: 0, count: width * height)
-        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
-        return War.marks(rows, in: grey, width: width, height: height)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        ciContext.render(image, toBitmap: &pixels, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        return (pixels, width, height)
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
@@ -1068,19 +1070,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             onWar?(log)
         }
         return (pairs, log, before)
-    }
-
-    /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
-    private func lightness(of box: CGRect, in image: CIImage) -> Double {
-        let extent = image.extent
-        let rect = CGRect(x: extent.minX + box.minX * extent.width, y: extent.minY + box.minY * extent.height,
-                          width: box.width * extent.width, height: box.height * extent.height).integral.intersection(extent)
-        let (width, height) = (Int(rect.width), Int(rect.height))
-        guard width > 0, height > 0 else { return 0 }
-        var grey = [UInt8](repeating: 0, count: width * height)
-        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: rect, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
-        let top = grey.sorted().suffix(max(grey.count / 10, 1))
-        return Double(top.reduce(0) { $0 + Int($1) }) / Double(top.count) / 255
     }
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.

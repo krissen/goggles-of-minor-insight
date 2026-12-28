@@ -413,6 +413,18 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.last?.war.theirs, "SOUTHMARCH")
     }
 
+    /// From one grey picture of the page: rows from the top, boxes from the foot, the lightest tenth of each box.
+    func testTheLightnessOfATextIsTheMeanOfItsLightestTenth() {
+        var grey = [UInt8](repeating: 10, count: 100 * 40)
+        // Ten light pixels of the hundred in a box in the upper left, two of them lighter still.
+        for x in 0..<10 { grey[5 * 100 + x] = x < 2 ? 255 : 204 }
+        let box = CGRect(x: 0, y: 0.75, width: 0.1, height: 0.25)
+        XCTAssertEqual(War.lightness(of: box, in: grey, width: 100, height: 40), (2 * 255 + 8 * 204) / 10 / 255.0, accuracy: 0.001)
+        // The same box at the foot holds none of them.
+        XCTAssertEqual(War.lightness(of: CGRect(x: 0, y: 0, width: 0.1, height: 0.25), in: grey, width: 100, height: 40), 10 / 255.0, accuracy: 0.001)
+        XCTAssertEqual(War.lightness(of: CGRect(x: 2, y: 0, width: 0.1, height: 0.25), in: grey, width: 100, height: 40), 0)
+    }
+
     func testAWarThatIsGoingOnHasNoOutcome() {
         var war = War()
         war.read([
