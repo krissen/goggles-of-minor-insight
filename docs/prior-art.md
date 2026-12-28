@@ -176,6 +176,20 @@ We took freezedetect for the still frames. The joining is our own. It puts each 
 
 A recording made in HDR comes out at half the light when macOS converts it to SDR: the game's white became 200 of 255, where a screenshot has 254. The tool corrects this with a fixed factor, measured against screenshots from one phone.
 
+## Capture by stops, surveyed on 2026-12-28
+
+The app is to read the War page at each place where the player stops scrolling, and to tell them that the stop was taken while the game is in front.
+
+**Finding a still screen.** ScreenCaptureKit marks a frame as [idle](https://developer.apple.com/documentation/screencapturekit/scframestatus/idle) when the display did not change, and lists the [redrawn areas](https://developer.apple.com/documentation/screencapturekit/scstreamframeinfo/dirtyrects) of a frame. Neither is enough for this page, where figures move all the time while the list stands still. Comparing shrunken grey frames against a limit, as [freezedetect](https://ffmpeg.org/ffmpeg-filters.html#freezedetect) does, found the stops in our recordings (above).
+
+**Telling the player.** The capture runs in the app itself, not in an extension: the app holds the stream and declares the `screen-capture` background mode. So whatever signals the player is done by an app that is in the background.
+
+- A local notification is the documented route, and the app sends them during capture today. Its [sound](https://developer.apple.com/documentation/usernotifications/unmutablenotificationcontent/sound) has to be set, and the app sets none today, so its notices are silent. Whether the phone then vibrates is the player's sound settings.
+- [AudioServicesPlayAlertSound](https://developer.apple.com/documentation/audiotoolbox/audioservicesplayalertsound(_:)) with [kSystemSoundID_Vibrate](https://developer.apple.com/documentation/audiotoolbox/ksystemsoundid_vibrate) vibrates the phone, except under a recording audio session, which the app does not have. The page does not say whether it works from the background. *Unverified*.
+- [UIFeedbackGenerator](https://developer.apple.com/documentation/uikit/uifeedbackgenerator) and Core Haptics: neither page read says that haptics play for an app in the background, and Core Haptics [stops its engine](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended) for an app that is suspended. *Unverified*, and not counted on.
+
+Whether the app can vibrate the phone while the game is in front is therefore not established by the documentation. It has to be measured on the phone.
+
 ## The look of the game
 
 Measured in screenshots of the player record: a black ground, heading bars in a warm dark brown (`#1a1512`) with grey rules (`#746c65`), and white text. The headings are set in Cinzel Decorative Bold, which the heading RANKINGS matches letter for letter. The text is set in Merriweather Sans Light: "Global Rank" is 224 points wide in that typeface and about 222 in the game at the same size. Both have the SIL Open Font Licence and are bundled with the app. The game uses pixel art in pictures and icons only.
