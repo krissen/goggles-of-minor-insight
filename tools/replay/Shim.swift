@@ -36,6 +36,32 @@ struct VNImageRequestHandler {
     }
 }
 
+/// In place of App/TextReading.swift: the same reading through the stand-ins above, and nothing of the phone.
+enum TextReading {
+    static let everyKey = "timeEveryReading"
+    struct Result {
+        var found: [(box: CGRect, text: String)] = []
+        var performMs = 0, cpuMs = 0
+        var input = "CIImage", queue = "replay"
+        var variations: [String] = []
+        var error: NSError?
+    }
+    static func perform(_ image: CIImage, buffer: CVPixelBuffer?) -> Result {
+        let request = VNRecognizeTextRequest()
+        let started = Date()
+        try? VNImageRequestHandler(ciImage: image).perform([request])
+        var result = Result()
+        result.performMs = Int(Date().timeIntervalSince(started) * 1000)
+        result.found = (request.results ?? []).compactMap { result in
+            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
+        }
+        return result
+    }
+    static func memory() -> (available: Int, used: Int) { (0, 0) }
+    static func setup() -> String { "text recognition: replay" }
+    static func modelCache() -> String { "model cache: replay" }
+}
+
 final class UNNotificationSound { static let `default` = UNNotificationSound() }
 final class UNMutableNotificationContent {
     var title = "", body = ""

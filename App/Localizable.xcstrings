@@ -4359,6 +4359,66 @@
           }
         }
       }
+    },
+    "Time every reading" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta tid på varje avläsning"
+          }
+        }
+      }
+    },
+    "Read on the processor only" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs enbart på processorn"
+          }
+        }
+      }
+    },
+    "Read at a higher priority" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs med högre prioritet"
+          }
+        }
+      }
+    },
+    "Read the frame as captured" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs bildrutan som den fångas"
+          }
+        }
+      }
+    },
+    "Reading speed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsningens fart"
+          }
+        }
+      }
+    },
+    "For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För provkörningar. Spara diagnostik måste vara på. En avläsning som tar över en sekund skrivs alltid i loggen; det första reglaget skriver alla. De tre andra ändrar hur texten läses, för att jämföra."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

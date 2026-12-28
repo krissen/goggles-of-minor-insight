@@ -171,6 +171,10 @@ struct DiagnosticsPage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
     @AppStorage(FrameSink.screenTextKey) private var saveScreenText = false
+    @AppStorage(TextReading.everyKey) private var timeEvery = false
+    @AppStorage(TextReading.cpuKey) private var onCPU = false
+    @AppStorage(TextReading.priorityKey) private var userPriority = false
+    @AppStorage(TextReading.bufferKey) private var pixelBuffer = false
     @State private var asksRemoval = false
     @State private var removed = false
     @State private var removedScreenText = false
@@ -191,6 +195,20 @@ struct DiagnosticsPage: View {
             } footer: {
                 Text("Diagnostics is a log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
                     .footerFont()
+            }
+            Section {
+                Toggle("Time every reading", isOn: $timeEvery)
+                    .onChange(of: timeEvery) { FrameSink.note("setting time every reading: \(timeEvery ? "on" : "off")") }
+                Toggle("Read on the processor only", isOn: $onCPU)
+                    .onChange(of: onCPU) { FrameSink.note("setting read on the processor: \(onCPU ? "on" : "off")") }
+                Toggle("Read at a higher priority", isOn: $userPriority)
+                    .onChange(of: userPriority) { FrameSink.note("setting read at a higher priority: \(userPriority ? "on" : "off")") }
+                Toggle("Read the frame as captured", isOn: $pixelBuffer)
+                    .onChange(of: pixelBuffer) { FrameSink.note("setting read the frame as captured: \(pixelBuffer ? "on" : "off")") }
+            } header: {
+                Heading("Reading speed")
+            } footer: {
+                Text("For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare.").footerFont()
             }
             Section {
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }

@@ -52,6 +52,13 @@ NOT_SHOWN = {
     "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
     # the trial reading at capture start, and the kinds of reading in the log
     "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
+    # the reading's record: settings keys and words for the log
+    "active", "inactive", "background", "firstStart \\(BuildInfo.identity)", "warm-up", "record", "item", "other",
+    "timeEveryReading", "readOnCPU", "readAtUserPriority", "readPixelBuffer", "CIImage", "cpu", "pixel buffer",
+    "user priority", "user interactive", "user initiated", "utility", "default", "unspecified", "gpu", "neural engine",
+    "another", "not told",
+    "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
+    "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
 }
