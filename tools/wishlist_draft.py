@@ -8,7 +8,7 @@ Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [-
 
 --overview writes all the drafted lists as one page to read, in Swedish, in the order the sheets were given, with the items that most lists name at the top. A draft that differs from the file already there is not written over without --force, since that file may hold the player's edits.
 
-A wishlist is JSON: format (1), name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note and rank. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
+A wishlist is JSON: format (1), name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note and shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
 """
 import argparse
 import json
@@ -20,7 +20,7 @@ from collections import Counter
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
-from build_grid_match import entries, label_of, norm, rows_of, slot_cells  # noqa: E402
+from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, rows_of, slot_cells  # noqa: E402
 
 
 def builds(sheet):
@@ -58,6 +58,8 @@ def drafts(sheet, items, source):
         by_name.setdefault(norm(item["name"]), []).append(item)
     longest = sorted((n for n in by_name if n), key=len, reverse=True)
     cells = list(slot_cells(sheet))
+    adorned = list(adornment_cells(sheet))
+    adornment_ids = {key: found[0] for key, found in ((k, [i for i in v if is_adornment(i)]) for k, v in by_name.items()) if found}
     columns = builds(sheet)
     for block, column, name, cls, spec in columns:
         listed, unmatched = {}, {}
@@ -70,6 +72,26 @@ def drafts(sheet, items, source):
                 if key not in by_name:
                     inside = [by_name[n][0]["name"] for n in longest if f" {n} " in f" {key} "]
                     unmatched.setdefault((slot, key), {"slot": slot, "text": clean(written), **({"suggestions": inside} if inside else {})})
+        others = {b[1] for b in columns if b[0] == block}
+        for part, col, slot, value in adorned:
+            # The sheets merge an adornment's cells, so its text mostly stands one column left of the build's.
+            if part != block or not (col == column or col == column - 1 and col not in others):
+                continue
+            for found in adornments(value):
+                target = found.pop("slot", slot)
+                key = catalog_name(norm(found["name"]), adornment_ids)
+                if key:
+                    found = {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]}
+                pieces = ("head", "torso", "legs") if target == "armor" else (target,)
+                if target == "armor":
+                    found["shared"] = "armor"
+                wearers = [e for e in listed.values() if e["slot"] in pieces]
+                for entry in wearers:
+                    if found not in entry.setdefault("adornments", []):
+                        entry["adornments"].append(found)
+                if not wearers:  # no item to carry it, so it is left for the player
+                    home = pieces[-1] if len(pieces) == 1 else "torso"
+                    unmatched.setdefault((home, "+" + found["name"]), {"slot": home, "text": "adornment: " + written_out(found)})
         yield {
             "format": 1,
             "name": name or f"{sheet['name']}, column {column}",
@@ -79,6 +101,11 @@ def drafts(sheet, items, source):
             "entries": list(listed.values()),
             "unmatched": list(unmatched.values()),
         }
+
+
+def written_out(adornment):
+    words = [f"{adornment['count']}x" if "count" in adornment else "", f"{adornment['quality'].title()}+" if "quality" in adornment else "", adornment["name"]]
+    return " ".join(filter(None, words)) + (f" ({adornment['note']})" if "note" in adornment else "")
 
 
 def outside(sheet):
@@ -108,6 +135,9 @@ def overview(lists):
             parts = [", ".join(have)] if have else []
             if missing:
                 parts.append("*omatchat:* " + "; ".join(missing))
+            worn = [written_out(a) for e in draft["entries"] if e["slot"] == slot for a in e.get("adornments", [])]
+            if worn:
+                parts.append("*adornments:* " + ", ".join(dict.fromkeys(worn)))
             if parts:
                 out.append(f"- **{title}:** " + " · ".join(parts))
     return "\n".join(out) + "\n"
@@ -121,7 +151,7 @@ def self_test():
     items = [{"id": "iron-bow", "name": "Iron Bow"}, {"id": "oak-bow", "name": "Oak Bow"}, {"id": "oak-bow-2", "name": "Oak Bow"}]
     first, second = drafts(sheet, items, "invented")
     assert first["name"] == "Test run" and first["class"] == "Mage"
-    assert first["entries"] == [{"slot": "weapon", "item": "iron-bow", "name": "Iron Bow"}]
+    assert first["entries"] == [{"slot": "weapon", "item": "iron-bow", "name": "Iron Bow", "adornments": [{"name": "Oak Bow"}]}]
     assert first["unmatched"] == [{"slot": "weapon", "text": "any lute"}]
     assert second["entries"] == [] and second["unmatched"] == [{"slot": "weapon", "text": "best Oak Bow you have", "suggestions": ["Oak Bow"]}]
     assert outside(sheet) == ["Iron Bow"] and first["format"] == 1
@@ -133,6 +163,16 @@ def self_test():
     page = overview([first, second, first])
     assert "| Iron Bow | weapon | 2 |" in page and "- **weapon:** Iron Bow · *omatchat:* any lute" in page
     assert page.index("Test run") < page.index("(Thief)")
+    rows = {(1, 1): "CLASS", (1, 5): "Mage", (2, 1): "WEAPON", (2, 5): "Iron Bow", (3, 1): "Adorns", (3, 4): "5x Oak Gems, Offhand: any gem",
+            (4, 1): "Armor adorns", (4, 5): "Superior+ Elm Gem", (5, 1): "ARMOR", (5, 5): "Iron Coat", (6, 1): "LEGS", (6, 5): "Iron Legs"}
+    worn = [{"id": i, "name": n} for i, n in (("iron-bow", "Iron Bow"), ("iron-coat", "Iron Coat"), ("iron-legs", "Iron Legs"))]
+    gems = [{"id": "oak-gem", "name": "Oak Gem", "place": "armor__for_adornments_"}]
+    (only,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in rows.items()}}, worn + gems, "invented")
+    bow, coat, legs = only["entries"]
+    assert bow["adornments"] == [{"name": "Oak Gem", "count": 5, "item": "oak-gem"}], bow
+    assert coat["adornments"] == legs["adornments"] == [{"name": "Elm Gem", "quality": "superior", "shared": "armor"}]
+    assert only["unmatched"] == [{"slot": "off_hand", "text": "adornment: any gem"}]
+    assert "- **weapon:** Iron Bow · *adornments:* 5x Oak Gem" in overview([only]) and "Superior+ Elm Gem" in overview([only])
     print("ok")
 
 
