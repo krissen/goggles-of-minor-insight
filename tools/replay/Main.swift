@@ -22,6 +22,8 @@ final class Screen: @unchecked Sendable {
     var rows: [Row] = []
     /// The frame lines of the War page, from the top: text recognition does not see them.
     var lines: [Double] = []
+    /// Filled rectangles under the rows, such as a tab's button: middle and lightness.
+    var buttons: [(x: Double, y: Double, light: Double)] = []
     var picture: URL?
     /// A picture of a whole page is taller than a screen.
     var height = size.height
@@ -46,15 +48,29 @@ final class Screen: @unchecked Sendable {
     /// The box of a row as Vision gives it: parts of the picture, from its foot.
     private static func box(_ row: Row) -> CGRect { CGRect(x: row.x - 0.08, y: 1 - row.y - 0.006, width: 0.16, height: 0.012) }
 
+    var recorded: Bool { picture?.path.contains("/local/replay/") == true }
+
     func text() -> [VNRecognizeTextRequest.Found] {
         guard let picture else { return rows.map { .init(boundingBox: Self.box($0), string: $0.text) } }
         if let read { return read }
+        // A recording's readings are kept beside its frames, under local/replay only, so a second run recognizes nothing.
+        let kept = recorded ? picture.resolvingSymlinksInPath().appendingPathExtension("vision") : nil
+        if let kept, let data = try? Data(contentsOf: kept), let rows = try? JSONDecoder().decode([Read].self, from: data) {
+            read = rows.map { .init(boundingBox: CGRect(x: $0.box[0], y: $0.box[1], width: $0.box[2], height: $0.box[3]), string: $0.string) }
+            return read!
+        }
         let request = Vision.VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         try? Vision.VNImageRequestHandler(ciImage: CIImage(contentsOf: picture)!).perform([request])
         read = (request.results ?? []).compactMap { result in result.topCandidates(1).first.map { .init(boundingBox: result.boundingBox, string: $0.string) } }
+        if let kept {
+            let rows = read!.map { Read(box: [$0.boundingBox.minX, $0.boundingBox.minY, $0.boundingBox.width, $0.boundingBox.height], string: $0.string) }
+            try? JSONEncoder().encode(rows).write(to: kept)
+        }
         return read!
     }
+
+    private struct Read: Codable { let box: [Double]; let string: String }
 
     /// The picture, or for a screen written as text its rows as blocks of their lightness on a dark ground that
     /// is its own, so that the stop detector tells the screens apart and the lightness of a name can be measured.
@@ -73,6 +89,10 @@ final class Screen: @unchecked Sendable {
                     seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
                     image = grey(Double(seed % 40) / 255).cropped(to: CGRect(x: x, y: y, width: 201, height: 201).intersection(image.extent)).composited(over: image)
                 }
+            }
+            for button in buttons {
+                image = grey(button.light).cropped(to: CGRect(x: (button.x - 0.2) * size.width, y: (1 - button.y - 0.012) * size.height, width: 0.4 * size.width, height: 0.024 * size.height))
+                    .composited(over: image)
             }
             for row in rows {
                 let box = Self.box(row)
@@ -173,6 +193,7 @@ private struct Scenario {
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
             case "line": current!.lines.append(Double(word[1])!)
+            case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "expect", "never", "once":
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
                                String(line.split(separator: " ", maxSplits: 3)[3])))
@@ -215,7 +236,9 @@ private struct Scenario {
         // A recording's frames are drawn as they are due: hundreds of whole screens do not fit in memory.
         for event in scenario.events { for screen in event.what.screens where !screen.name.contains("/") { _ = screen.frame } }
         // The Mac's first recognition can take minutes, which the phone's times do not hold.
-        if let screen = Screen.all.first(where: { $0.picture != nil }) { _ = screen.text() }
+        if let screen = Screen.all.first(where: { $0.picture != nil && !$0.recorded }) { _ = screen.text() }
+        // Every frame of a recording is read now, so that no reading stalls in the run and a second run reads nothing.
+        for screen in Screen.all where screen.recorded { autoreleasepool { _ = screen.text() } }
         let sink = FrameSink()
         Thread.detachNewThread { play(scenario, to: sink) }
         RunLoop.main.run()

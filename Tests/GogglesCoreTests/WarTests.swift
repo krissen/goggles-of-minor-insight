@@ -500,7 +500,7 @@ final class WarTests: XCTestCase {
 
     func testTheNameSeenMostOftenInBothListsIsKept() {
         var (log, notes) = (WarLog(), [String]())
-        func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { notes.append($0) } }
+        func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { if !placing($0) { notes.append($0) } } }
         // The one bad reading is the longer one, and comes first.
         read(list("NORTHREACH", garbled, "Birch"))
         for _ in 0..<3 { read(list("NORTHREACH", wisp, "Birch")) }
@@ -842,6 +842,44 @@ final class WarTests: XCTestCase {
         DispatchQueue.concurrentPerform(iterations: all.count) { matrix(all[$0].0, all[$0].1) }
     }
 
+    /// The line that says how a screen's pairs got their list.
+    private func placing(_ note: String) -> Bool { note.contains("pairs placed") || note.contains("without a list") }
+
+    /// The chosen tab places the pairs; screens that follow without the tabs keep it, a later one does not.
+    func testTheChosenTabPlacesThePairsOfItsScreensAndTheOnesThatFollow() {
+        let (width, height) = (400, 800)
+        func tabbed(_ chosen: War.List, _ pair: (String, String)) -> [War.Row] {
+            let rows: [War.Row] = [(0.28, 0.30, 0.9, "Attack"), (0.72, 0.30, 0.9, "Defense")] + card(pair, 0.45)
+            var grey = [UInt8](repeating: 0, count: width * height)
+            for y in 230..<250 {
+                for x in 0..<width { grey[y * width + x] = (x < width / 2) == (chosen == .attack) ? 79 : 35 }
+            }
+            return rows + War.marks(rows, in: grey, width: width, height: height)
+        }
+        func card(_ pair: (String, String), _ y: Double) -> [War.Row] {
+            [(0.25, y, 0.9, pair.0), (0.75, y, 0.9, pair.1), (0.25, y + 0.015, 0.7, "Level 250 Deity Ara"), (0.75, y + 0.015, 0.7, "Level 250 Deity Ara")]
+        }
+        func bare(_ pair: (String, String)) -> [War.Row] { [(0.5, 0.45, 0.9, "VS")] + card(pair, 0.45) }
+        var (log, teller, notes) = (WarLog(), WarTeller(), [String]())
+        func read(_ rows: [War.Row], _ seconds: TimeInterval) {
+            let before = log.wars
+            log.read(rows, seen: Date(timeIntervalSince1970: seconds)) { notes.append($0) }
+            _ = teller.notice(for: log.wars.last!, end: nil, before: before)
+        }
+        read([(0.5, 0.10, 0.9, "KINGDOM WAR"), (0.9, 0.10, 0.9, "Ends: 20:00:00")] + tabbed(.attack, ("Alder", "Birch")), 0)
+        read(bare(("Cedar", "Dahlia")), 5)
+        read(tabbed(.defence, ("Elm", "Fir")), 10)
+        read(bare(("Gorse", "Hazel")), 29)
+        XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack, .defence, .defence])
+        XCTAssertEqual(notes.filter(placing), ["war: 1 pairs placed by the tab", "war: 1 pairs placed by the tab seen on the screen before",
+                                              "war: 1 pairs placed by the tab", "war: 1 pairs placed by the tab seen on the screen before"])
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 60), quiet: 3600))
+        read(bare(("Iris", "Juniper")), 100)
+        XCTAssertEqual(log.wars[0].war.unplaced, 1)
+        XCTAssertEqual(teller.finish(&log, now: Date(timeIntervalSince1970: 130), quiet: 3600), .unplaced(1, nil))
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 131), quiet: 3600))
+    }
+
     /// A line alone in the Defense list, by where it stands: the frames that saved a pair of two classes.
     func testAClassLeftAloneOnACardIsNoName() {
         let head: [War.Row] = [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense")]
@@ -854,7 +892,7 @@ final class WarTests: XCTestCase {
             var (war, log, notes) = (War(), WarLog(), [String]())
             war.read(card(anchor, down, "Paladin", "Druid"))
             XCTAssertEqual(war.battles.map(\.attacker), named ? ["Elm", "Paladin"] : ["Elm"], "\(anchor) \(down)")
-            log.read(card(anchor, down, "Paladin", "Druid"), at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { notes.append($0) }
+            log.read(card(anchor, down, "Paladin", "Druid"), at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { if !placing($0) { notes.append($0) } }
             XCTAssertEqual(notes, named ? [] : ["war: 1 pairs not taken, no line of theirs could be told as the names"], "\(anchor) \(down)")
         }
     }

@@ -2440,12 +2440,32 @@
         }
       }
     },
+    "Pairs without a list: %lld. Scroll slower, so that each screen overlaps the one before." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par utan lista: %lld. Bläddra långsammare, så att varje skärm överlappar den förra."
+          }
+        }
+      }
+    },
     "Scroll Attack again" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bläddra igenom Attack igen"
+          }
+        }
+      }
+    },
+    "Scroll both lists again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom båda listorna igen"
           }
         }
       }

@@ -27,6 +27,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `frames T FOLDER FPS ocr=MS` | The pictures of a folder as a recording: `ffmpeg -i rec.mp4 -vf fps=10 -q:v 2 local/replay/name/%04d.jpg` |
 | `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
+| `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |
 | `screenshots T NAME...` | The screens chosen as screenshots. |
 | `expect FROM TO TEXT` | A printed line between FROM and TO holds TEXT. TO may be `end`. |
 | `never FROM TO TEXT` | No such line does. |
@@ -38,6 +39,10 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `end T` | The capture is stopped. |
 
 Committed scenarios are written as text with invented names. Recordings and pictures of the game stay under `local/`.
+
+## A screen recording
+
+`tools/replay/record.py REC.mp4 ...` plays a recording as it stands: `ffmpeg` cuts it into 10 frames a second (the rate the app looks for stops at), the app's own stop detector picks the stills, and every frame is read once by Vision on the Mac before the clock starts, so that a second run reads nothing and no reading stalls in the run. Each reading is then answered after `--ocr` milliseconds, 400 by default. It prints what was told, what was kept and saved (with the number of pairs in each list) and the log lines about stops and the war; the whole output is in `local/replay/rec/NAME-10fps-400ms.out`. `--again FROM-TO` then looks once more at those seconds, after 30 s without frames, which is long enough for the app to call the look before over: `--again 0-11` after a war is read shows what a player is told who looks at one list only. Everything it makes stays under `local/replay/`, since recordings show other players' names. A run takes the recording's length and 30 s for each look.
 
 ## From a phone log to a scenario
 
@@ -59,3 +64,7 @@ Where the words alone do not show the fault (lightness, a banner's place, a fram
 ## Prior art
 
 Apple's test tooling for this is XCUITest, which drives a simulator or a device and replays interface actions, not a stream of captured frames ([WWDC25, record, replay and review](https://developer.apple.com/videos/play/wwdc2025/344/)). Tools such as [Testa](https://mcpservers.org/servers/valewnrt/testa) drive a simulator with text recognition. A search on 2026-12-28 found nothing that plays recorded frames to an app's own capture code. The usual design is a frame source and a recogniser behind protocols, with the logic in a package that `swift test` reaches; a Swift package cannot import an app target. This tool gets the same reach without moving code, at the price of building from a copy of the source. Snapshot testing of values as text, as in [swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing), is what `expect` and `never` do in a smaller form.
+
+## What recognition costs, and what the top of a frame tells
+
+`tools/measure_top.swift` times Vision on whole frames against their top third and fifth at both levels; how to run it is at the head of the file. `tools/classify_screens.py SCREEN.TXT ...` takes the app's saved screen texts and says how many screens of each kind the top lines still tell. On the Mac (M2, 2026-12-28) an accurate reading of a whole frame took about 110 ms, of its top third 75 to 90 ms; the phone's live readings had a median of about 400 ms. A scrolled item screen has no heading, so a gate on the top of the frame must not apply while an item is being followed.

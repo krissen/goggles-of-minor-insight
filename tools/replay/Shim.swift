@@ -120,7 +120,9 @@ enum WarStore {
         if log.wars.map(\.war) != before.wars.map(\.war) {
             for entry in log.wars {
                 let duels = entry.war.battles.map { battle in "\(battle.attacker) - \(battle.defender)" + (battle.winner.map { " (\($0))" } ?? "") }
-                Replay.out("SAVED \(log.wars.count) wars, this against \(entry.war.theirs ?? "?"): \(duels.joined(separator: ", "))")
+                let lists = entry.war.lines.map(\.list)
+                let count = "attack \(lists.filter { $0 == .attack }.count), defence \(lists.filter { $0 == .defence }.count), no list \(lists.filter { $0 == nil }.count)"
+                Replay.out("SAVED \(log.wars.count) wars, this against \(entry.war.theirs ?? "?"): \(duels.joined(separator: ", ")) [\(count)]")
             }
         }
         return log
