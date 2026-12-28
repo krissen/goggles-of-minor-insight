@@ -1,7 +1,9 @@
-// Measures two things about the frames of a screen recording of the game, both behind choices in tools/stitch_war.swift.
+// Measures things about the frames of a screen recording of the game: two behind choices in tools/stitch_war.swift, and
+// how light the screen is over time.
 //
 //   swift tools/measure_frames.swift light local/war/shot.jpg local/war/paused.mp4@0.36
 //   swift tools/measure_frames.swift shift local/war/paused.mp4 0.36 1.99 4.24
+//   swift tools/measure_frames.swift series local/raid/start.mp4 10 [local/raid/start]
 //
 // light  how light each picture, or frame of a recording (file@seconds), comes out: the white of its lightest pixels
 //        (the 99.95th percentile of the smallest of red, green and blue) and its green pixels (the chosen tab), as
@@ -11,6 +13,10 @@
 //        the status bar and the round buttons: the movement in pixels and its confidence. Hold it against the places
 //        that tools/stitch_war.swift --frames prints for the same moments. Include pairs that share nothing: a wrong
 //        distance with high confidence there is why the tool places frames by their lines instead.
+
+// series the mean light of the whole screen, as SDR in linear light (1 is white), so many times a second through a
+//        recording: "seconds mean". With a folder, each of those frames is also written there, named by its time in
+//        hundredths of a second, for tools/ocr.swift. A change from one line to the next is a change of screen.
 
 import AVFoundation
 import CoreImage
@@ -76,7 +82,26 @@ case "shift" where arguments.count > 3:
         let found = request.results?.first as? VNImageTranslationAlignmentObservation
         print("\(first) to \(second) s:", found.map { "x \($0.alignmentTransform.tx) y \($0.alignmentTransform.ty) confidence \($0.confidence)" } ?? "nothing")
     }
+case "series" where arguments.count > 2:
+    let recording = arguments[1], fps = Double(arguments[2]) ?? 4, folder = arguments.count > 3 ? URL(fileURLWithPath: arguments[3]) : nil
+    if let folder { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
+    let generator = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: recording)))
+    generator.requestedTimeToleranceBefore = .zero
+    generator.requestedTimeToleranceAfter = .zero
+    generator.dynamicRangePolicy = .forceSDR
+    let length = try await AVURLAsset(url: URL(fileURLWithPath: recording)).load(.duration).seconds
+    for index in 0..<Int(length * fps) {
+        let seconds = Double(index) / fps
+        let image = CIImage(cgImage: try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 6000)).image)
+        let average = image.applyingFilter("CIAreaAverage", parameters: [kCIInputExtentKey: CIVector(cgRect: image.extent)])
+        var pixel = [Float](repeating: 0, count: 4)
+        context.render(average, toBitmap: &pixel, rowBytes: 16, bounds: average.extent, format: .RGBAf, colorSpace: CGColorSpace(name: CGColorSpace.extendedLinearSRGB)!)
+        print(String(format: "%.2f %.4f", seconds, 0.2126 * pixel[0] + 0.7152 * pixel[1] + 0.0722 * pixel[2]))
+        if let folder {
+            try context.writePNGRepresentation(of: image, to: folder.appendingPathComponent(String(format: "%05d.png", Int((seconds * 100).rounded()))), format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+        }
+    }
 default:
-    print("usage: measure_frames.swift light picture|recording@seconds ...\n       measure_frames.swift shift recording seconds seconds ...")
+    print("usage: measure_frames.swift light picture|recording@seconds ...\n       measure_frames.swift shift recording seconds seconds ...\n       measure_frames.swift series recording per-second [folder]")
     exit(64)
 }
