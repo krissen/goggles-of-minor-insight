@@ -27,33 +27,13 @@ enum WishlistStore {
     }
 }
 
-/// The last scan of each item that was on a list when it was scanned.
-enum SightingStore {
-    private static let lock = NSLock()
-    private static let key = "wishlistSeen"
-
-    static func load() -> [String: Sighting] {
-        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Sighting].self, from: $0) } ?? [:]
-    }
-
-    /// Scans are kept from the capture's queue and files are taken in on the main one.
-    static func keep(_ sightings: [String: Sighting]) {
-        lock.lock()
-        defer { lock.unlock() }
-        var all = load()
-        for (item, sighting) in sightings { all.take(sighting, of: item) }
-        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: key)
-        FrameSink.note("wishlist: scans saved, \(Int(all.count)) items")
-    }
-}
-
 /// A list is shared as a file of the same format that is imported.
 extension Wishlist: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
         // Called when the share sheet asks for the file, which it may do more than once, also if nothing is shared.
         DataRepresentation(exportedContentType: .json) { list in
             FrameSink.note("wishlist: file made for sharing")
-            return try JSONEncoder().encode(list)
+            return try JSONEncoder().encode(list.shared)
         }
             .suggestedFileName { $0.name.replacingOccurrences(of: "/", with: "-") + ".json" }
     }
@@ -130,13 +110,12 @@ struct WishlistPage: View {
     @State private var asksRemoval = false
     @Environment(\.dismiss) private var dismiss
     private static let known = Set(Catalog.bundled.items.map(\.id))
-    private let seen = SightingStore.load()
+    @State private var asksClearing = false
+    @State private var cleared = false
 
-    private static func text(_ sighting: Sighting) -> Text {
-        guard let quality = sighting.quality else { return Text("Scanned \(sighting.day)") }
-        let last = quality.formatted(.percent)
-        guard let best = sighting.best, best > quality else { return Text("Scanned \(sighting.day), \(last)") }
-        return Text("Scanned \(sighting.day), \(last), best \(best.formatted(.percent))")
+    /// As the store has them now: the list the page was opened with may be older than the last scan.
+    private var scanned: [String: Sighting] {
+        cleared ? [:] : WishlistStore.load().first { $0.same(as: list) }?.scans ?? [:]
     }
 
     private static func title(_ slot: String?) -> LocalizedStringKey {
@@ -151,7 +130,62 @@ struct WishlistPage: View {
         }
     }
 
+    private static func percent(_ quality: ClosedRange<Int>) -> String {
+        quality.count == 1 ? quality.lowerBound.formatted(.percent) : "\(quality.lowerBound)–\(quality.upperBound.formatted(.percent))"
+    }
+
+    private static func text(_ sighting: Sighting) -> Text {
+        guard let quality = sighting.quality.map(percent) else {
+            guard let best = sighting.best.map(percent) else { return Text("Scanned \(sighting.day)") }
+            return Text("Scanned \(sighting.day), best \(best)")
+        }
+        guard let best = sighting.best.map(percent), best != quality else { return Text("Scanned \(sighting.day), \(quality)") }
+        return Text("Scanned \(sighting.day), \(quality), best \(best)")
+    }
+
+    private func row(_ entry: Wishlist.Entry, _ sighting: Sighting?) -> some View {
+        VStack(alignment: .leading) {
+            Text(verbatim: (entry.rank.map { "\($0). " } ?? "") + entry.name)
+            if let note = entry.note { Text(verbatim: note).lookFont(.footnote).foregroundStyle(.secondary) }
+            if let sighting { Self.text(sighting).lookFont(.footnote) }
+            if !Self.known.contains(entry.item) {
+                Text("Not in the catalog").lookFont(.footnote).foregroundStyle(.orange)
+            }
+        }
+    }
+
+    @ViewBuilder private func section(_ slot: String?, _ scans: [String: Sighting]) -> some View {
+        let entries: [Wishlist.Entry] = Wishlist.ranked(list.entries.filter { entry in
+            slot == nil ? !Wishlist.slots.contains(entry.slot) : entry.slot == slot
+        })
+        if !entries.isEmpty {
+            Section {
+                ForEach(entries.indices, id: \.self) { at in row(entries[at], scans[entries[at].item]) }
+            } header: {
+                Heading(Self.title(slot))
+            }
+        }
+    }
+
+    private var clearButton: some View {
+        Button("Clear scans", role: .destructive) { asksClearing = true }
+            .confirmationDialog("Clear the scans?", isPresented: $asksClearing, titleVisibility: .visible) {
+                Button("Clear", role: .destructive) { clear() }
+            } message: {
+                Text("What has been scanned of the items on this list is forgotten.")
+            }
+    }
+
+    private func clear() {
+        WishlistStore.update { lists in
+            for at in lists.indices where lists[at].same(as: list) { lists[at].scans = nil }
+        }
+        cleared = true
+        FrameSink.note("wishlist: scans of a list cleared")
+    }
+
     var body: some View {
+        let scans = scanned
         ThemedForm {
             Section {
                 LabeledContent("Name", value: list.name)
@@ -160,31 +194,14 @@ struct WishlistPage: View {
                 if let value = list.inspiredBy { LabeledContent("Inspired by", value: value) }
             }
             // Last, under no slot of its own, what the file puts in a slot the app does not know.
-            ForEach(Wishlist.slots.map(Optional.some) + [nil], id: \.self) { slot in
-                let entries = Wishlist.ranked(list.entries.filter { slot == nil ? !Wishlist.slots.contains($0.slot) : $0.slot == slot })
-                if !entries.isEmpty {
-                    Section {
-                        ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
-                            VStack(alignment: .leading) {
-                                Text(verbatim: (entry.rank.map { "\($0). " } ?? "") + entry.name)
-                                if let note = entry.note { Text(verbatim: note).lookFont(.footnote).foregroundStyle(.secondary) }
-                                if let sighting = seen[entry.item] { Self.text(sighting).lookFont(.footnote) }
-                                if !Self.known.contains(entry.item) {
-                                    Text("Not in the catalog").lookFont(.footnote).foregroundStyle(.orange)
-                                }
-                            }
-                        }
-                    } header: {
-                        Heading(Self.title(slot))
-                    }
-                }
-            }
+            ForEach(Wishlist.slots.map(Optional.some) + [nil], id: \.self) { slot in section(slot, scans) }
             Section {
                 ShareLink("Share the list", item: list, preview: SharePreview(list.name))
+                if !scans.isEmpty { clearButton }
                 Button("Remove the list", role: .destructive) { asksRemoval = true }
                     .confirmationDialog("Remove the list?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
-                            WishlistStore.update { $0.removeAll { $0 == list } }
+                            WishlistStore.update { $0.removeAll { $0.same(as: list) } }
                             FrameSink.note("wishlist removed")
                             dismiss()
                         }

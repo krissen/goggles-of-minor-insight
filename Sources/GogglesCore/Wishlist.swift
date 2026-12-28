@@ -44,7 +44,11 @@ public struct Wishlist: Codable, Equatable {
     /// low as possible is marked, "defense:low".
     public var statPriority: [String]?
 
-    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority }
+    /// By the item's id; see Sighting.swift.
+    public var scans: [String: Sighting]?
+
+
+    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority, scans }
 
     /// The slots of the file format, in the order they are shown.
     public static let slots = ["weapon", "off_hand", "head", "torso", "legs", "accessory"]
@@ -53,7 +57,7 @@ public struct Wishlist: Codable, Equatable {
     public static func read(_ data: Data) -> Wishlist? {
         guard let list = try? JSONDecoder().decode(Wishlist.self, from: data), list.format == 1,
               !list.name.trimmingCharacters(in: .whitespaces).isEmpty else { return nil }
-        return list
+        return list.shared
     }
 
     /// The entries for an item, first choice first; those without a rank come last.
@@ -69,7 +73,10 @@ extension [Wishlist] {
     /// Returns how many were added.
     @discardableResult public mutating func add(_ others: [Wishlist]) -> Int {
         let before = count
-        for list in others where !contains(list) { append(list) }
+        for list in others {
+            guard let at = firstIndex(where: { $0.same(as: list) }) else { append(list); continue }
+            for (item, sighting) in list.scans ?? [:] { self[at].take(sighting, of: item) }
+        }
         return count - before
     }
 

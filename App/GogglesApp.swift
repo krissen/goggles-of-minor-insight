@@ -277,6 +277,11 @@ final class Capture: NSObject, ObservableObject {
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // Saying no to the system's question is not a failure.
+            if (error as? SCStreamError)?.code == .userDeclined {
+                status = String(localized: "Stopped")
+                return FrameSink.note("capture: the player declined: \(FrameSink.code(error))")
+            }
             status = String(localized: "Start failed: \(error.localizedDescription)")
             FrameSink.note("capture start failed: \(FrameSink.code(error))")
             Notices.shared.show(Notice(status, failed: true))
@@ -309,11 +314,13 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            FrameSink.note("capture stopped by the system: \(FrameSink.code(error))")
-            sink.end(status: "capture stopped: \(error.localizedDescription)")
+            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            let byPlayer = (error as? SCStreamError)?.code == .userStopped
+            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
-            status = String(localized: "Stopped by system: \(error.localizedDescription)")
+            status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
         }
     }
 }
@@ -353,6 +360,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var background = UIBackgroundTaskIdentifier.invalid
     /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
     private var warSeen: Date?
+    /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
+    private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
     private var lastWarStop = Date.distantPast
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
@@ -418,6 +427,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             timer?.cancel()
             (timer, latest) = (nil, nil)
             if reader.waiting > 0 {
+                leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
                 holdBackground()
             }
@@ -436,7 +446,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 guard background == .invalid else { return }
                 FrameSink.note("stops: background time asked for")
                 background = UIApplication.shared.beginBackgroundTask { [weak self] in
-                    FrameSink.note("stops: background time ran out")
+                    let left = self.map { sink in sink.looks.sync { sink.reader.waiting } } ?? 0
+                    FrameSink.note("stops: background time ran out, \(Int(left)) frames not read")
                     self?.releaseBackground()
                 }
             }
@@ -498,7 +509,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 warSeen = war ? Date() : nil
                 if war, !told { signalStop() }
                 let caught = reader.read(counted: war)
-                if reader.waiting == 0 { releaseBackground() }
+                if reader.waiting == 0 {
+                    releaseBackground()
+                    if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are read") }
+                    leftAtEnd = 0
+                }
                 guard let caught else { return }
                 FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
                 if caught.missed > 0 {
@@ -714,13 +729,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 told = lists.marked(notice, item: scan.item.id,
                                     mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
                                     wearing: scan.wearing)
-                if !lists.matches(item: scan.item.id).isEmpty {
-                    let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-                    let quality = scan.result.exact && !scan.item.celestial ? Int(scan.result.range.lowerBound) : nil
-                    SightingStore.keep([scan.item.id: Sighting(day: day, quality: quality)])
-                    Self.note("wishlist: scan of a listed item kept, \(quality == nil ? "without" : "with") a quality")
-                }
-                logged = "of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
+                let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+                let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
+                var kept = 0
+                WishlistStore.update { kept = $0.keep(Sighting(day: day, quality: range, stats: scan.screen.stats), of: scan.item.id) }
+                if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
+                // A celestial item has no quality; the numbers are its stats read as if it had one.
+                let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
+                logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
         }
