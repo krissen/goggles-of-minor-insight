@@ -6,9 +6,11 @@
 // The files are the app's diagnostic logs, or what `swift tools/ocr.swift IMAGES` prints. Each different item screen of
 // a catalogue item gives one block. "quality" is from the game's rating (an independent appraisal) or else from the
 // stats themselves, which makes the difference of the stats that decided it zero by construction: only rated items,
-// and dexterity and crit (which decide nothing), test the formula. "diff" is formula minus screen. "yaco" is YACO's
-// rule for dexterity (no quality) and crit (the base as it is). The two ends are 200 % and 70 %, the lowest quality
-// YACO names. The summary counts stats that agree. An adorned item's stats include what the adornments add.
+// and dexterity and crit (which decide nothing), test the formula. "diff" is formula minus screen. "scaled" is what
+// dexterity and crit would be if quality moved them like the rest. The two ends are 200 % and 70 %, the lowest
+// quality YACO names. The summary counts stats that agree, and then, stat by stat, the screens at another quality
+// than 100 % (or a forged level) where the stat tells scaled from unscaled. An adorned item's stats include what the
+// adornments add. "assessed" is what the app's assessment says of the screen, for comparing two builds.
 
 import Foundation
 
@@ -23,6 +25,7 @@ struct File: Decodable { let items: [CatalogItem] }
 
         var seen = Set<String>()
         var tally: [String: (same: Int, all: Int)] = [:]
+        var apart: [String: (scaled: Int, unscaled: Int, neither: Int)] = [:]
         var screens = 0, unknown = 0, noQuality = 0
 
         for path in paths.dropFirst() {
@@ -35,6 +38,7 @@ struct File: Decodable { let items: [CatalogItem] }
                 screens += 1
                 guard let scan = Scan(screen: screen, catalog: catalog), !scan.item.id.isEmpty else { unknown += 1; continue }
                 let item = scan.item
+                print("assessed \(screen.displayName) | \(scan.result.quality) \(scan.result.range) exact \(scan.result.exact)")
                 let forge = Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
                 let rated = screen.rating.map { Int(($0 * 2).rounded()) - forge }
                 guard let quality = rated ?? (scan.result.exact ? scan.result.quality : nil) else {
@@ -50,7 +54,7 @@ struct File: Decodable { let items: [CatalogItem] }
                     agreeing(a) < agreeing(b)
                 }!
                 func forward(_ key: String, _ quality: Int, _ boss: Bool) -> Int {
-                    Assessment.stat(base: item.stats[key] ?? 0, level: screen.level, quality: quality, bossScaling: boss, celestial: item.celestial)
+                    Assessment.value(of: key, base: item.stats[key] ?? 0, level: screen.level, quality: quality, bossScaling: boss, celestial: item.celestial)
                 }
                 func agreeing(_ boss: Bool) -> Int { screen.stats.filter { forward($0.key, quality, boss) == $0.value }.count }
                 print("\(screen.displayName) | level \(screen.level) | quality \(quality) (\(group)) | boss \(item.boss)\(item.celestial ? " celestial" : "")")
@@ -59,18 +63,18 @@ struct File: Decodable { let items: [CatalogItem] }
                     let read = screen.stats[key]
                     let formula = forward(key, quality, scaling)
                     var line = "    \(key): base \(base), read \(read.map(String.init) ?? "-"), formula \(formula)"
-                    var yaco: Int?
-                    if key == "crit" { yaco = base }
-                    if key == "dexterity" { yaco = base + (screen.level == 1 ? 0 : screen.level * Assessment.levelIncrement(base: base, bossScaling: scaling)) }
                     if let read {
                         line += ", diff \(formula - read)"
                         let stat = key == "crit" || key == "dexterity" ? key : "quality stats"
                         tally["\(group): \(stat)", default: (0, 0)].same += formula == read ? 1 : 0
                         tally["\(group): \(stat)", default: (0, 0)].all += 1
-                        if let yaco {
-                            line += ", yaco \(yaco)"
-                            tally["\(group): \(stat), yaco rule", default: (0, 0)].same += yaco == read ? 1 : 0
-                            tally["\(group): \(stat), yaco rule", default: (0, 0)].all += 1
+                        let scaled = Assessment.stat(base: base, level: screen.level, quality: quality, bossScaling: scaling, celestial: item.celestial)
+                        let unscaled = key == "crit" ? base : base + (screen.level == 1 ? 0 : screen.level * Assessment.levelIncrement(base: base, bossScaling: scaling))
+                        if stat == key { line += ", scaled \(scaled)" }
+                        if base != 0, scaled != unscaled, !group.contains("adorned") {
+                            apart[key, default: (0, 0, 0)].scaled += read == scaled ? 1 : 0
+                            apart[key, default: (0, 0, 0)].unscaled += read == unscaled ? 1 : 0
+                            apart[key, default: (0, 0, 0)].neither += read != scaled && read != unscaled ? 1 : 0
                         }
                     }
                     print(line + " | at 200: \(forward(key, 200, scaling)), at 70: \(forward(key, 70, scaling))")
@@ -79,5 +83,6 @@ struct File: Decodable { let items: [CatalogItem] }
         }
         print("\nitem screens \(screens), not in the catalogue \(unknown), no quality \(noQuality)")
         for (name, count) in tally.sorted(by: { $0.key < $1.key }) { print("\(name): \(count.same) of \(count.all) the same") }
+        for (key, n) in apart.sorted(by: { $0.key < $1.key }) { print("\(key): \(n.scaled) read as scaled, \(n.unscaled) as unscaled, \(n.neither) neither") }
     }
 }
