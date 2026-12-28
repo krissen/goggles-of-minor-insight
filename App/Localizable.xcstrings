@@ -877,16 +877,6 @@
         }
       }
     },
-    "Add a block" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lägg till ett block"
-          }
-        }
-      }
-    },
     "Address of the kingdom's war tracker" : {
       "localizations" : {
         "sv" : {
@@ -3576,6 +3566,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Träff och anslag"
+          }
+        }
+      }
+    },
+    "Add a value" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till värde"
+          }
+        }
+      }
+    },
+    "Add text" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till text"
           }
         }
       }
