@@ -1,8 +1,9 @@
 # Replaying a capture on a Mac
 
-`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED`) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when it does not hold.
+`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED`) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when one does not hold.
 
     tools/replay/run.py                          # every scenario in tools/replay/scenarios
+    tools/replay/run.py --list                   # what each scenario guards
     tools/replay/run.py local/replay/war.scn     # one of your own
     tools/replay/run.py --source DIR SCENARIO    # the app and GogglesCore of another checkout, such as an export of an older commit
 
@@ -24,12 +25,29 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `at T NAME` | The system sends one frame of the screen, as it does when a page changes and then stands still. |
 | `moving T U NAME` | A frame every half second from T to U: a page on which something moves. |
 | `frames T FOLDER FPS ocr=MS` | The pictures of a folder as a recording: `ffmpeg -i rec.mp4 -vf fps=10 -q:v 2 local/replay/name/%04d.jpg` |
+| `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
+| `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
 | `screenshots T NAME...` | The screens chosen as screenshots. |
 | `expect FROM TO TEXT` | A printed line between FROM and TO holds TEXT. TO may be `end`. |
 | `never FROM TO TEXT` | No such line does. |
+| `once FROM TO TEXT` | Exactly one does. |
+| `receipts` | No kept stop gets two receipts, and none comes late in a clump. |
 | `end T` | The capture is stopped. |
 
 Committed scenarios are written as text with invented names. Recordings and pictures of the game stay under `local/`.
+
+## From a phone log to a scenario
+
+The rule, for whoever fixes it: a fault the owner finds becomes a scenario that fails before it is fixed.
+
+1. Pull the diagnostics into `local/diag-DATE-NAME/`: `log.txt` says what the app did and when, `screen.txt` what each reading saw and how long it took (both need diagnostics and saved screen text on).
+2. Find the fault's time in `log.txt`, and the readings around it in `screen.txt`. Note for each screen the `ocr N ms` and whether it was a stop.
+3. Write one `screen` per page that matters, with `ocr=` from the log. Take the words from `screen.txt`, and replace every player and kingdom name with an invented one. `screen.txt` has no positions: take them from a saved `frame-N.jpg` or a recording (middle of each text as parts of width and height), or from a scenario of the same page. A War page needs two "VS" or its heading, names left of 0.4 and right of 0.6, and `line` where a list ends.
+4. Put the screens on the clock with `at`, `moving` (the page animates) or `front`. A still page sends one frame.
+5. Say what the player should have got with `expect`, `once`, `never` or `receipts`. Make the first line of the file one sentence on what it guards.
+6. Run it against the build that had the fault: it has to fail for the reason the owner saw, not for another. Read the transcript, not only the verdict. Then fix, and run it again.
+
+Where the words alone do not show the fault (lightness, a banner's place, a frame line), use the pictures themselves with `picture` or `frames` in a scenario kept under `local/replay/`, and commit a text one once the cause is known.
 
 ## What it does not reach
 
