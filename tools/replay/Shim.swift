@@ -26,7 +26,7 @@ struct VNImageRequestHandler {
 
     func perform(_ requests: [VNRecognizeTextRequest]) throws {
         // The app's own trial picture is no frame of the scenario, and takes no time here.
-        guard image.extent.width >= 600 else { return }
+        guard image.extent.height >= 600 else { return }
         let started = Date()
         let screen = Screen.of(image)
         let found = screen.text()
