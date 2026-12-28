@@ -69,6 +69,7 @@ struct GogglesApp: App {
             .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
+            .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
             .screenshotResult(capture)
             .modifier(NoticeBar())
@@ -256,6 +257,7 @@ final class Capture: NSObject, ObservableObject {
     private let sink = FrameSink()
 
     func inFront(_ on: Bool) { sink.inFront(on) }
+    func app(_ state: String) { sink.app(state) }
     private var stream: SCStream?
 
     func start() {
@@ -419,6 +421,23 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
     private var bannerNoted = false
+    /// The record of the reading under way, the times of the capture's readings and what they are counted from.
+    /// Touched only on `queue`.
+    private var reading: (record: ReadingRecord, recognised: Date)?
+    private var readingTimes = ReadingTimes()
+    private var readings = 0
+    private var lastReadingEnded: Date?
+    private var captureBegan = Date()
+    /// What iOS calls the app's state. Touched only on `looks`.
+    private var appState = "active"
+    static let launched = Date()
+    /// When this build was first started: a model cache is at its coldest then.
+    static let installed: Date = {
+        let key = "firstStart \(BuildInfo.identity)"
+        if let date = UserDefaults.standard.object(forKey: key) as? Date { return date }
+        UserDefaults.standard.set(Date(), forKey: key)
+        return Date()
+    }()
     /// The days whose record was read from the screenshots chosen last.
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
@@ -459,6 +478,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lookReading += 1
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
+            (readingTimes, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), 0, nil, Date())
+            Self.note(TextReading.setup())
+            Self.note(TextReading.modelCache())
             readOnceForNothing()
         }
     }
@@ -483,6 +505,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             queue.sync {
                 finishLook()
                 finishRecordLook()
+                for line in readingTimes.lines { FrameSink.note(line) }
+                readingTimes = ReadingTimes()
                 SharedStore.write(name: "", status: status)
                 FrameSink.note("capture ended")
             }
@@ -608,7 +632,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var found: [(box: CGRect, text: String)] = []
         var took = 0.0
         let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
-            found = recognise(image, kind: "stop")
+            found = recognise(image, kind: "stop", seen: seen)
             took = Date().timeIntervalSince(started)
             return found
         }, page: {
@@ -618,6 +642,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastWarStop = .distantPast
             read(image, from: nil, stop: (found: $0, seen: seen, took: took))
         })
+        finishReading(found, war: onPage)
         if onPage {
             lastWarStop = seen
             if Self.savesScreen {
@@ -734,24 +759,28 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func read(_ sampleBuffer: CMSampleBuffer) {
         guard let pixels = sampleBuffer.imageBuffer else { return }
-        read(CIImage(cvPixelBuffer: pixels), from: sampleBuffer)
+        let began = Date()
+        let image = CIImage(cvPixelBuffer: pixels)
+        read(image, from: sampleBuffer, imageMs: Int(Date().timeIntervalSince(began) * 1000))
     }
 
     /// Returns the name given to the item in the picture, when the picture brought a new one.
     @discardableResult
     private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil,
-                      stop: (found: [(box: CGRect, text: String)], seen: Date, took: TimeInterval)? = nil) -> String? {
+                      stop: (found: [(box: CGRect, text: String)], seen: Date, took: TimeInterval)? = nil, imageMs: Int = 0) -> String? {
         // A kept stop is older than a frame that waits, which is still to be read.
         if stop == nil { waiting = nil }
         lastOCR = Date()
 
         // A stop's reading was made before this call, and counts in the time of the pass.
         let started = Date() - (stop?.took ?? 0)
-        let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live")
+        let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live", buffer: sampleBuffer?.imageBuffer,
+                                             seen: sampleBuffer.flatMap(Self.shown), imageMs: imageMs)
         let read = found.map { (1 - $0.box.midY, $0.text) }
         // A stop's text has been looked at for the war already.
         // Nor is a live frame filed ahead of kept frames of the war, which were seen before it.
-        if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { war(found, in: image) }
+        var isWar = false
+        if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
             record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
@@ -772,6 +801,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         } else if ItemScreen.isUnread(lines) {
             Self.note("item screenshot with a header that did not read as an item's")
         }
+        // A stop's record is completed where its war is read.
         let ocrSeconds = Date().timeIntervalSince(started)
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
@@ -845,33 +875,68 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
+        // Before another frame is taken up, which begins a record of its own.
+        finishReading(found, war: isWar)
         if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
     }
 
-    /// A trial: whether it is the first reading of a capture that stalls. Its time is logged and its text dropped.
-    private func readOnceForNothing() {
-        guard let words = CIFilter(name: "CITextImageGenerator", parameters: ["inputText": "Kingdom War", "inputFontSize": 48])?.outputImage else { return }
-        let started = Date()
-        _ = recognise(words.composited(over: CIImage(color: .white).cropped(to: words.extent.insetBy(dx: -20, dy: -20))), kind: "trial")
-        let seconds = (Date().timeIntervalSince(started) * 10).rounded() / 10
-        FrameSink.note("reading thrown away at capture start took \(seconds) s")
+    /// From when a frame was on screen, by its own stamp on the host's clock.
+    private static func shown(_ frame: CMSampleBuffer) -> Date? {
+        let age = CMTimeGetSeconds(CMTimeSubtract(CMClockGetTime(CMClockGetHostTimeClock()), CMSampleBufferGetPresentationTimeStamp(frame)))
+        return age.isFinite && age >= 0 && age < 3600 ? Date(timeIntervalSinceNow: -age) : nil
     }
 
-    private func recognise(_ image: CIImage, kind: String) -> [(box: CGRect, text: String)] {
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        let started = Date()
-        try? VNImageRequestHandler(ciImage: image).perform([request])
-        // Usually under half a second, and at times over a minute: what the phone was like then is noted.
-        let seconds = (Date().timeIntervalSince(started) * 10).rounded() / 10
-        if seconds > 1 {
-            let waiting = looks.sync { reader.waiting }
-            Self.note("text recognition took \(seconds) s, \(kind) reading, \(Int(waiting)) waiting, thermal state \(Int(ProcessInfo.processInfo.thermalState.rawValue)), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")")
+    override init() {
+        super.init()
+        _ = (Self.launched, Self.installed)
+    }
+
+    func app(_ state: String) { looks.async { [self] in appState = state } }
+
+    /// A reading of a picture of two words before the first real one: whether it is the first that stalls.
+    private func readOnceForNothing() {
+        guard let words = CIFilter(name: "CITextImageGenerator", parameters: ["inputText": "Kingdom War", "inputFontSize": 48])?.outputImage else { return }
+        _ = recognise(words.composited(over: CIImage(color: .white).cropped(to: words.extent.insetBy(dx: -20, dy: -20))), kind: "warm-up")
+        finishReading([], war: false)
+    }
+
+    /// Reads the text and begins the record of the reading, which `finishReading` completes.
+    private func recognise(_ image: CIImage, kind: String, buffer: CVPixelBuffer? = nil, seen: Date? = nil, imageMs: Int = 0) -> [(box: CGRect, text: String)] {
+        var record = ReadingRecord(kind: kind)
+        let began = Date()
+        func seconds(since: Date) -> Int { Int(began.timeIntervalSince(since)) }
+        readings += 1
+        record.number = readings
+        record.ageMs = seen.map { Int(began.timeIntervalSince($0) * 1000) }
+        (record.waiting, record.app) = looks.sync { (reader.waiting, appState) }
+        record.sinceReadingMs = lastReadingEnded.map { Int(began.timeIntervalSince($0) * 1000) }
+        (record.sinceInstall, record.sinceLaunch, record.sinceCapture) = (seconds(since: Self.installed), seconds(since: Self.launched), seconds(since: captureBegan))
+        let result = TextReading.perform(image, buffer: buffer)
+        (record.imageMs, record.performMs, record.cpuMs, record.input, record.queue, record.variations)
+            = (imageMs, result.performMs, result.cpuMs, result.input, result.queue, result.variations)
+        (record.width, record.height) = (Int(image.extent.width), Int(image.extent.height))
+        record.error = result.error.map { Self.code($0) }
+        (record.availableMB, record.footprintMB) = TextReading.memory()
+        (record.thermal, record.lowPower) = (ProcessInfo.processInfo.thermalState.rawValue, ProcessInfo.processInfo.isLowPowerModeEnabled)
+        reading = (record, Date())
+        return result.found
+    }
+
+    /// `war` says whether the text was taken as the War page's.
+    private func finishReading(_ found: [(box: CGRect, text: String)], war: Bool) {
+        guard let pending = reading else { return }
+        var record = pending.record
+        reading = nil
+        record.afterMs = Int(Date().timeIntervalSince(pending.recognised) * 1000)
+        record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text)) != nil ? "item" : "other"
+        lastReadingEnded = Date()
+        readingTimes.add(record)
+        if record.totalMs > 1000 || record.error != nil || record.kind == "warm-up" || UserDefaults.standard.bool(forKey: TextReading.everyKey) {
+            Self.note(record.line)
         }
-        return (request.results ?? []).compactMap { result in
-            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
-        }
+        // Where a long one could be a model compiled anew.
+        if record.totalMs > 3000 { Self.note(TextReading.modelCache()) }
     }
 
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
