@@ -275,6 +275,11 @@ final class Capture: NSObject, ObservableObject {
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // Saying no to the system's question is not a failure.
+            if (error as? SCStreamError)?.code == .userDeclined {
+                status = String(localized: "Stopped")
+                return FrameSink.note("capture: the player declined: \(FrameSink.code(error))")
+            }
             status = String(localized: "Start failed: \(error.localizedDescription)")
             FrameSink.note("capture start failed: \(FrameSink.code(error))")
             Notices.shared.show(Notice(status, failed: true))
@@ -307,11 +312,13 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            FrameSink.note("capture stopped by the system: \(FrameSink.code(error))")
-            sink.end(status: "capture stopped: \(error.localizedDescription)")
+            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            let byPlayer = (error as? SCStreamError)?.code == .userStopped
+            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
-            status = String(localized: "Stopped by system: \(error.localizedDescription)")
+            status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
         }
     }
 }
