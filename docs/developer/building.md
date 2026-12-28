@@ -148,19 +148,23 @@ The identifiers in the project belong to the developer's team, so change them to
    open OrnaGoggles.xcodeproj
    ```
 
-3. Under Signing & Capabilities, pick your team for both targets, `Goggles` and `GogglesKeyboard`.
+3. Add your Apple account in Xcode, under Xcode › Settings › Accounts. A free Apple account is enough. An app signed with one stops opening after seven days, and you then build and run it again.
+
+4. Under Signing & Capabilities, pick your team for both targets, `Goggles` and `GogglesKeyboard`.
 
 XcodeGen writes the project anew each time. Pick the team again after every `xcodegen generate`.
 
 ## Put the app on the phone
 
-1. Turn on Developer Mode on the phone.
+1. Turn on Developer Mode on the phone, under Settings › Privacy & Security › Developer Mode.
 
-2. In Xcode, choose your phone as the destination, then build and run. The simulator will not do. You should see Orna Goggles open on the phone.
+2. In Xcode, choose your phone as the destination, then build and run. The simulator will not do.
 
-3. Allow notifications when the app asks.
+3. The first time, trust the developer on the phone, under Settings › General › VPN & Device Management. You should then see Orna Goggles open on the phone.
 
-4. On the phone, add the keyboard under Settings › General › Keyboard › Keyboards.
+4. Allow notifications when the app asks.
+
+5. On the phone, add the keyboard under Settings › General › Keyboard › Keyboards.
 
 ## Check that it works
 
