@@ -46,6 +46,17 @@ public struct War: Equatable, Codable {
 
     public init() {}
 
+    /// Both lists have been read to their ends and have as many pairs, as a war's do.
+    public var isComplete: Bool {
+        let lists = battles.map(list)
+        return ended.count == 2 && lists.filter { $0 == .attack }.count == lists.filter { $0 == .defence }.count
+    }
+
+    /// How many duels stand otherwise than in an earlier reading of the same war. A pair keeps its place.
+    func outcomesChanged(since old: War) -> Int {
+        zip(old.battles, battles).filter { $0.fought != $1.fought || $0.winner != $1.winner }.count
+    }
+
     /// Words of the page that are no names; the second row is the kingdom's menu above the page.
     private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
                                               "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine, heightLine]
@@ -533,6 +544,9 @@ public struct WarLog: Equatable, Codable {
         public var read: Date
         /// When the war ends by the countdown of the screen that showed one last. Nil in wars saved before this was kept.
         public var ends: Date?
+        /// Set once the war has been read whole, so that a pair misread later does not unsay it.
+        public var done: Bool?
+        public var isRead: Bool { done == true || war.isComplete }
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
         /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
@@ -644,15 +658,23 @@ public struct WarLog: Equatable, Codable {
         spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
         let ends = taken.flatMap { taken in War.timeLeft(rows).map { taken + $0 } }
-        let fits = wars.last.map { last in
+        // Every war is looked among, the newest first: a screen misread as a war of its own must not hide the real one.
+        let fits = wars.lastIndex { last in
             let gap = ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } }
             if let gap, gap <= Self.sameEnd { return true }
             if let gap, gap >= Self.otherEnd { return false }
             let age = now.timeIntervalSince(last.read)
             guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
             return War.same(theirs, known) && age < 3 * 86400
-        } ?? false
-        if !fits { wars.append(Entry(day: day, read: now)) }
+        }
+        if let fits {
+            if fits != wars.count - 1 {
+                note("war: a screen joined a war older than the newest")
+                wars.append(wars.remove(at: fits))
+            }
+        } else {
+            wars.append(Entry(day: day, read: now))
+        }
         let at = wars.count - 1, known = wars[at].war.theirs
         let before = wars[at].war.battles
         var (brought, left) = (0, 0)
@@ -665,6 +687,7 @@ public struct WarLog: Equatable, Codable {
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known
         }
+        if wars[at].war.isComplete { wars[at].done = true }
         wars[at].read = now
         wars[at].ends = ends ?? wars[at].ends
         return pairs
@@ -711,6 +734,8 @@ public struct WarLog: Equatable, Codable {
 /// What the player is told while the war is read in a capture.
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
+    /// A war read before is in view again: nothing is new, or so many duels stand otherwise than they did.
+    case known, changed(Int)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
 }
@@ -721,20 +746,30 @@ public struct WarTeller {
     private var told: WarNotice?
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
+    /// The duels of a war read before that have changed while this teller has watched it.
+    private var changes = 0
     public init() {}
 
     /// `end` is the list whose end the screen shows, after the screen was read into `entry`. What the war has
     /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
-    public mutating func notice(for entry: WarLog.Entry, end: War.List?) -> WarNotice? {
+    /// `before` are the wars as they were before the screen was read.
+    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry]) -> WarNotice? {
         let new = entry.id != war, now = entry.war.ended
+        // Once read, only a change is worth telling: no walk through the lists again.
+        if let old = before.first(where: { $0.id == entry.id }), old.isRead {
+            (war, ended) = (entry.id, now)
+            if new { (told, changes) = (nil, 0) }
+            let count = entry.war.outcomesChanged(since: old.war)
+            changes += count
+            if count > 0 { return .changed(changes) }
+            return new ? .known : nil
+        }
         let learnt = new ? nil : now.subtracting(ended).first
         (war, ended) = (entry.id, now)
         let lists = entry.war.lines.map(\.list)
         let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
-        var short = false
-        if !new, case .short = told { short = true }
         var next = new ? WarNotice.begun : nil
-        if now.count == 2, end != nil || learnt != nil || short && attack == defence {
+        if now.count == 2, end != nil || learnt != nil || attack == defence {
             next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
         } else if let list = end ?? learnt {
             next = .ended(list)

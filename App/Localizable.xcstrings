@@ -3970,16 +3970,6 @@
         }
       }
     },
-    "Wishlists: %@. %@" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Önskelistor: %1$@. %2$@"
-          }
-        }
-      }
-    },
     "Scanned %@" : {
       "localizations" : {
         "sv" : {
@@ -4056,6 +4046,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela som Markdown-tabell"
+          }
+        }
+      }
+    },
+    "Kingdom war updated" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rikets krig uppdaterat"
+          }
+        }
+      }
+    },
+    "1 duel has a new outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 duell har ett nytt utfall."
+          }
+        }
+      }
+    },
+    "%lld duels have a new outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dueller har ett nytt utfall."
           }
         }
       }

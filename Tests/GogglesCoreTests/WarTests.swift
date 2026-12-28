@@ -110,8 +110,67 @@ final class WarTests: XCTestCase {
 
     /// A screen as a capture takes it in: read into the log, then asked for its notice.
     private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
+        let before = log.wars
         log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-        return teller.notice(for: log.wars.last!, end: log.end(of: rows))
+        return teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before)
+    }
+
+    /// Attack has three pairs and Defense three, both seen to their ends.
+    private func whole(_ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
+        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        for rows in [top, further + attackEnd, defence] { _ = look(rows, &log, &teller) }
+        return look(defence + third + defenceEnd, &log, &teller)
+    }
+
+    func testAWarReadWholeIsNotWalkedThroughAgain() {
+        var (log, teller) = (WarLog(), WarTeller())
+        XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
+        let held = log.wars[0].war
+        XCTAssertNil(look(further + attackEnd, &log, &teller))
+        // A new capture, or the app opened again.
+        teller = WarTeller()
+        XCTAssertEqual(look(top, &log, &teller), .known)
+        XCTAssertNil(look(further + attackEnd, &log, &teller))
+        XCTAssertNil(look(defence + defenceEnd, &log, &teller))
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
+        XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
+    }
+
+    func testAWarReadWholeTellsOnlyWhatChanged() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = whole(&log, &teller)
+        // Cedar against Dogwood, and Elm against Fir, turn the other way.
+        let turned = further.map { row -> War.Row in
+            let light = ["Cedar": 0.20, "Dogwood": 0.90, "Elm": 0.20, "Fir": 0.90][row.text]
+            return (row.x, row.y, light ?? row.light, row.text)
+        }
+        teller = WarTeller()
+        XCTAssertEqual(look(turned, &log, &teller), .changed(2))
+        XCTAssertNil(look(turned, &log, &teller))
+        XCTAssertEqual(log.wars.count, 1)
+    }
+
+    func testAHalfReadWarIsContinuedInANewCapture() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in [top, further + attackEnd] { _ = look(rows, &log, &teller) }
+        teller = WarTeller()
+        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        XCTAssertEqual(look(defence, &log, &teller), .begun)
+        XCTAssertEqual(look(defence + third + defenceEnd, &log, &teller), .read(pairs: 3))
+        XCTAssertEqual(log.wars.count, 1)
+    }
+
+    func testAScreenTakenForAnotherWarDoesNotStartTheRealOneOver() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = whole(&log, &teller)
+        let real = log.wars[0].id
+        let other = top.map { (row: War.Row) -> War.Row in (row.x, row.y, row.light, row.text == "SOUTHMARCH" ? "EASTFOLD" : row.text) }
+        _ = look(other, &log, &teller)
+        XCTAssertEqual(log.wars.count, 2)
+        _ = look(top, &log, &teller)
+        XCTAssertEqual(log.wars.count, 2)
+        XCTAssertEqual(log.wars.last?.id, real)
     }
 
     func testTellsThatTheReadingHasBegunThenEachEnd() {
@@ -191,8 +250,9 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.ended, [.attack])
         var (joined, teller) = (WarLog(), WarTeller())
         func look(_ rows: [War.Row]) -> WarNotice? {
+            let before = joined.wars
             joined.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", taken: Date(timeIntervalSince1970: 0))
-            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows))
+            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows), before: before)
         }
         XCTAssertEqual(look(going("Ends: 20:00:00")), .begun)
         XCTAssertEqual(look(further + attackEnd), .ended(.attack))

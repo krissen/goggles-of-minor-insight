@@ -821,19 +821,28 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             warScreens?.append((rows, WarLog.moment(exif: taken)))
             return true
         }
-        let (pairs, log) = file([(rows, Date())], seen: seen)
+        let (pairs, log, before) = file([(rows, Date())], seen: seen)
         // Other pages have two "VS" too, the Gauntlet's for one: with no pair and no heading this is not the war page.
         guard pairs > 0 || heading else { return false }
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
-        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners)) { tell(notice) }
+        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before) { tell(notice) }
+        // A stop needs no receipt once the war is read, in this capture or an earlier one.
+        let done = entry.isRead
+        looks.async { [self] in warDone = done }
         return true
     }
 
     private func tell(_ notice: WarNotice) {
         let title, detail, logged: String
         switch notice {
+        case .known:
+            return Self.note("war: read before, nothing new")
+        case .changed(let duels):
+            logged = "that \(Int(duels)) duels have a new outcome"
+            title = String(localized: "Kingdom war updated")
+            detail = duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome.")
         case .begun:
             logged = "that the reading of the war has begun"
             title = String(localized: "Reading the kingdom war")
@@ -856,9 +865,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
         }
         notify(title, detail: detail, id: "war", logged: logged)
-        // A list to scroll again, or another war, asks for receipts anew.
-        let done = if case .read = notice { true } else { false }
-        looks.async { [self] in warDone = done }
     }
 
     /// The frame lines of the page, which text recognition does not see.
@@ -870,11 +876,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
-    private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog) {
+    private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog, before: [WarLog.Entry]) {
         let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
-        var (pairs, changed) = (0, false)
+        var (pairs, changed, before) = (0, false, [WarLog.Entry]())
         let log = WarStore.update { log in
-            let before = log.wars.map(\.war)
+            before = log.wars
             for screen in screens {
                 // What lies under the app's own banner is left unread in every mode and on chosen screenshots too: a
                 // class line left in view below it would be taken for a name.
@@ -885,13 +891,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, notices: Self.banners, note: { FrameSink.note($0) })
                 }
             }
-            changed = log.wars.map(\.war) != before
+            changed = log.wars.map(\.war) != before.map(\.war)
         }
         if changed {
             FrameSink.note("war: \(Int(pairs)) pairs read, saved")
             onWar?(log)
         }
-        return (pairs, log)
+        return (pairs, log, before)
     }
 
     /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
