@@ -1,7 +1,6 @@
 // Runs the assessment formula forwards, quality and level in and stats out, against item screens the app has read.
 //
-//   swiftc -parse-as-library -o local/assess/measure tools/measure_assessment.swift Sources/GogglesCore/*.swift
-//   local/assess/measure Sources/GogglesCore/Resources/items.json LOG_OR_OCR_FILE...
+//   tools/measure_assessment.sh FOLDER_OR_FILE...   (builds this and reads new images first)
 //
 // The files are the app's diagnostic logs, or what `swift tools/ocr.swift IMAGES` prints. Each different item screen of
 // a catalogue item gives one block. "quality" is from the game's rating (an independent appraisal) or else from the
