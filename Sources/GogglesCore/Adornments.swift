@@ -133,6 +133,7 @@ public struct Adornments: Equatable {
     /// Takes the adornment rows and the slot count out of one frame's lines. `header` says whether the
     /// ADORNMENTS header is anywhere in the frame: the rows under it are then the first ones.
     public mutating func add(lines: [String], header: Bool? = nil) {
+        let lines = ItemScreen.inOrder(lines)
         let known = kinds, slotsUnread = used == nil
         var rows: [[String: Int]] = []
         var pending: (name: String, quality: String?)?

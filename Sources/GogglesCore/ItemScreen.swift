@@ -77,8 +77,15 @@ public struct ItemScreen: Equatable {
         lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
     }
 
+    /// The lines without an "ABILITY" read right under "STATS": it is the heading of the box further down, read ahead
+    /// of the stat rows, and would end the Stats box before its first row.
+    static func inOrder(_ lines: [String]) -> [String] {
+        lines.indices.filter { lines[$0] != "ABILITY" || $0 == 0 || !lines[$0 - 1].hasPrefix("STATS") }.map { lines[$0] }
+    }
+
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
     public static func statBlock(_ lines: [String]) -> [String: Int]? {
+        let lines = inOrder(lines)
         guard let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
         // The stat block ends where the next section starts; the anguished block repeats the labels.
         // OCR also reads that header as "ANGUISIED STATS-".
