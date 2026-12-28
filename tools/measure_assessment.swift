@@ -1,0 +1,83 @@
+// Runs the assessment formula forwards, quality and level in and stats out, against item screens the app has read.
+//
+//   swiftc -parse-as-library -o local/assess/measure tools/measure_assessment.swift Sources/GogglesCore/*.swift
+//   local/assess/measure Sources/GogglesCore/Resources/items.json LOG_OR_OCR_FILE...
+//
+// The files are the app's diagnostic logs, or what `swift tools/ocr.swift IMAGES` prints. Each different item screen of
+// a catalogue item gives one block. "quality" is from the game's rating (an independent appraisal) or else from the
+// stats themselves, which makes the difference of the stats that decided it zero by construction: only rated items,
+// and dexterity and crit (which decide nothing), test the formula. "diff" is formula minus screen. "yaco" is YACO's
+// rule for dexterity (no quality) and crit (the base as it is). The two ends are 200 % and 70 %, the lowest quality
+// YACO names. The summary counts stats that agree. An adorned item's stats include what the adornments add.
+
+import Foundation
+
+// The package gives the catalogue its bundle; compiled by hand there is none, and the path is given instead.
+extension Bundle { static var module: Bundle { .main } }
+
+struct File: Decodable { let items: [CatalogItem] }
+@main struct MeasureAssessment {
+    static func main() throws {
+        let paths = Array(CommandLine.arguments.dropFirst())
+        let catalog = Catalog(items: try JSONDecoder().decode(File.self, from: Data(contentsOf: URL(fileURLWithPath: paths[0]))).items)
+
+        var seen = Set<String>()
+        var tally: [String: (same: Int, all: Int)] = [:]
+        var screens = 0, unknown = 0, noQuality = 0
+
+        for path in paths.dropFirst() {
+            for text in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
+                guard let start = text.range(of: "ms: ") ?? (text.hasPrefix("all: ") ? text.range(of: "all: ") : nil) else { continue }
+                let lines = text[start.upperBound...].components(separatedBy: " | ")
+                guard let screen = ItemScreen(lines: lines),
+                      seen.insert("\(screen.displayName) \(screen.level) \(screen.stats.sorted { $0.key < $1.key }) \(screen.rating ?? -1)").inserted
+                else { continue }
+                screens += 1
+                guard let scan = Scan(screen: screen, catalog: catalog), !scan.item.id.isEmpty else { unknown += 1; continue }
+                let item = scan.item
+                let forge = Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
+                let rated = screen.rating.map { Int(($0 * 2).rounded()) - forge }
+                guard let quality = rated ?? (scan.result.exact ? scan.result.quality : nil) else {
+                    print("\(screen.displayName) | level \(screen.level) | no quality from stats or rating")
+                    noQuality += 1
+                    continue
+                }
+                // The number of adornments worn, from "Slots 1/4".
+                let slots = lines.first { $0.hasPrefix("Slots ") }.flatMap { Int($0.dropFirst(6).prefix { $0.isNumber }) }
+                let group = "\(rated == nil ? "fitted" : "rated")\(slots ?? 0 > 0 ? " adorned" : slots == nil ? " slots unread" : "")\(screen.level > 10 ? " forged" : "")"
+                // An unknown scaling is settled by whichever gives more of the stats.
+                let scaling = (item.boss == 0 && !item.celestial ? [false, true] : [item.boss > 0]).max { a, b in
+                    agreeing(a) < agreeing(b)
+                }!
+                func forward(_ key: String, _ quality: Int, _ boss: Bool) -> Int {
+                    Assessment.stat(base: item.stats[key] ?? 0, level: screen.level, quality: quality, bossScaling: boss, celestial: item.celestial)
+                }
+                func agreeing(_ boss: Bool) -> Int { screen.stats.filter { forward($0.key, quality, boss) == $0.value }.count }
+                print("\(screen.displayName) | level \(screen.level) | quality \(quality) (\(group)) | boss \(item.boss)\(item.celestial ? " celestial" : "")")
+                for key in Set(screen.stats.keys).union(item.stats.keys).sorted() {
+                    let base = item.stats[key] ?? 0
+                    let read = screen.stats[key]
+                    let formula = forward(key, quality, scaling)
+                    var line = "    \(key): base \(base), read \(read.map(String.init) ?? "-"), formula \(formula)"
+                    var yaco: Int?
+                    if key == "crit" { yaco = base }
+                    if key == "dexterity" { yaco = base + (screen.level == 1 ? 0 : screen.level * Assessment.levelIncrement(base: base, bossScaling: scaling)) }
+                    if let read {
+                        line += ", diff \(formula - read)"
+                        let stat = key == "crit" || key == "dexterity" ? key : "quality stats"
+                        tally["\(group): \(stat)", default: (0, 0)].same += formula == read ? 1 : 0
+                        tally["\(group): \(stat)", default: (0, 0)].all += 1
+                        if let yaco {
+                            line += ", yaco \(yaco)"
+                            tally["\(group): \(stat), yaco rule", default: (0, 0)].same += yaco == read ? 1 : 0
+                            tally["\(group): \(stat), yaco rule", default: (0, 0)].all += 1
+                        }
+                    }
+                    print(line + " | at 200: \(forward(key, 200, scaling)), at 70: \(forward(key, 70, scaling))")
+                }
+            }
+        }
+        print("\nitem screens \(screens), not in the catalogue \(unknown), no quality \(noQuality)")
+        for (name, count) in tally.sorted(by: { $0.key < $1.key }) { print("\(name): \(count.same) of \(count.all) the same") }
+    }
+}
