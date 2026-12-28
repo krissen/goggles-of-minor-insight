@@ -4160,22 +4160,22 @@
         }
       }
     },
-    "1 still has none." : {
+    "1 duel still has no outcome." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 har fortfarande inget utfall."
+            "value" : "1 duell har fortfarande inget utfall."
           }
         }
       }
     },
-    "%lld still have none." : {
+    "%lld duels still have no outcome." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld har fortfarande inget utfall."
+            "value" : "%lld dueller har fortfarande inget utfall."
           }
         }
       }

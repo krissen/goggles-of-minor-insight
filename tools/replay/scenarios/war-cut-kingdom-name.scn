@@ -32,6 +32,7 @@ screen further ocr=400
 0.56 0.448 0.85 REPLAY
 0.27 0.440 0.9 Elm
 0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
 0.20 0.730 0.9 Elm
 0.80 0.730 0.23 Fir
 line 0.794
@@ -51,6 +52,7 @@ screen defence ocr=400
 0.46 0.509 0.86 REPLAY
 0.21 0.510 0.23 Dogwood
 0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
 0.20 0.600 0.90 Hazel
 0.80 0.600 0.90 Ivy
 0.21 0.730 0.90 Dogwood
@@ -68,6 +70,7 @@ screen other ocr=400
 0.50 0.424 1.00 DEFEAT
 0.28 0.584 0.99 Attack
 0.72 0.584 0.99 Defense
+0.40 0.700 0.68 VS
 0.20 0.714 0.90 Alder
 0.70 0.714 0.90 Birch the Tall
 at 0.5 top

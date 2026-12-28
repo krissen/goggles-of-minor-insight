@@ -32,6 +32,7 @@ screen further ocr=400
 0.56 0.448 0.85 REPLAY
 0.27 0.440 0.9 Elm
 0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
 0.20 0.730 0.9 Elm
 0.80 0.730 0.23 Fir
 line 0.794
@@ -51,6 +52,7 @@ screen defence ocr=400
 0.46 0.509 0.86 REPLAY
 0.21 0.510 0.23 Dogwood
 0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
 0.20 0.600 0.90 Hazel
 0.80 0.600 0.90 Ivy
 0.21 0.730 0.90 Dogwood
@@ -63,6 +65,7 @@ screen covered ocr=400
 0.56 0.448 0.85 REPLAY
 0.27 0.440 0.9 Elm
 0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
 0.20 0.730 0.9 Elm
 0.80 0.730 0.23 Fir
 line 0.794
@@ -97,7 +100,8 @@ at 9 covered
 at 12 scrolled
 end 40
 once 0 20 pairs in each list.
-never 8 end SAVED
+never 8 end SAVED 2 wars
+never 8 end the opposite way
 never 0 end VO2max 52,7 (+0,6 vs 7d). -
 never 0 end tRäning -
 never 0 end - VO2max

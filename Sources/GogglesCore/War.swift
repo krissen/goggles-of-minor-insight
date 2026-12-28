@@ -219,8 +219,13 @@ public struct War: Equatable, Codable {
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
             let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
-            if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
-            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }
+            // A name cut off never takes the place of the whole one.
+            func whole(_ held: String?, _ read: String) -> String {
+                guard let held, Self.letters(held).count > Self.letters(read).count, Self.letters(held).hasPrefix(Self.letters(read)) else { return read }
+                return held
+            }
+            if let left = names.first(where: { $0.x < 0.5 }) { ours = whole(ours, left.text) }
+            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = whole(theirs, right.text) }
             // A war that is still going on has a countdown here, and its only such word is for the player's own match.
             if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
                let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
@@ -256,6 +261,10 @@ public struct War: Equatable, Codable {
             if let match = line.text.firstMatch(of: levelAndClass) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
         }
         var unnamed = 0
+        /// Looked for among all lines of the list: those of the lowest pair may lie below where names are taken.
+        func classed(_ name: Row) -> Bool {
+            list.contains { detail($0.text) != nil && abs($0.x - name.x) < 0.1 && (0.005..<0.04).contains($0.y - name.y) }
+        }
         /// The names of a block: the line above its class line, whatever the names look like. The last line that looks like
         /// a class is that one, so a name that looks like one stands above it. Nil when the block cannot tell its names.
         func names(_ block: [(left: Row, right: Row)]) -> (left: Row, right: Row)? {
@@ -276,7 +285,10 @@ public struct War: Equatable, Codable {
             // or when nothing tells where it stands and the other pairs have more lines.
             if block.count == 1 {
                 let place = Self.atNamePlace(block[0].left, on: list)
-                if place == false || place == nil && block.count < sizes {
+                // With nothing to tell it, the page must: a class under it or the list's own frame. Another app's banner is
+                // a title and a time, alone too.
+                let framed = rows.contains { $0.text == Self.frameLine && (0.04..<0.08).contains($0.y - block[0].left.y) }
+                if place == false || place == nil && !framed && !classed(block[0].left) && !classed(block[0].right) {
                     unnamed += 1
                     return nil
                 }
@@ -763,7 +775,7 @@ extension WarNotice {
     /// What the notice at the end of a look says; nil for the others.
     public var lookDetail: String? {
         func stillNone(_ open: Int) -> String {
-            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 still has none.") : String(localized: "\(open) still have none."))
+            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 duel still has no outcome.") : String(localized: "\(open) duels still have no outcome."))
         }
         switch self {
         case let .known(seen, of, open):

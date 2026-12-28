@@ -32,6 +32,7 @@ screen further ocr=400
 0.56 0.448 0.85 REPLAY
 0.27 0.440 0.9 Elm
 0.79 0.440 0.9 Fir
+0.56 0.716 0.64 VS
 0.20 0.730 0.9 Elm
 0.80 0.730 0.9 Fir
 line 0.794
@@ -44,6 +45,7 @@ screen decided ocr=400
 0.56 0.448 0.85 REPLAY
 0.27 0.440 0.9 Elm
 0.79 0.440 0.2 Fir
+0.56 0.716 0.64 VS
 0.20 0.730 0.9 Elm
 0.80 0.730 0.2 Fir
 line 0.794
@@ -63,6 +65,7 @@ screen defence ocr=400
 0.46 0.509 0.86 REPLAY
 0.21 0.510 0.23 Dogwood
 0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
 0.20 0.600 0.90 Hazel
 0.80 0.600 0.90 Ivy
 0.21 0.730 0.90 Dogwood
@@ -80,7 +83,7 @@ at 70.5 further
 at 73 defence
 end 100
 once 0 20 pairs in each list.
-once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome. 6 pairs seen.
+once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome.
 never 66 end TOLD  Kingdom war updated
 once 66 end TOLD  Kingdom war read: The war is already read.
 # No winner is unsaid: neither pair is ever saved without one again.
