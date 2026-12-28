@@ -43,7 +43,6 @@ For developers:
 - [Prior art](docs/developer/prior-art.md)
 - [The style book](docs/developer/style.md)
 
-
 ## Privacy
 
 Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under War, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
