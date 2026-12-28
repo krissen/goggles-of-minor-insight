@@ -5,7 +5,7 @@
 
 This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Goggles is in no way affiliated with Northern Forge Studios. It is a fan project built to scratch my personal, highly subjective needs. See the [disclaimer](#disclaimer).
 
-1. The primary use was to scan in-game inventory items, to assess the items. Yes, there already was Rawrbot, but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
+1. The primary use was to scan in-game inventory items, to assess the items. Yes, there already was a Discord bot for that, but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
 
    Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. <!-- INSERT GIF HERE -->
 
