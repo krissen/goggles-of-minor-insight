@@ -23,114 +23,25 @@ An adorned item needs one more step: *scroll down.* Slowly down the item's scree
 
 An item that has been assessed by the loupe shows its rating readily. In that case, the app uses that rating instead of calculating from the stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
 
-<!-- FROM HERE, MOVE TO DOCS -->
+## Documentation
 
-### From screenshots
+For players:
 
-You do not have to share the screen (live video). Tap Read screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
+- [Reading items from screenshots](docs/user/items.md)
+- [The player record and regional rank](docs/user/player-record.md)
+- [Wishlists](docs/user/wishlists.md)
+- [Kingdom wars](docs/user/kingdom-wars.md)
+- [The name template](docs/user/name-template.md)
+- [The keyboard](docs/user/keyboard.md)
+- [Language and appearance](docs/user/language-and-appearance.md)
+- [Moving your data](docs/user/moving-your-data.md)
 
-## The player record
+For developers:
 
-Start a capture. In the game, tap Achievements in the menu and then the Player Record tab. Scroll slowly to the bottom. A notification tells you when your ranks are saved and asks you to keep scrolling. A second one tells you how many values were read when you reach the end.
+- [How it works](docs/developer/how-it-works.md)
+- [Prior art](docs/developer/prior-art.md)
+- [The style book](docs/developer/style.md)
 
-The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
-
-The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
-
-A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken. When a screenshot carries no date of its own, the app asks for the day, and saves nothing from it if you cancel.
-
-### Regional rank
-
-A regional rank is your place among the players of one region. A community guide from 2020 says that a region is a square of ten degrees of latitude and longitude, and that your origin town decides which square you are in. The game has not confirmed this.
-
-The app can save where the phone is with each measurement. The switch is off until you turn it on. The chart then draws the regional rank as one line for each square, so that a move to another region does not look like a jump in rank. The app assumes that the squares start at whole tens of degrees. If you read your record far from your origin town, the square may be the wrong one.
-
-### Moving your data
-
-Export and import are behind the gear at the top right. Export all data makes one file with your record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import data reads such a file. It also reads a list of ranks with one line for each day, written as `Date;Global;Regional;Competitive`, for example `2025-03-01;7000;300;1200`. The file wins: its settings replace the app's, and where the app and the file have the same day, the file's values are taken. Wishlists in the file are added to those in the app. When that would remove or replace a calibration or values of a day, the app says what and asks first. A list of ranks changes only the ranks of a day, and keeps its other values.
-
-Deleting the app deletes its data, so export first if you want to keep it.
-
-## Wishlists
-
-A wishlist holds the items wanted for a build, slot by slot. When the app assesses an item that is on one of your lists, the title of the notification begins with an emoji and the text names the list, with the rank of the item if it has one. The emoji is a party face unless you choose another. Leave it empty for none.
-
-Tap Your lists under Wishlists on the Assess tab to import a list from a file, to see its entries, to share it or to remove it. Lists cannot be written or changed in the app, and the app comes with none. A list that you have already imported is not added again. A changed list is added beside the old one, which you can then remove.
-
-One file holds one list, written as JSON:
-
-```json
-{
-  "format": 1,
-  "name": "Ember build",
-  "class": "Mage",
-  "purpose": "Raids",
-  "inspiredBy": "A friend",
-  "entries": [
-    {"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "rank": 1, "note": "Any element"}
-  ]
-}
-```
-
-`format` is 1. `name` and `entries` are required, while `class`, `purpose` and `inspiredBy` are optional. `inspiredBy` is free text or a link. Each entry has a `slot` (`weapon`, `off_hand`, `head`, `torso`, `legs` or `accessory`), an `item`, which is the id in the item catalog, and a `name` for the reader. `note`, `rank` and `adornments` are optional, and rank 1 is the first choice in the slot. The app ignores other keys. An entry whose id is not in the catalog is kept, shown by its name and marked as unknown.
-
-`adornments` says what the item should be adorned with. The app keeps it in the list and does not show or compare it.
-
-```json
-"adornments": [
-  {"name": "Steady Hands of Selene", "item": "steady-hands-of-selene", "count": 5, "quality": "ornate"},
-  {"name": "any 2% ward adorns", "note": "alternative"}
-]
-```
-
-Each adornment has a `name`. The rest is optional: `item` (the id in the catalog, absent when the list says it in other words), `count`, `quality` (the lowest wanted: `broken`, `poor`, `superior`, `famed`, `legendary` or `ornate`), `note`, and `shared`, which is `armor` when the adornment is meant for the armour as a whole. It then stands on every armour piece and counts once.
-
-## Kingdom wars
-
-Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way.
-
-The War tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
-
-Player names are hard to read from the screen. Tap a name that was misread to correct it. The app remembers the correction and uses it in later readings. A kingdom may also keep its wars on a web page. Enter the address of that page under Names and tap Fetch names, and the app spells the kingdoms and players the way the page does. A name that you have corrected yourself stays as you wrote it. This works for pages built like the one titled Orna War Tracker. On other pages the app finds no names.
-
-The reading has been checked against screenshots of one finished war and a recording of one that was going on. In both, the results it read added up to the score that the page showed: 1 to 9 over 24 pairs, and 6 to 2 over 26. A capture on a phone read all 26 pairs of the second war.
-
-## How it works
-
-The app reads the screen through ScreenCaptureKit while Orna is in the foreground. Apple's Vision framework reads the text on each frame. Only a frame that is clearly an item screen counts, so the rename dialog, the keyboard and other apps do not replace the latest item.
-
-The stats on screen are then compared with the item's base stats. All stats must agree on the quality. When they do not, the app shows a question mark. The usual reason is that the item is adorned.
-
-## Language
-
-The app, its notifications and the keyboard are in English and Swedish, and follow the phone's language. To use another language for Orna Goggles alone, tap Language behind the gear, which opens the app's page in iOS Settings. What the game writes, such as item names, stats and headings, stays in English.
-
-## Appearance
-
-The app looks like the game: black ground, the game's two typefaces and headings between grey rules. The Diagnostics page is drawn as a green terminal. Under Appearance, behind the gear, you can choose the system's look instead. Text follows the phone's text size in both.
-
-## The name
-
-The keyboard inserts a name built from a template you choose in the app, such as `{quality}% {base}`. That standard gives "190% Arisen Qatvanga". Arisen, Fey and Ashen make it another item and belong to the name. An element word such as Angelic or Natural is left out. `{element}` puts the element word back. `{name}` is the name as the game shows it, without the quality word (Ornate, Famed and so on). You build the template from blocks on the page that Change the template opens. There is a block for each variable, and you can put spaces and text of your own between them and drag the blocks into the order you want. The game takes names of up to 64 characters, where an emoji counts as two or more, and the preview says when a name is longer. With Empty the field before the name is inserted turned on, the key with the name on the keyboard replaces what is in the field, so you do not have to clear it first. The Clear key is then left out, which gives the name more room.
-
-When the stats allow more than one quality, the name takes the lowest. `{quality.max}` and `{quality.range}` give the other readings. A celestial weapon has no quality of its own, so its name carries none.
-
-## The keyboard
-
-Besides the name, the keyboard has plain keys for searching and small edits, so that you do not have to switch keyboards in Orna. In the app you can change the letters from English to Swedish, Finnish, Norwegian, Danish or German.
-
-The keyboard's settings are on a page of their own in the app:
-
-- Keys type when the finger touches, not when it lifts.
-- Aim above the touch. If your fingers land below where you aim, the keyboard can aim a number of points higher.
-- Calibrate keyboard to your touch. You type a short text with all the letters of your keyboard, and the keyboard learns where your touches land on each key. Every time you type it again adds to what it knows, and a touch far from the others for the same key is left out. The page shows how many rounds and touches the calibration rests on, and draws how far each key has been moved.
-- Correct misspelt words. A word is corrected in the chosen language when it ends. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
-- Key clicks.
-- Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
-
-Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
-
-<!-- PRIVACY STAYS ON THE MAIN PAGE -->
 
 ## Privacy
 
