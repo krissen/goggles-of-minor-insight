@@ -520,9 +520,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
-        if sampleBuffer == nil, ItemScreen.isHeadless(lines) {
+        // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
+        if warScreens == nil {
+        } else if ItemScreen.isHeadless(lines) {
             headless = true
             Self.note("item screenshot without its header")
+        } else if ItemScreen.isUnread(lines) {
+            Self.note("item screenshot with a header that did not read as an item's")
         }
         let ocrSeconds = Date().timeIntervalSince(started)
 

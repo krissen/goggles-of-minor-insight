@@ -72,6 +72,11 @@ public struct ItemScreen: Equatable {
         !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil
     }
 
+    /// An item's screen with its header in view that all the same gives no item, its name read two ways.
+    public static func isUnread(_ lines: [String]) -> Bool {
+        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    }
+
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
     public static func statBlock(_ lines: [String]) -> [String: Int]? {
         guard let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
