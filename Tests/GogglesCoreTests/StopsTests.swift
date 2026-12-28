@@ -29,26 +29,62 @@ final class StopsTests: XCTestCase {
         XCTAssertEqual(stops([0, 0, 0, 0, 90, 1, 1, 1, 1]), [3])
     }
 
-    func testTheReadingThatFellBehindTellsWhenItHasCaughtUp() {
-        var backlog = StopBacklog()
-        // In step with the player: nothing to tell.
-        XCTAssertTrue(backlog.keep())
-        XCTAssertNil(backlog.read(counted: true))
-        XCTAssertTrue(backlog.keep() && backlog.keep() && backlog.keep())
-        XCTAssertNil(backlog.read(counted: true))
-        XCTAssertNil(backlog.read(counted: false))
-        XCTAssertEqual(backlog.read(counted: true), 2)
-        // Behind on screens that are not of the page: nothing to tell either.
-        XCTAssertTrue(backlog.keep() && backlog.keep())
-        XCTAssertNil(backlog.read(counted: false))
-        XCTAssertNil(backlog.read(counted: false))
+    /// A still page of one shade, looked at for half a second: what the looks gave besides nothing.
+    private func stand(_ reader: inout StopReader, _ shade: UInt8, _ time: inout Int) -> [StopReader.Look] {
+        (0..<5).compactMap { _ in
+            time += 1
+            let seen = reader.look(look(shade), at: Double(time) / 10)
+            return seen == .nothing ? nil : seen
+        }
     }
 
-    func testThereIsRoomForSoManyFrames() {
-        var backlog = StopBacklog()
-        for _ in 0..<StopBacklog.room { XCTAssertTrue(backlog.keep()) }
-        XCTAssertFalse(backlog.keep())
-        XCTAssertEqual(backlog.waiting, StopBacklog.room)
+    func testTheReadingThatFellBehindTellsWhenItHasCaughtUp() {
+        var reader = StopReader(), time = 0
+        // In step with the player: nothing to tell.
+        XCTAssertEqual(stand(&reader, 10, &time), [.keep])
+        XCTAssertNil(reader.read(counted: true))
+        for shade in [30, 50, 70] as [UInt8] { XCTAssertEqual(stand(&reader, shade, &time), [.keep]) }
+        XCTAssertNil(reader.read(counted: true))
+        XCTAssertNil(reader.read(counted: false))
+        let told = reader.read(counted: true)
+        XCTAssertEqual(told?.stops, 2)
+        XCTAssertEqual(told?.missed, 0)
+        // Behind on screens that are not of the page: nothing to tell either.
+        XCTAssertEqual(stand(&reader, 90, &time) + stand(&reader, 110, &time), [.keep, .keep])
+        XCTAssertNil(reader.read(counted: false))
+        XCTAssertNil(reader.read(counted: false))
+    }
+
+    func testStopsWithoutRoomArePassedOverAndSaid() {
+        var reader = StopReader(), time = 0
+        let seen = (1...12).flatMap { stand(&reader, UInt8($0 * 20), &time) }
+        XCTAssertEqual(seen, Array(repeating: .keep, count: 8) + Array(repeating: .passed, count: 4))
+        XCTAssertEqual(reader.waiting, 8)
+        // The player still stands at the twelfth: it is taken when room comes, and three are lost.
+        XCTAssertNil(reader.read(counted: true))
+        XCTAssertEqual(stand(&reader, 240, &time), [.keep])
+        XCTAssertEqual(reader.missed, 3)
+        var told: (stops: Int, missed: Int)?
+        for _ in 0..<8 { told = reader.read(counted: true) }
+        XCTAssertEqual(told?.stops, 9)
+        XCTAssertEqual(told?.missed, 3)
+        XCTAssertEqual(reader.missed, 0)
+    }
+
+    func testAPageThatStandsWhileTheRoomIsFullIsTakenAfterwards() {
+        var reader = StopReader(), time = 0
+        for shade in 1...8 { _ = stand(&reader, UInt8(shade * 20), &time) }
+        XCTAssertEqual(stand(&reader, 200, &time) + stand(&reader, 200, &time), [.passed])
+        XCTAssertNil(reader.read(counted: true))
+        XCTAssertEqual(stand(&reader, 200, &time), [.keep])
+        XCTAssertEqual(reader.missed, 0)
+    }
+
+    func testAFrameThatCouldNotBeKeptIsMissed() {
+        var reader = StopReader(), time = 0
+        XCTAssertEqual(stand(&reader, 10, &time) + stand(&reader, 30, &time), [.keep, .keep])
+        reader.lose()
+        XCTAssertEqual(reader.read(counted: true)?.missed, 1)
     }
 
     func testDifference() {

@@ -44,31 +44,64 @@ public struct StopDetector {
     }
 }
 
-/// The kept frames that wait to be read. The reading may lag behind the player, who is told when it has caught up.
-public struct StopBacklog {
+/// The stops of a page and the kept frames that wait to be read. The reading may lag behind the player, who is told
+/// when it has caught up, and when stops were passed over while there was no room to keep them.
+public struct StopReader {
     /// A kept frame is a whole screen, some 13 MB.
     public static let room = 8
+    public var detector = StopDetector()
     public private(set) var waiting = 0
+    /// Stops seen while there was no room, and not taken since.
+    public private(set) var missed = 0
+    /// Follows the page while there is no room, so that the detector itself takes nothing it cannot keep.
+    private var watch: StopDetector?
+    private var passed: [UInt8]?
     private var lagged = false
     private var stops = 0
 
     public init() {}
 
-    /// Takes in a kept frame. False when there is no room for it.
-    public mutating func keep() -> Bool {
-        guard waiting < Self.room else { return false }
-        waiting += 1
-        lagged = lagged || waiting > 1
-        return true
+    /// A new capture: nothing is held of the page, and the frames that wait still do.
+    public mutating func restart() {
+        (detector, watch, passed, missed) = (StopDetector(), nil, nil, 0)
     }
 
-    /// One frame is read, and `counted` says whether it was of the page. Gives the number of its stops when a
-    /// reading that had fallen behind has now caught up.
-    public mutating func read(counted: Bool) -> Int? {
+    public enum Look: Equatable { case nothing, keep, passed }
+
+    /// One look at the screen. `keep` says to keep the frame for reading, which then waits until `read`, and `passed`
+    /// that a stop was seen for which there is no room. That stop is taken when room comes, if the page still stands.
+    public mutating func look(_ grey: [UInt8], at time: Double) -> Look {
+        guard waiting < Self.room else {
+            var watching = watch ?? detector
+            defer { watch = watching }
+            guard watching.take(grey, at: time) else { return .nothing }
+            (passed, missed) = (grey, missed + 1)
+            return .passed
+        }
+        watch = nil
+        guard detector.take(grey, at: time) else { return .nothing }
+        if let passed, StopDetector.difference(grey, passed) < detector.limit { missed -= 1 }
+        passed = nil
+        waiting += 1
+        lagged = lagged || waiting > 1
+        return .keep
+    }
+
+    /// A frame that was to be kept could not be.
+    public mutating func lose() {
+        waiting = max(waiting - 1, 0)
+        missed += 1
+    }
+
+    /// One frame is read, and `counted` says whether it was of the page. When no more wait, gives what there is to
+    /// tell: a reading that had fallen behind has caught up, or stops were passed over.
+    public mutating func read(counted: Bool) -> (stops: Int, missed: Int)? {
         waiting = max(waiting - 1, 0)
         if counted { stops += 1 }
         guard waiting == 0 else { return nil }
-        defer { (lagged, stops) = (false, 0) }
-        return lagged && stops > 0 ? stops : nil
+        let tell = (stops: stops, missed: missed)
+        let say = missed > 0 || lagged && stops > 0
+        (lagged, stops, missed, passed) = (false, 0, 0, nil)
+        return say ? tell : nil
     }
 }

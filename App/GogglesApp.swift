@@ -402,8 +402,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var latest: CMSampleBuffer?
     private var handed = false
     private var timer: DispatchSourceTimer?
-    private var detector = StopDetector()
-    private var backlog = StopBacklog()
+    private var reader = StopReader()
     /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
     private var warSeen: Date?
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -446,7 +445,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen, detector) = (nil, nil, StopDetector())
+            (latest, warSeen) = (nil, nil)
+            reader.restart()
             timer?.cancel()
             let timer = DispatchSource.makeTimerSource(queue: looks)
             timer.schedule(deadline: .now() + 0.1, repeating: 0.1)
@@ -470,7 +470,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         looks.async { [self] in
             timer?.cancel()
             (timer, latest) = (nil, nil)
-            if backlog.waiting > 0 { FrameSink.note("stops: capture ended with \(backlog.waiting) frames to read") }
+            if reader.waiting > 0 { FrameSink.note("stops: capture ended with \(reader.waiting) frames to read") }
         }
         queue.async { [self] in
             waiting = nil
@@ -500,17 +500,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func look() {
         guard Self.byStops, let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
-        detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
-        detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
-        guard detector.take(small(image), at: ProcessInfo.processInfo.systemUptime) else { return }
-        FrameSink.note("stop found")
+        reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
+        reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
+        switch reader.look(small(image), at: ProcessInfo.processInfo.systemUptime) {
+        case .nothing: return
+        case .passed: return FrameSink.note("stop passed over: \(reader.waiting) frames wait to be read")
+        case .keep: break
+        }
         // The first still frame, copied before anything is told, so that the stop's own banner is not in it.
-        guard backlog.keep() else { return FrameSink.note("stop dropped: \(backlog.waiting) frames wait to be read") }
         guard let kept = ciContext.createCGImage(image, from: image.extent) else {
-            _ = backlog.read(counted: false)
+            reader.lose()
             return FrameSink.note("stop dropped: the frame could not be copied")
         }
-        FrameSink.note("stop: frame kept, \(backlog.waiting) to read")
+        FrameSink.note("stop: frame kept, \(reader.waiting) to read")
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
         if told { signalStop() }
         queue.async { [self] in
@@ -518,8 +520,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             looks.async { [self] in
                 warSeen = war ? Date() : nil
                 if war, !told { signalStop() }
-                if let stops = backlog.read(counted: war) {
-                    FrameSink.note("reading caught up: \(stops) stops")
+                guard let caught = reader.read(counted: war) else { return }
+                FrameSink.note("reading caught up: \(caught.stops) stops, \(caught.missed) passed over")
+                if caught.missed > 0 {
+                    notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read")
+                } else {
                     notify(String(localized: "All stops are read"), detail: String(localized: "The reading has caught up."), id: "stops-read")
                 }
             }
@@ -593,7 +598,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The titles of the app's notices that can lie over the War page.
     private static let banners = [
-        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Reading the kingdom war"),
+        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Reading the kingdom war"),
         String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
         String(localized: "Scroll Attack again"), String(localized: "Scroll Defense again"),
     ]

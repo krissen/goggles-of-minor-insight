@@ -3479,6 +3479,26 @@
           }
         }
       }
+    },
+    "Some stops were missed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Några stopp missades"
+          }
+        }
+      }
+    },
+    "Scroll through the lists again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom listorna igen: %lld stopp lästes inte."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
