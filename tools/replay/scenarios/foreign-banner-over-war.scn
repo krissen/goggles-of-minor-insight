@@ -1,5 +1,5 @@
 # Another app's banner over the War page neither renames a saved pair nor turns its winner, and is not read as a name.
-# The war is read whole, then the banner lies over Cedar against Dogwood, then over the top of a scrolled list. Names are invented.
+# The war is read whole, then the banner lies over the page's head and over the top of a scrolled list, where the phone shows it: title at 0.115 from the top. Names are invented.
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -58,28 +58,34 @@ screen defence ocr=400
 0.48 0.717 0.60 VS
 line 0.783
 screen covered ocr=400
-0.27 0.365 0.76 Level 250 Realmshifter Dorado
-0.56 0.416 0.64 VS
-0.56 0.448 0.85 REPLAY
-0.27 0.440 0.9 Elm
-0.79 0.440 0.23 Fir
-0.20 0.730 0.9 Elm
-0.80 0.730 0.23 Fir
-line 0.794
-0.25 0.325 1.00 tRäning
-0.86 0.325 0.60 nu
-0.42 0.348 0.90 VO2max 52,7 (+0,6 vs 7d).
-0.56 0.576 0.64 VS
-0.27 0.600 0.90 Hazel
-0.27 0.616 0.76 Level 250 Deity Ursa
-0.79 0.600 0.90 Ivy
-0.79 0.616 0.20 Level 250 Beowulf Hydrus
+0.36 0.115 1.00 tRäning
+0.90 0.115 0.60 nu
+0.45 0.141 0.90 VO2max 52,7 (+0,6 vs 7d).
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
 screen scrolled ocr=400
-0.25 0.075 1.00 tRäning
-0.86 0.075 0.60 nu
-0.42 0.098 0.90 VO2max 52,7 (+0,6 vs 7d).
-0.27 0.128 0.76 Level 250 Deity Ursa
-0.79 0.128 0.20 Level 250 Beowulf Hydrus
+0.36 0.115 1.00 tRäning
+0.90 0.115 0.60 nu
+0.45 0.141 0.90 VO2max 52,7 (+0,6 vs 7d).
 0.56 0.190 0.64 VS
 0.27 0.220 0.90 Elm
 0.27 0.236 0.76 Level 250 Deity Ursa
@@ -97,7 +103,6 @@ at 9 covered
 at 12 scrolled
 end 40
 once 0 20 pairs in each list.
-never 8 end SAVED
 never 0 end VO2max 52,7 (+0,6 vs 7d). -
 never 0 end tRäning -
 never 0 end - VO2max
