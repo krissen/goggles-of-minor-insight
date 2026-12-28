@@ -10,5 +10,3 @@ The keyboard's settings are on a page of their own in the app:
 - Correct misspelt words. A word is corrected in the chosen language when it ends. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
 - Key clicks.
 - Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
-
-Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
