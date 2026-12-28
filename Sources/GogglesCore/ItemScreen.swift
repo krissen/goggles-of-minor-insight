@@ -55,9 +55,9 @@ public struct ItemScreen: Equatable {
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]
     /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands spaces. OCR reads a lone 0 as "o".
-    /// The parenthesis is the difference to the equipped item and is not matched.
+    /// The parenthesis is the difference to the equipped item and is not matched. "Damage to Ward" and "Def/Res" are bonuses, not stats.
     static let statPattern = try! NSRegularExpression(
-        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
+        pattern: #"(?<!to |/)\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
 
     /// The rename dialog and the loupe's result dim the item screen behind them, and what is read through them
     /// is not to be trusted. The loupe's result also lists the item's stats in a row of its own.
@@ -65,6 +65,11 @@ public struct ItemScreen: Equatable {
         lines.contains {
             $0.hasPrefix("RENAME ITEM") || $0.hasPrefix("Please enter a new name") || $0.hasPrefix("You have found")
         }
+    }
+
+    /// An item's screen scrolled past "Inventory", which gives no item: the header is what anchors the name.
+    public static func isHeadless(_ lines: [String]) -> Bool {
+        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil
     }
 
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
