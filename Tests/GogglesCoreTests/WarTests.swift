@@ -415,6 +415,16 @@ final class WarTests: XCTestCase {
         XCTAssertTrue(war.battles.isEmpty)
     }
 
+    func testTheGamesWordForAWonWarIsReadWithItsMark() {
+        var war = War()
+        war.read([
+            (0.24, 0.177, 0.50, "KINGDOM WAR"), (0.42, 0.270, 0.51, "VS"), (0.22, 0.294, 0.51, "NORTHREACH"), (0.69, 0.294, 0.51, "SOUTHMARCH"),
+            (0.50, 0.450, 0.50, "VICTORY!"),
+        ])
+        XCTAssertEqual(war.outcome, "VICTORY")
+        XCTAssertEqual(war.standing, .victory)
+    }
+
     func testAScreenGoesToTheWarItBelongsTo() {
         var log = WarLog()
         let start = Date(timeIntervalSince1970: 1_800_000_000)

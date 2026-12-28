@@ -228,7 +228,7 @@ public struct War: Equatable, Codable {
             if let right = names.first(where: { $0.x >= 0.5 }) { theirs = whole(theirs, right.text) }
             // A war that is still going on has a countdown here, and its only such word is for the player's own match.
             if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
-               let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
+               let word = rows.first(where: { ["VICTORY", "VICTORY!", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text.replacingOccurrences(of: "!", with: "") }
         }
 
         // The buttons of the two lists are misread when the edge of the screen cuts them, and are not a pair of players then.
