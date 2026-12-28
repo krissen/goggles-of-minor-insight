@@ -76,6 +76,12 @@ public struct Adornments: Equatable {
     /// Pass only lines from this band to `add`.
     public static let readable = 0.09...0.85
 
+    /// The band for a picture of this size. No phone screen is over 2.2 times as tall as it is wide, and a whole
+    /// page in one picture is over 3 times: that one has no screen edge or close button to cut rows at.
+    public static func readable(width: Double, height: Double) -> ClosedRange<Double> {
+        height > 2.5 * width ? 0...1 : readable
+    }
+
     public init() {}
     /// An item with no slot filled has no adornments, whatever rows were taken for some.
     public var isEmpty: Bool { kinds.isEmpty || used == 0 }

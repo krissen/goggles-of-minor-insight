@@ -419,6 +419,93 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(Assessment.value(of: "dexterity", base: 34, level: 1, quality: 111, bossScaling: true), 34)
     }
 
+    /// From two screenshots on 2026-12-28, the same item before and after appraisal: 35.0 is 70 / 2, and 35 mana of
+    /// 50 gives 70 too. A third, unrated, is 79: 316 HP of 400, and 143 is 180 x 0.79 = 142.2 rounded up.
+    func testBrokenItems() throws {
+        let catalog = Catalog(items: [
+            CatalogItem(id: "c", name: "Blue Crystal", stats: ["mana": 50], boss: 0),
+            CatalogItem(id: "h", name: "Immortal Hat", stats: ["defense": 180, "resistance": 180, "hp": 400], boss: -1),
+        ])
+        let crystal = lines("Broken Blue Crystal | Inventory | Broken Blue Crystal | Rating: 35.0/100 | STATS | Mana: 35 (+35) Att: 0 (-20) Mag: 0 (-20) Def: 0 (-20) | DETAILS")
+        let rated = try XCTUnwrap(Scan(lines: crystal, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 70)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        XCTAssertEqual(Scan(lines: crystal.filter { !$0.hasPrefix("Rating") }, catalog: catalog)?.result.quality, 70)
+        let hat = lines("Broken Gloomy Immortal Hat | Inventory | Broken Gloomy Immortal Hat | *9 | STATS | HP: 316 (+316) | Def: 143 (-1 243) Res: 143 (-580) | Dex: 0 (-140) Ward: 0% (-25) | DARK | DETAILS")
+        XCTAssertEqual(Scan(lines: hat, catalog: catalog)?.result, .init(quality: 79, range: 79...79, exact: true))
+    }
+
+    /// Nothing in the code stops at a lowest quality: every one below 100 % is found again from what it gives.
+    func testEveryBrokenQualityIsFoundFromItsStats() {
+        for (base, boss) in [(["defense": 180, "resistance": 180, "hp": 400], false), (["defense": 323, "hp": -275, "mana": -275], true)] {
+            for quality in 1...99 {
+                let stats = base.mapValues { Assessment.stat(base: $0, level: 1, quality: quality, bossScaling: boss) }
+                let found = Assessment.quality(stats: stats, baseStats: base, level: 1, bossScaling: boss)
+                XCTAssertTrue(found?.exact == true && found?.range.contains(quality) == true, "\(quality) %")
+            }
+        }
+    }
+
+    /// From a screenshot on 2026-12-28: 97.0 is 194 / 2, and the negative HP and mana give 194 without it.
+    /// The picture was scrolled past "Inventory"; the header is put back.
+    func testNegativeBasesAtAHighQuality() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "b", name: "Arisen Fey Banshee Robe",
+                                                  stats: ["defense": 323, "resistance": 335, "hp": -275, "mana": -275, "ward": 1], boss: 1)])
+        let screen = lines("Ornate Arisen Fey Banshee Robe | Inventory | Ornate Arisen Fey Banshee Robe | Level 10 | Exotic | Rating: 97.0/100 | STATS | HP: -514 (-573) | Mana: -514 (-591) Att: o (-23) | Mag: 0 (-23) Def: 1 423 (+986) | Res: 1 465 (+1 028) | Ward: 22% (+18) | Def/Res Penetration: +3% | DETAILS")
+        XCTAssertEqual(Scan(lines: screen, catalog: catalog)?.ratingAgrees, true)
+        let unrated = try XCTUnwrap(Scan(lines: screen.filter { !$0.hasPrefix("Rating") }, catalog: catalog))
+        XCTAssertEqual(unrated.result, .init(quality: 194, range: 194...194, exact: true))
+        for (stat, shown) in unrated.screen.stats where stat != "attack" && stat != "magic" {
+            XCTAssertEqual(Assessment.stat(base: unrated.item.stats[stat]!, level: 10, quality: 194, bossScaling: true), shown, stat)
+        }
+    }
+
+    /// From a tall screenshot on 2026-12-28: the box of anguished stats under the item's own is not read, as the
+    /// item's or as an adornment, also when a scroll has put the STATS header out of sight.
+    func testAnguishedStatsAreNotTheItems() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "s", name: "Fey Surtr's Cuirass", stats: ["defense": 235, "resistance": 235, "ward": 9], boss: 1)])
+        let anguished = lines("ANGUISHED STATS | Def: 1 220 Res: 1 220 | +Status Protection: +5% | This item receives alternate stats when equipped in its")
+        let screen = lines("Ornate Fey Surtr's Cuirass | Inventory | Ornate Fey Surtr's Cuirass | Level 10 | Anguished 11 | Rating: 97.5/100 | STATS | HP: 0 (-59) | Def: 1 044 (+607) Res: 1 044 (+607) Ward: 57% (+53)") + anguished
+        let scan = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(scan.screen.stats["defense"], 1044)
+        XCTAssertEqual(scan.ratingAgrees, true)
+        XCTAssertNil(ItemScreen.statBlock(anguished))
+        var adornments = Adornments()
+        adornments.add(lines: screen)
+        adornments.add(lines: anguished)
+        XCTAssertTrue(adornments.kinds.isEmpty)
+    }
+
+    /// Bonus lines the catalogue has no stat for, also read without their "+" or with a loss.
+    func testABonusLineIsNotAStat() {
+        for bonus in ["Def/Res Penetration: +3%", "+Status Protection: +5%", "Damage to Ward: +15%", "Damage to Ward: 15%",
+                      "Damage to Ward: -15%", "Def/Res: -3%", "Gold Bonus: +58% Orn Bonus: +58%"] {
+            XCTAssertEqual(ItemScreen.statBlock(["STATS", "Att: 198", bonus]), ["attack": 198], bonus)
+        }
+    }
+
+    /// From the joined picture of an item, cut to 1206 x 4200: the last row and the slot count lie under 85 % of it.
+    func testATallPagesLastRowsAreRead() {
+        let page: [(Double, String)] = [
+            (0.36, "ADORNMENTS"), (0.45, "HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2%"), (0.77, "Def: 26 Res: 26 Ward: 2%"),
+            (0.983, "HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%"), (0.99, "Slots 3/3"),
+        ]
+        func worn(width: Double, height: Double) -> Adornments {
+            let band = Adornments.readable(width: width, height: height)
+            var adornments = Adornments()
+            adornments.add(lines: page.filter { band.contains($0.0) }.map(\.1))
+            return adornments
+        }
+        XCTAssertEqual(worn(width: 1206, height: 4200).kinds.count, 3)
+        XCTAssertEqual(worn(width: 1206, height: 4200).used, 3)
+        // A phone's screen keeps the band: what lies at its lower edge may be half a row.
+        for (width, height) in [(1206.0, 2622.0), (1184, 2576)] {
+            XCTAssertEqual(Adornments.readable(width: width, height: height), Adornments.readable)
+            XCTAssertEqual(worn(width: width, height: height).kinds.count, 2)
+            XCTAssertNil(worn(width: width, height: height).used)
+        }
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {
