@@ -1,9 +1,13 @@
-// Joins the frames of a screen recording of the game's Kingdom War page into one long picture of each list.
+// Joins the frames of a screen recording of the game's Kingdom War page into one long picture of each list, or of an item
+// screen scrolled to its end into one picture of the item.
 //
-//   swift tools/stitch_war.swift [--fps 10 [--thin]] [--frames] local/war/fought.mp4 local/stitch/fought
+//   swift tools/stitch_war.swift [--item] [--fps 10 [--thin]] [--frames] local/war/fought.mp4 local/stitch/fought
+//   swift tools/stitch_war.swift --self-test
 //
 // The first argument is a recording, or a folder of frames in the order of their names. The second is the folder
-// that gets attack.png and defence.png, each from the row with the tabs to the last line read.
+// that gets attack.png and defence.png, each from the row with the tabs to the last line read, or with --item item.png,
+// from the top of the screen it was scrolled from. The item mode has one list, no tabs, and a band that ends higher, at
+// the edge the app reads adornment rows to (Adornments.readable). --self-test joins a drawn item screen and checks it.
 //
 // From a recording it takes one frame for each time the page stands still, from the middle of it, which ffmpeg's
 // freezedetect finds (ffmpeg has to be installed). With --fps it takes that many frames a second instead, moving or not.
@@ -36,7 +40,9 @@ import CoreImage
 import Vision
 
 /// The part of a screen that shows the page: under the status bar and above the round buttons, as in War.swift.
-let band = 0.09...0.875
+var band = 0.09...0.875
+/// The pictures made: the two lists of a war, or with --item the one item screen.
+var lists = ["attack", "defence"]
 
 struct Line { var text: String; var x, y: Double }
 
@@ -145,7 +151,59 @@ func stills(in source: URL, length: Double) throws -> [Double] {
 
 // The frames.
 
+/// Draws an item screen taller than the phone, with the same adornment text three times as on a real one, cuts it into the
+/// frames of a scroll, joins them by running this tool on them, and checks that the picture is as tall as what was drawn.
+func selfTest() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("stitch-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let (width, high, page) = (600, 2000, 2800)
+    let about = ["Eye of a test beast", "Sharp when adorned upon a piece", "of cloth, it makes the wearer keen", "and hard to surprise at night"]
+    let adornments = [("Oak Gem", "HP: 6 Def: 5"), ("Elm Gem", "HP: 7 Def: 8"), ("Ash Gem", "HP: 9 Def: 4")]
+    let rows = ["Oak Cloak", "Inventory", "Level 10", "STATS", "Def: 90 Res: 90"] + adornments.flatMap { [$0.0] + about + [$0.1] }
+        + ["DETAILS", "Equip place Torso", "Acquired yesterday", "Slots 3/3"]
+    let color = CGColorSpaceCreateDeviceRGB()
+    let whole = CGContext(data: nil, width: width, height: page, bitsPerComponent: 8, bytesPerRow: 0, space: color, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: whole, flipped: false)
+    for (number, text) in rows.enumerated() {
+        (text as NSString).draw(at: CGPoint(x: 100, y: page - 210 - number * 80), withAttributes: [.font: NSFont.systemFont(ofSize: 32), .foregroundColor: NSColor.white])
+    }
+    let drawn = whole.makeImage()!
+    for (number, top) in stride(from: 0, through: page - high, by: 200).enumerated() {
+        let part = drawn.cropping(to: CGRect(x: 0, y: top, width: width, height: high))!
+        try NSBitmapImageRep(cgImage: part).representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent("\(number).png"))
+    }
+    let run = Process(), pipe = Pipe()
+    run.executableURL = URL(fileURLWithPath: "/usr/bin/env")
+    run.arguments = ["swift", #filePath, "--item", folder.path, folder.appendingPathComponent("out").path]
+    run.standardOutput = pipe
+    try run.run()
+    let said = String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    run.waitUntilExit()
+    guard let size = said.firstMatch(of: #/item: 600 x (\d+)/#).flatMap({ Int($0.1) }), said.contains("lost       0") else {
+        print(said)
+        exit(1)
+    }
+    // From under the status bar of the first frame to a little under the last line.
+    let last = 210 + (rows.count - 1) * 80
+    let expected = last + high / 22 - Int(0.09 * Double(high))
+    guard abs(size - expected) < 60 else {
+        print("\(said)\nthe picture is \(size) rows, expected about \(expected)")
+        exit(1)
+    }
+    print("ok")
+}
+
 var arguments = Array(CommandLine.arguments.dropFirst())
+if arguments == ["--self-test"] {
+    try selfTest()
+    exit(0)
+}
+var item = false
+if let at = arguments.firstIndex(of: "--item") {
+    arguments.remove(at: at)
+    (item, band, lists) = (true, 0.08...0.85, ["item"])
+}
 var fps: Double?, each = false, thin = false
 if let at = arguments.firstIndex(of: "--fps"), at + 1 < arguments.count, let value = Double(arguments[at + 1]), value > 0 {
     fps = value
@@ -154,7 +212,7 @@ if let at = arguments.firstIndex(of: "--fps"), at + 1 < arguments.count, let val
 if let at = arguments.firstIndex(of: "--frames") { each = true; arguments.remove(at: at) }
 if let at = arguments.firstIndex(of: "--thin") { thin = true; arguments.remove(at: at) }
 guard arguments.count == 2, !thin || fps != nil else {
-    print("usage: swift tools/stitch_war.swift [--fps 10 [--thin]] [--frames] <recording or folder of frames> <folder for the pictures>")
+    print("usage: swift tools/stitch_war.swift [--item] [--fps 10 [--thin]] [--frames] <recording or folder of frames> <folder for the pictures>")
     exit(2)
 }
 let source = URL(fileURLWithPath: arguments[0]), target = URL(fileURLWithPath: arguments[1])
@@ -196,6 +254,11 @@ guard let height = frames.first?.height, frames.allSatisfy({ $0.height == height
 
 func letters(_ text: String) -> String { text.folding(options: .diacriticInsensitive, locale: nil).uppercased().filter(\.isLetter) }
 func shared(_ a: String, _ b: String) -> Int { zip(letters(a), letters(b)).prefix { $0 == $1 }.count }
+var page: [Int] = [], tops = 0
+if item {
+    page = Array(frames.indices)
+    for at in page { frames[at].list = "item" }
+} else {
 var ours: String?, theirs: String?
 for frame in frames where ours == nil || theirs == nil {
     // Not by the "VS" between them, as in War.swift: in a small picture it is not read, and the next "VS" is between players.
@@ -208,7 +271,6 @@ guard let ours, let theirs else {
     print("no frame shows the top of the page, which names the kingdoms, so the lists cannot be told apart")
     exit(1)
 }
-var page: [Int] = [], tops = 0
 for at in frames.indices {
     let lines = frames[at].lines
     let tabs = tabs(in: lines)
@@ -221,6 +283,7 @@ for at in frames.indices {
         tops += 1
     }
 }
+}
 
 // Where each frame is on its page: against the placed frame it shares the most lines with, until no more can be placed.
 
@@ -228,7 +291,7 @@ var corrections: [Double] = []
 /// The list and the place of those of the frames that can be placed among themselves, and what the lines and the pixels said.
 func placement(of page: [Int], byPixels: Bool = true) -> [Int: (list: String, place: Int, note: String)] {
     var found: [Int: (list: String, place: Int, note: String)] = [:]
-    for list in ["attack", "defence"] {
+    for list in lists {
         if let first = page.first(where: { frames[$0].list == list }) { found[first] = (list, 0, "first") }
     }
     var more = true
@@ -301,7 +364,7 @@ if thin {
     for (step, phases) in runs {
         var whole = 0, astray = 0, lost = 0, all = 0
         for (phase, found) in phases.enumerated() {
-            for list in ["attack", "defence"] {
+            for list in lists {
                 let own = found.filter { $0.value.list == list }
                 // Places are counted from the first frame of the list, so they are compared after taking its place away.
                 let first = own.first { $0.value.note == "first" }.flatMap { frames[$0.key].place } ?? 0
@@ -322,19 +385,21 @@ if thin {
 // The pictures.
 
 try FileManager.default.createDirectory(at: target, withIntermediateDirectories: true)
-for list in ["attack", "defence"] {
+for list in lists {
     let own = page.filter { frames[$0].list == list && frames[$0].place != nil }
     func rows(_ at: Int) -> [Int] { frames[at].lines.filter { band.contains($0.y) }.map { frames[at].place! + Int($0.y * Double(height)) } }
     let rowsOfTabs = own.flatMap { at in frames[at].lines.filter { ($0.text == "Attack" || $0.text == "Defense") && band.contains($0.y) }.map { frames[at].place! + Int($0.y * Double(height)) } }
-    guard let tab = rowsOfTabs.min(), let last = own.flatMap(rows).max() else { print("\(list): not in the frames"); continue }
-    let start = tab - height / 32, end = last + height / 22
+    // An item screen has no tabs: it begins where the frame highest up begins.
+    let top = item ? own.compactMap { frames[$0].place }.min().map { $0 + upper } : rowsOfTabs.min().map { $0 - height / 32 }
+    guard let start = top, let last = own.flatMap(rows).max() else { print("\(list): not in the frames"); continue }
+    let end = last + height / 22
     // Each strip: the frame, and the row of the page where it begins.
     var strips: [(at: Int, from: Int)] = []
     var reached = start
     while reached < end {
         // The phone's notifications come down over the top fifth of the screen, so a frame is used from below it when
         // others show those rows. Under it, a tenth of the height is left to find a good seam in.
-        let usable = strips.isEmpty ? own.filter { tabs(in: frames[$0].lines).map(band.contains) ?? false } : own
+        let usable = strips.isEmpty && !item ? own.filter { tabs(in: frames[$0].lines).map(band.contains) ?? false } : own
         let fits = [height * 3 / 10, height / 5, upper].lazy.map { clear in
             usable.filter { frames[$0].place! + (strips.isEmpty ? min(clear, height / 5) : clear) <= reached && frames[$0].place! + lower > reached }
         }.first { !$0.isEmpty }
