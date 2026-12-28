@@ -3809,6 +3809,46 @@
           }
         }
       }
+    },
+    "Scanned %@, best %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, bäst %2$@"
+          }
+        }
+      }
+    },
+    "Clear scans" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa skanningarna"
+          }
+        }
+      }
+    },
+    "Clear the scans?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa skanningarna?"
+          }
+        }
+      }
+    },
+    "What has been scanned of the items on this list is forgotten." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som skannats av föremålen i listan glöms."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

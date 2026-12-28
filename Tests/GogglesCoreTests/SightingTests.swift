@@ -2,18 +2,58 @@ import XCTest
 @testable import GogglesCore
 
 final class SightingTests: XCTestCase {
-    func testTheLastQualityAndTheBestAreKept() {
-        var seen: [String: Sighting] = [:]
-        seen.take(Sighting(day: "2026-12-01", quality: 188), of: "ash-wand")
-        seen.take(Sighting(day: "2026-12-02", quality: 170), of: "ash-wand")
-        XCTAssertEqual(seen["ash-wand"], Sighting(day: "2026-12-02", quality: 170, best: 188))
-        // The first look at an adorned item gives no quality.
-        seen.take(Sighting(day: "2026-12-03"), of: "ash-wand")
-        XCTAssertEqual(seen["ash-wand"], Sighting(day: "2026-12-03", quality: 170, best: 188))
+    private func list(_ name: String = "Ember build", items: [String] = ["ash-wand"]) -> Wishlist {
+        Wishlist(format: 1, name: name, entries: items.map { .init(slot: "weapon", item: $0, name: $0) })
+    }
+
+    func testAScanIsKeptOnEveryListTheItemIsOnAndOnNoOther() {
+        var lists = [list(), list("Tide build", items: ["oak-rod"]), list("Third")]
+        XCTAssertEqual(lists.keep(Sighting(day: "2026-12-01", quality: 182...183), of: "ash-wand"), 2)
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.quality, 182...183)
+        XCTAssertNil(lists[1].scans)
+    }
+
+    func testTheLastScanAndTheBestAreKept() {
+        var lists = [list()]
+        func scan(_ day: String, _ quality: ClosedRange<Int>?) -> Sighting? {
+            lists.keep(Sighting(day: day, quality: quality), of: "ash-wand")
+            return lists[0].scans?["ash-wand"]
+        }
+        _ = scan("2026-12-01", 188...188)
+        let worse = scan("2026-12-02", 170...171)
+        XCTAssertEqual(worse?.day, "2026-12-02")
+        XCTAssertEqual(worse?.quality, 170...171)
+        XCTAssertEqual(worse?.best, 188...188)
+        // Adornments not read: scanned, and no quality to say.
+        let unread = scan("2026-12-03", nil)
+        XCTAssertNil(unread?.quality)
+        XCTAssertEqual(unread?.best, 188...188)
+        XCTAssertEqual(scan("2026-12-04", 192...192)?.best, 192...192)
     }
 
     func testAnOlderSightingFromAFileDoesNotTakeTheNewersPlace() {
-        let here = Sighting(day: "2026-12-10", quality: 180)
-        XCTAssertEqual(here.taking(Sighting(day: "2026-12-01", quality: 192)), Sighting(day: "2026-12-10", quality: 180, best: 192))
+        var here = [list()], file = [list()]
+        here.keep(Sighting(day: "2026-12-10", quality: 180...180), of: "ash-wand")
+        file.keep(Sighting(day: "2026-12-01", quality: 192...192), of: "ash-wand")
+        XCTAssertEqual(here.add(file), 0, "it is the same list")
+        XCTAssertEqual(here[0].scans?["ash-wand"]?.day, "2026-12-10")
+        XCTAssertEqual(here[0].scans?["ash-wand"]?.quality, 180...180)
+        XCTAssertEqual(here[0].scans?["ash-wand"]?.best, 192...192)
+    }
+
+    func testTheFileOfAllDataCarriesTheScansAndASharedListDoesNot() throws {
+        var lists = [list()]
+        lists.keep(Sighting(day: "2026-12-10", quality: 180...181, stats: ["magic": 100]), of: "ash-wand")
+        let whole = try JSONDecoder().decode([Wishlist].self, from: JSONEncoder().encode(lists))
+        XCTAssertEqual(whole, lists)
+        let shared = try JSONEncoder().encode(lists[0].shared)
+        XCTAssertFalse(String(decoding: shared, as: UTF8.self).contains("scans"))
+        // A list file that has them all the same does not bring another player's scans.
+        XCTAssertNil(Wishlist.read(try JSONEncoder().encode(lists[0]))?.scans)
+    }
+
+    func testAListFromBeforeTheScansLoads() throws {
+        let old = #"{"format": 1, "name": "Ember build", "entries": []}"#
+        XCTAssertNil(try JSONDecoder().decode(Wishlist.self, from: Data(old.utf8)).scans)
     }
 }

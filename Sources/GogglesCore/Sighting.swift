@@ -1,24 +1,59 @@
-/// When an item on a wishlist was last scanned, and at what quality.
+// What the player has scanned of the items on a list. It is kept in the list, so that it follows the list in the
+// file of all data and goes when the list goes; a list shared with others leaves it behind.
+
+/// The scans of one item of a list.
 public struct Sighting: Codable, Equatable {
+    /// The day of the last scan.
     public var day: String
-    /// The quality last made out, and the highest so far. Nil while none has been: an item whose stats give no
-    /// single quality yet, or a celestial one, which has none.
-    public var quality, best: Int?
+    /// The quality at the last scan, and of the best piece scanned. More than one quality can give the same stats,
+    /// so a quality is a range. Nil where the stats give none: a celestial item, or one whose adornments were not read.
+    public var quality, best: ClosedRange<Int>?
+    /// The stats of the best piece, for a list that does not go by quality.
+    public var bestStats: [String: Int]?
 
-    public init(day: String, quality: Int? = nil, best: Int? = nil) {
-        (self.day, self.quality, self.best) = (day, quality, best ?? quality)
-    }
-
-    /// The two as one: the later day and its quality, the higher best. A scan without a quality keeps the one before.
-    public func taking(_ other: Sighting) -> Sighting {
-        let (old, new) = other.day < day ? (other, self) : (self, other)
-        return Sighting(day: new.day, quality: new.quality ?? old.quality, best: [old.best, new.best].compactMap { $0 }.max())
+    public init(day: String, quality: ClosedRange<Int>? = nil, stats: [String: Int] = [:]) {
+        (self.day, self.quality, best, bestStats) = (day, quality, quality, quality == nil ? nil : stats)
     }
 }
 
-extension [String: Sighting] {
-    /// Keyed by the item's id in the catalog.
-    public mutating func take(_ sighting: Sighting, of item: String) {
-        self[item] = self[item]?.taking(sighting) ?? sighting
+extension Wishlist {
+    /// Whether a piece is better than the best so far, of an item on this list.
+    func prefers(_ new: Sighting, over old: Sighting, of item: String) -> Bool {
+        guard let new = new.best, let old = old.best else { return new.best != nil }
+        return (new.upperBound, new.lowerBound) > (old.upperBound, old.lowerBound)
+    }
+
+    /// Takes in a scan, or a sighting from another copy of the list: the later day and its quality, the better best.
+    mutating func take(_ sighting: Sighting, of item: String) {
+        guard let kept = scans?[item] else {
+            scans = (scans ?? [:]).merging([item: sighting]) { $1 }
+            return
+        }
+        var result = sighting.day < kept.day ? kept : sighting
+        let better = prefers(sighting, over: kept, of: item) ? sighting : kept
+        (result.best, result.bestStats) = (better.best, better.bestStats)
+        scans?[item] = result
+    }
+
+    /// The list as another player gets it: without what this one has scanned.
+    public var shared: Wishlist {
+        var list = self
+        list.scans = nil
+        return list
+    }
+
+    /// Whether two are one list, whatever has been scanned of either.
+    public func same(as other: Wishlist) -> Bool { shared == other.shared }
+}
+
+extension [Wishlist] {
+    /// Keeps a scan in every list the item is on, and says on how many.
+    @discardableResult public mutating func keep(_ sighting: Sighting, of item: String) -> Int {
+        var kept = 0
+        for at in indices where !self[at].entries(for: item).isEmpty {
+            self[at].take(sighting, of: item)
+            kept += 1
+        }
+        return kept
     }
 }
