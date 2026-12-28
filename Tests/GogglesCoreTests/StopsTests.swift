@@ -87,6 +87,20 @@ final class StopsTests: XCTestCase {
         XCTAssertEqual(reader.read(counted: true)?.missed, 1)
     }
 
+    func testAKeptFrameIsReadOnce() {
+        var readings = 0, handed: [String] = []
+        func read(_ screen: String, lastRead: TimeInterval) -> Bool {
+            StopReader.read(seen: Date(timeIntervalSince1970: 10), lastRead: Date(timeIntervalSince1970: lastRead),
+                            recognise: { readings += 1; return screen }, page: { $0 == "war" }, other: { handed.append($0) })
+        }
+        XCTAssertTrue(read("war", lastRead: 0))
+        XCTAssertFalse(read("item", lastRead: 0))
+        // A frame seen later than this one has been read: the item on it is not put back.
+        XCTAssertFalse(read("older item", lastRead: 11))
+        XCTAssertEqual(readings, 3)
+        XCTAssertEqual(handed, ["item"])
+    }
+
     func testDifference() {
         XCTAssertEqual(StopDetector.difference(look(0), look(255)), 1)
         XCTAssertEqual(StopDetector.difference(look(7), look(7)), 0)

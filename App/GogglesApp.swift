@@ -580,17 +580,22 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Reads the kept frame of a stop, and says whether it shows the War page.
     private func readStop(_ image: CIImage, seen: Date) -> Bool {
         let started = Date()
-        let found = recognise(image)
-        let onPage = war(found, in: image, seen: seen)
+        var found: [(box: CGRect, text: String)] = []
+        let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
+            found = recognise(image)
+            return found
+        }, page: {
+            war($0, in: image, seen: seen)
+        }, other: {
+            // The page is left, or never was: the text is the item reading's, with no second look at the screen.
+            lastWarStop = .distantPast
+            read(image, from: nil, stop: (found: $0, seen: seen))
+        })
         if onPage {
             lastWarStop = Date()
-        } else if lastWarStop != .distantPast {
-            // The page is left: what is on screen now was passed over, and a still screen sends no new frame.
-            lastWarStop = .distantPast
-            if let frame = looks.sync(execute: { latest }) { consider(frame) }
-        }
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
-            diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: onPage ? "stop on the war page" : "stop on another screen")
+            if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+                diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
+            }
         }
         return onPage
     }
@@ -703,16 +708,18 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Returns the name given to the item in the picture, when the picture brought a new one.
     @discardableResult
-    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil) -> String? {
+    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil,
+                      stop: (found: [(box: CGRect, text: String)], seen: Date)? = nil) -> String? {
         waiting = nil
         lastOCR = Date()
 
         let started = Date()
-        let found = recognise(image)
+        let found = stop?.found ?? recognise(image)
         let read = found.map { (1 - $0.box.midY, $0.text) }
-        war(found, in: image)
-        if sampleBuffer != nil {
-            record(found, in: image, day: Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
+        // A stop's text has been looked at for the war already.
+        if stop == nil { war(found, in: image) }
+        if sampleBuffer != nil || stop != nil {
+            record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
         } else if let day {
             record(found, in: image, day: day, live: false)
         } else if Self.screen(found).stats.isEmpty {
@@ -755,7 +762,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
-        if tracker.doubtful, waiting == nil, let sampleBuffer { consider(sampleBuffer) }
+        if tracker.doubtful, waiting == nil, let frame = sampleBuffer ?? (stop == nil ? nil : looks.sync { latest }) { consider(frame) }
         return changed
     }
 

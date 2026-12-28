@@ -36,7 +36,7 @@ NOT_SHOWN = {
     "of an item that is not in the catalog",
     "of \\(scan.item.name), quality \\(scan.result.range.lowerBound) to \\(scan.result.range.upperBound)%, level \\(scan.screen.level)\\(told == notice ? \"\" : \", on a wishlist\")",
     "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "stop", "stops-read",
-    "stop on the war page", "stop on another screen",
+    "stop on the war page",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",

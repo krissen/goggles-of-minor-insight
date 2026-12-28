@@ -61,6 +61,15 @@ public struct StopReader {
 
     public init() {}
 
+    /// Reads a kept frame once, and says whether it is of the page. Another screen's text is handed on to what
+    /// reads other screens, unless a newer frame has been read since this one was seen.
+    public static func read<Text>(seen: Date, lastRead: Date, recognise: () -> Text, page: (Text) -> Bool, other: (Text) -> Void) -> Bool {
+        let text = recognise()
+        if page(text) { return true }
+        if lastRead < seen { other(text) }
+        return false
+    }
+
     /// A new capture: nothing is held of the page, and the frames that wait still do.
     public mutating func restart() {
         (detector, watch, passed, missed) = (StopDetector(), nil, nil, 0)
