@@ -51,6 +51,15 @@ struct WishlistsPage: View {
     @AppStorage(WishlistStore.markKey) private var mark = WishlistStore.standardMark
     @FocusState private var typingMark: Bool
     @State private var importing = false
+    @State private var removing: Wishlist?
+
+    private func mute(_ list: Wishlist) {
+        let muted = list.muted == true ? nil : true as Bool?
+        lists = WishlistStore.update { lists in
+            for at in lists.indices where lists[at].same(as: list) { lists[at].muted = muted }
+        }
+        FrameSink.note("wishlist \(muted == true ? "muted" : "unmuted")")
+    }
 
     var body: some View {
         ThemedForm {
@@ -59,7 +68,19 @@ struct WishlistsPage: View {
                     NavigationLink {
                         WishlistPage(list: list)
                     } label: {
-                        LabeledContent(list.name, value: "\(list.entries.count)")
+                        LabeledContent {
+                            Text(verbatim: "\(list.entries.count)")
+                        } label: {
+                            Text(verbatim: list.name)
+                            if list.muted == true { Text("Muted") }
+                        }
+                    }
+                    // Swipe actions are VoiceOver actions of the row as well.
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button("Remove") { removing = list }.tint(.red)
+                    }
+                    .swipeActions(edge: .leading) {
+                        Button(list.muted == true ? "Unmute" : "Mute") { mute(list) }
                     }
                 }
                 Button("Import a list") { importing = true }
@@ -69,7 +90,7 @@ struct WishlistsPage: View {
                 Text("A list is a file of items wanted for a build. A notice about an item on a list names the list.").footerFont()
             }
             Section {
-                LabeledContent("Mark") {
+                LabeledContent("Found-it emoji") {
                     TextField("None", text: $mark)
                         .multilineTextAlignment(.trailing)
                         // One emoji: the one typed last. Cutting to it brings the change round again, which logs it.
@@ -84,6 +105,14 @@ struct WishlistsPage: View {
             }
         }
         .themedTitle("Wishlists")
+        .confirmationDialog("Remove the list?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible, presenting: removing) { list in
+            Button("Remove", role: .destructive) {
+                lists = WishlistStore.update { $0.removeAll { $0.same(as: list) } }
+                FrameSink.note("wishlist removed")
+            }
+        } message: { _ in
+            Text("The list is deleted from this phone.")
+        }
         // Also on the way back from a list that was removed.
         .onAppear { lists = WishlistStore.load() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -114,6 +143,8 @@ struct WishlistsPage: View {
 /// One list: what it is for and its entries by slot.
 struct WishlistPage: View {
     let list: Wishlist
+    /// The item the page is opened at.
+    var focus: String?
     @State private var asksRemoval = false
     @Environment(\.dismiss) private var dismiss
     private static let known = Set(Catalog.bundled.items.map(\.id))
@@ -167,7 +198,17 @@ struct WishlistPage: View {
         })
         if !entries.isEmpty {
             Section {
-                ForEach(entries.indices, id: \.self) { at in row(entries[at], scans[entries[at].item]) }
+                ForEach(entries.indices, id: \.self) { at in
+                    let entry = entries[at], sighting = scans[entry.item]
+                    Group {
+                        if let sighting, sighting.name != nil {
+                            NavigationLink { SightingPage(entry: entry, sighting: sighting) } label: { row(entry, sighting) }
+                        } else {
+                            row(entry, sighting)
+                        }
+                    }
+                    .id(entry.item)
+                }
             } header: {
                 Heading(Self.title(slot))
             }
@@ -191,6 +232,18 @@ struct WishlistPage: View {
     }
 
     var body: some View {
+        ScrollViewReader { proxy in
+            page.task {
+                guard let focus else { return }
+                FrameSink.note("wishlist: opened at the latest item")
+                // The rows are laid out only after the page has appeared.
+                try? await Task.sleep(for: .milliseconds(300))
+                withAnimation { proxy.scrollTo(focus, anchor: .center) }
+            }
+        }
+    }
+
+    private var page: some View {
         ThemedForm {
             Section {
                 LabeledContent("Name", value: list.name)
@@ -218,5 +271,42 @@ struct WishlistPage: View {
         .themedTitle("Wishlist")
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: WishlistStore.changed).receive(on: DispatchQueue.main)) { _ in refresh() }
+    }
+}
+
+/// What the last scan of an item on a list showed, as Inventory shows it of the latest item.
+private struct SightingPage: View {
+    let entry: Wishlist.Entry
+    let sighting: Sighting
+
+    var body: some View {
+        ThemedForm {
+            Section {
+                LabeledContent("Item", value: entry.name)
+                if let name = sighting.name { LabeledContent("Name", value: name) }
+                ItemLinesRows(item: entry.item, wearing: sighting.wearing)
+            } header: {
+                Heading("Last scan")
+            } footer: {
+                Text("Scanned \(sighting.day)").footerFont()
+            }
+        }
+        .themedTitle("Item")
+        .onAppear { FrameSink.note("wishlist: last scan of an item opened") }
+    }
+}
+
+/// What the lists ask of an item and what is on it, as parts of the section they are in.
+struct ItemLinesRows: View {
+    let item: String
+    let wearing: Adornments.Wearing?
+
+    var body: some View {
+        ForEach(WishlistStore.load().itemLines(item: item, wearing: wearing), id: \.kind) { group in
+            SubHeading(group.kind == .lists ? "On your lists" : "On the item")
+            ForEach(Array(group.lines.enumerated()), id: \.offset) { _, line in
+                Text(verbatim: line).lookFont(.footnote)
+            }
+        }
     }
 }

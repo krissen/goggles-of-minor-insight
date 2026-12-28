@@ -56,4 +56,22 @@ final class SightingTests: XCTestCase {
         let old = #"{"format": 1, "name": "Ember build", "entries": []}"#
         XCTAssertNil(try JSONDecoder().decode(Wishlist.self, from: Data(old.utf8)).scans)
     }
+
+    func testWhatWasOnAnItemOutlastsAScanThatDidNotComeToTheAdornments() {
+        var lists = [list()]
+        let wearing = Adornments.Wearing(worn: [.init(name: "Ember Ruby", count: 2)])
+        lists.keep(Sighting(day: "2026-12-01", name: "188% Ash Wand", wearing: wearing), of: "ash-wand")
+        lists.keep(Sighting(day: "2026-12-02", name: "Ash Wand"), of: "ash-wand")
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.name, "Ash Wand")
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.wearing, wearing)
+    }
+
+    func testAMutedListIsNotHeardAndAListSentOnIsNotMuted() throws {
+        var lists = [list(), list("Third")]
+        lists[0].muted = true
+        XCTAssertEqual(lists.heard.map(\.name), ["Third"])
+        XCTAssertEqual(try JSONDecoder().decode([Wishlist].self, from: JSONEncoder().encode(lists)), lists)
+        XCTAssertNil(lists[0].shared.muted)
+        XCTAssertTrue(lists[0].same(as: list()))
+    }
 }

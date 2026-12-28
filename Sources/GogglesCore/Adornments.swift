@@ -10,7 +10,7 @@ public struct Adornments: Equatable {
     private var named: [Named: Int] = [:]
 
     /// The adornments that are on: each name and quality with its number.
-    public struct Worn: Equatable {
+    public struct Worn: Equatable, Codable {
         public var name: String
         /// The game's word in lower case, "ornate". Nil for a name without one.
         public var quality: String?
@@ -18,7 +18,7 @@ public struct Adornments: Equatable {
         public init(name: String, quality: String? = nil, count: Int) { (self.name, self.quality, self.count) = (name, quality, count) }
     }
     /// Adornments that are alike in name, quality word and values.
-    public struct Piece: Equatable {
+    public struct Piece: Equatable, Codable {
         public var name: String
         public var quality: String?
         /// The quality in per cent that the values give, nil when the catalogue lacks the adornment or they fit none.
@@ -38,7 +38,7 @@ public struct Adornments: Equatable {
         fileprivate var order: (Int, Int) { (percent?.lowerBound ?? .max, Adornments.rank(quality)) }
     }
 
-    public struct Wearing: Equatable {
+    public struct Wearing: Equatable, Codable {
         public var worn: [Worn]
         /// The same ones told apart by their values.
         public var pieces: [Piece]

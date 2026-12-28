@@ -28,7 +28,7 @@ The heading typeface, Cinzel Decorative, is for short headings in the game's loo
 
 ## Lists
 
-A page is a `ThemedForm`, or a list with `.themedPage()`; both leave 20 points of air under the last row. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
+A page is a `ThemedForm`, or a list with `.themedPage()`; both leave 20 points of air under the last row. A section that has parts heads each with a `SubHeading`, not with a section of its own. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
 
 ## Words
 

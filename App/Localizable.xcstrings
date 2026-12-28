@@ -1687,16 +1687,6 @@
         }
       }
     },
-    "Mark" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Märke"
-          }
-        }
-      }
-    },
     "Name" : {
       "localizations" : {
         "sv" : {
@@ -4136,6 +4126,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 adornment blev inte läst."
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystad"
+          }
+        }
+      }
+    },
+    "Mute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tysta"
+          }
+        }
+      }
+    },
+    "Unmute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på notiser"
+          }
+        }
+      }
+    },
+    "Found-it emoji" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji vid träff"
+          }
+        }
+      }
+    },
+    "Last scan" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste skanningen"
           }
         }
       }

@@ -230,6 +230,17 @@ struct Heading: View {
     }
 }
 
+/// The heading of a part of a section, a level under `Heading`.
+struct SubHeading: View {
+    private let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        Text(title).lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+    }
+}
+
 private struct LookFont: ViewModifier {
     @Environment(\.look) private var look
     let style: Font.TextStyle

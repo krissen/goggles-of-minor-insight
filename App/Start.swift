@@ -97,24 +97,20 @@ struct InventoryView: View {
                 if capture.lastScan == nil && capture.lastItem == "–" {
                     Text("No item has been read yet. Start a capture or scan a screenshot on Start.").foregroundStyle(.secondary)
                 } else {
-                    LabeledContent("Item", value: capture.lastItem)
+                    if let scan = capture.lastScan, let list = WishlistStore.load().first(where: { !$0.entries(for: scan.item.id).isEmpty }) {
+                        NavigationLink { WishlistPage(list: list, focus: scan.item.id) } label: {
+                            LabeledContent("Item", value: capture.lastItem)
+                        }
+                    } else {
+                        LabeledContent("Item", value: capture.lastItem)
+                    }
                     if let scan = capture.lastScan {
                         LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
+                        ItemLinesRows(item: scan.item.id, wearing: scan.wearing)
                     }
                 }
             } header: {
                 Heading("Latest item")
-            }
-            if let scan = capture.lastScan {
-                ForEach(WishlistStore.load().itemLines(item: scan.item.id, wearing: scan.wearing), id: \.kind) { group in
-                    Section {
-                        ForEach(Array(group.lines.enumerated()), id: \.offset) { _, line in
-                            Text(verbatim: line).lookFont(.footnote)
-                        }
-                    } header: {
-                        Heading(group.kind == .lists ? "On your lists" : "On the item")
-                    }
-                }
             }
             Section {
                 NavigationLink("Your lists") { WishlistsPage() }
