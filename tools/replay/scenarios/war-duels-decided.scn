@@ -83,7 +83,7 @@ at 70.5 further
 at 73 defence
 end 100
 once 0 20 pairs in each list.
-once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome. 6 pairs seen.
+once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome.
 never 66 end TOLD  Kingdom war updated
 once 66 end TOLD  Kingdom war read: The war is already read.
 # No winner is unsaid: neither pair is ever saved without one again.

@@ -178,10 +178,10 @@ final class WarTests: XCTestCase {
 
     func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
         XCTAssertEqual(WarNotice.changed(2, seen: 26, of: 26, open: 5).lookDetail,
-                       "2 duels have a new outcome. 5 still have none. 26 pairs seen.")
+                       "2 duels have a new outcome. 5 duels still have no outcome. 26 pairs seen.")
         XCTAssertEqual(WarNotice.known(seen: 26, of: 26, open: 5).lookDetail,
-                       "The war is already read. 26 pairs seen, nothing new. 5 still have none.")
-        XCTAssertEqual(WarNotice.changed(1, seen: 2, of: 26, open: 1).lookDetail, "1 duel has a new outcome. 1 still has none. 2 of 26 pairs seen.")
+                       "The war is already read. 26 pairs seen, nothing new. 5 duels still have no outcome.")
+        XCTAssertEqual(WarNotice.changed(1, seen: 2, of: 26, open: 1).lookDetail, "1 duel has a new outcome. 1 duel still has no outcome. 2 of 26 pairs seen.")
         XCTAssertEqual(WarNotice.known(seen: 26, of: 26, open: 0).lookDetail, "The war is already read. 26 pairs seen, nothing new.")
     }
 

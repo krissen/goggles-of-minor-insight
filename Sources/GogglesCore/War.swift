@@ -656,7 +656,7 @@ extension WarNotice {
     /// What the notice at the end of a look says; nil for the others.
     public var lookDetail: String? {
         func stillNone(_ open: Int) -> String {
-            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 still has none.") : String(localized: "\(open) still have none."))
+            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 duel still has no outcome.") : String(localized: "\(open) duels still have no outcome."))
         }
         switch self {
         case let .known(seen, of, open):
