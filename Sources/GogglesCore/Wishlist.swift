@@ -115,14 +115,20 @@ extension [Wishlist] {
         let told = Set(compared.flatMap(\.allBelow))
         let pieces = (qualities ? wearing?.qualityLines ?? [] : []).filter { line in !told.contains { line.hasPrefix("\($0):") } }
         let lines = wants(item: item) + compared.filter { !$0.met }.map(\.text) + pieces + compared.filter(\.met).map(\.text)
-        guard !found.isEmpty || !lines.isEmpty else { return Told(notice: notice) }
-        let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }
-        func head(_ names: String) -> String {
-            let text = found.isEmpty ? notice.detail : found.count > 1
-                ? String(localized: "Wishlists: \(names). \(notice.detail)") : String(localized: "Wishlist: \(names). \(notice.detail)")
-            return text.trimmingCharacters(in: .whitespaces)
+        // Every part of the text passes here: one that comes without a stop, as an item's name and level do, gets it.
+        func joined(_ parts: [String]) -> String {
+            parts.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+                .map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ")
         }
-        func joined(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: " ") }
+        guard !found.isEmpty || !lines.isEmpty else { return Told(notice: .init(title: notice.title, detail: joined([notice.detail]))) }
+        // The stop after the names is the sentence's own: a list named with one would give two.
+        let names = found.map { match in
+            match.list.name.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) + (match.entries[0].rank.map { " (#\($0))" } ?? "")
+        }
+        func head(_ names: String) -> String {
+            found.isEmpty ? notice.detail : found.count > 1
+                ? String(localized: "Wishlists: \(names). \(notice.detail)") : String(localized: "Wishlist: \(names). \(notice.detail)")
+        }
         var first = head(names.joined(separator: ", ")), listsLeft = 0
         if found.count > 1, joined([first] + lines).count > limit {
             listsLeft = found.count - 1
@@ -132,9 +138,9 @@ extension [Wishlist] {
         func text(_ shown: Int) -> String {
             joined([first] + lines.prefix(shown) + (shown < lines.count ? [String(localized: "\(lines.count - shown) more in the app.")] : []))
         }
-        // The first line is given whatever its length: a notice with a count alone says nothing.
+        // A first line that does not fit after a long detail is left to the app too: the banner would cut it.
         var shown = lines.count
-        while shown > 1, text(shown).count > limit { shown -= 1 }
+        while shown > 0, text(shown).count > limit { shown -= 1 }
         let title = found.isEmpty || mark.isEmpty ? notice.title : "\(mark) \(notice.title)"
         return Told(notice: .init(title: title, detail: text(shown)), listsLeft: listsLeft, linesLeft: lines.count - shown)
     }
