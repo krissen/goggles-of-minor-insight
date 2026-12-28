@@ -39,10 +39,11 @@ enum TextReading {
             result.variations.append("pixel buffer")
             if let buffer { (handler, result.input) = (VNImageRequestHandler(cvPixelBuffer: buffer), "pixel buffer") }
         }
-        var raised: pthread_override_t?
+        // The thread's own class, not an override: a boost by override does not show in the class the line reports.
+        let usual = qos_class_self()
         if set.bool(forKey: priorityKey) {
             result.variations.append("user priority")
-            raised = pthread_override_qos_class_start_np(pthread_self(), QOS_CLASS_USER_INITIATED, 0)
+            pthread_set_qos_class_self_np(QOS_CLASS_USER_INITIATED, 0)
         }
         result.queue = queueClass()
         let cpu = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
@@ -50,7 +51,7 @@ enum TextReading {
         do { try handler.perform([request]) } catch { result.error = error as NSError }
         result.performMs = Int((DispatchTime.now().uptimeNanoseconds - started.uptimeNanoseconds) / 1_000_000)
         result.cpuMs = Int((clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpu) / 1_000_000)
-        if let raised { pthread_override_qos_class_end_np(raised) }
+        if set.bool(forKey: priorityKey), usual != QOS_CLASS_UNSPECIFIED { pthread_set_qos_class_self_np(usual, 0) }
         result.found = (request.results ?? []).compactMap { result in
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
