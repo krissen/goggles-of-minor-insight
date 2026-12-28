@@ -30,14 +30,19 @@ public struct Wishlist: Codable, Equatable {
         /// 1 is the first choice in the slot.
         public var rank: Int?
         public var adornments: [Adornment]?
+        /// What "better" means for this entry, where it differs from the list's: see `Wishlist.statPriority`.
+        public var statPriority: [String]?
     }
 
     public var format: Int
     public var name: String
     public var characterClass, purpose, inspiredBy: String?
     public var entries: [Entry]
+    /// The stats the build is after, most wanted first, in the catalog's words: "attack". A stat it wants as
+    /// low as possible is marked, "defense:low".
+    public var statPriority: [String]?
 
-    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries }
+    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority }
 
     /// The slots of the file format, in the order they are shown.
     public static let slots = ["weapon", "off_hand", "head", "torso", "legs", "accessory"]
@@ -79,7 +84,11 @@ extension [Wishlist] {
     public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil) -> Announcer.Notice {
         let found = matches(item: item)
         guard !found.isEmpty else { return notice }
-        let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }.joined(separator: ", ")
+        let names = found.map { match in
+            let low = match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "low \($0)") }
+            let about = [match.entries[0].rank.map { "#\($0)" }, low].compactMap { $0 }
+            return match.list.name + (about.isEmpty ? "" : " (\(about.joined(separator: ", ")))")
+        }.joined(separator: ", ")
         return Announcer.Notice(title: mark.isEmpty ? notice.title : "\(mark) \(notice.title)",
                                 detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")]
                                     + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
@@ -87,6 +96,40 @@ extension [Wishlist] {
 }
 
 extension Wishlist {
+    /// What makes one adornment or item better than another of its kind for a build.
+    public struct Rule: Equatable {
+        private static let low = ":low"
+        public var priority: [String] = []
+
+        public init(priority: [String] = []) { self.priority = priority }
+
+        /// The first stat of the priority, when the build wants it low: "defense".
+        public var lowFirst: String? {
+            priority.first.flatMap { $0.hasSuffix(Self.low) ? String($0.dropLast(Self.low.count)) : nil }
+        }
+
+        /// The quality word first, then the first stat of the priority that either has, in its direction. A list
+        /// whose first stat is wanted low goes by the stats first: the lower piece is usually the one of lower
+        /// quality. Alike in both, the one that gives most of a stat.
+        public func prefers(_ a: (quality: String?, stats: [String: Int]), over b: (quality: String?, stats: [String: Int])) -> Bool {
+            let (first, second) = (Adornments.rank(a.quality), Adornments.rank(b.quality))
+            let byQuality: Bool? = first == second ? nil : first > second
+            var byStat: Bool?
+            for wanted in priority {
+                let low = wanted.hasSuffix(Self.low), stat = low ? String(wanted.dropLast(Self.low.count)) : wanted
+                guard a.stats[stat] != nil || b.stats[stat] != nil else { continue }
+                // A stat a piece does not give is none of it, which is as low as it gets short of a penalty.
+                let (mine, theirs) = (a.stats[stat] ?? 0, b.stats[stat] ?? 0)
+                if mine != theirs { byStat = low ? mine < theirs : mine > theirs }
+                break
+            }
+            return (lowFirst == nil ? byQuality ?? byStat : byStat ?? byQuality) ?? (a.stats.values.max() ?? 0 > b.stats.values.max() ?? 0)
+        }
+    }
+
+    /// The entry's own priority wins over the list's.
+    public func rule(for entry: Entry) -> Rule { Rule(priority: entry.statPriority ?? statPriority ?? []) }
+
     /// How much of one wanted adornment is on.
     public struct Met: Equatable {
         public var wanted: Adornment
@@ -97,7 +140,7 @@ extension Wishlist {
     /// Each wanted adornment that is named, against what is on. The one that asks most is given
     /// first, and a piece that is on counts once. A want that is advice, such as "any 2% ward adorns", is left out.
     public static func compare(_ wanted: [Adornment], to wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [Met] {
-        func rank(_ quality: String?) -> Int { Adornments.qualities.firstIndex(of: quality ?? "") ?? 0 }
+        let rank = Adornments.rank
         var left = wearing.worn
         let advice = #/\b(any|best|anything|that|if|or|etc|needed|preferred|otherwise)\b|%/#.ignoresCase()
         let checkable = wanted.enumerated().compactMap { at, want -> (at: Int, want: Adornment, spelling: String)? in

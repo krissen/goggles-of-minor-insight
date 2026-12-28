@@ -26,6 +26,7 @@ public struct Adornments: Equatable {
 
     /// The quality words of an adornment, lowest first. A name without one stands between "poor" and "superior".
     static let qualities = ["broken", "poor", "", "superior", "famed", "legendary", "ornate"]
+    static func rank(_ quality: String?) -> Int { qualities.firstIndex(of: quality ?? "") ?? 0 }
     private static let names = Dictionary(Catalog.bundled.items.filter { $0.place?.contains("adornment") == true || $0.place?.contains("augment") == true }
         .map { (spelling($0.name), $0.name) }, uniquingKeysWith: { first, _ in first })
 

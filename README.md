@@ -80,7 +80,7 @@ One file holds one list, written as JSON:
 
 `format` is 1. `name` and `entries` are required, while `class`, `purpose` and `inspiredBy` are optional. `inspiredBy` is free text or a link. Each entry has a `slot` (`weapon`, `off_hand`, `head`, `torso`, `legs` or `accessory`), an `item`, which is the id in the item catalog, and a `name` for the reader. `note`, `rank` and `adornments` are optional, and rank 1 is the first choice in the slot. The app ignores other keys. An entry whose id is not in the catalog is kept, shown by its name and marked as unknown.
 
-`adornments` says what the item should be adorned with. The app keeps it in the list and does not show or compare it.
+`adornments` says what the item should be adorned with. Once the slots of such an item have been read, the notification and the Assess tab say how many of each wanted adornment are on it, and what is missing.
 
 ```json
 "adornments": [
@@ -90,6 +90,13 @@ One file holds one list, written as JSON:
 ```
 
 Each adornment has a `name`. The rest is optional: `item` (the id in the catalog, absent when the list says it in other words), `count`, `quality` (the lowest wanted: `broken`, `poor`, `superior`, `famed`, `legendary` or `ornate`), `note`, and `shared`, which is `armor` when the adornment is meant for the armour as a whole. It then stands on every armour piece and counts once.
+
+A list can also say what "better" means for its build, with `statPriority` on the list or on a single entry, where the entry wins. It is a list of stats, the most wanted first: `attack`, `magic`, `defense`, `resistance`, `dexterity`, `ward`, `crit`, `hp`, `mana` or `foresight`. A stat the build wants as low as possible is written with `:low`, as in `defense:low` for a Blade of Finesse build, whose attack grows with little defence. When the first stat is wanted low, the notification says so.
+
+```json
+{"format": 1, "name": "Example", "statPriority": ["defense:low", "attack"], "entries": [
+  {"slot": "weapon", "item": "some-blade", "name": "Some Blade"}]}
+```
 
 ## Kingdom wars
 

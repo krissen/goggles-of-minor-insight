@@ -98,4 +98,44 @@ final class WishlistTests: XCTestCase {
                        [true, false, false, true])
         XCTAssertEqual([list].adornmentLines(item: "moss-hat", wearing: wearing), [])
     }
+
+    func testWhatIsBetterWithStatsWantedHighOrLow() throws {
+        typealias Piece = (quality: String?, stats: [String: Int])
+        // Alike in quality: one with much attack and defence, one with a little of each, one that gives no defence.
+        let heavy: Piece = ("famed", ["attack": 20, "defense": 9]), light: Piece = ("famed", ["attack": 10, "defense": 2]), bare: Piece = ("famed", ["ward": 1])
+        let fineHeavy: Piece = ("ornate", ["attack": 5, "defense": 9])
+        var list = try list()
+        // The list's priority, the entry's, and what is preferred: heavy over light, bare over light, the finer heavy over light.
+        let cases: [([String]?, [String]?, heavy: Bool, bare: Bool, fine: Bool)] = [
+            (nil, nil, true, false, true),
+            (["attack"], nil, true, false, true),
+            (["defense:low"], nil, false, true, false),
+            (["attack"], ["defense:low"], false, true, false),
+            (["defense:low"], ["attack"], true, false, true),
+            // Neither has the first stat: the next one decides.
+            (["mana", "attack"], nil, true, false, true),
+            (["foresight:low", "attack"], nil, true, false, false),
+            // A low stat that is not first leaves the quality word first.
+            (["attack", "defense:low"], nil, true, false, true),
+        ]
+        for (listed, own, heavyWins, bareWins, fineWins) in cases {
+            (list.statPriority, list.entries[0].statPriority) = (listed, own)
+            let rule = list.rule(for: list.entries[0]), message = "\(listed ?? []) \(own ?? [])"
+            XCTAssertEqual(rule.prefers(heavy, over: light), heavyWins, message)
+            XCTAssertEqual(rule.prefers(light, over: heavy), !heavyWins, message)
+            XCTAssertEqual(rule.prefers(bare, over: light), bareWins, message)
+            XCTAssertEqual(rule.prefers(fineHeavy, over: light), fineWins, message)
+        }
+        // The same stats: the quality word, also where a stat is wanted low.
+        XCTAssertTrue(Wishlist.Rule(priority: ["defense:low"]).prefers(("ornate", light.stats), over: ("famed", light.stats)))
+    }
+
+    func testTheNoticeSaysWhichStatIsWantedLow() throws {
+        var new = try list()
+        XCTAssertNil(new.statPriority)
+        new.statPriority = ["defense:low"]
+        XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(new)), new)
+        let notice = Announcer.Notice(title: "Ash Wand", detail: "Level 1")
+        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").detail, "Wishlist: Ember build (#1, low defense). Level 1")
+    }
 }

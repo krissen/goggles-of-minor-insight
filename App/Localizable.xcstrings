@@ -3110,6 +3110,16 @@
         }
       }
     },
+    "low %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lågt %@"
+          }
+        }
+      }
+    },
     "Wishlists" : {
       "localizations" : {
         "sv" : {
