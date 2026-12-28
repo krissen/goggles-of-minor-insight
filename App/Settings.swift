@@ -193,7 +193,7 @@ struct DiagnosticsPage: View {
                     .footerFont()
             }
             Section {
-                Button("Remove the log and the frames", role: .destructive) { asksRemoval = true }
+                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
                             FrameSink.removeDiagnostics()

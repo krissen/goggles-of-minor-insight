@@ -16,11 +16,11 @@ A button has one of five roles. The role decides how it looks, and the text of a
 | Second button | Another action of the page, beside or under the main button. Same shape and centred text, outlined and not filled. | `.secondaryButton()` |
 | Row action | An action that belongs to a list of settings, such as Import data. A row of the list, with the text at the leading edge in the tint colour, as in iOS Settings. | a plain `Button` in a `ThemedForm` |
 | Chip | One choice among several in a row, such as the presets of the chart. | `.chipButton()` |
-| Destructive | Something that removes or replaces what the player has. Red. | `Button(role: .destructive)` |
+| Destructive | Something that removes or replaces what the player has. A second button in red. In a dialog or a menu it is the system's own. | `DestructiveButton`, in a dialog `Button(role: .destructive)` |
 
 Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
 
-`tools/check_style.sh` fails when a page under `App/` sets a button style itself.
+`tools/check_style.sh` fails when a page under `App/` sets a button style itself, or opens a confirmation from a red row instead of a `DestructiveButton`.
 
 ## Type
 

@@ -175,7 +175,7 @@ struct WishlistPage: View {
     }
 
     private var clearButton: some View {
-        Button("Clear scans", role: .destructive) { asksClearing = true }
+        DestructiveButton("Clear scans") { asksClearing = true }
             .confirmationDialog("Clear the scans?", isPresented: $asksClearing, titleVisibility: .visible) {
                 Button("Clear", role: .destructive) { clear() }
             } message: {
@@ -203,7 +203,7 @@ struct WishlistPage: View {
             Section {
                 ShareLink("Share the list", item: list, preview: SharePreview(list.name))
                 if !scans.isEmpty { clearButton }
-                Button("Remove the list", role: .destructive) { asksRemoval = true }
+                DestructiveButton("Remove the list") { asksRemoval = true }
                     .confirmationDialog("Remove the list?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
                             WishlistStore.update { $0.removeAll { $0.same(as: list) } }

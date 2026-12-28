@@ -176,6 +176,20 @@ private struct Secondary: ViewModifier {
     }
 }
 
+/// A page's destructive action: the second button, in red and as wide as the main one.
+struct DestructiveButton: View {
+    private let title: LocalizedStringKey
+    private let action: () -> Void
+    @Environment(\.look) private var look
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) { (self.title, self.action) = (title, action) }
+
+    var body: some View {
+        Button(role: .destructive, action: action) { Text(title).frame(maxWidth: .infinity) }
+            .secondaryButton().controlSize(.large).buttonRow(look)
+    }
+}
+
 /// A form in the system's look. A form keeps its cards whatever the list style, so the other looks use a list.
 struct ThemedForm<Content: View>: View {
     @Environment(\.look) private var look
