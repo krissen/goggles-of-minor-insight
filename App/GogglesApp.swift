@@ -706,11 +706,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 told = WishlistStore.load().marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
                 let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-                let quality = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
+                let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
                 var kept = 0
-                WishlistStore.update { kept = $0.keep(Sighting(day: day, quality: quality, stats: scan.screen.stats), of: scan.item.id) }
-                if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(quality == nil ? "without" : "with") a quality") }
-                logged = "of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
+                WishlistStore.update { kept = $0.keep(Sighting(day: day, quality: range, stats: scan.screen.stats), of: scan.item.id) }
+                if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
+                // A celestial item has no quality; the numbers are its stats read as if it had one.
+                let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
+                logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
         }
