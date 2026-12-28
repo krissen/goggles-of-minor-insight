@@ -10,7 +10,9 @@ Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [-
 
 --short-forms reads the table that build_grid_match.py --adornments --short-forms writes: an adornment the sheet names in other words gets the name chosen there.
 
-A wishlist is JSON: format (1), name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note and shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
+A list whose name or purpose states a specialization in specializations.json gets its statPriority.
+
+A wishlist is JSON: format (1), name, optional class, purpose, inspiredBy and statPriority, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note and shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
 """
 import argparse
 import json
@@ -23,6 +25,16 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the s
 sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
 from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
+
+
+# What a specialization makes a build after, by the game's own text for it, in the form of a wishlist's statPriority.
+# Blade of Finesse: "Your attack grows when equipped with less defence."
+SPECIALIZATIONS = json.loads((pathlib.Path(__file__).resolve().parent / "specializations.json").read_text(encoding="utf-8"))
+
+
+def stated_priority(*texts):
+    said = " ".join(texts).lower()
+    return [stat for name, priority in SPECIALIZATIONS.items() if name.lower() in said for stat in priority]
 
 
 def builds(sheet):
@@ -99,11 +111,14 @@ def drafts(sheet, items, source, short_forms={}):
                 if not wearers:  # no item to carry it, so it is left for the player
                     home = pieces[-1] if len(pieces) == 1 else "torso"
                     unmatched.setdefault((home, "+" + found["name"]), {"slot": home, "text": "adornment: " + written_out(found)})
+        purpose = ", ".join(filter(None, (clean(sheet["name"]), spec)))
+        priority = stated_priority(name, purpose)
         yield {
             "format": 1,
             "name": name or f"{sheet['name']}, column {column}",
             **({"class": cls} if cls else {}),
-            "purpose": ", ".join(filter(None, (clean(sheet["name"]), spec))),
+            "purpose": purpose,
+            **({"statPriority": priority} if priority else {}),
             "inspiredBy": source,
             "entries": list(listed.values()),
             "unmatched": list(unmatched.values()),
@@ -167,6 +182,9 @@ def self_test():
     upper, lower = drafts({"name": "S", "cells": {(r, c): ("", v) for r, c, v in stacked}}, items, "invented")
     assert [e["item"] for e in upper["entries"]] == ["iron-bow"] and upper["purpose"] == "S, Ice"
     assert [e["item"] for e in lower["entries"]] == ["oak-bow", "oak-bow-2"] and lower["purpose"] == "S, Fire"
+    swash = {(1, 1): "CLASS", (1, 5): "Mage", (2, 1): "SPECIALIZATION", (2, 5): "Blade of Finesse (Swashbuckler)", (3, 1): "WEAPON", (3, 5): "Iron Bow"}
+    (low,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in swash.items()}}, items, "invented")
+    assert low["statPriority"] == ["defense:low"] and "statPriority" not in first and stated_priority("Disciple of Finesse") == []
     page = overview([first, second, first])
     assert "| Iron Bow | weapon | 2 |" in page and "- **weapon:** Iron Bow · *omatchat:* any lute" in page
     assert page.index("Test run") < page.index("(Thief)")
