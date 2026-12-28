@@ -124,7 +124,8 @@ struct DiagnosticsPage: View {
         ThemedForm {
             Section {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
-                    .onChange(of: saveDiagnostics) { FrameSink.note("setting save diagnostics: \(saveDiagnostics ? "on" : "off")") }
+                    // The line that says the switch went off is written although it is off.
+                    .onChange(of: saveDiagnostics) { FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true) }
             } footer: {
                 Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
                     .footerFont()

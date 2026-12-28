@@ -598,7 +598,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var (pairs, changed) = (0, false)
         let log = WarStore.update { log in
             let before = log.wars.map(\.war)
-            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: FrameSink.note) }
+            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) }) }
             changed = log.wars.map(\.war) != before
         }
         if changed { onWar?(log) }
@@ -687,8 +687,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private static let logLock = NSLock()
 
     /// A line in the diagnostics log with its time, when diagnostics are on.
-    static func note(_ line: String) {
-        guard UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
+    static func note(_ line: String, evenWhenOff: Bool = false) {
+        guard evenWhenOff || UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
         log("\(Date().formatted(date: .omitted, time: .standard)) \(line)\n")
     }
 
