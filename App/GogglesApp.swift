@@ -14,6 +14,7 @@ struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
         NoticeActions.shared.register()
+        SystemReports.start()
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         Self.shareLanguage()
@@ -1219,6 +1220,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         logLock.lock()
         defer { logLock.unlock() }
         return try DiagnosticsLog.stage(from: folder, into: scratch)
+    }
+
+    /// Keeps one of the system's reports, and says how many old ones went; nil when diagnostics are off.
+    static func keepReport(_ report: Data) -> Int? {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return DiagnosticsLog.keep(report: report, in: folder, enabled: UserDefaults.standard.bool(forKey: diagnosticsKey))
     }
 
     /// Writes no line: it would begin the log that was to be removed.

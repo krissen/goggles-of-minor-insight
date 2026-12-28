@@ -227,7 +227,7 @@ struct DiagnosticsPage: View {
                     }
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
             } footer: {
-                Text("Diagnostics is the debug log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
+                Text("Diagnostics is the debug log of what the app does, in its Documents folder, with the system's reports of the app's crashes and hangs. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
                     .footerFont()
             }
             Section {

@@ -115,6 +115,9 @@ VALUES = {
         r'"share debug log: done, \(kind)"': "the identifier of the share sheet's activity",
         r'"share debug log: cancelled, \(kind)"': "the identifier of the share sheet's activity",
     },
+    "App/SystemReports.swift": {
+        r'"report from the system arrived: \(kind), of the \(process)"': "one of the app's words for the report's kind, and app or keyboard",
+    },
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
         r'"setting stop signal: \(stopSignal)"': "one of the app's signals",

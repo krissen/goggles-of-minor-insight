@@ -11,7 +11,11 @@ public enum DiagnosticsLog {
     /// The text of the screen as it was read, in a file of its own so that it can be removed by itself.
     public static let screenFile = "screen.txt"
 
+    /// How many of the system's reports of crashes and hangs are kept; the oldest go first.
+    public static let reportsKept = 20
+
     private static func isFrame(_ name: String) -> Bool { name.wholeMatch(of: #/frame-\d\.jpg/#) != nil }
+    private static func isReport(_ name: String) -> Bool { name.wholeMatch(of: #/report-\d{8}-\d{6}-[0-9A-F]{8}\.json/#) != nil }
 
     private static func files(in folder: URL) -> [URL] {
         ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
@@ -22,8 +26,18 @@ public enum DiagnosticsLog {
     public static func saved(in folder: URL) -> [URL] {
         files(in: folder).filter {
             let name = $0.lastPathComponent
-            return name == file || name == screenFile || isFrame(name)
+            return name == file || name == screenFile || isFrame(name) || isReport(name)
         }
+    }
+
+    /// Writes a report as a file of its own, when diagnostics are on, and says how many old ones went to make room.
+    /// Nil when nothing was written.
+    public static func keep(report: Data, in folder: URL, enabled: Bool, date: Date = Date(), cap: Int = reportsKept) -> Int? {
+        guard enabled else { return nil }
+        let name = "report-\(stamp(date, "yyyyMMdd-HHmmss"))-\(UUID().uuidString.prefix(8)).json"
+        guard (try? report.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return nil }
+        let reports = files(in: folder).filter { isReport($0.lastPathComponent) }
+        return reports.dropLast(cap).count { (try? FileManager.default.removeItem(at: $0)) != nil }
     }
 
     /// The name of a shared zip, without its ending: what it is and when it was made.

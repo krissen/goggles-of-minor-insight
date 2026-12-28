@@ -35,10 +35,13 @@ final class DiagnosticsLogTests: XCTestCase {
         return folder
     }
 
+    private let report = "report-20261229-101500-0A1B2C3D.json"
+
     /// The switches decide what is in the folder, and the zip takes what is there.
     func testAShareHoldsWhatDiagnosticsSavedAndNothingElse() throws {
         let others = ["banner.jpg", "wars.json", "wishlists.json", "calibration-touches.txt", "report.json"]
-        for held in [[], ["log.txt"], ["log.txt", "screen.txt"], ["log.txt", "screen.txt", "frame-0.jpg", "frame-4.jpg"], ["screen.txt"]] {
+        for held in [[], ["log.txt"], ["log.txt", "screen.txt"], ["log.txt", "screen.txt", "frame-0.jpg", "frame-4.jpg"],
+                     ["log.txt", report], ["screen.txt"], [report]] {
             let folder = try folder(holding: held + others)
             XCTAssertEqual(DiagnosticsLog.saved(in: folder).map(\.lastPathComponent), held.sorted())
             let scratch = try self.folder(holding: [])
@@ -56,6 +59,21 @@ final class DiagnosticsLogTests: XCTestCase {
         XCTAssertEqual(zip.url.lastPathComponent, "orna-goggles-debug-log_261229_101507.zip")
         XCTAssertGreaterThan(zip.bytes, 0)
         XCTAssertEqual(try Data(contentsOf: zip.url).prefix(2), Data("PK".utf8))
+    }
+
+    func testNoReportIsWrittenWhileDiagnosticsIsOff() throws {
+        let folder = try folder(holding: [])
+        XCTAssertNil(DiagnosticsLog.keep(report: Data("{}".utf8), in: folder, enabled: false))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [])
+    }
+
+    func testTheOldestReportsGoPastTheCapAndRemovingTakesTheRest() throws {
+        let folder = try folder(holding: ["banner.jpg"])
+        let removed = (0..<4).map { DiagnosticsLog.keep(report: Data("\($0)".utf8), in: folder, enabled: true, date: Date(timeIntervalSince1970: Double($0) * 60), cap: 3) }
+        XCTAssertEqual(removed, [0, 0, 0, 1])
+        XCTAssertEqual(try DiagnosticsLog.saved(in: folder).map { try String(contentsOf: $0, encoding: .utf8) }, ["1", "2", "3"])
+        DiagnosticsLog.remove(in: folder)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), ["banner.jpg"])
     }
 
     func testRemovingTheScreenTextLeavesTheLogAndCountsWhatWent() throws {
