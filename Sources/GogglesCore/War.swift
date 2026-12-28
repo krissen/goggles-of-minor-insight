@@ -551,6 +551,14 @@ public struct WarLog: Equatable, Codable {
     }
 
     /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
+    /// Files a screen as it was seen at `seen`, however much later it is read: that moment is its day, its time left
+    /// counts from it, and it is what the screen's war is found by.
+    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, note: (String) -> Void = { _ in }) -> Int {
+        var day = Date.ISO8601FormatStyle(timeZone: zone).year().month().day().dateSeparator(.dash)
+        day.timeZone = zone
+        return read(rows, at: seen, day: seen.formatted(day), taken: seen, note: note)
+    }
+
     public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
         let reader = DateFormatter()
         (reader.locale, reader.timeZone, reader.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, "yyyy:MM:dd HH:mm:ss")

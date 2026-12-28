@@ -403,6 +403,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var handed = false
     private var timer: DispatchSourceTimer?
     private var reader = StopReader()
+    /// Touched only on the main thread.
+    private var background = UIBackgroundTaskIdentifier.invalid
     /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
     private var warSeen: Date?
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -470,12 +472,39 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         looks.async { [self] in
             timer?.cancel()
             (timer, latest) = (nil, nil)
-            if reader.waiting > 0 { FrameSink.note("stops: capture ended with \(reader.waiting) frames to read") }
+            if reader.waiting > 0 {
+                FrameSink.note("stops: capture ended with \(reader.waiting) frames to read")
+                holdBackground()
+            }
         }
         queue.async { [self] in
             waiting = nil
             SharedStore.write(name: "", status: status)
             FrameSink.note("capture ended")
+        }
+    }
+
+    /// Without the capture the system suspends the app, and the frames that wait would stay unread.
+    private func holdBackground() {
+        DispatchQueue.main.async { [self] in
+            MainActor.assumeIsolated {
+                guard background == .invalid else { return }
+                FrameSink.note("stops: background time asked for")
+                background = UIApplication.shared.beginBackgroundTask { [weak self] in
+                    FrameSink.note("stops: background time ran out")
+                    self?.releaseBackground()
+                }
+            }
+        }
+    }
+
+    private func releaseBackground() {
+        DispatchQueue.main.async { [self] in
+            MainActor.assumeIsolated {
+                guard background != .invalid else { return }
+                UIApplication.shared.endBackgroundTask(background)
+                background = .invalid
+            }
         }
     }
 
@@ -513,14 +542,18 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             return FrameSink.note("stop dropped: the frame could not be copied")
         }
         FrameSink.note("stop: frame kept, \(reader.waiting) to read")
+        // What the frame shows was on screen now, whenever it is read.
+        let seen = Date()
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
         if told { signalStop() }
         queue.async { [self] in
-            let war = readStop(CIImage(cgImage: kept))
+            let war = readStop(CIImage(cgImage: kept), seen: seen)
             looks.async { [self] in
                 warSeen = war ? Date() : nil
                 if war, !told { signalStop() }
-                guard let caught = reader.read(counted: war) else { return }
+                let caught = reader.read(counted: war)
+                if reader.waiting == 0 { releaseBackground() }
+                guard let caught else { return }
                 FrameSink.note("reading caught up: \(caught.stops) stops, \(caught.missed) passed over")
                 if caught.missed > 0 {
                     notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read")
@@ -545,10 +578,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads the kept frame of a stop, and says whether it shows the War page.
-    private func readStop(_ image: CIImage) -> Bool {
+    private func readStop(_ image: CIImage, seen: Date) -> Bool {
         let started = Date()
         let found = recognise(image)
-        let onPage = war(found, in: image)
+        let onPage = war(found, in: image, seen: seen)
         if onPage {
             lastWarStop = Date()
         } else if lastWarStop != .distantPast {
@@ -738,7 +771,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
     @discardableResult
-    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) -> Bool {
+    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
         guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return false }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
@@ -749,7 +782,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             warScreens?.append((rows, WarLog.moment(exif: taken)))
             return true
         }
-        let (pairs, log) = file([(rows, Date())])
+        let (pairs, log) = file([(rows, Date())], seen: seen)
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard pairs > 0 || heading, let entry = log.wars.last else { return true }
         lastRecord = Date()
@@ -788,12 +821,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
-    private func file(_ screens: [War.Screen]) -> (pairs: Int, log: WarLog) {
+    private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog) {
         let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
         var (pairs, changed) = (0, false)
         let log = WarStore.update { log in
             let before = log.wars.map(\.war)
-            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) }) }
+            for screen in screens {
+                // A kept frame is filed by when it was seen, and a chosen screenshot by when it is read.
+                if let seen {
+                    pairs += log.read(screen.rows, seen: seen, note: { FrameSink.note($0) })
+                } else {
+                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) })
+                }
+            }
             changed = log.wars.map(\.war) != before
         }
         if changed {

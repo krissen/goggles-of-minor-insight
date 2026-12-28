@@ -49,6 +49,24 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(War.uncovered(top, notices: ["Stop taken", "Kingdom war read"]).count, top.count)
     }
 
+    func testAStopReadLateLandsInTheSameWar() {
+        let seen = Date(timeIntervalSince1970: 1_798_300_000), zone = TimeZone(identifier: "UTC")!
+        // A screen without the heading, and the top of the page with its countdown, each read long after the stop.
+        let running = top.filter { $0.text != "DEFEAT" } + [(0.70, 0.128, 0.90, "Ends: 20:48:07")]
+        for (screen, late) in [(further, 3700.0), (running, 13 * 3600)] {
+            var log = WarLog()
+            log.read(running, seen: seen, in: zone)
+            // The reading comes `late` seconds after the stop, and the war is found by the stop.
+            log.read(screen, seen: seen + 1, in: zone)
+            XCTAssertEqual(log.wars.count, 1, "\(late)")
+            XCTAssertEqual(log.wars[0].read, seen + 1)
+            XCTAssertEqual(log.wars[0].day, "2026-12-26")
+            var byTheClock = log
+            byTheClock.read(screen, seen: seen + late, in: zone)
+            XCTAssertEqual(byTheClock.wars.count, 2, "read by the clock of the reading it is another war: \(late)")
+        }
+    }
+
     func testReadsThePairsOfBothLists() {
         var war = War()
         XCTAssertEqual(war.read(top), 2)
