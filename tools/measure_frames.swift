@@ -4,6 +4,7 @@
 //   swift tools/measure_frames.swift light local/war/shot.jpg local/war/paused.mp4@0.36
 //   swift tools/measure_frames.swift shift local/war/paused.mp4 0.36 1.99 4.24
 //   swift tools/measure_frames.swift series local/raid/start.mp4 10 [local/raid/start]
+//   swift tools/measure_frames.swift button local/raid/start.mp4 10
 //
 // light  how light each picture, or frame of a recording (file@seconds), comes out: the white of its lightest pixels
 //        (the 99.95th percentile of the smallest of red, green and blue) and its green pixels (the chosen tab), as
@@ -17,6 +18,10 @@
 // series the mean light of the whole screen, as SDR in linear light (1 is white), so many times a second through a
 //        recording: "seconds mean". With a folder, each of those frames is also written there, named by its time in
 //        hundredths of a second, for tools/ocr.swift. A change from one line to the next is a change of screen.
+
+// button the colour of the raid's button, found anew in every frame by its text, "START RAID" or "HOLD TO BATTLE":
+//        "seconds text y green orange red kingdom cost", the text's height on the screen (0 is the top), the share of
+//        the button's pixels in each colour, and whether "Kingdom Raid" and a cost in orns are read in the frame.
 
 import AVFoundation
 import CoreImage
@@ -43,6 +48,27 @@ func light(_ image: CIImage, _ name: String) {
         } ?? "-"
         print("\(name)  \(space)  white \(String(format: "%.3f", whites[whites.count * 9995 / 10000]))  green \(tab)")
     }
+}
+
+/// The share of the pixels that are green, orange and red. Dark and grey ones, and the pale text, are none of them.
+func colours(_ image: CGImage) -> (green: Double, orange: Double, red: Double) {
+    let width = image.width, height = image.height
+    var pixels = [UInt8](repeating: 0, count: width * height * 4)
+    CGContext(data: &pixels, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width * 4,
+              space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        .draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+    var found = (green: 0, orange: 0, red: 0)
+    for at in stride(from: 0, to: pixels.count, by: 4) {
+        let red = Double(pixels[at]), green = Double(pixels[at + 1]), blue = Double(pixels[at + 2])
+        let high = max(red, green, blue), spread = high - min(red, green, blue)
+        guard high > 40, spread > high * 0.2 else { continue }
+        let hue = 60 * (high == red ? (green - blue) / spread : high == green ? 2 + (blue - red) / spread : 4 + (red - green) / spread)
+        if hue >= 80, hue < 170 { found.green += 1 }
+        if hue >= 20, hue < 55 { found.orange += 1 }
+        if hue > -15, hue < 12 { found.red += 1 }
+    }
+    let all = Double(width * height)
+    return (Double(found.green) / all, Double(found.orange) / all, Double(found.red) / all)
 }
 
 func frame(_ recording: String, at seconds: Double, _ range: AVAssetImageGenerator.DynamicRangePolicy) async throws -> CGImage {
@@ -82,6 +108,33 @@ case "shift" where arguments.count > 3:
         let found = request.results?.first as? VNImageTranslationAlignmentObservation
         print("\(first) to \(second) s:", found.map { "x \($0.alignmentTransform.tx) y \($0.alignmentTransform.ty) confidence \($0.confidence)" } ?? "nothing")
     }
+case "button" where arguments.count > 2:
+    let recording = arguments[1], fps = Double(arguments[2]) ?? 4
+    let asset = AVURLAsset(url: URL(fileURLWithPath: recording)), generator = AVAssetImageGenerator(asset: asset)
+    generator.requestedTimeToleranceBefore = .zero
+    generator.requestedTimeToleranceAfter = .zero
+    generator.dynamicRangePolicy = .forceSDR
+    let length = try await asset.load(.duration).seconds
+    for index in 0..<Int(length * fps) {
+        let seconds = Double(index) / fps
+        let image = try await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 6000)).image
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        try VNImageRequestHandler(cgImage: image).perform([request])
+        let read = (request.results ?? []).compactMap { result in result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) } }
+        let kingdom = read.contains { $0.text.contains("Kingdom Raid") }, cost = read.contains { $0.text.contains("orns") }
+        let flags = "\(kingdom ? 1 : 0) \(cost ? 1 : 0)"
+        guard let button = read.first(where: { $0.text.contains("START RAID") || $0.text.contains("HOLD TO BATTLE") }) else {
+            print(String(format: "%.2f - - - - - %@", seconds, flags))
+            continue
+        }
+        // The button reaches past its text: about a third of the text's width to each side and its height above and below.
+        let width = Double(image.width), height = Double(image.height), box = button.box
+        let part = CGRect(x: (box.minX - box.width * 0.3) * width, y: (1 - box.maxY - box.height) * height,
+                          width: box.width * 1.6 * width, height: box.height * 3 * height).integral
+        let shares = colours(image.cropping(to: part)!)
+        print(String(format: "%.2f %@ %.3f %.2f %.2f %.2f %@", seconds, button.text.contains("START") ? "start" : "battle", 1 - box.midY, shares.green, shares.orange, shares.red, flags))
+    }
 case "series" where arguments.count > 2:
     let recording = arguments[1], fps = Double(arguments[2]) ?? 4, folder = arguments.count > 3 ? URL(fileURLWithPath: arguments[3]) : nil
     if let folder { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
@@ -102,6 +155,6 @@ case "series" where arguments.count > 2:
         }
     }
 default:
-    print("usage: measure_frames.swift light picture|recording@seconds ...\n       measure_frames.swift shift recording seconds seconds ...\n       measure_frames.swift series recording per-second [folder]")
+    print("usage: measure_frames.swift light picture|recording@seconds ...\n       measure_frames.swift shift recording seconds seconds ...\n       measure_frames.swift series recording per-second [folder]\\n       measure_frames.swift button recording per-second")
     exit(64)
 }
