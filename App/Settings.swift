@@ -205,6 +205,16 @@ struct DiagnosticsPage: View {
                     .footerFont()
             }
             Section {
+                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
+                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            FrameSink.removeDiagnostics()
+                            removed = true
+                        }
+                    }
+                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
+            }
+            Section {
                 Toggle("Time every reading", isOn: $timeEvery)
                     .onChange(of: timeEvery) { FrameSink.note("setting time every reading: \(timeEvery ? "on" : "off")") }
                 Toggle("Read on the processor only", isOn: $onCPU)
@@ -217,16 +227,6 @@ struct DiagnosticsPage: View {
                 Heading("Reading speed")
             } footer: {
                 Text("For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare.").footerFont()
-            }
-            Section {
-                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
-                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
-                        Button("Remove", role: .destructive) {
-                            FrameSink.removeDiagnostics()
-                            removed = true
-                        }
-                    }
-                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
             }
             Section {
                 LabeledContent("Status", value: capture.status)
