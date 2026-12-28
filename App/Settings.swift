@@ -65,7 +65,7 @@ struct SettingsView: View {
                 Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
                     .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
             } header: {
-                Heading("War")
+                Heading("Kingdom war")
             } footer: {
                 Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
             }
