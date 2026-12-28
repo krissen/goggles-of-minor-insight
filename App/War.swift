@@ -101,10 +101,22 @@ struct WarView: View {
         let renderer = ImageRenderer(content: WarCard(entry: entry))
         renderer.scale = 3
         let image = renderer.uiImage ?? UIImage()
-        let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".png")
+        let file = Self.shared(entry, ".png")
         try? image.pngData()?.write(to: file, options: .atomic)
         return (Image(uiImage: image), file)
+    }
+
+    /// The table as a file: shared as a bare string it gets a made-up name and is saved as plain text.
+    private func table(_ entry: WarLog.Entry) -> URL {
+        let file = Self.shared(entry, ".csv")
+        try? Data(entry.csv.utf8).write(to: file, options: .atomic)
+        return file
+    }
+
+    /// Where a war's picture or table is written to be shared, under the same name.
+    private static func shared(_ entry: WarLog.Entry, _ type: String) -> URL {
+        let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
+        return FileManager.default.temporaryDirectory.appendingPathComponent(name + type)
     }
 
     var body: some View {
@@ -150,7 +162,7 @@ struct WarView: View {
                     .prominentButton().controlSize(.large).buttonRow(look)
                     // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
                     .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
-                    ShareLink(item: entry.csv) { Text("Share as a table").frame(maxWidth: .infinity) }
+                    ShareLink(item: table(entry)) { Text("Share as a table").frame(maxWidth: .infinity) }
                         .secondaryButton().controlSize(.large).buttonRow(look)
                         .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped") })
                 } footer: {
