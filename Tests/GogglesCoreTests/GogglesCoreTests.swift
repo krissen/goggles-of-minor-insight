@@ -373,6 +373,21 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(tracker.adornments.kinds.count, 3)
     }
 
+    /// From a screenshot on 2026-12-28: godforged, unadorned and appraised. 94.0 is (185 + 3) / 2, and magic and
+    /// mana give the same on their own. "Att: o" is a stat the item does not have, shown for the comparison.
+    func testAGodforgedItemsStatsAndRatingAgree() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "t", name: "Arisen Terror", stats: ["magic": 272, "mana": 160], boss: 1)])
+        let screen = lines("Godforged Arisen Terror | Inventory | Godforged Arisen Terror | Level 13 | Locked | Rating: 94.0/100 | * 10 | STATS | Mana: 790 (+790) Att: o (-288) Mag: 1 343 (+1 055) | Gold Bonus: +58% Orn Bonus: +58% | DETAILS | Equip place Weapon | Slots 0/6 | Max: 6")
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 185)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        let unrated = try XCTUnwrap(Scan(lines: screen.filter { !$0.hasPrefix("Rating") }, catalog: catalog))
+        XCTAssertEqual(unrated.result, .init(quality: 185, range: 185...185, exact: true))
+        for (stat, base, shown) in [("magic", 272, 1343), ("mana", 160, 790), ("attack", 0, 0)] {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 185, bossScaling: true), shown, stat)
+        }
+    }
+
     /// An item the loupe has been used on shows its rating, which gives the quality without any stats.
     func testTheGamesRatingGivesTheQuality() throws {
         let pendant = try XCTUnwrap(Scan(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | Rating: 93.5/100 | 6 | STATS | DETAILS | Equip place Accessory"), catalog: Catalog(items: [])))
