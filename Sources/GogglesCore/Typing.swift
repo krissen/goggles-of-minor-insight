@@ -1,6 +1,9 @@
 /// Rules of the keyboard that need no screen, kept apart so that they can be tested.
 /// The keyboard extension does not link this package; it builds this file itself (see project.yml).
 public enum Typing {
+    /// Whether a key types as the finger lands. Unsaved, it stays on for a player who used the app while that was the default.
+    public static func typesOnTouch(stored: String?, usedBefore: Bool) -> Bool { stored.map { $0 != "off" } ?? usedBefore }
+
     /// What a sentence ends with, before the next one starts.
     public static let sentenceEnds = [". ", "! ", "? ", "\n"]
 

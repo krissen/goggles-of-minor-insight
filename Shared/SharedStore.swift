@@ -12,9 +12,9 @@ enum SharedStore {
         get { setting("haptics") == "on" }
         set { set(newValue ? "on" : "off", for: "haptics") }
     }
-    /// Whether a key types when the finger lands (the default) or, as on the system keyboard, when it lifts.
+    /// Whether a key types when the finger lands or, as on the system keyboard, when it lifts (the default).
     static var typesOnTouch: Bool {
-        get { setting("typesOnTouch") != "off" }
+        get { Typing.typesOnTouch(stored: setting("typesOnTouch"), usedBefore: usedBefore) }
         set { set(newValue ? "on" : "off", for: "typesOnTouch") }
     }
     /// How many points above the reported touch the finger is taken to aim. Fingers land below where they aim,
@@ -69,6 +69,10 @@ enum SharedStore {
         get { KeyboardLayout.named(setting("layout") ?? "").name }
         set { set(newValue, for: "layout") }
     }
+
+    /// The app has run here: it shares the words of the item names at launch, and a scan in a capture. Asked until
+    /// the app has saved how the keys type, which the keyboard may be opened before.
+    private static var usedBefore: Bool { setting("names") != nil || setting("latest") != nil }
 
     private static func file(_ name: String) -> URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?.appendingPathComponent(name + ".txt")

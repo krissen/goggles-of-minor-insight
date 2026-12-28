@@ -13,6 +13,8 @@ import Vision
 struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
+        // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
+        SharedStore.typesOnTouch = SharedStore.typesOnTouch
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names {
             SharedStore.names = words

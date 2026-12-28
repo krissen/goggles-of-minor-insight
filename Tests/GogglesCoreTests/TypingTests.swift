@@ -44,4 +44,11 @@ final class TypingTests: XCTestCase {
             }
         }
     }
+
+    func testKeysTypeAtTheTouchStaysOnOnlyWhereTheAppWasUsed() {
+        XCTAssertFalse(Typing.typesOnTouch(stored: nil, usedBefore: false))
+        XCTAssertTrue(Typing.typesOnTouch(stored: nil, usedBefore: true))
+        XCTAssertFalse(Typing.typesOnTouch(stored: "off", usedBefore: true))
+        XCTAssertTrue(Typing.typesOnTouch(stored: "on", usedBefore: false))
+    }
 }
