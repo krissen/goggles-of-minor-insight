@@ -58,9 +58,6 @@ KNOWN_GAPS = {
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
 NOT_LOGGED = {
-    "App/GogglesApp.swift": {
-        "try? FileManager.default.removeItem(at: documents.appendingPathComponent(\"log.txt\"))": "a new capture begins the log",
-    },
     "App/KeyboardSettings.swift": {
         ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "logged by noteEdit when the page is left",
     },

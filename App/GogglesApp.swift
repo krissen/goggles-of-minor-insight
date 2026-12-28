@@ -395,12 +395,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
-    /// A new capture starts with nothing held, so that the item on screen is announced again, and with a new log.
+    /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
-            try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
+            let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
+            FrameSink.note("capture starting \(day), \(BuildInfo.identity)")
         }
     }
 
@@ -696,15 +697,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         logLock.lock()
         defer { logLock.unlock() }
         let log = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
-        // A new file names its build, and so does a run that adds to a file that an earlier build may have begun.
-        let head = "\(Date().formatted(date: .omitted, time: .standard)) \(BuildInfo.identity)\n"
-        if let handle = try? FileHandle(forWritingTo: log) {
-            handle.seekToEndOfFile()
-            handle.write(Data((named ? line : head + line).utf8))
-            try? handle.close()
-        } else {
-            try? Data((head + line).utf8).write(to: log)
-        }
+        // A run names its build before its first line: an earlier build may have begun the file.
+        let head = "\(Date().formatted(date: .numeric, time: .standard)) \(BuildInfo.identity)\n"
+        DiagnosticsLog.append(named ? line : head + line, to: log)
         named = true
     }
 
