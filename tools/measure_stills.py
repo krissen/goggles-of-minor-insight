@@ -7,11 +7,19 @@
 The second file says where on the page each tenth of a second is, and so when the page truly stood still: at least
 three frames in a row in one place, give or take a pixel. Against those stops it prints:
   stops    their list, place in pixels and length in seconds (to about a tenth)
+  differ   how much two looks differ over the list's part of the screen, in per cent of full scale, by the time between
+           them: the median, 95th percentile and largest while the page stands in one stop, and the smallest, 5th
+           percentile and median when it has moved more than 20 pixels. A limit that tells the two apart lies between
   freeze   for each noise limit of ffmpeg's freezedetect: the periods found, the stops that hold the middle of one,
-           and the periods whose middle is in movement
+           and the periods whose middle is in movement; then for each list the gaps, in pixels, that the frames at those
+           middles leave between them, and how far they end short of the lowest row any frame showed
   live     for a capture that compares each look with the last: how often it looks, the limit in per cent of full
            scale and how long it has to hold, and the same two counts, over all the moments it can begin at
-Several recordings can be given, each followed by its log. Needs ffmpeg and numpy.
+Several recordings can be given, each followed by its log. For a set of them, make the logs in a loop:
+
+    for r in paused fought; do swift tools/stitch_war.swift --fps 10 --frames local/war/$r.mp4 local/stitch/$r > local/stitch/$r.txt; done
+
+Needs ffmpeg, ffprobe and numpy.
 """
 import re
 import subprocess
@@ -49,6 +57,50 @@ def moving(track, at):
     return len({row[1] for row in near}) > 1 or max(places) - min(places) > 10
 
 
+def height(recording):
+    command = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=height", "-of", "csv=p=0", recording]
+    return int(subprocess.run(command, capture_output=True, text=True, check=True).stdout.split()[0].rstrip(","))
+
+
+def coverage(rows, middles, high):
+    """For each list, the gaps between the parts of the page the frames at these moments show, and how far they end short."""
+    said = []
+    for name in ("attack", "defence"):
+        lowest = max((row[2] for row in rows if row[1] == name), default=None)
+        if lowest is None:
+            continue
+        shown = [min((abs(row[0] - at), row) for row in rows)[1] for at in middles if moving(rows, at) is not None]
+        end, gaps = None, []
+        for top, bottom in sorted((row[2] + int(0.09 * high), row[2] + int(0.875 * high)) for row in shown if row[1] == name):
+            if end is not None and top > end:
+                gaps.append(top - end)
+            end = bottom if end is None else max(end, bottom)
+        short = "all" if end is None else lowest + int(0.875 * high) - end
+        said.append(f"{name}: gaps {gaps}, short {short}")
+    return "; ".join(said)
+
+
+def differences(film, rows, still, high):
+    """Prints how much looks differ within a stop and across a movement, for several times between the looks."""
+    at = np.arange(len(film)) / 60
+    place = np.interp(at, [row[0] for row in rows], [row[2] for row in rows])
+    stop = np.full(len(film), -1)
+    for i, s in enumerate(still):
+        stop[(at >= s[0] + 0.03) & (at <= s[1] - 0.03)] = i
+
+    def spread(values, percents):
+        return " ".join(f"{np.percentile(values, p):.2f}" for p in percents) if len(values) else "-"
+
+    for lag in (0.1, 0.25, 0.5, 1):
+        k = round(lag * 60)
+        differ = np.abs(film[k:] - film[:-k]).mean((1, 2)) / 2.55
+        same = (stop[k:] == stop[:-k]) & (stop[k:] >= 0)
+        # The log's places are in pixels of the frame, and 20 of them are meant for a phone 2622 high.
+        moved = np.abs(place[k:] - place[:-k]) > 20 * high / 2622
+        seen = (at[k:] <= rows[-1][0]) & (at[:-k] >= rows[0][0])
+        print(f"differ   {lag} s apart: still {spread(differ[same & seen], (50, 95, 100))}, moved {spread(differ[moved & seen & ~same], (0, 5, 50))}")
+
+
 def freezes(recording, noise):
     log = subprocess.run(["ffmpeg", "-hide_banner", "-nostdin", "-i", recording, "-an", "-vf", f"freezedetect=n={noise}:d={STILL}", "-f", "null", "-"],
                          capture_output=True, text=True, check=True).stderr
@@ -73,12 +125,14 @@ def main():
         if not still:
             sys.exit(f"{log}: no stops; was it made with --fps 10 --frames?")
         print(f"== {recording}\nstops    " + ", ".join(f"{s[2]} {s[3]}: {s[1] - s[0] + 0.1:.1f}" for s in still))
+        film, high = pictures(recording), height(recording)
+        differences(film, rows, still, high)
         for noise in (0.001, 0.002, 0.003, 0.005, 0.01, 0.02):
             starts, ends = freezes(recording, noise)
             middles = [(a + b) / 2 for a, b in zip(starts, ends + [rows[-1][0] + 0.1])]
             hit = {i for i, s in enumerate(still) for m in middles if s[0] - 0.06 <= m <= s[1] + 0.06}
             print(f"freeze   {noise}: {len(middles)} periods, {len(hit)} of {len(still)} stops, {sum(moving(rows, m) is True for m in middles)} moving")
-        film = pictures(recording)
+            print(f"         {coverage(rows, middles, high)}")
         for look in (0.1, 0.25, 0.5, 1):
             step, need = round(look * 60), max(1, int(np.ceil(STILL / look)))
             for limit in (0.3, 0.5, 1):
