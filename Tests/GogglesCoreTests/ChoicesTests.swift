@@ -22,6 +22,18 @@ final class ChoicesTests: XCTestCase {
         XCTAssertFalse(file.changesSections(in: new))
     }
 
+    func testTheOtherSettingsGoThroughAFile() throws {
+        for (key, value) in [("captureByStops", false), ("stopHold", 0.5), ("stopLimit", 0.01), ("stopSignal", "vibration"),
+                             ("chartLines", "Global Rank"), ("chartScale", "change"), ("chartRange", "All"), ("warTracker", "example.org")] as [(String, Any)] {
+            old.set(value, forKey: key)
+        }
+        let file = try throughAFile(Choices.current(in: old))
+        file.restore(to: new)
+        XCTAssertEqual(Choices.current(in: new), file)
+        XCTAssertEqual([file.captureByStops.map(String.init(describing:)), file.stopSignal, file.warTracker], ["false", "vibration", "example.org"])
+        XCTAssertEqual(new.double(forKey: "stopHold"), 0.5)
+    }
+
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))

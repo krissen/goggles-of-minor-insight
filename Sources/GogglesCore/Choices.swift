@@ -2,12 +2,19 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom: Bool?
+    public var inventory, record, kingdom, captureByStops: Bool?
+    public var stopHold, stopLimit: Double?
+    public var stopSignal, chartLines, chartScale, chartRange, warTracker: String?
 
     public static func current(in defaults: UserDefaults = .standard) -> Choices {
         // Kingdom only where it has been chosen: otherwise the wars of the file turn it on.
         Choices(inventory: Part.inventory.isOn(in: defaults), record: Part.record.isOn(in: defaults),
-                kingdom: defaults.object(forKey: Part.kingdom.key) as? Bool)
+                kingdom: defaults.object(forKey: Part.kingdom.key) as? Bool,
+                captureByStops: defaults.object(forKey: "captureByStops") as? Bool,
+                stopHold: defaults.object(forKey: "stopHold") as? Double, stopLimit: defaults.object(forKey: "stopLimit") as? Double,
+                stopSignal: defaults.string(forKey: "stopSignal"), chartLines: defaults.string(forKey: "chartLines"),
+                chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
+                warTracker: defaults.string(forKey: "warTracker"))
     }
 
     private var parts: [(Part, Bool?)] { [(.inventory, inventory), (.record, record), (.kingdom, kingdom)] }
@@ -19,5 +26,8 @@ public struct Choices: Codable, Equatable {
 
     public func restore(to defaults: UserDefaults = .standard) {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
+        let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
+                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker]
+        for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
     }
 }
