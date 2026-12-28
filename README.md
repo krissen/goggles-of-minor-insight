@@ -84,7 +84,7 @@ One file holds one list, written as JSON:
 
 Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way. During a capture a notice says when the reading has begun, when the end of a list has been seen, and when both lists are read, with the number of pairs. The two lists of a war have the same number of pairs, so if the numbers differ the notice says which list to scroll again.
 
-During a capture you can scroll a little and pause. Each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have, and if it fell behind, a notice says when it has caught up. Behind the gear you choose how you are told (a notice with or without sound, a vibration, or nothing), how still the page has to be, or turn this off. Which of these ways get through while the game is in front has not yet been tried on a phone.
+During a capture you can scroll a little and pause. Each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have, and if it fell behind, a notice says when it has caught up. Behind the gear you choose how you are told (a notice with or without sound, a vibration, or nothing), how still the page has to be, or turn this off.
 
 A pair that lies under one of the app's own notices is left unread, also with the stops turned off and on screenshots you choose, and the notice about the list asks for it again. Read from half a pair, a class could be taken for a name.
 
@@ -139,7 +139,7 @@ The player record and the banner are files in the app. The place of a measuremen
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 
-Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log goes on from one capture to the next, each begun by a line with the date, the version and the build, and past 10 MB the oldest lines are dropped. Turning the switch off removes nothing; the button under Diagnostics removes the log and the saved frames. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`, and delete the app to remove them.
+Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log goes on from one capture to the next, each begun by a line with the date, the version and the build, and past 10 MB the oldest lines are dropped. Turning the switch off removes nothing; the button under Diagnostics removes the log and the saved frames. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`. The button removes them, and so does deleting the app.
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
 
