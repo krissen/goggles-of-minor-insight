@@ -1,0 +1,23 @@
+# The app's own Kingdom tab, in front during a capture, is not read as the game's War page.
+# It has the heading and a war listed, so nothing of it may be saved or told. Names are invented.
+screen own-tab ocr=370
+0.50 0.060 1.00 KINGDOM WAR
+0.15 0.140 1.00 War
+0.30 0.180 1.00 Northreach • 2026-01-01
+0.15 0.240 1.00 Against
+0.80 0.240 1.00 Southmarch
+0.15 0.300 1.00 Result
+0.80 0.300 1.00 Leading 9 - 5 when read
+0.28 0.420 1.00 Attack
+0.72 0.420 1.00 Defense
+0.20 0.480 1.00 Alder
+0.80 0.480 1.00 Birch the Tall
+0.20 0.540 1.00 Cedar
+0.80 0.540 1.00 Dogwood
+front 0 on
+at 0.5 own-tab
+end 4
+never 0 end SAVED
+never 0 end that the reading of the war has begun
+never 0 end stop on the war page
+never 0 end TOLD  Reading the kingdom war
