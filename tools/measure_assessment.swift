@@ -7,7 +7,8 @@
 // stats themselves, which makes the difference of the stats that decided it zero by construction: only rated items,
 // and dexterity and crit (which decide nothing), test the formula. "diff" is formula minus screen. "scaled" is what
 // dexterity and crit would be if quality moved them like the rest. The two ends are 200 % and 70 %, the lowest
-// quality YACO names. The summary counts stats that agree, and then, stat by stat, the screens at another quality
+// quality YACO names. The summary counts which way of rounding
+// gives the screens, the stats that agree, and then, stat by stat, the screens at another quality
 // than 100 % (or a forged level) where the stat tells scaled from unscaled. An adorned item's stats include what the
 // adornments add. "assessed" is what the app's assessment says of the screen, for comparing two builds.
 
@@ -26,6 +27,9 @@ struct File: Decodable { let items: [CatalogItem] }
         var tally: [String: (same: Int, all: Int)] = [:]
         var apart: [String: (scaled: Int, unscaled: Int, neither: Int)] = [:]
         var screens = 0, unknown = 0, noQuality = 0
+        // How the game rounds, where the product is not whole.
+        let roundings: [(name: String, rule: FloatingPointRoundingRule)] = [("up", .up), ("down", .down), ("nearest", .toNearestOrAwayFromZero)]
+        var rounded = [0, 0, 0], notWhole = 0
 
         for path in paths.dropFirst() {
             for text in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
@@ -65,6 +69,19 @@ struct File: Decodable { let items: [CatalogItem] }
                     Assessment.value(of: key, base: item.stats[key] ?? 0, level: screen.level, quality: quality, bossScaling: boss, celestial: item.celestial)
                 }
                 func agreeing(_ boss: Bool) -> Int { screen.stats.filter { forward($0.key, quality, boss) == $0.value }.count }
+                if !adorned {
+                    // The grown base times the quality, not yet divided by 100.
+                    func product(_ key: String, _ quality: Int) -> Int {
+                        let base = item.stats[key] ?? 0
+                        let grown = base + (screen.level == 1 ? 0 : screen.level * Assessment.levelIncrement(base: base, bossScaling: scaling))
+                        return grown * (quality + forge)
+                    }
+                    let scaled = screen.stats.filter { $0.key != "crit" && $0.key != "dexterity" && item.stats[$0.key] ?? 0 != 0 }
+                    for (key, read) in scaled where rated != nil && product(key, quality) % 100 != 0 {
+                        notWhole += 1
+                        for (i, r) in roundings.enumerated() where Int((Double(product(key, quality)) / 100).rounded(r.rule)) == read { rounded[i] += 1 }
+                    }
+                }
                 print("\(screen.displayName) | level \(screen.level) | quality \(quality) (\(group)) | boss \(item.boss)\(item.celestial ? " celestial" : "")")
                 for key in Set(screen.stats.keys).union(item.stats.keys).sorted() {
                     let base = item.stats[key] ?? 0
@@ -91,6 +108,7 @@ struct File: Decodable { let items: [CatalogItem] }
         }
         print("\nitem screens \(screens), not in the catalogue \(unknown), no quality \(noQuality)")
         for (name, count) in tally.sorted(by: { $0.key < $1.key }) { print("\(name): \(count.same) of \(count.all) the same") }
+        print("rounding, rated and not adorned, \(notWhole) stats with a product not whole: " + zip(roundings, rounded).map { "\($0.0.name) \($0.1)" }.joined(separator: ", "))
         for (key, n) in apart.sorted(by: { $0.key < $1.key }) { print("\(key): \(n.scaled) read as scaled, \(n.unscaled) as unscaled, \(n.neither) neither") }
     }
 }
