@@ -529,7 +529,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
+        let band = Adornments.readable(width: image.extent.width, height: image.extent.height)
+        let reading = tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))
         if reading.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         // The slot count ends a scroll through the adornments: what is missing is told then, also when the
@@ -559,7 +560,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
-            diagnose(image, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+            diagnose(image, lines: read.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
                      outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)

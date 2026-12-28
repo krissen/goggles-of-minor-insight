@@ -484,6 +484,28 @@ final class AdornmentTests: XCTestCase {
         }
     }
 
+    /// From the joined picture of an item, cut to 1206 x 4200: the last row and the slot count lie under 85 % of it.
+    func testATallPagesLastRowsAreRead() {
+        let page: [(Double, String)] = [
+            (0.36, "ADORNMENTS"), (0.45, "HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2%"), (0.77, "Def: 26 Res: 26 Ward: 2%"),
+            (0.983, "HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%"), (0.99, "Slots 3/3"),
+        ]
+        func worn(width: Double, height: Double) -> Adornments {
+            let band = Adornments.readable(width: width, height: height)
+            var adornments = Adornments()
+            adornments.add(lines: page.filter { band.contains($0.0) }.map(\.1))
+            return adornments
+        }
+        XCTAssertEqual(worn(width: 1206, height: 4200).kinds.count, 3)
+        XCTAssertEqual(worn(width: 1206, height: 4200).used, 3)
+        // A phone's screen keeps the band: what lies at its lower edge may be half a row.
+        for (width, height) in [(1206.0, 2622.0), (1184, 2576)] {
+            XCTAssertEqual(Adornments.readable(width: width, height: height), Adornments.readable)
+            XCTAssertEqual(worn(width: width, height: height).kinds.count, 2)
+            XCTAssertNil(worn(width: width, height: height).used)
+        }
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {

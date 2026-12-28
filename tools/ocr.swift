@@ -1,7 +1,7 @@
 // Prints the text that Vision reads from images, with the same settings as the app.
 // For each image: one row per text line with its vertical position (0 is the top of the image),
 // then the lines joined with " | ", the form the recorded screens in the tests use: first all of
-// them, then only those in the band where adornment rows are whole (Adornments.readable).
+// them, then only those in the band where adornment rows are whole (Adornments.readable); a picture of a whole page has all of them in it.
 //
 //   swift tools/ocr.swift local/screens-2026-12-27/*.jpg
 //
@@ -50,5 +50,6 @@ for path in CommandLine.arguments.dropFirst() where path != "--light" {
     }
     for (y, text) in read { print(String(format: "%.3f  %@", y, text)) }
     print("all: " + read.map(\.1).joined(separator: " | "))
-    print("band: " + read.filter { (0.09...0.85).contains($0.0) }.map(\.1).joined(separator: " | "))
+    let band = image.height * 2 > image.width * 5 ? 0...1 : 0.09...0.85
+    print("band: " + read.filter { band.contains($0.0) }.map(\.1).joined(separator: " | "))
 }
