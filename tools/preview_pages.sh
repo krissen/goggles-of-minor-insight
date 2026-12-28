@@ -8,7 +8,12 @@
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
 # also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
 # the next. One run at a time, and none while another simulator is booted.
-# tools/preview_pages.sh --self-test boots a device three times and ends each run one of those ways.
+# It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
+# up to that long for the load to fall before it gives up.
+# A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
+# APP_LANGUAGE set the names end in the language.
+# tools/preview_pages.sh --self-test tries the load gate, then boots a device three times and ends each run one of
+# those ways.
 set -euo pipefail
 lock=/tmp/goggles-preview.lock
 devices() { xcrun simctl list devices | sed -n 's/^ *goggles-preview (\([0-9A-F-]*\)).*/\1/p'; }
@@ -20,6 +25,16 @@ if [ "${1:-}" = --self-test ]; then
     trap '[ -z "$run" ] || kill -- "-$run" 2>/dev/null || true; rm -f "$log"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM HUP
+    for wait in 0 1; do
+        status=0
+        PREVIEW_LOAD=0 bash "$0" --wait $wait >"$log" 2>&1 || status=$?
+        if [ $status != 0 ] && grep -q '^load .* is above the limit 0' "$log" && [ ! -e $lock ]; then
+            echo "ok   load, wait $wait: exit $status, $(cat "$log")"
+        else
+            echo "FAIL load, wait $wait: exit $status, $(cat "$log")" >&2
+            exit 1
+        fi
+    done
     for how in failure limit interrupt; do
         case $how in
         failure) PREVIEW_HOLD=fail bash "$0" >"$log" 2>&1 & ;;
@@ -42,6 +57,23 @@ if [ "${1:-}" = --self-test ]; then
         fi
     done
     exit 0
+fi
+wait=0
+if [ "${1:-}" = --wait ]; then
+    wait=${2:?"--wait needs a number of seconds"}
+    shift 2
+fi
+# A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
+if [ -z "${PREVIEW_LIMITED:-}" ]; then
+    limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+    deadline=$((SECONDS + wait))
+    while load=$(LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'); LC_ALL=C awk -v a="$load" -v b="$limit" 'BEGIN { exit !(a > b) }'; do
+        if [ $SECONDS -ge $deadline ]; then
+            echo "load $load is above the limit $limit: not starting" >&2
+            exit 1
+        fi
+        sleep $((deadline - SECONDS < 15 ? deadline - SECONDS : 15))
+    done
 fi
 [ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=60 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
 root=$(cd "$(dirname "$0")/.." && pwd)
@@ -92,8 +124,8 @@ import SwiftUI
 
 @MainActor final class Capture: ObservableObject {
     static let noCatalog = ""
-    var status = String(localized: "Idle"), lastItem = "–", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
-    var lastScan: Scan?
+    var status = String(localized: "Idle"), lastItem = "Celestial Lute", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
+    var lastScan: Scan? = lute
     var isCapturing = false
     var failed = false
     var frames = 42, banners = 0
@@ -119,6 +151,23 @@ import SwiftUI
     var asksDay = false
     var chosenDay: String?
     func finishScreenshots(day: String?) async {}
+}
+
+// A lute as the game shows one, read in two screens: stats and the first piece, then the rest and the slot count.
+let lute: Scan? = {
+    var tracker = Tracker()
+    func read(_ text: String) -> Scan? {
+        let lines = text.components(separatedBy: " | ")
+        return tracker.read(lines: lines, whole: lines).scan
+    }
+    _ = read("Celestial Lute | Inventory | Celestial Lute | Celestial Lute of Prometheus | Level 20 | Equipped | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608) | Def: 210 (+201) Res: -345 (-354) Dex: 0 (-13) | Ward: 22% (+2) Crit: 32% (+31) | Follower Stats: +7% | ADORNMENTS | Legendary Steady Hands of Prometheus | Att: 65 Res: -129 Crit: 8%")
+    return read("Att: 65 Res: -129 Crit: 8% | Legendary Steady Hands of Prometheus | Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
+}()
+
+@MainActor func scrollToFoot(_ view: UIView) {
+    guard let scroll = view as? UIScrollView else { return view.subviews.forEach(scrollToFoot) }
+    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+    scroll.setContentOffset(CGPoint(x: 0, y: max(-scroll.adjustedContentInset.top, foot)), animated: false)
 }
 
 enum FrameSink {
@@ -166,6 +215,16 @@ struct SheetPage: View {
             $0.keep(Sighting(day: "2026-12-20", quality: 170...171), of: "ash-wand")
             $0.keep(Sighting(day: "2026-12-20"), of: "oak-rod")
         }
+        if let item = lute?.item.id {
+            let entry = #"{"slot": "weapon", "item": "\#(item)", "name": "Celestial Lute""#
+            for file in [
+                #"{"format": 1, "name": "Verse build", "entries": [\#(entry), "adornments": [{"name": "Steady Hands of Selene", "count": 2}, {"name": "Crimson Pinion", "count": 8}]}]}"#,
+                #"{"format": 1, "name": "Glass build", "statPriority": ["defense:low"], "entries": [\#(entry)}]}"#,
+                #"{"format": 1, "name": "Spare build", "entries": [\#(entry)}]}"#,
+            ] {
+                WishlistStore.update { $0.add(Wishlist.read(Data(file.utf8)).map { [$0] } ?? []) }
+            }
+        }
     }
     var body: some Scene {
         WindowGroup {
@@ -185,13 +244,22 @@ struct SheetPage: View {
                 case "template": TemplatePage(capture: capture)
                 case "war": WarView(capture: capture)
                 // The notice over a page and over a sheet, to see where it shows.
-                case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice("Nothing was found in the screenshots.", failed: true)) }
+                case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
+                case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
                 case "sheet": SheetPage(capture: capture)
                 default: StartView(capture: capture)
                 }
             }
             .modifier(NoticeBar())
             .themed()
+            .task {
+                guard UserDefaults.standard.string(forKey: "scroll") == "end" else { return }
+                // Twice: a list learns how long it is as its rows come into view.
+                for _ in 0..<2 {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).forEach(scrollToFoot)
+                }
+            }
         }
     }
 }
@@ -222,10 +290,12 @@ language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
 xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
-    for page in start inventory wishlists wishlist record war names notice sheet settings keyboard calibration diagnostics template day; do
-        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
+    for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+        scroll=top
+        [ "${page%-end}" = "$page" ] || scroll=end
+        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
-        xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1
+        xcrun simctl io "$device" screenshot "$out/$look-$page${APP_LANGUAGE:+-$APP_LANGUAGE}.png" >/dev/null 2>&1
     done
 done
 echo "$out"
