@@ -17,7 +17,7 @@ source = args.source.resolve()
 every = sorted((here / "scenarios").glob("*.scn"))
 if args.list:
     for scenario in args.scenarios or every:
-        print(f"{scenario.stem:28}{scenario.read_text().splitlines()[0].lstrip('# ')}")
+        print(f"{scenario.stem:32}{scenario.read_text().splitlines()[0].lstrip('# ')}")
     sys.exit()
 
 
