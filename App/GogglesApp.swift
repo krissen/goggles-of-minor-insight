@@ -690,6 +690,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 onScan?(scan)
                 told = WishlistStore.load().marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
+                if !WishlistStore.load().matches(item: scan.item.id).isEmpty {
+                    let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+                    let quality = scan.result.exact && !scan.item.celestial ? Int(scan.result.range.lowerBound) : nil
+                    SightingStore.keep([scan.item.id: Sighting(day: day, quality: quality)])
+                    Self.note("wishlist: scan of a listed item kept, \(quality == nil ? "without" : "with") a quality")
+                }
                 logged = "of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
