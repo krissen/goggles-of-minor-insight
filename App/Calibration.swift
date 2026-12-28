@@ -29,8 +29,7 @@ struct Calibration: View {
                     }
                     // On a row of its own, away from the ones used every time.
                     if !run.saved.offsets.isEmpty {
-                        Button("Remove calibration", role: .destructive) { asksRemoval = true }
-                            .secondaryButton()
+                        DestructiveButton("Remove calibration") { asksRemoval = true }
                             .confirmationDialog("Remove calibration?", isPresented: $asksRemoval, titleVisibility: .visible) {
                                 Button("Remove", role: .destructive) { run.remove() }
                             } message: {

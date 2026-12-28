@@ -175,11 +175,11 @@ struct WarView: View {
                         .footerFont()
                 }
             } else {
-                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
+                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
                 PhotosPicker(selection: $screenshots, matching: .images) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
+                    Text("Scan screenshots").frame(maxWidth: .infinity)
                 }
                 .secondaryButton().controlSize(.large).buttonRow(look)
                 .onChange(of: screenshots) { _, chosen in
@@ -199,9 +199,8 @@ struct WarView: View {
             if let entry {
                 Section {
                     // A war that is read is only cleared to be read again; either way what was read of it goes.
-                    Button(entry.isRead ? "Read again from the start" : "Remove this war", role: .destructive) { asksRemoval = true }
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                        .confirmationDialog(entry.isRead ? "Read this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                    DestructiveButton(entry.isRead ? "Scan again from the start" : "Remove this war") { asksRemoval = true }
+                        .confirmationDialog(entry.isRead ? "Scan this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
                             Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
                                 capture.wars = WarStore.update { $0.remove(entry.id) }
                                 FrameSink.note("war removed")

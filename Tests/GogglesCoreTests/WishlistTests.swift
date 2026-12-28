@@ -154,9 +154,21 @@ final class WishlistTests: XCTestCase {
         new.statPriority = ["defense:low"]
         XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(new)), new)
         let notice = Announcer.Notice(title: "Ash Wand", detail: "Level 1")
-        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").notice.detail, "Wishlist: Ember build (#1). Level 1. Ember build wants low defense.")
-        XCTAssertEqual([new].wants(item: "ash-wand"), ["Ember build wants low defense."])
+        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").notice.detail, "Wishlist: Ember build (#1). Level 1. Ember build: low defense.")
+        XCTAssertEqual([new].wants(item: "ash-wand"), ["Ember build: low defense."])
         XCTAssertEqual([new].wants(item: "moss-hat"), [])
         XCTAssertEqual([try list()].wants(item: "ash-wand"), [])
+    }
+}
+
+final class NoneSeenTests: XCTestCase {
+    // With none of a wanted name seen, one line says it and how many rows went unread.
+    func testNoneSeenAndTheUnreadAreOneLine() throws {
+        let list = try XCTUnwrap(Wishlist.read(Data(#"{"format": 1, "name": "A", "entries": [{"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "adornments": [{"name": "Crimson Pinion", "count": 8}]}]}"#.utf8)))
+        var wearing = Adornments.Wearing(worn: [])
+        wearing.unread = 2
+        XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: wearing), ["Crimson Pinion: none seen, 2 adornments not read."])
+        wearing.unread = 1
+        XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: wearing), ["Crimson Pinion: none seen, 1 adornment not read."])
     }
 }

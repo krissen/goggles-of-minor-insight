@@ -59,7 +59,7 @@ final class NoticeSentenceTests: XCTestCase {
         let strings = try XCTUnwrap((JSONSerialization.jsonObject(with: data) as? [String: Any])?["strings"] as? [String: Any])
         let keys = [
             "Wishlist: %@. %@", "Wishlists: %@. %@", "%@ and 1 more list", "%@ and %lld more lists", "%lld more in the app.",
-            "%@ wants low %@.", "On it below that: %@.", "%lld of %lld %@.", "%lld of %lld %@, %lld missing.", "At least %lld of %lld %@.",
+            "%@: low %@.", "On it below that: %@.", "%lld of %lld %@.", "%lld of %lld %@, %lld missing.", "At least %lld of %lld %@.",
             "%lld of %lld %@ on this piece, for the whole armor.", "%lld adornments were not read.", "%@, level %@",
             "Level %@. Celestial weapons have no quality.", ", from the game's rating", ", from the game's rating. The stats give another quality.",
             "The adornments were read. %@ A row may have been missed: scroll through them again, slowly.",

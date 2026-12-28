@@ -41,7 +41,7 @@ struct StartView: View {
                 .listRowSeparator(.hidden)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
                 PhotosPicker(selection: $screenshots, matching: .images) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
+                    Text("Scan screenshots").frame(maxWidth: .infinity)
                 }
                     .secondaryButton().controlSize(.large)
                     .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
@@ -55,14 +55,14 @@ struct StartView: View {
                         }
                     }
             } footer: {
-                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll.")
+                Text("Several screenshots of one item, from the top down to its slots, are scanned as one scroll.")
                     .footerFont()
             }
             if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
-                    Text("What the app reads during a capture is told in notifications.").footerFont()
+                    Text("The app tells what it finds during a capture in notifications.").footerFont()
                 }
             }
             Section {
@@ -70,7 +70,7 @@ struct StartView: View {
                 part("Player record", record, "Open Player Record in the game, under Achievements, and scroll to the end.")
                 part("Kingdom war", kingdom, "Open your kingdom's War page and scroll Attack and Defense to their ends.")
             } header: {
-                Heading("What the app reads")
+                Heading("The app scans for")
             }
         }
         .themedPage()
@@ -95,7 +95,7 @@ struct InventoryView: View {
         List {
             Section {
                 if capture.lastScan == nil && capture.lastItem == "–" {
-                    Text("No item has been read yet. Start a capture or read a screenshot on Start.").foregroundStyle(.secondary)
+                    Text("No item has been read yet. Start a capture or scan a screenshot on Start.").foregroundStyle(.secondary)
                 } else {
                     LabeledContent("Item", value: capture.lastItem)
                     if let scan = capture.lastScan {
@@ -112,7 +112,7 @@ struct InventoryView: View {
                             Text(verbatim: line).lookFont(.footnote)
                         }
                     } header: {
-                        Heading(group.kind == .lists ? "What the lists want" : "On the item")
+                        Heading(group.kind == .lists ? "On your lists" : "On the item")
                     }
                 }
             }
