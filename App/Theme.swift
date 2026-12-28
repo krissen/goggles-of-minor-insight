@@ -118,7 +118,8 @@ private struct Pressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The style book: only a row action has its text at the leading edge.
+            .frame(maxWidth: .infinity, alignment: configuration.role == .destructive ? .center : .leading)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.25 : 1)
     }
@@ -165,8 +166,8 @@ private struct Secondary: ViewModifier {
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .padding(.vertical, 12).padding(.horizontal, 16)
-                .foregroundStyle(.tint)
-                .background(Capsule().strokeBorder(.tint))
+                .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
+                .background(Capsule().strokeBorder(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint)))
                 .contentShape(Capsule())
                 .opacity(configuration.isPressed ? 0.45 : 1)
                 .scaleEffect(configuration.isPressed ? 0.93 : 1)

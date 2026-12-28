@@ -769,7 +769,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func recognise(_ image: CIImage) -> [(box: CGRect, text: String)] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
+        let started = Date()
         try? VNImageRequestHandler(ciImage: image).perform([request])
+        // Usually under a second, and at times over a minute: what the phone was like then is noted.
+        let seconds = Int(Date().timeIntervalSince(started))
+        if seconds >= 3 {
+            Self.note("text recognition took \(Int(seconds)) s, thermal state \(Int(ProcessInfo.processInfo.thermalState.rawValue)), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")")
+        }
         return (request.results ?? []).compactMap { result in
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }
