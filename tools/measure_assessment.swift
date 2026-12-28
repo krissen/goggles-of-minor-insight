@@ -30,14 +30,22 @@ struct File: Decodable { let items: [CatalogItem] }
         for path in paths.dropFirst() {
             for text in try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n") {
                 guard let start = text.range(of: "ms: ") ?? (text.hasPrefix("all: ") ? text.range(of: "all: ") : nil) else { continue }
-                let lines = text[start.upperBound...].components(separatedBy: " | ")
+                var lines = text[start.upperBound...].components(separatedBy: " | ")
+                // A screenshot scrolled a little has lost "Inventory", which the app asks for: put it back to measure it.
+                var headless = false
+                if !lines.contains("Inventory"), lines.contains(where: { $0.hasPrefix("STATS") }),
+                   let at = lines.firstIndex(where: { $0.hasPrefix("Level ") || $0.hasPrefix("Rating") }), at > 0 {
+                    lines = [lines[at - 1], "Inventory"] + lines[(at - 1)...]
+                    headless = true
+                }
                 guard let screen = ItemScreen(lines: lines),
                       seen.insert("\(screen.displayName) \(screen.level) \(screen.stats.sorted { $0.key < $1.key }) \(screen.rating ?? -1)").inserted
                 else { continue }
+                if headless, catalog.matches(name: screen.name).isEmpty { continue }  // a scrolled screen with no name over "Level"
                 screens += 1
                 guard let scan = Scan(screen: screen, catalog: catalog), !scan.item.id.isEmpty else { unknown += 1; continue }
                 let item = scan.item
-                print("assessed \(screen.displayName) | \(scan.result.quality) \(scan.result.range) exact \(scan.result.exact)")
+                print("assessed \(screen.displayName) | \(scan.result.quality) \(scan.result.range) exact \(scan.result.exact)\(headless ? ", header put back" : "")")
                 let forge = Assessment.forgeBonus(level: screen.level, celestial: item.celestial)
                 let rated = screen.rating.map { Int(($0 * 2).rounded()) - forge }
                 guard let quality = rated ?? (scan.result.exact ? scan.result.quality : nil) else {
@@ -47,7 +55,8 @@ struct File: Decodable { let items: [CatalogItem] }
                 }
                 // The number of adornments worn, from "Slots 1/4".
                 let slots = lines.first { $0.hasPrefix("Slots ") }.flatMap { Int($0.dropFirst(6).prefix { $0.isNumber }) }
-                let group = "\(rated == nil ? "fitted" : "rated")\(slots ?? 0 > 0 ? " adorned" : slots == nil ? " slots unread" : "")\(screen.level > 10 ? " forged" : "")"
+                let adorned = slots ?? 0 > 0 || lines.contains { $0.hasPrefix("ADORN") }
+                let group = "\(rated == nil ? "fitted" : "rated")\(adorned ? " adorned" : slots == nil ? " slots unread" : "")\(screen.level > 10 ? " forged" : "")"
                 // An unknown scaling is settled by whichever gives more of the stats.
                 let scaling = (item.boss == 0 && !item.celestial ? [false, true] : [item.boss > 0]).max { a, b in
                     agreeing(a) < agreeing(b)
