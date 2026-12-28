@@ -79,7 +79,12 @@ struct Backup: Codable, Transferable {
             FrameSink.note("export all data")
             return try JSONEncoder().encode(backup)
         }
-            .suggestedFileName("orna-goggles.json")
+            // Stamped with when it was shared, so that one export does not take the name of the one before.
+            .suggestedFileName { _ in
+                let stamp = DateFormatter()
+                (stamp.locale, stamp.dateFormat) = (Locale(identifier: "en_US_POSIX"), "yyMMdd_HHmmss")
+                return "orna-goggles_\(stamp.string(from: Date())).json"
+            }
     }
 
     static var current: Backup {
