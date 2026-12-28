@@ -377,6 +377,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var latest: CMSampleBuffer?
     private var arrived = Date.distantPast
     private var delivered = 0
+    /// Samples without a picture, and when the last picture came: whether a still page sends anything is not known.
+    private var idle = 0
+    private var lastFrame: Date?
     /// Whether the app itself is in front: its own pages show the headings and names the reading looks for.
     private var front = false
     private var handed = false
@@ -409,6 +412,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastRecord = Date.distantPast
     private var recordEnd = false
     private var recordTold = 0
+    /// What the record's screen read last showed.
+    private var recordScreen: [String: Int] = [:]
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
     private var bannerNoted = false
@@ -433,6 +438,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         looks.async { [self] in
             (latest, warSeen, warDone) = (nil, nil, false)
+            (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
             let timer = DispatchSource.makeTimerSource(queue: looks)
@@ -457,6 +463,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         looks.async { [self] in
             timer?.cancel()
             (timer, latest) = (nil, nil)
+            if let lastFrame {
+                FrameSink.note("frames: \(Int(delivered)) delivered, the last \(Int(Date().timeIntervalSince(lastFrame))) s before the end, \(Int(idle)) samples without a picture since")
+            }
             if reader.waiting > 0 {
                 leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
@@ -507,8 +516,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
+        guard type == .screen, sampleBuffer.imageBuffer != nil else { idle += 1; return }
         delivered += 1
+        if let lastFrame, Date().timeIntervalSince(lastFrame) >= 10 {
+            FrameSink.note("frames: none for \(Int(Date().timeIntervalSince(lastFrame))) s before frame \(Int(delivered)), \(Int(idle)) samples without a picture")
+        }
+        (lastFrame, idle) = (Date(), 0)
         guard !front else { return }
         (latest, arrived) = (sampleBuffer, Date())
         // Only the newest frame is handed on, so that none pile up behind a reading.
@@ -996,16 +1009,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
             }
             let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
+            // The same still screen is read twice, from the stop and live: that is one look.
+            let again = screen.stats == recordScreen
+            recordScreen = screen.stats
+            if recordEnd { awaitRecordStill(values: count) }
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
                        detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
                        logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
-            } else if !changed, recordEnd, count != recordTold {
+            } else if !changed, recordEnd, !again {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
-                recordTold = count
-                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+                tellRecordSaved(values: count)
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -1021,6 +1037,21 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 bannerNoted = true
                 onBanner?()
             }
+        }
+    }
+
+    private func tellRecordSaved(values count: Int) {
+        guard count != recordTold else { return }
+        recordTold = count
+        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+    }
+
+    /// A player who rests at the foot of the record gives no other look: nothing new for a while ends the scroll too.
+    private func awaitRecordStill(values count: Int) {
+        let last = lastRecord
+        queue.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self, recordEnd, lastRecord == last else { return }
+            tellRecordSaved(values: count)
         }
     }
 
