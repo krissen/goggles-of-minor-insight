@@ -16,6 +16,8 @@ public struct ItemScreen: Equatable {
     public let stats: [String: Int]
     /// The game's own rating out of 100, shown on an item that the Appraiser's Loupe has been used on.
     public let rating: Double?
+    /// The page says the item is randomly generated: it has no base to assess it against.
+    public internal(set) var random = false
 
     static let statKeys = [
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
@@ -77,8 +79,15 @@ public struct ItemScreen: Equatable {
         lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
     }
 
+    /// The lines without an "ABILITY" read right under "STATS": it is the heading of the box further down, read ahead
+    /// of the stat rows, and would end the Stats box before its first row.
+    static func inOrder(_ lines: [String]) -> [String] {
+        lines.indices.filter { lines[$0] != "ABILITY" || $0 == 0 || !lines[$0 - 1].hasPrefix("STATS") }.map { lines[$0] }
+    }
+
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
     public static func statBlock(_ lines: [String]) -> [String: Int]? {
+        let lines = inOrder(lines)
         guard let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
         // The stat block ends where the next section starts; the anguished block repeats the labels.
         // OCR also reads that header as "ANGUISIED STATS-".
@@ -128,6 +137,7 @@ public struct ItemScreen: Equatable {
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
+        random = between.joined(separator: " ").contains("randomly generated")
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.

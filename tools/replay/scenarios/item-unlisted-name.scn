@@ -1,0 +1,29 @@
+# A name that is not listed is told as the listed item under it when the stats fit, and not otherwise. Both are logged, and a randomly generated item is told as such.
+screen fits ocr=400
+0.50 0.120 0.95 Demonforged Hellion Realmspikes
+0.50 0.170 0.95 Inventory
+0.50 0.220 0.95 Demonforged Hellion Realmspikes
+0.50 0.270 0.95 Level 12
+0.50 0.320 0.95 * 10
+0.50 0.370 0.95 STATS
+0.50 0.420 0.95 Att: 1 379 (+1 091) Mag: 0 (-288) Dex: 134 (+134)
+0.50 0.470 0.95 Ward: 152% (+152) Crit: 11% (+11) Two handed
+0.50 0.520 0.95 DETAILS
+screen shield ocr=400
+0.50 0.120 0.95 Enchanted Heimdall's Shield
+0.50 0.170 0.95 Inventory
+0.50 0.220 0.95 Enchanted Heimdall's Shield
+0.50 0.270 0.95 Level 12
+0.50 0.320 0.95 * 10
+0.50 0.370 0.95 A piece of unknown origin. (This is a randomly generated
+0.50 0.420 0.95 item)
+0.50 0.470 0.95 STATS
+0.50 0.520 0.95 Ward: 54% (-32)
+0.50 0.570 0.95 DETAILS
+at 0.5 fits
+at 3 shield
+end 7
+expect 0 3 log   unlisted name taken for Realmspikes without Hellion, quality 195 to 195%
+expect 0 3 TOLD  195% Realmspikes: Demonforged Hellion Realmspikes, level 12. Assessed as Realmspikes.
+expect 3 7 log   randomly generated item, not assessed
+expect 3 7 TOLD  Enchanted Heimdall's Shield: A randomly generated item cannot be assessed.

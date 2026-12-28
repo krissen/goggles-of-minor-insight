@@ -29,7 +29,9 @@ public struct Tracker {
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
     public mutating func read(lines: [String], whole: [String], catalog: Catalog = .bundled) -> Reading {
-        let screen = ItemScreen(lines: lines)
+        var screen = ItemScreen(lines: lines)
+        // The sentence that says so can be misread or scrolled away while the same item stays on screen.
+        if let held, held.random, screen?.name == held.name, screen?.stats == held.stats { screen?.random = true }
         // Taken before the rows are cleared below: a frame that shows the top and the slot count at once must not report the count as new every time.
         var before = adornments
         if let screen, screen != held {

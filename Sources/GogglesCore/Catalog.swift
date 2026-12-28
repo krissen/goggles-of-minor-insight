@@ -62,6 +62,15 @@ public struct Catalog {
         }
         return []
     }
+
+    /// The items a name that is not listed may stand for: without its first word that is no element word, which
+    /// is then a word the game put in front, or that of another item. The stats have to tell which (`Scan.unlisted`).
+    public func base(of name: String) -> (word: String, items: [CatalogItem])? {
+        let words = name.split(separator: " ")
+        guard matches(name: name).isEmpty, let at = words.firstIndex(where: { !Elements.words.contains(Self.key($0)) }) else { return nil }
+        let items = matches(name: words.dropFirst(at + 1).joined(separator: " "))
+        return items.isEmpty ? nil : (String(words[at]), items)
+    }
 }
 
 public struct Scan: Equatable {
@@ -73,6 +82,47 @@ public struct Scan: Equatable {
     public let ratingAgrees: Bool?
     /// The adornments on the item. Nil until its slot count is read.
     public private(set) var wearing: Adornments.Wearing?
+    /// The word left out of a name that is not listed, to take the item for the one its stats fit. Nil otherwise.
+    public private(set) var dropped: String?
+
+    /// What keeps a listed item from standing for a name that is not listed: "a" the page shows other stats than
+    /// it has, "b" no quality fits them all, "c" the quality is not one the quality word allows, "d" it has too
+    /// few stats for a match to show anything. Nil when it may.
+    private static func failure(_ screen: ItemScreen, taking sum: [String: Int], as item: CatalogItem, bossScaling: Bool) -> Character? {
+        guard item.stats.count >= 2 else { return "d" }
+        let stats = screen.stats.merging(sum) { $0 - $1 }.filter { $0.value != 0 }
+        guard Set(stats.keys) == Set(item.stats.keys) else { return "a" }
+        // Crit and dexterity take no quality, and have to read as they do on every such item.
+        let unscaled = stats.allSatisfy { key, value in
+            !Assessment.skippedStats.contains(key)
+                || value == Assessment.value(of: key, base: item.stats[key]!, level: screen.level, quality: 100, bossScaling: bossScaling, celestial: item.celestial)
+        }
+        guard unscaled, screen.levelCertain, screen.level <= (item.celestial ? 20 : 13),
+              let result = Assessment.quality(stats: stats, baseStats: item.stats, level: screen.level, bossScaling: bossScaling, celestial: item.celestial),
+              result.exact else { return "b" }
+        return result.range.overlaps(screen.qualityClass) ? nil : "c"
+    }
+
+    private static func scalings(_ item: CatalogItem) -> [Bool] { item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] }
+
+    /// For a name that is not listed and has a listed item under it: the word left out, that item, and what keeps
+    /// it from being taken, the furthest that any way of reading it got. Nil for every other name.
+    public static func unlisted(screen: ItemScreen, adornments: Adornments = .init(), catalog: Catalog = .bundled)
+        -> (word: String, base: CatalogItem, failed: Character?)? {
+        guard !screen.random, let base = catalog.base(of: screen.name) else { return nil }
+        let sums = adornments.isEmpty ? [[:]] : [[:]] + adornments.totals()
+        var best: (CatalogItem, Character)?
+        for item in base.items {
+            for bossScaling in scalings(item) {
+                for sum in sums {
+                    guard let failed = failure(screen, taking: sum, as: item, bossScaling: bossScaling) else { return (base.word, item, nil) }
+                    let order: [Character] = ["d", "a", "b", "c"]
+                    if best.map({ order.firstIndex(of: failed)! > order.firstIndex(of: $0.1)! }) ?? true { best = (item, failed) }
+                }
+            }
+        }
+        return best.map { (base.word, $0.0, $0.1) }
+    }
 
     /// The name under the standard template, for example "188% Dokkalfar Sword".
     public var generatedName: String { NameTemplate.render(NameTemplate.standard, scan: self) }
@@ -102,9 +152,11 @@ public struct Scan: Equatable {
         var exact: [(CatalogItem, Assessment.Result)] = []
         var fallback: (CatalogItem, Assessment.Result)?
         var worn: [String: Int]?
-        for item in catalog.matches(name: screen.name) {
-            for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
+        let base = screen.random ? nil : catalog.base(of: screen.name)
+        for item in screen.random ? [] : base?.items ?? catalog.matches(name: screen.name) {
+            for bossScaling in Self.scalings(item) {
               for sum in sums {
+                if base != nil, Self.failure(screen, taking: sum, as: item, bossScaling: bossScaling) != nil { continue }
                 guard var result = Assessment.quality(
                     stats: screen.stats.merging(sum) { $0 - $1 }, baseStats: item.stats, level: screen.level,
                     bossScaling: bossScaling, celestial: item.celestial)
@@ -127,12 +179,15 @@ public struct Scan: Equatable {
               }
             }
         }
-        let found = exact.first ?? fallback
+        var found = exact.first ?? fallback
         var fromStats = found?.1
         if let first = found?.1, exact.contains(where: { $0.1 != first }) {
             let low = exact.map(\.1.range.lowerBound).min()!, high = exact.map(\.1.range.upperBound).max()!
             fromStats = .init(quality: first.quality, range: low...high, exact: false)
         }
+        // A name that is not listed is taken for another only when the stats say so, with no doubt left.
+        if base != nil, fromStats?.exact != true { (found, fromStats) = (nil, nil) }
+        let word = found == nil ? nil : base?.word
         // The game's rating is (quality + forge bonus) / 2, so it gives the quality outright, also for an item
         // the catalog does not have.
         let known = found?.0 ?? catalog.matches(name: screen.name).first
@@ -143,12 +198,12 @@ public struct Scan: Equatable {
             let item = known ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
             self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
                       ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
-            wearing = adornments.wearing(sum: worn)
+            (wearing, dropped) = (adornments.wearing(sum: worn), word)
             return
         }
         guard let item = found?.0, let fromStats else { return nil }
         self.init(item: item, screen: screen, result: fromStats)
-        wearing = adornments.wearing(sum: worn)
+        (wearing, dropped) = (adornments.wearing(sum: worn), word)
     }
 
     init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result, ratingAgrees: Bool? = nil) {

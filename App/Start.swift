@@ -106,6 +106,7 @@ struct InventoryView: View {
                     }
                     if let scan = capture.lastScan {
                         LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
+                        if scan.dropped != nil { Text("Assessed as \(scan.item.name).").lookFont(.footnote).foregroundStyle(.secondary) }
                         ItemLinesRows(item: scan.item.id, wearing: scan.wearing)
                     }
                 }

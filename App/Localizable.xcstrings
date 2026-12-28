@@ -867,6 +867,16 @@
         }
       }
     },
+    "A randomly generated item cannot be assessed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett slumpat föremål går inte att bedöma."
+          }
+        }
+      }
+    },
     "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
       "localizations" : {
         "sv" : {
@@ -983,6 +993,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Utseende"
+          }
+        }
+      }
+    },
+    "Assessed as %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedömd som %@."
           }
         }
       }
