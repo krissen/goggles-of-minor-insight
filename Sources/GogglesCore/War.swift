@@ -562,6 +562,8 @@ public struct WarLog: Equatable, Codable {
         /// The day it was first read, and when it was read last.
         public var day: String
         public var read: Date
+        /// The moment of that first reading, for the time beside the day. Nil in wars saved before it was kept.
+        public var began: Date?
         /// When the war ends by the countdown of the screen that showed one last. Nil in wars saved before this was kept.
         public var ends: Date?
         /// Set once the war has been read whole, so that a pair misread later does not unsay it.
@@ -569,6 +571,14 @@ public struct WarLog: Equatable, Codable {
         /// When the player was last told that a look at the war brought nothing new.
         public var toldNothing: Date?
         public var isRead: Bool { done == true || war.isComplete }
+
+        /// The day with its time, as the page, the picture and the tables write it.
+        public func when(in zone: TimeZone = .current) -> String {
+            guard let began else { return day }
+            var time = Date.VerbatimFormatStyle(format: "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)", timeZone: zone, calendar: .init(identifier: .gregorian))
+            time.locale = Locale(identifier: "en_US_POSIX")
+            return "\(day) \(began.formatted(time))"
+        }
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
         /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
@@ -594,7 +604,7 @@ public struct WarLog: Equatable, Codable {
                 index[line.list, default: 0] += 1
                 let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
                 let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
-                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)]
+                return [when(), cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)]
             }
             return ["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score".components(separatedBy: ",")] + rows
         }
@@ -701,7 +711,7 @@ public struct WarLog: Equatable, Codable {
                 note("war: a screen with too little to begin a war, not taken")
                 return 0
             }
-            wars.append(Entry(day: day, read: now))
+            wars.append(Entry(day: day, read: now, began: now))
         }
         let at = wars.count - 1, known = wars[at].war.theirs
         let before = wars[at].war.battles

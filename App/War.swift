@@ -130,13 +130,13 @@ struct WarView: View {
                     if capture.wars.wars.count > 1 {
                         Picker("War", selection: Binding(get: { entry.id }, set: { chosen = $0 })) {
                             ForEach(capture.wars.wars.reversed()) { war in
-                                Text(verbatim: "\(war.war.theirs ?? "?") · \(war.day)").tag(war.id)
+                                Text(verbatim: "\(war.war.theirs ?? "?") · \(war.when())").tag(war.id)
                             }
                         }
                     }
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
-                    LabeledContent("Read", value: entry.day)
+                    LabeledContent("Read", value: entry.when())
                     LabeledContent("Result", value: Self.standing(entry.war))
                     ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
                 } header: {
@@ -322,7 +322,7 @@ struct WarCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
             Group {
-                Text(verbatim: "\(entry.day) · \(WarView.standing(entry.war))")
+                Text(verbatim: "\(entry.when()) · \(WarView.standing(entry.war))")
                 ForEach(WarView.lists(entry.war), id: \.self) { Text(verbatim: $0) }
             }
             .font(.subheadline).foregroundStyle(.gray)
