@@ -533,6 +533,31 @@ final class AdornmentTests: XCTestCase {
         XCTAssertTrue(screen.stats.isEmpty)
     }
 
+    /// From six screenshots on 2026-12-28, level 10: the formula at the quality the app gave, against each screen.
+    func testHeadPiecesAndARobeForwards() throws {
+        let items: [(name: String, level: Int, quality: Int, boss: Int, base: [String: Int], shown: [String: Int])] = [
+            ("Taranis Hood", 10, 187, -1, ["defense": 265, "resistance": 265, "dexterity": 20], ["defense": 1001, "resistance": 1001, "dexterity": 40]),
+            ("Fallen Sky Cowl", 10, 181, 1, ["defense": 230, "resistance": 230, "ward": 1], ["defense": 942, "resistance": 942, "ward": 20]),
+            ("Lyonesse Crown", 10, 188, 1, ["defense": 265, "resistance": 235, "hp": 32, "mana": 44, "foresight": 40],
+             ["defense": 1138, "resistance": 1006, "hp": 136, "mana": 196, "foresight": 170]),
+            ("Fey Banshee Veil", 10, 188, 1, ["defense": 290, "resistance": 335, "hp": -250, "mana": -250, "ward": 1],
+             ["defense": 1241, "resistance": 1420, "hp": -451, "mana": -451, "ward": 21]),
+            ("Arisen Fey Plagued Helmet", 10, 192, 1, ["defense": 368, "resistance": 290, "hp": -275, "mana": -275, "ward": 3],
+             ["defense": 1590, "resistance": 1268, "hp": -508, "mana": -508, "ward": 25]),
+            ("Arisen Banshee Robe", 1, 192, 1, ["defense": 143, "resistance": 320, "mana": 52], ["defense": 275, "resistance": 615, "mana": 100]),
+        ]
+        for item in items {
+            for (stat, shown) in item.shown {
+                XCTAssertEqual(Assessment.value(of: stat, base: item.base[stat]!, level: item.level, quality: item.quality, bossScaling: item.boss > 0),
+                               shown, "\(item.name) \(stat)")
+            }
+        }
+        // Their bonus lines are no stats.
+        for bonus in ["Apex Start: 12% / Apex Rate: +6%", "Crit Damage: +5%", "Collateral Chance: +5% / Collateral Damage: +3%", "Follower Stats: +7%"] {
+            XCTAssertEqual(ItemScreen.statBlock(["STATS", "Def: 942", bonus]), ["defense": 942], bonus)
+        }
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {
