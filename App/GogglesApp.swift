@@ -836,16 +836,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func tell(_ notice: WarNotice, war: UUID?) {
         let title, detail, logged: String
         switch notice {
-        case .known(let seen, let of):
-            logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen"
+        case let .known(seen, of, open):
+            logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = String(localized: "Kingdom war read")
-            detail = seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.")
-                : String(localized: "The war is already read. \(seen) of \(of) pairs seen, nothing new.")
-        case .changed(let duels, let seen, let of):
-            logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen"
+            detail = notice.lookDetail ?? ""
+        case let .changed(duels, seen, of, open):
+            logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = String(localized: "Kingdom war updated")
-            detail = (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
-                + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : String(localized: "\(seen) of \(of) pairs seen."))
+            detail = notice.lookDetail ?? ""
         case .begun:
             logged = "that the reading of the war has begun"
             title = String(localized: "Reading the kingdom war")

@@ -3959,6 +3959,26 @@
           }
         }
       }
+    },
+    "1 still has none." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 har fortfarande inget utfall."
+          }
+        }
+      }
+    },
+    "%lld still have none." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld har fortfarande inget utfall."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
