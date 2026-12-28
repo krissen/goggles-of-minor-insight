@@ -369,6 +369,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var background = UIBackgroundTaskIdentifier.invalid
     /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
     private var warSeen: Date?
+    /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
+    private var warDone = false
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -411,7 +413,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen) = (nil, nil)
+            (latest, warSeen, warDone) = (nil, nil, false)
             reader.restart()
             timer?.cancel()
             let timer = DispatchSource.makeTimerSource(queue: looks)
@@ -585,6 +587,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
     private func signalStop() {
+        guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
         switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .sound {
         case .none:
             FrameSink.note("stop signal: none")
@@ -853,6 +856,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
         }
         notify(title, detail: detail, id: "war", logged: logged)
+        // A list to scroll again, or another war, asks for receipts anew.
+        let done = if case .read = notice { true } else { false }
+        looks.async { [self] in warDone = done }
     }
 
     /// The frame lines of the page, which text recognition does not see.
