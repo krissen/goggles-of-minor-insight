@@ -1,0 +1,76 @@
+# War screenshots chosen with a scrolled list first do not spill into the war read before: the screen that names the kingdoms is filed first.
+# A war against one kingdom is captured, then screenshots of the next war are chosen, list before heading. Names are invented.
+screen old ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 EASTHOLD
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.20 0.714 0.90 Yew
+0.20 0.731 0.90 Level 250 Deity Ursa
+0.80 0.714 0.90 Zelkova
+0.80 0.731 0.90 Level 250 Deity Ursa
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen further ocr=400
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+screen defence ocr=400
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+at 0.5 old
+screenshots 4 further top
+end 14
+expect 4 end war pairs
+expect 4 end SAVED 2 wars, this against SOUTHMARCH: Alder - Birch the Tall
+never 0 end Yew - Zelkova,
