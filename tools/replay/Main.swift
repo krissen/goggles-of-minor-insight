@@ -23,6 +23,8 @@ final class Screen: @unchecked Sendable {
     /// The frame lines of the War page, from the top: text recognition does not see them.
     var lines: [Double] = []
     var picture: URL?
+    /// A picture of a whole page is taller than a screen.
+    var height = size.height
     private var read: [VNRecognizeTextRequest.Found]?
 
     init(name: String) { self.name = name }
@@ -64,6 +66,7 @@ final class Screen: @unchecked Sendable {
         } else {
             var seed = UInt64(number) &* 2_654_435_761 | 1
             func grey(_ level: Double) -> CIImage { CIImage(color: CIColor(red: level, green: level, blue: level, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)!) }
+            let size = CGSize(width: size.width, height: height)
             image = grey(0).cropped(to: CGRect(origin: .zero, size: size))
             for x in stride(from: 0.0, to: size.width, by: 201) {
                 for y in stride(from: 0.0, to: size.height, by: 201) {
@@ -110,12 +113,12 @@ final class Screen: @unchecked Sendable {
 
 private struct Scenario {
     enum Event {
-        case show(Screen), screenshots([Screen]), front(Bool)
+        case show(Screen), screenshots([Screen]), front(Bool), day(String?)
         var screens: [Screen] {
             switch self {
             case .show(let screen): [screen]
             case .screenshots(let screens): screens
-            case .front: []
+            case .front, .day: []
             }
         }
     }
@@ -123,6 +126,8 @@ private struct Scenario {
     /// `count` is how many printed lines of the span have to hold `part`; nil is one or more.
     var checks: [(count: Int?, from: Double, to: Double, part: String)] = []
     var receipts = false
+    var lists: [Wishlist] = []
+    var settings: [String: String] = [:]
     var end = 10.0
 
     init(_ url: URL) throws {
@@ -132,6 +137,7 @@ private struct Scenario {
             let screen = named[name] ?? Screen(name: name)
             if named[name] == nil { (named[name], Screen.all) = (screen, Screen.all + [screen]) }
             if let ms = ocr.first(where: { $0.hasPrefix("ocr=") }) { screen.ocr = Int(ms.dropFirst(4))! }
+            if let tall = ocr.first(where: { $0.hasPrefix("height=") }) { screen.height = Double(tall.dropFirst(7))! }
             return screen
         }
         func file(_ path: Substring) -> URL { URL(fileURLWithPath: String(path), relativeTo: url.deletingLastPathComponent()).absoluteURL }
@@ -161,6 +167,10 @@ private struct Scenario {
                 // A page on which something moves: the system goes on sending its frame.
                 for at in stride(from: Double(word[1])!, to: Double(word[2])!, by: 0.5) { events.append((at, .show(screen(String(word[3]))))) }
             case "screenshots": events.append((Double(word[1])!, .screenshots(word.dropFirst(2).map { screen(String($0)) })))
+            case "day": events.append((Double(word[1])!, .day(word[2] == "none" ? nil : String(word[2]))))
+            // A list as the app's files have it, on one line.
+            case "wishlist": lists.append(Wishlist.read(Data(line.dropFirst(first.count).utf8))!)
+            case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
             case "line": current!.lines.append(Double(word[1])!)
             case "expect", "never", "once":
@@ -199,6 +209,8 @@ private struct Scenario {
         let scenario = try Scenario(URL(fileURLWithPath: CommandLine.arguments[1]))
         // Held for this run only: diagnostics on, so that the log lines are written, and every tab on.
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
+        UserDefaults.standard.register(defaults: scenario.settings)
+        WishlistStore.update { $0 = scenario.lists }
         // Drawn before the clock starts.
         // A recording's frames are drawn as they are due: hundreds of whole screens do not fit in memory.
         for event in scenario.events { for screen in event.what.screens where !screen.name.contains("/") { _ = screen.frame } }
@@ -207,6 +219,11 @@ private struct Scenario {
         let sink = FrameSink()
         Thread.detachNewThread { play(scenario, to: sink) }
         RunLoop.main.run()
+    }
+
+    /// An older app's answer has no `headless`.
+    private static func headless(_ result: Any) -> String {
+        Mirror(reflecting: result).children.first { $0.label == "headless" }.map { ", headless \($0.value)" } ?? ""
     }
 
     private static func play(_ scenario: Scenario, to sink: FrameSink) {
@@ -221,7 +238,16 @@ private struct Scenario {
                 let done = DispatchSemaphore(value: 0)
                 Task.detached {
                     let result = await sink.read(screenshots: screens.map(\.image))
-                    out("gave  names \(result.names), record days \(result.days.count), undated \(result.undated), war pairs \(result.pairs)")
+                    out("gave  names \(result.names), record days \(result.days.count), undated \(result.undated), war pairs \(result.pairs)\(headless(result))")
+                    done.signal()
+                }
+                done.wait()
+            case .day(let day):
+                out("day \(day ?? "none")")
+                let done = DispatchSemaphore(value: 0)
+                Task.detached {
+                    let result = await sink.finishUndated(day: day)
+                    out("filed record days \(result.days.count), not saved \(result.notSaved)")
                     done.signal()
                 }
                 done.wait()
