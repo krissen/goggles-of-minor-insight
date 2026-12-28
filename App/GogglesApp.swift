@@ -117,7 +117,7 @@ struct AssessView: View {
                                value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
                 if let scan = capture.lastScan {
                     let lists = WishlistStore.load()
-                    let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) } ?? [])
+                    let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) + $0.qualityLines } ?? [])
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         Text(verbatim: line).lookFont(.footnote)
                     }
@@ -544,8 +544,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
                 Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
-                if notice == nil { notice = Announcer.Notice(title: announcer.name, detail: "") }
             }
+            if !wearing.qualityLines.isEmpty {
+                Self.note("adornment qualities told, \(Int(wearing.pieces.reduce(0) { $0 + $1.count })) pieces, \(Int(wearing.pieces.filter { $0.percent != nil }.reduce(0) { $0 + $1.count })) with a per cent")
+            }
+            if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.name, detail: "") }
         }
         if let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         if let notice {
@@ -558,6 +561,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 told = lists.marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
                                                    wearing: scan.wearing)
+                if reading.slotsRead, let wearing = scan.wearing { told = wearing.told(after: told) }
             }
             notify(told.title, detail: told.detail)
         }
