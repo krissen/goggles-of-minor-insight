@@ -1,6 +1,6 @@
 # Replaying a capture on a Mac
 
-`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED`) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when one does not hold.
+`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED` for wars, `KEPT` for scans on a list, `RANK` for the player record) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when one does not hold.
 
     tools/replay/run.py                          # every scenario in tools/replay/scenarios
     tools/replay/run.py --list                   # what each scenario guards
@@ -19,7 +19,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 
 | Line | Meaning |
 |---|---|
-| `screen NAME ocr=MS` | A screen written as text; reading it takes MS, as measured on the phone. The rows that follow belong to it. |
+| `screen NAME ocr=MS` | A screen written as text; reading it takes MS, as measured on the phone. The rows that follow belong to it. `height=H` makes it H pixels tall instead of 2622, for a whole page in one picture. |
 | `X Y LIGHT TEXT` | A line of text: its middle from the left and from the top as parts of the picture, and its lightness, 0 to 1. |
 | `picture NAME PATH ocr=MS` | A picture, read by Vision on the Mac, answered after MS. |
 | `at T NAME` | The system sends one frame of the screen, as it does when a page changes and then stands still. |
@@ -32,6 +32,9 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `never FROM TO TEXT` | No such line does. |
 | `once FROM TO TEXT` | Exactly one does. |
 | `receipts` | No kept stop gets two receipts, and none comes late in a clump. |
+| `wishlist JSON` | A list the player has, on one line, as the app's list files are written. |
+| `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. |
+| `day T DATE` | The day given for screenshots that had none, `none` to give none. |
 | `end T` | The capture is stopped. |
 
 Committed scenarios are written as text with invented names. Recordings and pictures of the game stay under `local/`.
