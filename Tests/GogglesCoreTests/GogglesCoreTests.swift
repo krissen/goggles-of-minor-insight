@@ -106,6 +106,21 @@ final class AssessmentTests: XCTestCase {
         XCTAssertFalse(result.exact)
     }
 
+    /// Every stat the catalog has, at four qualities and three levels, with a boss-scaled base of 48.
+    func testEachStatShownAtEachQualityAndLevel() {
+        // (48 + level * 6), times quality plus the forge bonus of level 13, rounded up.
+        let scaled = [1: [34, 48, 72, 96], 10: [76, 108, 162, 216], 13: [92, 130, 193, 256]]
+        let dexterity = [1: 48, 10: 108, 13: 126]
+        for key in ["attack", "magic", "defense", "resistance", "hp", "mana", "ward", "foresight", "dexterity", "crit"] {
+            for level in [1, 10, 13] {
+                for (at, quality) in [70, 100, 150, 200].enumerated() {
+                    XCTAssertEqual(Assessment.value(of: key, base: 48, level: level, quality: quality, bossScaling: true),
+                                   key == "crit" ? 48 : key == "dexterity" ? dexterity[level]! : scaled[level]![at], "\(key), level \(level), \(quality) %")
+                }
+            }
+        }
+    }
+
     func testAssessmentPicksTheLargestStatAndSkipsCritAndDexterity() throws {
         let result = try XCTUnwrap(Assessment.quality(
             stats: ["attack": 262, "dexterity": 900, "crit": 3, "magic": 0],
@@ -214,6 +229,35 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(scan.generatedName, "195% Swansong")
         // The game's loupe rates this item 99.0 of 100: half of 195 plus 3 for Godforged.
         XCTAssertEqual(NameTemplate.render("{forged} {rating}", scan: scan), "198 99.0")
+    }
+
+    func testTheNamesOfWhatIsOnAreRead() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var adornments = Adornments()
+        for frame in Self.frames.dropLast() { adornments.add(lines: lines(frame)) }
+        XCTAssertNil(adornments.wearing(sum: nil), "no slot count yet")
+        adornments.add(lines: lines(Self.frames.last!))
+        // Twelve slots, and twelve told apart by being in view together.
+        let scan = try XCTUnwrap(Scan(screen: try XCTUnwrap(ItemScreen(lines: lines(Self.top))), adornments: adornments))
+        XCTAssertEqual(scan.wearing?.unread, 0)
+        XCTAssertEqual(scan.wearing?.worn.map { "\($0.count) \($0.quality ?? "plain")" }, ["1 plain", "3 famed", "5 legendary", "3 superior"])
+    }
+
+    /// Six alike never show at once: the stats tell how many there are.
+    func testHowManyAlikeThereAreComesFromTheStats() {
+        var adornments = Adornments()
+        adornments.add(lines: lines("ADORNMENTS | Jewel of Creation | HP: 18 | Jewel of Creation | HP: 18 | DETAILS | Slots 6/6"))
+        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Jewel of Creation", count: 2)], unread: 4))
+        XCTAssertEqual(adornments.wearing(sum: ["hp": 108]), .init(worn: [.init(name: "Jewel of Creation", count: 6)]))
+    }
+
+    func testAPieceOfATitanIsNamedOverItsDescription() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var adornments = Adornments()
+        adornments.add(lines: lines("ADORNMENTS | • Ornate Steady Hands of Selene | A piece of a Titan themself. These pieces can be used | to augment celestial weapons at a Titan Workshop. | Att: 169 Mag: 169 | Legendary Steady Hands of Selene | to augment celestial weapons at a Titan Workshop. | Att: 142 Mag: 142 | Ornate Arms of Selene | This piece will make hybrid spells and skills more | effective. | Att: 46 Mag: 46 Crit: 1% | DETAILS | Slots 3/5"))
+        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Arms of Selene", quality: "ornate", count: 1),
+                                                                  .init(name: "Steady Hands of Selene", quality: "legendary", count: 1),
+                                                                  .init(name: "Steady Hands of Selene", quality: "ornate", count: 1)]))
     }
 
     /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
@@ -327,6 +371,73 @@ final class AdornmentTests: XCTestCase {
         let elsewhere = lines("Some other app | HP: 3 Def: 3")
         _ = tracker.read(lines: elsewhere, whole: elsewhere)
         XCTAssertEqual(tracker.adornments.kinds.count, 3)
+    }
+
+    /// From a screenshot on 2026-12-28: godforged, unadorned and appraised. 94.0 is (185 + 3) / 2, and magic and
+    /// mana give the same on their own. "Att: o" is a stat the item does not have, shown for the comparison.
+    func testAGodforgedItemsStatsAndRatingAgree() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "t", name: "Arisen Terror", stats: ["magic": 272, "mana": 160], boss: 1)])
+        let screen = lines("Godforged Arisen Terror | Inventory | Godforged Arisen Terror | Level 13 | Locked | Rating: 94.0/100 | * 10 | STATS | Mana: 790 (+790) Att: o (-288) Mag: 1 343 (+1 055) | Gold Bonus: +58% Orn Bonus: +58% | DETAILS | Equip place Weapon | Slots 0/6 | Max: 6")
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 185)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        let unrated = try XCTUnwrap(Scan(lines: screen.filter { !$0.hasPrefix("Rating") }, catalog: catalog))
+        XCTAssertEqual(unrated.result, .init(quality: 185, range: 185...185, exact: true))
+        for (stat, base, shown) in [("magic", 272, 1343), ("mana", 160, 790), ("attack", 0, 0)] {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 185, bossScaling: true), shown, stat)
+        }
+    }
+
+    /// From a screenshot on 2026-12-28, level 11, unadorned and appraised: 100.0 is (199 + 1) / 2. The picture was
+    /// scrolled past "Inventory", so the app does not take it; the header is put back to assess what it shows.
+    func testAMasterforgedItemsStatsAndRatingAgree() throws {
+        let stats = ["defense": 158, "resistance": 158, "hp": 288, "dexterity": 108, "crit": 1, "foresight": 36]
+        let catalog = Catalog(items: [CatalogItem(id: "g", name: "Psi Olympia Garb", stats: stats, boss: 1)])
+        let shown = lines("Masterforged Psi Olympia Garb | Level 11 | Exotic ? | Rating: 100.0/100 | * 9 | STATS | HP: 1 368 (+1 309) | Mana: o (-77) Att: o (-23) | Mag: 0 (-23) | Def: 756 (+319) | Res: 756 (+319) | Dex: 262 (+262) Ward: 0% (-4) | Foresight: 182 (+182) | Crit: 1% (+1) | DETAILS | Equip place Torso | Slots 0/7 | Max: 7")
+        XCTAssertNil(ItemScreen(lines: shown))
+        let screen = ["Masterforged Psi Olympia Garb", "Inventory"] + shown
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 199)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        let unrated = try XCTUnwrap(Scan(lines: screen.filter { !$0.hasPrefix("Rating") }, catalog: catalog))
+        XCTAssertEqual(unrated.result, .init(quality: 199, range: 199...199, exact: true))
+        for (stat, base) in stats {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 11, quality: 199, bossScaling: true), unrated.screen.stats[stat], stat)
+        }
+    }
+
+    /// From a screenshot on 2026-12-28: no level line and no forge word is level 1, and the dexterity is the base.
+    func testALevelOneItemWithoutALevelLine() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "s", name: "Crooked Shotel", stats: ["attack": 178, "dexterity": 34], boss: 1)])
+        let screen = lines("Superior Crooked Shotel | Inventory | Superior Crooked Shotel | Rating: 55.5/100 | * 8 | STATS | Att: 198 (-90) Mag: 0 (-288) Dex: 34 (+34) | Damage to Ward: +15% | DETAILS | Equip place Weapon | Slots 0/0 | Max: 3")
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 111)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        XCTAssertEqual(rated.screen.level, 1)
+        XCTAssertTrue(rated.screen.levelCertain)
+        XCTAssertEqual(Assessment.value(of: "attack", base: 178, level: 1, quality: 111, bossScaling: true), 198)
+        XCTAssertEqual(Assessment.value(of: "dexterity", base: 34, level: 1, quality: 111, bossScaling: true), 34)
+    }
+
+    /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
+    /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
+    func testAnAdornedGodforgedItemAsItIsScrolled() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")  // the tracker reads the bundled one
+        let stats = "STATS | HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8) | Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38) | Dragon Damage: +20% | DRAGON | ADORNMENTS | Legendary Jewel of the End | upon it. | HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%"
+        let rest = lines("HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 25 Res: 25 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | DETAILS | Slots 6/6 | Max: 6")
+        for rating in ["Rating: 98.5/100 | ", ""] {
+            var tracker = Tracker()
+            let top = lines("Godforged Bulwark | Inventory | Godforged Bulwark | Level 13 | \(rating)\(stats)")
+            _ = tracker.read(lines: top, whole: top)
+            let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
+            XCTAssertEqual(scan.result.quality, 194, rating)
+            XCTAssertTrue(scan.result.exact, rating)
+            XCTAssertEqual(scan.wearing?.unread, 0, rating)
+            XCTAssertEqual(scan.wearing?.worn.map(\.count).reduce(0, +), 6, rating)
+        }
+        for (stat, base, shown, added) in [("defense", 245, 1202, 79), ("resistance", 245, 1202, 79), ("ward", 2, 42, 12)] {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 194, bossScaling: false) + added, shown, stat)
+        }
     }
 
     /// An item the loupe has been used on shows its rating, which gives the quality without any stats.

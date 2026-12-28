@@ -15,6 +15,7 @@ public struct Announcer {
     public struct Notice: Equatable {
         public let title: String
         public let detail: String
+        public init(title: String, detail: String) { (self.title, self.detail) = (title, detail) }
     }
 
     /// `items` is the tracker's count of held items. Nil when there is nothing new to tell.

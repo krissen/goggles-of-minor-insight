@@ -643,7 +643,7 @@ public struct WarLog: Equatable, Codable {
         let before = wars[at].war.battles
         var (brought, left) = (0, 0)
         wars[at].war.read(rows, keeping: Set(corrections.values), brought: { brought = $0 }, left: { left = $0 })
-        if left > 0 { note("war: \(left) pairs not taken, no line of theirs could be told as the names") }
+        if left > 0 { note("war: \(Int(left)) pairs not taken, no line of theirs could be told as the names") }
         spell(&wars[at].war)
         let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
         if changed > 0 || brought > 0 { note("war names: \(Int(changed)) changed, \(Int(brought)) brought into agreement") }

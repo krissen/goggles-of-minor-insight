@@ -3789,6 +3789,96 @@
           }
         }
       }
+    },
+    "%lld of %lld %@ on this piece, for the whole armor." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@ på den här delen, för hela rustningen."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "At least %lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minst %1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@, %lld missing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@, %4$lld saknas."
+          }
+        }
+      }
+    },
+    "%lld adornments were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
+    "%@ or %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ eller %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants low %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vill ha lågt %2$@."
+          }
+        }
+      }
+    },
+    "Remove calibration?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kalibreringen?"
+          }
+        }
+      }
+    },
+    "The calibration is removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen är borttagen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

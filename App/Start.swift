@@ -98,7 +98,14 @@ struct InventoryView: View {
                     Text("No item has been read yet. Start a capture or read a screenshot on Start.").foregroundStyle(.secondary)
                 } else {
                     LabeledContent("Item", value: capture.lastItem)
-                    if let scan = capture.lastScan { LabeledContent("Name", value: NameTemplate.render(template, scan: scan)) }
+                    if let scan = capture.lastScan {
+                        LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
+                        let lists = WishlistStore.load()
+                        let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) } ?? [])
+                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                            Text(verbatim: line).lookFont(.footnote)
+                        }
+                    }
                 }
             } header: {
                 Heading("Latest item")

@@ -89,6 +89,7 @@ VALUES = {
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
+    "App/War.swift": {"line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Settings.swift": {

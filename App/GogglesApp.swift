@@ -682,14 +682,28 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))) : nil
         if reading?.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-        if let reading, let notice = announcer.take(reading, items: tracker.items, template: template) {
+        // The slot count ends a scroll through the adornments: what is missing is told then, also when the
+        // item's quality was known before and there is nothing else new.
+        var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template) }
+        if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
+            let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
+            if !compared.isEmpty {
+                Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
+                if notice == nil { notice = Announcer.Notice(title: announcer.name, detail: "") }
+            }
+        }
+        if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
+        if let notice {
             var told = notice
             var logged = "of an item that is not in the catalog"
-            if let scan = reading.scan {
+            if let scan = reading?.scan {
                 changed = notice.title
-                onScan?(scan)
-                told = WishlistStore.load().marked(notice, item: scan.item.id,
-                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
+                let lists = WishlistStore.load()
+                let low = lists.wants(item: scan.item.id).count
+                if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
+                told = lists.marked(notice, item: scan.item.id,
+                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
+                                    wearing: scan.wearing)
                 logged = "of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
