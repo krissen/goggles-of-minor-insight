@@ -4229,6 +4229,96 @@
           }
         }
       }
+    },
+    "Seen %lld times, first %@, last %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd %1$lld gånger, första %2$@, senast %3$@"
+          }
+        }
+      }
+    },
+    "Seen once, %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd en gång, %@"
+          }
+        }
+      }
+    },
+    "level %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nivå %lld"
+          }
+        }
+      }
+    },
+    "Copies kept" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade exemplar"
+          }
+        }
+      }
+    },
+    "Best quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bästa kvalitet"
+          }
+        }
+      }
+    },
+    "Worst quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sämsta kvalitet"
+          }
+        }
+      }
+    },
+    "Last seen" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast sedda"
+          }
+        }
+      }
+    },
+    "Remove this copy?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort exemplaret?"
+          }
+        }
+      }
+    },
+    "What was scanned of it is forgotten. The count of times seen stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som skannats av det glöms. Räknaren för hur ofta det setts står kvar."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

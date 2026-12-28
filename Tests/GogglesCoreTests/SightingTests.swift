@@ -57,13 +57,64 @@ final class SightingTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(Wishlist.self, from: Data(old.utf8)).scans)
     }
 
-    func testWhatWasOnAnItemOutlastsAScanThatDidNotComeToTheAdornments() {
+    private func copy(_ attack: Int, _ quality: Int, day: String = "2026-12-01", wearing: Adornments.Wearing? = nil) -> Sighting {
+        Sighting(day: day, quality: quality...quality, stats: ["attack": attack, "magic": 10], level: 10, name: "Ash Wand \(attack)", wearing: wearing)
+    }
+
+    func testACopyReadAgainIsNotCountedAndWhatWasOnItOutlastsAScanThatMissedIt() {
         var lists = [list()]
         let wearing = Adornments.Wearing(worn: [.init(name: "Ember Ruby", count: 2)])
-        lists.keep(Sighting(day: "2026-12-01", name: "188% Ash Wand", wearing: wearing), of: "ash-wand")
-        lists.keep(Sighting(day: "2026-12-02", name: "Ash Wand"), of: "ash-wand")
-        XCTAssertEqual(lists[0].scans?["ash-wand"]?.name, "Ash Wand")
-        XCTAssertEqual(lists[0].scans?["ash-wand"]?.wearing, wearing)
+        lists.keep(copy(100, 180, wearing: wearing), of: "ash-wand")
+        lists.keep(copy(100, 180, day: "2026-12-03"), of: "ash-wand")
+        let kept = lists[0].scans?["ash-wand"]
+        XCTAssertEqual(kept?.seen, 1)
+        XCTAssertEqual([kept?.first, kept?.day], ["2026-12-01", "2026-12-03"])
+        XCTAssertEqual(kept?.held.map(\.wearing), [wearing])
+        // Another statistic, and other adornments, are each another copy.
+        lists.keep(copy(101, 181), of: "ash-wand")
+        lists.keep(copy(100, 180, wearing: .init(worn: [.init(name: "Tide Pearl", count: 1)])), of: "ash-wand")
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.seen, 3)
+    }
+
+    func testFiveCopiesAreKeptByTheListsRule() {
+        let qualities = [150, 190, 120, 180, 130, 170, 160]
+        for (rule, expected) in [(CopiesKept.best, [190, 180, 170, 160, 150]), (.worst, [120, 130, 150, 160, 170]), (.recent, [160, 170, 130, 180, 120])] {
+            var lists = [list()]
+            lists[0].keeps = rule
+            for quality in qualities { lists.keep(copy(quality, quality), of: "ash-wand") }
+            let sighting = lists[0].scans!["ash-wand"]!
+            XCTAssertEqual(rule.ranked(sighting.held).map { $0.quality!.lowerBound }, expected, "\(rule)")
+            XCTAssertEqual(sighting.seen, 7)
+            // The copy just read is not counted again, kept or not.
+            lists.keep(copy(160, 160), of: "ash-wand")
+            XCTAssertEqual(lists[0].scans?["ash-wand"]?.seen, 7)
+        }
+    }
+
+    func testTheRuleFollowsTheBuildUnlessChosenAndACopyCanBeRemoved() throws {
+        var low = list()
+        XCTAssertEqual(low.copiesKept, .best)
+        low.statPriority = ["defense:low"]
+        XCTAssertEqual(low.copiesKept, .worst)
+        low.keeps = .recent
+        XCTAssertEqual(low.copiesKept, .recent)
+        XCTAssertNil(low.shared.keeps)
+        var lists = [low]
+        lists.keep(copy(100, 180), of: "ash-wand")
+        lists.keep(copy(101, 181), of: "ash-wand")
+        XCTAssertEqual(try JSONDecoder().decode([Wishlist].self, from: JSONEncoder().encode(lists)), lists)
+        lists[0].remove(lists[0].scans!["ash-wand"]!.held[0], of: "ash-wand")
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.held.map(\.name), ["Ash Wand 101"])
+        XCTAssertEqual(lists[0].scans?["ash-wand"]?.seen, 2)
+        // The same file taken in again adds nothing to the count.
+        var other = lists
+        XCTAssertEqual(other.add(lists), 0)
+        XCTAssertEqual(other[0].scans?["ash-wand"]?.seen, 2)
+    }
+
+    func testAScanKeptBeforeThereWereSeveralCopiesIsOne() throws {
+        let old = #"{"day": "2026-12-01", "name": "188% Ash Wand"}"#
+        XCTAssertEqual(try JSONDecoder().decode(Sighting.self, from: Data(old.utf8)).held.map(\.name), ["188% Ash Wand"])
     }
 
     func testAMutedListIsNotHeardAndAListSentOnIsNotMuted() throws {

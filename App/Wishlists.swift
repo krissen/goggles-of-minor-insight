@@ -150,10 +150,13 @@ struct WishlistPage: View {
     private static let known = Set(Catalog.bundled.items.map(\.id))
     @State private var asksClearing = false
     @State private var scans: [String: Sighting] = [:]
+    @State private var keeps = CopiesKept.best
+    @State private var removing: (item: String, copy: ScannedCopy)?
 
     /// As the store has them now: the list the page was opened with may be older than the last scan.
     private func refresh() {
-        scans = WishlistStore.load().first { $0.same(as: list) }?.scans ?? [:]
+        let kept = WishlistStore.load().first { $0.same(as: list) }
+        (scans, keeps) = (kept?.scans ?? [:], (kept ?? list).copiesKept)
     }
 
     private static func title(_ slot: String?) -> LocalizedStringKey {
@@ -181,11 +184,40 @@ struct WishlistPage: View {
         return Text("Scanned \(sighting.day), \(quality), best \(best)")
     }
 
+    private static func text(_ copy: ScannedCopy) -> Text {
+        let parts = [copy.quality.map(percent), copy.level.map { String(localized: "level \($0)") }, copy.day]
+        return Text(verbatim: parts.compactMap { $0 }.joined(separator: ", "))
+    }
+
+    private func remove() {
+        guard let removing else { return }
+        WishlistStore.update { lists in
+            for at in lists.indices where lists[at].same(as: list) { lists[at].remove(removing.copy, of: removing.item) }
+        }
+        FrameSink.note("wishlist: a copy removed")
+    }
+
+    private func keep(_ rule: CopiesKept) {
+        keeps = rule
+        WishlistStore.update { lists in
+            for at in lists.indices where lists[at].same(as: list) { lists[at].keeps = rule }
+        }
+        FrameSink.note("wishlist: copies kept, \(rule.rawValue)")
+    }
+
     private func row(_ entry: Wishlist.Entry, _ sighting: Sighting?) -> some View {
         VStack(alignment: .leading) {
             Text(verbatim: (entry.rank.map { "\($0). " } ?? "") + entry.name)
             if let note = entry.note { Text(verbatim: note).lookFont(.footnote).foregroundStyle(.secondary) }
-            if let sighting { Self.text(sighting).lookFont(.footnote) }
+            if let sighting {
+                if sighting.held.isEmpty {
+                    Self.text(sighting).lookFont(.footnote)
+                } else if sighting.seen > 1 {
+                    Text("Seen \(sighting.seen) times, first \(sighting.first ?? sighting.day), last \(sighting.day)").lookFont(.footnote)
+                } else {
+                    Text("Seen once, \(sighting.day)").lookFont(.footnote)
+                }
+            }
             if !Self.known.contains(entry.item) {
                 Text("Not in the catalog").lookFont(.footnote).foregroundStyle(.orange)
             }
@@ -200,14 +232,14 @@ struct WishlistPage: View {
             Section {
                 ForEach(entries.indices, id: \.self) { at in
                     let entry = entries[at], sighting = scans[entry.item]
-                    Group {
-                        if let sighting, sighting.name != nil {
-                            NavigationLink { SightingPage(entry: entry, sighting: sighting) } label: { row(entry, sighting) }
-                        } else {
-                            row(entry, sighting)
-                        }
-                    }
+                    row(entry, sighting)
                     .id(entry.item)
+                    ForEach(Array(keeps.ranked(sighting?.held ?? []).enumerated()), id: \.offset) { _, copy in
+                        NavigationLink { SightingPage(entry: entry, copy: copy) } label: { Self.text(copy).lookFont(.footnote).padding(.leading, 16) }
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                Button("Remove") { removing = (entry.item, copy) }.tint(.red)
+                            }
+                    }
                 }
             } header: {
                 Heading(Self.title(slot))
@@ -250,6 +282,11 @@ struct WishlistPage: View {
                 if let value = list.characterClass { LabeledContent("Class", value: value) }
                 if let value = list.purpose { LabeledContent("Purpose", value: value) }
                 if let value = list.inspiredBy { LabeledContent("Inspired by", value: value) }
+                Picker("Copies kept", selection: Binding(get: { keeps }, set: keep)) {
+                    Text("Best quality").tag(CopiesKept.best)
+                    Text("Worst quality").tag(CopiesKept.worst)
+                    Text("Last seen").tag(CopiesKept.recent)
+                }
             }
             // Last, under no slot of its own, what the file puts in a slot the app does not know.
             ForEach(Wishlist.slots.map(Optional.some) + [nil], id: \.self) { slot in section(slot, scans) }
@@ -269,6 +306,11 @@ struct WishlistPage: View {
             }
         }
         .themedTitle("Wishlist")
+        .confirmationDialog("Remove this copy?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+            Button("Remove", role: .destructive) { remove() }
+        } message: {
+            Text("What was scanned of it is forgotten. The count of times seen stays.")
+        }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: WishlistStore.changed).receive(on: DispatchQueue.main)) { _ in refresh() }
     }
@@ -277,18 +319,18 @@ struct WishlistPage: View {
 /// What the last scan of an item on a list showed, as Inventory shows it of the latest item.
 private struct SightingPage: View {
     let entry: Wishlist.Entry
-    let sighting: Sighting
+    let copy: ScannedCopy
 
     var body: some View {
         ThemedForm {
             Section {
                 LabeledContent("Item", value: entry.name)
-                if let name = sighting.name { LabeledContent("Name", value: name) }
-                ItemLinesRows(item: entry.item, wearing: sighting.wearing)
+                if let name = copy.name { LabeledContent("Name", value: name) }
+                ItemLinesRows(item: entry.item, wearing: copy.wearing)
             } header: {
                 Heading("Last scan")
             } footer: {
-                Text("Scanned \(sighting.day)").footerFont()
+                Text("Scanned \(copy.day)").footerFont()
             }
         }
         .themedTitle("Item")

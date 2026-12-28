@@ -48,9 +48,11 @@ public struct Wishlist: Codable, Equatable {
     public var scans: [String: Sighting]?
     /// A muted list is compared in the app and sends no notices.
     public var muted: Bool?
+    /// Which copies of an item are held on to, where the player has chosen; see `copiesKept`.
+    public var keeps: CopiesKept?
 
 
-    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority, scans, muted }
+    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority, scans, muted, keeps }
 
     /// The slots of the file format, in the order they are shown.
     public static let slots = ["weapon", "off_hand", "head", "torso", "legs", "accessory"]
@@ -77,7 +79,7 @@ extension [Wishlist] {
         let before = count
         for list in others {
             guard let at = firstIndex(where: { $0.same(as: list) }) else { append(list); continue }
-            for (item, sighting) in list.scans ?? [:] { self[at].take(sighting, of: item) }
+            for (item, sighting) in list.scans ?? [:] { self[at].take(sighting, of: item, fromFile: true) }
         }
         return count - before
     }

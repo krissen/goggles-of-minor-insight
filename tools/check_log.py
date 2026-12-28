@@ -93,6 +93,7 @@ VALUES = {
     "App/Notices.swift": {r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
+    "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
         r'"setting stop signal: \(stopSignal)"': "one of the app's signals",

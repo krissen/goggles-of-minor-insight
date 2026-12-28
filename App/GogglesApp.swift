@@ -816,10 +816,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
             let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
             let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
-            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, name: NameTemplate.render(template, scan: scan),
-                                    wearing: reading.slotsRead ? scan.wearing : nil)
-            var kept = 0
-            WishlistStore.update { kept = $0.keep(sighting, of: scan.item.id) }
+            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, level: scan.screen.levelCertain ? scan.screen.level : nil,
+                                    name: NameTemplate.render(template, scan: scan), wearing: reading.slotsRead ? scan.wearing : nil)
+            var (kept, counted) = (0, false)
+            WishlistStore.update { lists in
+                func seen() -> Int { lists.reduce(0) { $0 + ($1.scans?[scan.item.id]?.seen ?? 0) } }
+                let before = seen()
+                kept = lists.keep(sighting, of: scan.item.id)
+                counted = seen() > before
+            }
+            if counted { Self.note("wishlist: a copy counted as seen") }
             if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
         }
         if Self.savesScreen {
