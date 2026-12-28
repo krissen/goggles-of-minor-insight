@@ -45,6 +45,10 @@ final class WarTests: XCTestCase {
         var war = War()
         XCTAssertEqual(war.read(War.uncovered(banner + half + whole, notices: ["Stop taken"])), 1)
         XCTAssertEqual(war.battles.map(\.attacker), ["Cedar"])
+        // The log leaves them out however the screen came in: with the stops off, and from a chosen screenshot.
+        var log = WarLog()
+        log.read(banner + half + whole, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", notices: ["Stop taken"])
+        XCTAssertEqual(log.wars.last?.war.battles.map(\.attacker), ["Cedar"])
         // Without a banner nothing is taken away, and the page's own heading is not one.
         XCTAssertEqual(War.uncovered(top, notices: ["Stop taken", "Kingdom war read"]).count, top.count)
     }

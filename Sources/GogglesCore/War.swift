@@ -518,8 +518,8 @@ public struct WarLog: Equatable, Codable {
     /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
     /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
     /// `note` gets a line for the diagnostics when names changed, with counts and no names.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, note: (String) -> Void = { _ in }) -> Int {
-        let rows = corrected(rows)
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
+        let rows = corrected(War.uncovered(rows, notices: notices))
         var probe = War()
         let pairs = probe.read(rows)
         spell(&probe)
@@ -553,10 +553,10 @@ public struct WarLog: Equatable, Codable {
     /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
     /// Files a screen as it was seen at `seen`, however much later it is read: that moment is its day, its time left
     /// counts from it, and it is what the screen's war is found by.
-    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, note: (String) -> Void = { _ in }) -> Int {
+    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
         var day = Date.ISO8601FormatStyle(timeZone: zone).year().month().day().dateSeparator(.dash)
         day.timeZone = zone
-        return read(rows, at: seen, day: seen.formatted(day), taken: seen, note: note)
+        return read(rows, at: seen, day: seen.formatted(day), taken: seen, notices: notices, note: note)
     }
 
     public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
@@ -576,7 +576,7 @@ public struct WarLog: Equatable, Codable {
     }
 
     /// The list of the newest war whose end a screen shows, for a screen that has been read into it.
-    public func end(of rows: [War.Row]) -> War.List? { wars.last?.war.end(of: corrected(rows)) }
+    public func end(of rows: [War.Row], notices: [String] = []) -> War.List? { wars.last?.war.end(of: corrected(War.uncovered(rows, notices: notices))) }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
 

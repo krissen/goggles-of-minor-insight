@@ -776,7 +776,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return false }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         rows += frameLines(in: image).map(War.frameLine)
-        rows = War.uncovered(rows, notices: Self.banners)
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
@@ -786,7 +785,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard pairs > 0 || heading, let entry = log.wars.last else { return true }
         lastRecord = Date()
-        if let notice = warTeller.notice(for: entry, end: log.end(of: rows)) { tell(notice) }
+        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners)) { tell(notice) }
         return true
     }
 
@@ -827,11 +826,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let log = WarStore.update { log in
             let before = log.wars.map(\.war)
             for screen in screens {
+                // What lies under the app's own banner is left unread in every mode and on chosen screenshots too: a
+                // class line left in view below it would be taken for a name.
                 // A kept frame is filed by when it was seen, and a chosen screenshot by when it is read.
                 if let seen {
-                    pairs += log.read(screen.rows, seen: seen, note: { FrameSink.note($0) })
+                    pairs += log.read(screen.rows, seen: seen, notices: Self.banners, note: { FrameSink.note($0) })
                 } else {
-                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) })
+                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, notices: Self.banners, note: { FrameSink.note($0) })
                 }
             }
             changed = log.wars.map(\.war) != before
