@@ -410,6 +410,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastRecord = Date.distantPast
     private var recordEnd = false
     private var recordTold = 0
+    /// What the record's screen read last showed.
+    private var recordScreen: [String: Int] = [:]
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
     private var bannerNoted = false
@@ -971,16 +973,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
             }
             let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
+            // The same still screen is read twice, from the stop and live: that is one look.
+            let again = screen.stats == recordScreen
+            recordScreen = screen.stats
+            if recordEnd { awaitRecordStill(values: count) }
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
                        detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
                        logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
-            } else if !changed, recordEnd, count != recordTold {
+            } else if !changed, recordEnd, !again {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
-                recordTold = count
-                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+                tellRecordSaved(values: count)
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -996,6 +1001,21 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 bannerNoted = true
                 onBanner?()
             }
+        }
+    }
+
+    private func tellRecordSaved(values count: Int) {
+        guard count != recordTold else { return }
+        recordTold = count
+        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+    }
+
+    /// A player who rests at the foot of the record gives no other look: nothing new for a while ends the scroll too.
+    private func awaitRecordStill(values count: Int) {
+        let last = lastRecord
+        queue.asyncAfter(deadline: .now() + 5) { [weak self] in
+            guard let self, recordEnd, lastRecord == last else { return }
+            tellRecordSaved(values: count)
         }
     }
 
