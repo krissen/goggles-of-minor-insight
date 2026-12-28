@@ -413,7 +413,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordEnd = false
     private var recordTold = 0
     /// What the record's screen read last showed.
-    private var recordScreen: [String: Int] = [:]
+    private var recordScreen: [String: String] = [:]
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
     private var bannerNoted = false
