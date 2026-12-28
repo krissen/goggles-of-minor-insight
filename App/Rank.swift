@@ -52,7 +52,13 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
     static let shared = Place()
     static let key = "savePlace"
     private let manager = CLLocationManager()
-    private(set) var last: CLLocationCoordinate2D?
+    /// Written on the main thread and read on the reading queue.
+    private let lock = NSLock()
+    private var found: CLLocationCoordinate2D?
+    private(set) var last: CLLocationCoordinate2D? {
+        get { lock.withLock { found } }
+        set { lock.withLock { found = newValue } }
+    }
 
     func refresh() {
         guard UserDefaults.standard.bool(forKey: Self.key) else { return last = nil }
