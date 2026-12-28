@@ -199,7 +199,7 @@ struct WarView: View {
             if let entry {
                 Section {
                     // A war that is read is only cleared to be read again; either way what was read of it goes.
-                    DestructiveButton(entry.isRead ? "Scan again from the start" : "Remove this war") { asksRemoval = true }
+                    DestructiveButton(entry.isRead ? "Reset war" : "Remove this war") { asksRemoval = true }
                         .confirmationDialog(entry.isRead ? "Scan this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
                             Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
                                 capture.wars = WarStore.update { $0.remove(entry.id) }

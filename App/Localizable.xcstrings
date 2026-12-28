@@ -1707,16 +1707,6 @@
         }
       }
     },
-    "Mark" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Märke"
-          }
-        }
-      }
-    },
     "Name" : {
       "localizations" : {
         "sv" : {
@@ -3320,16 +3310,6 @@
         }
       }
     },
-    "Still when changing less than" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stilla vid ändring under"
-          }
-        }
-      }
-    },
     "Some stops were missed" : {
       "localizations" : {
         "sv" : {
@@ -3940,16 +3920,6 @@
         }
       }
     },
-    "Say nothing is new again after" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Säg igen att inget är nytt efter"
-          }
-        }
-      }
-    },
     "Every look" : {
       "localizations" : {
         "sv" : {
@@ -4036,16 +4006,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skanna skärmbilder"
-          }
-        }
-      }
-    },
-    "Scan again from the start" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skanna om från början"
           }
         }
       }
@@ -4206,6 +4166,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Förlorade %1$lld – %2$lld"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystad"
+          }
+        }
+      }
+    },
+    "Mute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tysta"
+          }
+        }
+      }
+    },
+    "Unmute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på notiser"
+          }
+        }
+      }
+    },
+    "Found-it emoji" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji vid träff"
+          }
+        }
+      }
+    },
+    "Last scan" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste skanningen"
+          }
+        }
+      }
+    },
+    "Reset war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nollställ kriget"
+          }
+        }
+      }
+    },
+    "Stillness limit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stillhetsgräns"
+          }
+        }
+      }
+    },
+    "Quiet time for nothing new" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystnad när inget är nytt"
           }
         }
       }

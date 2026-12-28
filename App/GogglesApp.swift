@@ -782,7 +782,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // item's quality was known before and there is nothing else new.
         var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template) }
         if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
-            let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
+            let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
                 Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
             }
@@ -797,7 +797,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             var logged = "of an item that is not in the catalog"
             if let scan = reading?.scan {
                 changed = notice.title
-                let lists = WishlistStore.load()
+                let lists = WishlistStore.load().heard
                 let low = lists.wants(item: scan.item.id).count
                 if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
                 let fitted = lists.marked(notice, item: scan.item.id,
@@ -806,16 +806,21 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if fitted.listsLeft > 0 { Self.note("notice shortened, \(Int(fitted.listsLeft)) list names left out") }
                 if fitted.linesLeft > 0 { Self.note("notice shortened, \(Int(fitted.linesLeft)) lines left to the app") }
                 told = fitted.notice
-                let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-                let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
-                var kept = 0
-                WishlistStore.update { kept = $0.keep(Sighting(day: day, quality: range, stats: scan.screen.stats), of: scan.item.id) }
-                if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
                 // A celestial item has no quality; the numbers are its stats read as if it had one.
                 let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
                 logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
+        }
+        // Kept in muted lists too, and also when no notice goes out.
+        if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
+            let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+            let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
+            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, name: NameTemplate.render(template, scan: scan),
+                                    wearing: reading.slotsRead ? scan.wearing : nil)
+            var kept = 0
+            WishlistStore.update { kept = $0.keep(sighting, of: scan.item.id) }
+            if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
         }
         if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }

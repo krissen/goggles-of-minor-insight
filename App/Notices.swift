@@ -37,7 +37,7 @@ import UserNotifications
     func register() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Scan again from the start"), options: [.foreground, .destructive])
+        let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Reset war"), options: [.foreground, .destructive])
         center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: [])])
     }
 

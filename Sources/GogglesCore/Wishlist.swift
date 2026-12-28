@@ -46,9 +46,11 @@ public struct Wishlist: Codable, Equatable {
 
     /// By the item's id; see Sighting.swift.
     public var scans: [String: Sighting]?
+    /// A muted list is compared in the app and sends no notices.
+    public var muted: Bool?
 
 
-    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority, scans }
+    private enum CodingKeys: String, CodingKey { case format, name, characterClass = "class", purpose, inspiredBy, entries, statPriority, scans, muted }
 
     /// The slots of the file format, in the order they are shown.
     public static let slots = ["weapon", "off_hand", "head", "torso", "legs", "accessory"]
@@ -79,6 +81,9 @@ extension [Wishlist] {
         }
         return count - before
     }
+
+    /// The lists that notices go by.
+    public var heard: [Wishlist] { filter { $0.muted != true } }
 
     /// The lists an item is on, each with its entries for it.
     public func matches(item: String) -> [(list: Wishlist, entries: [Wishlist.Entry])] {
