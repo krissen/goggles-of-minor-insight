@@ -41,20 +41,9 @@ CONTROL_FLOW = re.compile(r"\s*(if|else|for|while|repeat|switch|guard|do|defer)\
 ENDS_OPEN = re.compile(r"[,&|(\[=+*/?:-]\s*$")
 GOES_ON = re.compile(r"\s*(&&|\|\||[.,?:)+=]|!=|where\b)")
 
-# Gaps that were there when the check was written, by file and line of code, with the action's name. A line that
-# is there more than once has a list, one name for each.
-KNOWN_GAPS = {
-    "App/GogglesApp.swift": {
-        "if words != SharedStore.names { SharedStore.names = words }": "give the keyboard the item names",
-        '.onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }': "setting: empty the field before the name",
-        "if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }": "read screenshots",
-        "} catch {": ["a failed request for notifications", "a failed start of the capture"],
-        "try? await stream?.stopCapture()": ["stop the capture", "replace a running capture"],
-        "try await new.startCapture()": "start the capture",
-        "SharedStore.write(name: \"\", status: status)": "the capture ended",
-        "let log = WarStore.update { log in": "save the pairs of a war",
-    },
-}
+# Gaps let through for now, by file and line of code, with the action's name. A line that is there more than once
+# has a list, one name for each.
+KNOWN_GAPS = {}
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
 NOT_LOGGED = {

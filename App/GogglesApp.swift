@@ -13,7 +13,10 @@ struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
-        if words != SharedStore.names { SharedStore.names = words }
+        if words != SharedStore.names {
+            SharedStore.names = words
+            FrameSink.note("keyboard: \(words.count) words of item names shared")
+        }
         #if DEBUG
         // For tools/icon_probe.sh: a notification a few seconds after launch, to see the icon it is shown with.
         if CommandLine.arguments.contains("-testNotification") {
@@ -122,7 +125,10 @@ struct AssessView: View {
                 Text(template).monospaced()
                 NavigationLink("Change the template") { TemplatePage(capture: capture) }
                 Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
-                    .onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
+                    .onChange(of: clearsBeforeInsert) {
+                        SharedStore.clearsBeforeInsert = clearsBeforeInsert
+                        FrameSink.note("setting empty the field before the name: \(clearsBeforeInsert ? "on" : "off")")
+                    }
                     // An import behind the gear may have changed it while this page was underneath.
                     .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
             } header: {
@@ -242,17 +248,23 @@ final class Capture: NSObject, ObservableObject {
         for item in screenshots {
             if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }
         }
+        FrameSink.note("screenshots: \(images.count) of \(screenshots.count) opened")
         let found = await sink.read(screenshots: images)
+        FrameSink.note("screenshots read: \(found.names.count) items, \(found.pairs) war pairs, \(found.days.count) days of the record, \(found.undated) without a date")
         rank = RankStore.load()
         wars = WarStore.load()
         told = (images.count, screenshots.count, found.names, found.pairs)
         chosenDay = nil
-        if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
+        if found.undated > 0 {
+            FrameSink.note("screenshots: asks which day")
+            asksDay = true
+        } else { tell(days: found.days, notSaved: 0) }
     }
 
     /// Saves the screenshots that waited for a day, or with nil leaves them unsaved, and tells what was read.
     func finishScreenshots(day: String?) async {
         let done = await sink.finishUndated(day: day)
+        FrameSink.note("screenshots without a date: \(day == nil ? "no day given" : "day given"), \(done.notSaved) not saved")
         rank = RankStore.load()
         tell(days: done.days, notSaved: done.notSaved)
     }
@@ -279,8 +291,10 @@ final class Capture: NSObject, ObservableObject {
             let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
             notificationsAllowed = granted
             notifications = granted ? String(localized: "allowed") : String(localized: "denied")
+            FrameSink.note("notifications \(granted ? "allowed" : "denied")")
         } catch {
             notifications = String(localized: "error: \(error.localizedDescription)")
+            FrameSink.note("notifications request failed: \(FrameSink.code(error))")
         }
     }
 
@@ -289,6 +303,7 @@ final class Capture: NSObject, ObservableObject {
     private var stream: SCStream?
 
     func start() {
+        FrameSink.note("capture: start pressed")
         Place.shared.refresh()
         if !picker.isActive {
             picker.add(self)
@@ -302,12 +317,14 @@ final class Capture: NSObject, ObservableObject {
             try? await stream?.stopCapture()
             stream = nil
             isCapturing = false
+            FrameSink.note("capture stopped")
             status = String(localized: "Stopped")
             sink.end(status: "capture stopped")
         }
     }
 
     fileprivate func begin(with filter: SCContentFilter) async {
+        if stream != nil { FrameSink.note("capture: replaces the one running") }
         try? await stream?.stopCapture()
         sink.reset()
         let config = SCStreamConfiguration()
@@ -315,12 +332,14 @@ final class Capture: NSObject, ObservableObject {
             let new = SCStream(filter: filter, configuration: config, delegate: self)
             try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
             try await new.startCapture()
+            FrameSink.note("capture started")
             stream = new
             isCapturing = true
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
             status = String(localized: "Start failed: \(error.localizedDescription)")
+            FrameSink.note("capture start failed: \(FrameSink.code(error))")
             failed = true
         }
     }
@@ -333,11 +352,14 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in await begin(with: filter) }
     }
 
-    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
+    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
+        FrameSink.note("capture: the system's picker was cancelled")
+    }
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
         Task { @MainActor in
             status = String(localized: "Picker failed: \(error.localizedDescription)")
+            FrameSink.note("capture: the system's picker failed: \(FrameSink.code(error))")
             failed = true
         }
     }
@@ -346,6 +368,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
+            FrameSink.note("capture stopped by the system: \(FrameSink.code(error))")
             sink.end(status: "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
@@ -380,6 +403,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordTold = 0
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
+    private var bannerNoted = false
     /// The days whose record was read from the screenshots chosen last.
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
@@ -400,6 +424,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.async { [self] in
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
+            bannerNoted = false
             let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
             FrameSink.note("capture starting \(day), \(BuildInfo.identity)")
         }
@@ -410,6 +435,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.async { [self] in
             waiting = nil
             SharedStore.write(name: "", status: status)
+            FrameSink.note("capture ended")
         }
     }
 
@@ -424,7 +450,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-                (recordEnd, recordTold, ranksTold) = (false, 0, false)
+                (recordEnd, recordTold, ranksTold, bannerNoted) = (false, 0, false, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []
                 let names: [String] = screenshots.compactMap { image in
@@ -601,7 +627,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) }) }
             changed = log.wars.map(\.war) != before
         }
-        if changed { onWar?(log) }
+        if changed {
+            FrameSink.note("war: \(pairs) pairs read, saved")
+            onWar?(log)
+        }
         return (pairs, log)
     }
 
@@ -635,7 +664,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if after != before { news = after.compactMap { $0 } }
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
-            if changed { onRank?(log) }
+            if changed {
+                FrameSink.note("record: saved, \(count) values for the day")
+                onRank?(log)
+            }
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
@@ -663,6 +695,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                                 width: 0.934 * width, height: 0.370 * width)
             if image.extent.contains(banner),
                (try? ciContext.writeJPEGRepresentation(of: image.cropped(to: banner), to: RankStore.banner, colorSpace: space)) != nil {
+                if !bannerNoted { FrameSink.note("record: banner picture saved") }
+                bannerNoted = true
                 onBanner?()
             }
         }
@@ -702,6 +736,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         DiagnosticsLog.append(named ? line : head + line, to: log)
         named = true
     }
+
+    /// An error by its domain and number: a description can carry an address or a name.
+    static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan") {
         // The log shows what the player was told, not only what was read.
