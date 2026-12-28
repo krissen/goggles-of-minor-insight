@@ -400,6 +400,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     let looks = DispatchQueue(label: "goggles.looks")
     // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
     private var latest: CMSampleBuffer?
+    private var delivered = 0
     private var handed = false
     private var timer: DispatchSourceTimer?
     private var reader = StopReader()
@@ -510,16 +511,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
-        frames += 1
+        delivered += 1
         latest = sampleBuffer
         // Only the newest frame is handed on, so that none pile up behind a reading.
         guard !handed else { return }
         handed = true
         queue.async { [self] in
-            let frame = looks.sync {
+            let (frame, count) = looks.sync {
                 handed = false
-                return latest
+                return (latest, delivered)
             }
+            frames = count
             if let frame { consider(frame) }
         }
     }

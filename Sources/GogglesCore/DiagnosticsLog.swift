@@ -9,10 +9,12 @@ public enum DiagnosticsLog {
     /// Adds the text, which ends in a line break. A file that passes the cap is cut down to the newest whole lines
     /// within three quarters of it, so that the whole file is rewritten once in a great many lines and not for each.
     public static func append(_ text: String, to url: URL, cap: Int = cap) {
-        guard let handle = try? FileHandle(forUpdating: url) else {
+        // Only a missing file is written whole: one that is there and cannot be opened keeps what it holds.
+        if !FileManager.default.fileExists(atPath: url.path) {
             try? Data(text.utf8).write(to: url)
             return
         }
+        guard let handle = try? FileHandle(forUpdating: url) else { return }
         defer { try? handle.close() }
         do {
             let size = try handle.seekToEnd() + UInt64(text.utf8.count)

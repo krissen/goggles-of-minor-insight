@@ -8,6 +8,14 @@ final class DiagnosticsLogTests: XCTestCase {
 
     private func text() throws -> String { try String(contentsOf: url, encoding: .utf8) }
 
+    func testAFileThatCannotBeOpenedKeepsWhatItHolds() throws {
+        DiagnosticsLog.append("one\n", to: url, cap: 100)
+        try FileManager.default.setAttributes([.posixPermissions: 0o200], ofItemAtPath: url.path)
+        DiagnosticsLog.append("two\n", to: url, cap: 100)
+        try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+        XCTAssertEqual(try text(), "one\n")
+    }
+
     func testLinesAreAddedToWhatIsThere() throws {
         DiagnosticsLog.append("one\n", to: url, cap: 100)
         DiagnosticsLog.append("two\n", to: url, cap: 100)
