@@ -27,6 +27,23 @@ final class DiagnosticsLogTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["banner.jpg", "frames.json"])
     }
 
+    func testTheCapUnlessAnotherIsGivenIsTenMegabytes() throws {
+        XCTAssertEqual(DiagnosticsLog.cap, 10_000_000)
+        try Data(String(repeating: "123456789\n", count: 1_000_000).utf8).write(to: url)
+        DiagnosticsLog.append("one more\n", to: url)
+        XCTAssertLessThanOrEqual(try Data(contentsOf: url).count, 7_500_000)
+    }
+
+    func testTheCutLogReplacesTheFileInOneStep() throws {
+        func number() throws -> Int? { try FileManager.default.attributesOfItem(atPath: url.path)[.systemFileNumber] as? Int }
+        DiagnosticsLog.append("aaaaaaaaa\n", to: url, cap: 15)
+        let before = try number()
+        DiagnosticsLog.append("bbbbbbbbb\n", to: url, cap: 15)
+        XCTAssertEqual(try text(), "bbbbbbbbb\n")
+        // Another file has taken its place; the one that was there was never cut short.
+        XCTAssertNotEqual(try number(), before)
+    }
+
     func testLinesAreAddedToWhatIsThere() throws {
         DiagnosticsLog.append("one\n", to: url, cap: 100)
         DiagnosticsLog.append("two\n", to: url, cap: 100)

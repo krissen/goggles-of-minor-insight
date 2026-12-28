@@ -56,6 +56,8 @@ final class StopsTests: XCTestCase {
     }
 
     func testStopsWithoutRoomArePassedOverAndSaid() {
+        // Eight whole screens are some 100 MB, which is what the app may hold in the background.
+        XCTAssertEqual(StopReader.room, 8)
         var reader = StopReader(), time = 0
         let seen = (1...12).flatMap { stand(&reader, UInt8($0 * 20), &time) }
         XCTAssertEqual(seen, Array(repeating: .keep, count: 8) + Array(repeating: .passed, count: 4))
@@ -99,6 +101,16 @@ final class StopsTests: XCTestCase {
         XCTAssertFalse(read("older item", lastRead: 11))
         XCTAssertEqual(readings, 3)
         XCTAssertEqual(handed, ["item"])
+    }
+
+    func testAChangeOverTheLimitIsMovement() {
+        // Two shades two steps apart differ 2/255, over the limit of 0.005.
+        XCTAssertEqual(stops([0, 2, 0, 2, 0, 2, 0, 2]), [])
+    }
+
+    func testASlowDriftIsOneStop() {
+        // Each look a step from the one before it, under the limit, however far the page goes: one stop, told once.
+        XCTAssertEqual(stops([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), [3])
     }
 
     func testDifference() {

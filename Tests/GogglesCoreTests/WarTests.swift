@@ -71,6 +71,23 @@ final class WarTests: XCTestCase {
         }
     }
 
+    func testTheBannerTakesWhatLiesUnderItAndNoMore() {
+        // The title at 0.095 covers down to 0.165. One pair has its name just under that edge, so it goes whole;
+        // the next, a gap below, stays.
+        let heading: War.Row = (0.24, 0.128, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
+        let title: War.Row = (0.25, 0.095, 1.00, "Stop taken"), text: War.Row = (0.22, 0.120, 0.90, "Scroll on.")
+        func pair(_ top: Double, _ left: String, _ right: String) -> [War.Row] {
+            [(0, left, right), (0.015, "Level 250 Deity Ursa", "Level 250 Beowulf Hydrus"), (0.030, "Ascension Level 60", "Ascension Level 60")]
+                .flatMap { [(0.20, top + $0.0, 0.90, $0.1), (0.70, top + $0.0, 0.90, $0.2)] }
+        }
+        let below = pair(0.235, "Cedar", "Dogwood")
+        let kept = War.uncovered([title, heading, text, line] + pair(0.167, "Alder", "Birch") + below, notices: ["Stop taken"])
+        XCTAssertEqual(kept.map(\.text), ["KINGDOM WAR", line.text] + below.map(\.text))
+        // The same words further down the page are no banner.
+        let low: War.Row = (0.25, 0.50, 1.00, "Stop taken")
+        XCTAssertEqual(War.uncovered([low] + below, notices: ["Stop taken"]).count, below.count + 1)
+    }
+
     func testReadsThePairsOfBothLists() {
         var war = War()
         XCTAssertEqual(war.read(top), 2)
