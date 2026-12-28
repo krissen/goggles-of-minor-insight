@@ -54,8 +54,8 @@ struct WarView: View {
     @State private var correcting: String?
     @State private var spelling = ""
     @AppStorage(WarStore.trackerKey) private var tracker = ""
-    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = true
-    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = true
+    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
+    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @FocusState private var typingAddress: Bool
     @State private var fetching = false
     @State private var fetched = ""
@@ -108,7 +108,7 @@ struct WarView: View {
         return (Image(uiImage: image), file)
     }
 
-    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, but saves it under a made-up name.
+    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, but Save to Files gives it a made-up name.
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
         switch entry.handed(table, asFile: asFile) {
         case let .file(ending, content):

@@ -725,6 +725,8 @@ final class WarScoreTests: XCTestCase {
         XCTAssertEqual(entry.handed(.csv, asFile: false), .text(entry.csv))
         XCTAssertEqual(entry.handed(.markdown, asFile: true), .file(ending: ".md", content: entry.markdown))
         XCTAssertEqual(entry.handed(.markdown, asFile: false), .text(entry.markdown))
+        XCTAssertFalse(WarLog.Entry.Table.csv.asFileByDefault)
+        XCTAssertFalse(WarLog.Entry.Table.markdown.asFileByDefault)
         // Two places in the settings, so that one switch cannot turn the other.
         XCTAssertNotEqual(WarLog.Entry.Table.csv.key, WarLog.Entry.Table.markdown.key)
     }

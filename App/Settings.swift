@@ -5,8 +5,8 @@ import SwiftUI
 struct SettingsView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
-    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = true
-    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = true
+    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
+    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @State private var importing = false
     @State private var message = ""
     @State private var messageFailed = false
@@ -67,7 +67,7 @@ struct SettingsView: View {
             } header: {
                 Heading("War")
             } footer: {
-                Text("Turn off to share as text that you can copy. When on, the table is shared as a file.").footerFont()
+                Text("Turn on to share as a file. When off, the table is shared as text that you can copy.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
