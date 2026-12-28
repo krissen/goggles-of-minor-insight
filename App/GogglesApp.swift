@@ -16,6 +16,7 @@ struct GogglesApp: App {
         NoticeActions.shared.register()
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
+        Self.shareLanguage()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names {
@@ -32,6 +33,13 @@ struct GogglesApp: App {
         }
         #endif
     }
+    /// Tells the keyboard which language the app runs in, which the extension is not told by iOS.
+    private static func shareLanguage() {
+        guard let language = Bundle.main.preferredLocalizations.first, language != SharedStore.language else { return }
+        SharedStore.language = language
+        FrameSink.note("keyboard: texts in \(language)")
+    }
+
     @StateObject private var capture = Capture()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var actions = NoticeActions.shared
@@ -61,6 +69,7 @@ struct GogglesApp: App {
             .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
             .screenshotResult(capture)
             .modifier(NoticeBar())
             .themed()
