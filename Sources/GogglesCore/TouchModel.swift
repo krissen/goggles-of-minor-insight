@@ -2,7 +2,7 @@ import Foundation
 
 /// Where one player's touches land on the keyboard, learned from a text typed with the aimed keys known.
 /// A finger lands off the point it aims at, by an amount that differs between people and across the screen
-/// (see docs/prior-art.md), so the offset is measured per key and the key is chosen with it.
+/// (see docs/developer/prior-art.md), so the offset is measured per key and the key is chosen with it.
 public enum TouchModel {
     public struct Touch: Codable, Equatable {
         public let aimed: String
