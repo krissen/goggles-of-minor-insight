@@ -72,6 +72,7 @@ struct Backup: Codable, Transferable {
     var clearsBeforeInsert: Bool?
     /// Absent from a file written before the sections.
     var choices: Choices?
+    var banner: Data?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
@@ -91,7 +92,7 @@ struct Backup: Codable, Transferable {
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
-            choices: Choices.current())
+            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner))
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -121,6 +122,7 @@ struct Backup: Codable, Transferable {
         if let wars { WarStore.update { $0.merge(wars) } }
         restoreWishlists()
         choices?.restore()
+        if Banner.restore(banner, to: RankStore.banner) { FrameSink.note("restore: banner written") }
         FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
@@ -172,6 +174,7 @@ struct Import {
         case nil: break
         }
         if backup?.choices?.changesSections() == true { losses.append(String(localized: "The sections turned on and off will be replaced by the file's.")) }
+        if Banner.replaces(at: RankStore.banner, with: backup?.banner) { losses.append(String(localized: "The banner on the record page will be replaced by the file's.")) }
         let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
         if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
         return losses

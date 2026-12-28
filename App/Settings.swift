@@ -109,7 +109,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -144,6 +144,7 @@ struct SettingsView: View {
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
         Part.adopt(hasWars: !capture.wars.wars.isEmpty)
+        capture.banners += 1 // the record page reads the picture again
         let added = capture.rank.measurements.count - before
         FrameSink.note("import done: \(Int(added)) days added")
         if file.backup != nil {
