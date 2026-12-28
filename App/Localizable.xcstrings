@@ -947,16 +947,6 @@
         }
       }
     },
-    "Assess" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedöm"
-          }
-        }
-      }
-    },
     "Attack" : {
       "localizations" : {
         "sv" : {
@@ -1557,16 +1547,6 @@
         }
       }
     },
-    "Kingdom war: %lld pairs read, saved under War." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kingdom War: %lld par lästa, sparade under Krig."
-          }
-        }
-      }
-    },
     "Language" : {
       "localizations" : {
         "sv" : {
@@ -1923,16 +1903,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inte sparad. Av %1$lld tryck hade %2$lld gett fel tangent utan korrigering och %3$lld med en sådan här kalibrering, så den hjälper inte. Skriv texten igen så kan resultatet bli ett annat."
-          }
-        }
-      }
-    },
-    "Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget har lästs än. Starta en avläsning och öppna Player Record i spelet, under Achievements, eller läs en skärmbild av sidan."
           }
         }
       }
@@ -2580,16 +2550,6 @@
         }
       }
     },
-    "Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, läses som en enda bläddring. Skärmbilder av Player Record sparas under Statistik."
-          }
-        }
-      }
-    },
     "Share as a picture" : {
       "localizations" : {
         "sv" : {
@@ -2916,16 +2876,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kvaliteten är osäker (hittade %@)."
-          }
-        }
-      }
-    },
-    "The quality of an item is told in a notification." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett föremåls kvalitet visas i en notis."
           }
         }
       }
@@ -3520,6 +3470,46 @@
         }
       }
     },
+    "Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Inventory" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventarie"
+          }
+        }
+      }
+    },
+    "Kingdom war: %lld pairs read, saved under Kingdom." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War: %lld par lästa, sparade under Rike."
+          }
+        }
+      }
+    },
+    "Nothing was found in the screenshots." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget hittades i skärmbilderna."
+          }
+        }
+      }
+    },
     "Sound and feel" : {
       "localizations" : {
         "sv" : {
@@ -3570,6 +3560,166 @@
         }
       }
     },
+    "Failed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misslyckades"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng"
+          }
+        }
+      }
+    },
+    "Your ranks, a chart of them over time and every value of the Player Record will be here." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Här kommer dina placeringar, ett diagram över dem över tid och alla värden ur Player Record."
+          }
+        }
+      }
+    },
+    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be read instead." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att läsa en skärmbild av sidan."
+          }
+        }
+      }
+    },
+    "Go to Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå till Start"
+          }
+        }
+      }
+    },
+    "Sections" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar"
+          }
+        }
+      }
+    },
+    "A section that is off has no tab and reads nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avstängd del har ingen flik och läser ingenting. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+          }
+        }
+      }
+    },
+    "Several screenshots of one item, from the top down to its slots, are read as one scroll." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, läses som en enda bläddring."
+          }
+        }
+      }
+    },
+    "What the app reads during a capture is told in notifications." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det appen läser under en avläsning meddelas i notiser."
+          }
+        }
+      }
+    },
+    "Items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremål"
+          }
+        }
+      }
+    },
+    "Open an item in your inventory." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna ett föremål i ditt inventarie."
+          }
+        }
+      }
+    },
+    "Open Player Record in the game, under Achievements, and scroll to the end." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Player Record i spelet, under Achievements, och bläddra till slutet."
+          }
+        }
+      }
+    },
+    "Open your kingdom's War page and scroll Attack and Defense to their ends." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna rikets sida War och bläddra Attack och Defense till slutet."
+          }
+        }
+      }
+    },
+    "What the app reads" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det appen läser"
+          }
+        }
+      }
+    },
+    "Off. Turn it on behind the gear, under Sections." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av. Slå på den bakom kugghjulet, under Delar."
+          }
+        }
+      }
+    },
+    "No item has been read yet. Start a capture or read a screenshot on Start." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget föremål har lästs än. Starta en avläsning eller läs en skärmbild på Start."
+          }
+        }
+      }
+    },
     "Add a value" : {
       "localizations" : {
         "sv" : {
@@ -3590,22 +3740,12 @@
         }
       }
     },
-    "Failed" : {
+    "Add" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Misslyckades"
-          }
-        }
-      }
-    },
-    "Close" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stäng"
+            "value" : "Lägg till"
           }
         }
       }

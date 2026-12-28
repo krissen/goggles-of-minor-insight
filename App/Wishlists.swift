@@ -44,10 +44,6 @@ struct WishlistsPage: View {
     @AppStorage(WishlistStore.markKey) private var mark = WishlistStore.standardMark
     @FocusState private var typingMark: Bool
     @State private var importing = false
-    @State private var message = ""
-    @State private var messageFailed = false
-    /// Counts the imports done, so that each is felt, also one with the same words as the last.
-    @State private var imports = 0
 
     var body: some View {
         ThemedForm {
@@ -60,8 +56,6 @@ struct WishlistsPage: View {
                     }
                 }
                 Button("Import a list") { importing = true }
-                    .sensoryFeedback(trigger: imports) { _, _ in messageFailed ? .error : .success }
-                if !message.isEmpty { Text(message).lookFont(.footnote).foregroundStyle(messageFailed ? AnyShapeStyle(.red) : AnyShapeStyle(.primary)) }
             } header: {
                 Heading("Lists")
             } footer: {
@@ -94,22 +88,19 @@ struct WishlistsPage: View {
     }
 
     private func take(_ data: Data?) {
-        imports += 1
-        messageFailed = true
         guard let data else {
             FrameSink.note("wishlist import: the file could not be read")
-            return message = String(localized: "The file could not be read.")
+            return Notices.shared.show(Notice(String(localized: "The file could not be read."), failed: true))
         }
         guard let list = Wishlist.read(data) else {
             FrameSink.note("wishlist import: not a wishlist")
-            return message = String(localized: "This file is not a wishlist.")
+            return Notices.shared.show(Notice(String(localized: "This file is not a wishlist."), failed: true))
         }
         var added = false
         lists = WishlistStore.update { added = $0.add([list]) > 0 }
-        messageFailed = false
         FrameSink.note("wishlist import, \(list.entries.count) entries: \(added ? "added" : "already there")")
-        message = added ? String(localized: "\(list.name) was added. Entries: \(list.entries.count).")
-            : String(localized: "\(list.name) is already here. Nothing was added.")
+        Notices.shared.show(Notice(added ? String(localized: "\(list.name) was added. Entries: \(list.entries.count).")
+            : String(localized: "\(list.name) is already here. Nothing was added.")))
     }
 }
 

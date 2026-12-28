@@ -231,3 +231,13 @@ We take from this: a small text file that a player can edit and share, matching 
 There is no ready-made rule that requires a log line for each action in SwiftUI. [SwiftLint](https://github.com/realm/SwiftLint) has custom rules written as regular expressions. [Harmonize](https://github.com/perrystreetsoftware/Harmonize) lets architecture rules be written as unit tests, with a baseline for violations that are already known.
 
 `tools/check_log.py` works with a baseline in the same way: it lists the gaps that are known and fails on new ones. It needs no new dependency. It judges each save or hand-over by its innermost function or closure, since a whole SwiftUI `body` is one function and one log line anywhere in it would pass every action in it.
+
+## Notices in the app, surveyed on 2026-12-28
+
+Apple advises that feedback match its weight and that an [alert](https://developer.apple.com/design/human-interface-guidelines/alerts) not be used only to inform, that [nothing be told by colour alone](https://developer.apple.com/design/human-interface-guidelines/accessibility), that views which go away on a timer be avoided, that motion be damped under Reduce Motion, and that [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover) be told of visible changes, which [`AccessibilityNotification.Announcement`](https://developer.apple.com/documentation/accessibility/accessibilitynotification/announcement) does, with a priority.
+
+We found no toast component in SwiftUI for iOS 27, though that does not prove there is none. Of the open libraries, [SwiftMessages](https://github.com/SwiftKickMobile/SwiftMessages) is the most used and announces to VoiceOver but is built on UIKit, [swiftui-toasts](https://github.com/sunghyun-k/swiftui-toasts) announces with high priority and is archived, [Drops](https://github.com/omaralbeik/Drops) announces and was last released in 2023, and in [PopupView](https://github.com/exyte/PopupView), [AlertToast](https://github.com/elai950/AlertToast), [Popups](https://github.com/Mijick/Popups) and [SimpleToast](https://github.com/sanzaru/SimpleToast) a search of the source found nothing for VoiceOver.
+
+We chose to build our own: it is one view, one value and one announcement, it has the app's look, and the app has no interface dependencies. A success goes away after about five seconds, against Apple's advice on timers; a failure stays until it is closed, and nothing goes away while VoiceOver is on.
+
+The notice lies over the app's root. It shows above a pushed page, and not above a sheet or a full-screen cover; nothing the app tells of is done from one.

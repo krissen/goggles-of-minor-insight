@@ -21,6 +21,8 @@ The player record has been checked against two screen recordings of the same rec
 
 ## Using it
 
+The app opens on Start, where the capture button and Read screenshots are. What is read has a tab of its own: Inventory, Record and Kingdom. Each can be turned on or off under Sections, behind the gear. A section that is off has no tab, reads nothing and sends no notices, and what was read before stays on the phone. Kingdom is off until you turn it on, unless the app already holds wars.
+
 1. Open Orna Goggles and allow notifications.
 2. Tap Start capture and choose to share the screen. Then switch to Orna.
 3. Open an item in your inventory. A notification shows its quality.
@@ -61,7 +63,7 @@ Deleting the app deletes its data, so export first if you want to keep it.
 
 A wishlist holds the items wanted for a build, slot by slot. When the app assesses an item that is on one of your lists, the title of the notification begins with an emoji and the text names the list, with the rank of the item if it has one. The emoji is a party face unless you choose another. Leave it empty for none.
 
-Tap Your lists under Wishlists on the Assess tab to import a list from a file, to see its entries, to share it or to remove it. Lists cannot be written or changed in the app, and the app comes with none. A list that you have already imported is not added again. A changed list is added beside the old one, which you can then remove.
+Tap Your lists under Wishlists on the Inventory tab to import a list from a file, to see its entries, to share it or to remove it. Lists cannot be written or changed in the app, and the app comes with none. A list that you have already imported is not added again. A changed list is added beside the old one, which you can then remove.
 
 One file holds one list, written as JSON:
 
@@ -82,13 +84,13 @@ One file holds one list, written as JSON:
 
 ## Kingdom wars
 
-Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way. During a capture a notice says when the reading has begun, when the end of a list has been seen, and when both lists are read, with the number of pairs. The two lists of a war have the same number of pairs, so if the numbers differ the notice says which list to scroll again.
+Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the Kingdom tab, which has to be turned on first. Screenshots of the page are read the same way. During a capture a notice says when the reading has begun, when the end of a list has been seen, and when both lists are read, with the number of pairs. The two lists of a war have the same number of pairs, so if the numbers differ the notice says which list to scroll again.
 
 During a capture you can scroll a little and pause. Each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have, and if it fell behind, a notice says when it has caught up. Behind the gear you choose how you are told (a notice with or without sound, a vibration, or nothing), how still the page has to be, or turn this off.
 
 A pair that lies under one of the app's own notices is left unread, also with the stops turned off and on screenshots you choose, and the notice about the list asks for it again. Read from half a pair, a class could be taken for a name.
 
-The War tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
+The Kingdom tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
 
 Player names are hard to read from the screen. The app counts how each name is read, and shows the reading it has seen most often, the same one in Attack and Defense. Tap a name that was misread to correct it. The app remembers the correction and uses it in later readings. A kingdom may also keep its wars on a web page. Enter the address of that page under Names and tap Fetch names, and the app spells the kingdoms and players the way the page does. A name that you have corrected yourself stays as you wrote it. This works for pages built like the one titled Orna War Tracker. On other pages the app finds no names.
 
@@ -120,18 +122,18 @@ Besides the name, the keyboard has plain keys for searching and small edits, so 
 
 The keyboard's settings are on a page of their own in the app:
 
-- Keys type when the finger touches, not when it lifts.
-- Aim above the touch. If your fingers land below where you aim, the keyboard can aim a number of points higher.
-- Calibrate keyboard to your touch. You type a short text with all the letters of your keyboard, and the keyboard learns where your touches land on each key. Every time you type it again adds to what it knows, and a touch far from the others for the same key is left out. The page shows how many rounds and touches the calibration rests on, and draws how far each key has been moved.
-- Correct misspelt words. A word is corrected in the chosen language when it ends. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
 - Key clicks.
 - Keyboard haptics. iOS gives a keyboard haptics only with Full Access. The keyboard works without Full Access, and we suggest leaving it off unless you want haptics.
+- Correct misspelt words. A word is corrected in the chosen language when it ends. Deleting straight afterwards puts your own word back. The words of the game's item names are left alone.
+- Keys type when the finger touches, not when it lifts. Off in a new installation.
+- Calibrate keyboard to your touch. You type a short text with all the letters of your keyboard, and the keyboard learns where your touches land on each key. Every time you type it again adds to what it knows, and a touch far from the others for the same key is left out. The page shows how many rounds and touches the calibration rests on, and draws how far each key has been moved.
+- Aim above the touch. If your fingers land below where you aim, the keyboard can aim a number of points higher.
 
 Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
 ## Privacy
 
-Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under War, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
+Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under Names on the Kingdom tab, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
 
 The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone.
 

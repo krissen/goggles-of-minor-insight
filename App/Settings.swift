@@ -6,10 +6,9 @@ struct SettingsView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
     @State private var importing = false
-    @State private var message = ""
-    @State private var messageFailed = false
-    /// Counts the imports done, so that each is felt, also one with the same words as the last.
-    @State private var imports = 0
+    @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
+    @AppStorage(Part.record.key) private var record = Part.record.onByDefault
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
@@ -22,20 +21,20 @@ struct SettingsView: View {
     var body: some View {
         ThemedForm {
             Section {
-                Picker("Appearance", selection: $appearance) {
-                    Text("Game").tag(Appearance.game)
-                    Text("System").tag(Appearance.system)
-                }
-                .onChange(of: appearance) { FrameSink.note("setting appearance: \(appearance)") }
-            }
-            // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
-            Section {
-                Button("Language") {
-                    FrameSink.note("language: iOS Settings opened")
-                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                }
+                Toggle("Inventory", isOn: $inventory)
+                    .onChange(of: inventory) {
+                        // Off, no name goes to the keyboard: the one there now goes too.
+                        if !inventory { SharedStore.write(name: "", status: "") }
+                        FrameSink.note("setting section inventory: \(inventory ? "on" : "off")")
+                    }
+                Toggle("Record", isOn: $record)
+                    .onChange(of: record) { FrameSink.note("setting section record: \(record ? "on" : "off")") }
+                Toggle("Kingdom", isOn: $kingdom)
+                    .onChange(of: kingdom) { FrameSink.note("setting section kingdom: \(kingdom ? "on" : "off")") }
+            } header: {
+                Heading("Sections")
             } footer: {
-                Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
+                Text("A section that is off has no tab and reads nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -43,31 +42,47 @@ struct SettingsView: View {
                 Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.").footerFont()
             }
             Section {
-                Toggle("Read the war stop by stop", isOn: $byStops)
-                    .onChange(of: byStops) { FrameSink.note("setting read the war stop by stop: \(byStops ? "on" : "off")") }
-                if byStops {
-                    Picker("When a stop is taken", selection: $stopSignal) {
-                        Text("Nothing").tag(StopSignal.none)
-                        Text("Silent notice").tag(StopSignal.silent)
-                        Text("Notice with sound").tag(StopSignal.sound)
-                        Text("Vibration").tag(StopSignal.vibration)
-                    }
-                    .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
-                    Picker("Still for", selection: $stopHold) {
-                        ForEach([0.2, 0.3, 0.5], id: \.self) {
-                            Text(Measurement(value: $0, unit: UnitDuration.seconds), format: .measurement(width: .abbreviated, usage: .asProvided)).tag($0)
-                        }
-                    }
-                    .onChange(of: stopHold) { FrameSink.note("setting still for: \(Double(stopHold)) s") }
-                    Picker("Still when changing less than", selection: $stopLimit) {
-                        ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
-                    }
-                    .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
+                Picker("Appearance", selection: $appearance) {
+                    Text("Game").tag(Appearance.game)
+                    Text("System").tag(Appearance.system)
                 }
-            } header: {
-                Heading("Kingdom war")
+                .onChange(of: appearance) { FrameSink.note("setting appearance: \(appearance)") }
+                // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
+                Button("Language") {
+                    FrameSink.note("language: iOS Settings opened")
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
             } footer: {
-                Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have.").footerFont()
+                Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
+            }
+            if kingdom {
+                Section {
+                    Toggle("Read the war stop by stop", isOn: $byStops)
+                        .onChange(of: byStops) { FrameSink.note("setting read the war stop by stop: \(byStops ? "on" : "off")") }
+                    if byStops {
+                        Picker("When a stop is taken", selection: $stopSignal) {
+                            Text("Nothing").tag(StopSignal.none)
+                            Text("Silent notice").tag(StopSignal.silent)
+                            Text("Notice with sound").tag(StopSignal.sound)
+                            Text("Vibration").tag(StopSignal.vibration)
+                        }
+                        .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
+                        Picker("Still for", selection: $stopHold) {
+                            ForEach([0.2, 0.3, 0.5], id: \.self) {
+                                Text(Measurement(value: $0, unit: UnitDuration.seconds), format: .measurement(width: .abbreviated, usage: .asProvided)).tag($0)
+                            }
+                        }
+                        .onChange(of: stopHold) { FrameSink.note("setting still for: \(Double(stopHold)) s") }
+                        Picker("Still when changing less than", selection: $stopLimit) {
+                            ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
+                        }
+                        .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
+                    }
+                } header: {
+                    Heading("Kingdom war")
+                } footer: {
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have.").footerFont()
+                }
             }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
@@ -91,9 +106,6 @@ struct SettingsView: View {
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
-                    // A file that could not be read, or was read in part, is felt as a failure.
-                    .sensoryFeedback(trigger: imports) { _, _ in messageFailed ? .error : .success }
-                if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
                 Heading("Data")
             } footer: {
@@ -110,9 +122,7 @@ struct SettingsView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url) else {
                 FrameSink.note("import: the file could not be read")
-                (message, messageFailed) = (String(localized: "The file could not be read."), true)
-                imports += 1
-                return
+                return Notices.shared.show(Notice(String(localized: "The file could not be read."), failed: true))
             }
             let file = Import(data)
             let losses = file.losses
@@ -133,17 +143,17 @@ struct SettingsView: View {
         file.run()
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
+        Part.adopt(hasWars: !capture.wars.wars.isEmpty)
         let added = capture.rank.measurements.count - before
         FrameSink.note("import done: \(Int(added)) days added")
         if file.backup != nil {
-            (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
+            Notices.shared.show(Notice(String(localized: "Settings restored, \(added) days added.")))
         } else {
-            messageFailed = !file.unread.isEmpty
-            message = String(localized: "\(added) days added.") + " "
+            let message = String(localized: "\(added) days added.") + " "
                 + String(localized: "\(file.unread.count) lines not read.")
                 + (file.unread.isEmpty ? "" : " " + String(localized: "First: \(file.unread[0])"))
+            Notices.shared.show(Notice(message, failed: !file.unread.isEmpty))
         }
-        imports += 1
     }
 }
 

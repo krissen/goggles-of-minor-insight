@@ -15,6 +15,7 @@ struct GogglesApp: App {
     init() {
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
+        Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names {
             SharedStore.names = words
@@ -31,25 +32,59 @@ struct GogglesApp: App {
         #endif
     }
     @StateObject private var capture = Capture()
+    @State private var open = Part.start
+    // Named here so that the tabs follow the switches.
+    @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
+    @AppStorage(Part.record.key) private var record = Part.record.onByDefault
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
 
     var body: some Scene {
         WindowGroup {
             // The things the app does are its tabs. The settings are behind the gear on each.
-            TabView {
-                Tab("Assess", systemImage: "eyeglasses") {
-                    NavigationStack { AssessView(capture: capture).toolbar { gear } }
-                }
-                Tab("Record", systemImage: "chart.line.uptrend.xyaxis") {
-                    NavigationStack { RankView(capture: capture).toolbar { gear } }
-                }
-                Tab("War", systemImage: "shield.lefthalf.filled") {
-                    NavigationStack { WarView(capture: capture).toolbar { gear } }
+            TabView(selection: $open) {
+                let _ = (inventory, record, kingdom)
+                ForEach(Part.tabs(open: open), id: \.self) { part in
+                    Tab(Self.title(part), systemImage: Self.image(part), value: part) {
+                        NavigationStack {
+                            page(part).toolbar { gear }
+                                // Turned off behind this tab's own gear: left as soon as the settings are.
+                                .onAppear { if !part.isOn() { open = .start } }
+                        }
+                    }
                 }
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
             .screenshotResult(capture)
+            .modifier(NoticeBar())
             .themed()
+        }
+    }
+
+    private static func title(_ part: Part) -> LocalizedStringKey {
+        switch part {
+        case .start: "Start"
+        case .inventory: "Inventory"
+        case .record: "Record"
+        case .kingdom: "Kingdom"
+        }
+    }
+
+    private static func image(_ part: Part) -> String {
+        switch part {
+        case .start: "eyeglasses"
+        case .inventory: "backpack"
+        case .record: "chart.line.uptrend.xyaxis"
+        case .kingdom: "shield.lefthalf.filled"
+        }
+    }
+
+    @ViewBuilder private func page(_ part: Part) -> some View {
+        switch part {
+        case .start: StartView(capture: capture)
+        case .inventory: InventoryView(capture: capture)
+        case .record: RankView(capture: capture) { open = .start }
+        case .kingdom: WarView(capture: capture)
         }
     }
 
@@ -60,113 +95,12 @@ struct GogglesApp: App {
     }
 }
 
-/// Assessing items: the capture, the item last read and the name it gets.
-struct AssessView: View {
-    @ObservedObject var capture: Capture
-    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
-    @State private var screenshots: [PhotosPickerItem] = []
-    @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
-    @Environment(\.look) private var look
-
-    var body: some View {
-        List {
-            Section {
-                HStack(spacing: 12) {
-                    // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
-                    Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading) {
-                        Text("Orna Goggles").lookFont(.title2, heading: true)
-                        Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                    }
-                }
-                .listRowBackground(Color.clear)
-            }
-            Section {
-                // The one thing most visits are for, so the one prominent button of the page.
-                Button {
-                    capture.isCapturing ? capture.stop() : capture.start()
-                } label: {
-                    Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
-                }
-                .prominentButton().controlSize(.large)
-                // What the press led to is felt as well as read: a tap for started and stopped, a buzz for failed.
-                .sensoryFeedback(trigger: capture.isCapturing) { _, on in on ? .success : .impact }
-                .sensoryFeedback(.error, trigger: capture.failed) { _, failed in failed }
-                // A card gives the button its margin; without cards the row has to.
-                .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                // For the player who would not have the screen recorded: the same reading, from pictures they choose.
-                PhotosPicker(selection: $screenshots, matching: .screenshots) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
-                }
-                    .secondaryButton().controlSize(.large)
-                    .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .onChange(of: screenshots) { _, chosen in
-                        guard !chosen.isEmpty else { return }
-                        Task {
-                            await capture.read(screenshots: chosen)
-                            screenshots = []
-                        }
-                    }
-            } footer: {
-                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record.")
-                    .footerFont()
-            }
-            Section {
-                LabeledContent("Item", value: capture.lastItem)
-                // The item last scanned shows what the template does to the player's own item; before that, an example.
-                LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
-                               value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
-            } header: {
-                Heading("Latest item")
-            }
-            Section {
-                Text(template).monospaced()
-                NavigationLink("Change the template") { TemplatePage(capture: capture) }
-                Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
-                    .onChange(of: clearsBeforeInsert) {
-                        SharedStore.clearsBeforeInsert = clearsBeforeInsert
-                        FrameSink.note("setting empty the field before the name: \(clearsBeforeInsert ? "on" : "off")")
-                    }
-                    // An import behind the gear may have changed it while this page was underneath.
-                    .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
-            } header: {
-                Heading("Name template")
-            } footer: {
-                Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
-            }
-            Section {
-                NavigationLink("Your lists") { WishlistsPage() }
-            } header: {
-                Heading("Wishlists")
-            }
-            if !capture.notificationsAllowed {
-                Section {
-                    LabeledContent("Notifications", value: capture.notifications)
-                } footer: {
-                    Text("The quality of an item is told in a notification.").footerFont()
-                }
-            }
-        }
-        .themedPage()
-    }
-}
-
 extension View {
-    /// Tells what reading the chosen screenshots gave.
+    /// Asks for the day of screenshots of the record that carry none.
     func screenshotResult(_ capture: Capture) -> some View {
         sheet(isPresented: Binding(get: { capture.asksDay }, set: { capture.asksDay = $0 }),
               onDismiss: { let day = capture.chosenDay; Task { await capture.finishScreenshots(day: day) } }) {
             DayQuestion { capture.chosenDay = $0; capture.asksDay = false }
-        }
-        .alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
-            Button("OK") {}
-        } message: {
-            Text(capture.screenshotResult ?? "")
         }
     }
 }
@@ -222,8 +156,6 @@ final class Capture: NSObject, ObservableObject {
     @Published var wars = WarStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
     @Published var banners = 0
-    /// What reading the chosen screenshots gave, for the dialog shown afterwards.
-    @Published var screenshotResult: String?
     /// Screenshots of the record without a date wait for the player to say their day.
     @Published var asksDay = false
     var chosenDay: String?
@@ -272,7 +204,7 @@ final class Capture: NSObject, ObservableObject {
         tell(days: done.days, notSaved: done.notSaved)
     }
 
-    /// Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
+    /// Said in the app's notice: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
     private func tell(days: [String], notSaved: Int) {
         guard let told else { return }
         self.told = nil
@@ -283,9 +215,11 @@ final class Capture: NSObject, ObservableObject {
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
         if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
-        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under War.")) }
+        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under Kingdom.")) }
         if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
-        screenshotResult = lines.joined(separator: "\n")
+        let nothing = told.names.isEmpty && days.isEmpty && notSaved == 0 && told.pairs == 0
+        Notices.shared.show(Notice(nothing ? String(localized: "Nothing was found in the screenshots.") : String(localized: "Screenshots read"),
+                                   detail: lines.joined(separator: "\n"), failed: nothing || told.opened < told.chosen || notSaved > 0))
         status = lines.dropFirst().joined(separator: " ")
     }
 
@@ -343,6 +277,7 @@ final class Capture: NSObject, ObservableObject {
         } catch {
             status = String(localized: "Start failed: \(error.localizedDescription)")
             FrameSink.note("capture start failed: \(FrameSink.code(error))")
+            Notices.shared.show(Notice(status, failed: true))
             failed = true
         }
     }
@@ -363,6 +298,7 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             status = String(localized: "Picker failed: \(error.localizedDescription)")
             FrameSink.note("capture: the system's picker failed: \(FrameSink.code(error))")
+            Notices.shared.show(Notice(status, failed: true))
             failed = true
         }
     }
@@ -533,7 +469,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
-        guard Self.byStops, let pixels = latest?.imageBuffer else { return }
+        guard Self.byStops, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
@@ -725,7 +661,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let read = found.map { (1 - $0.box.midY, $0.text) }
         // A stop's text has been looked at for the war already.
         if stop == nil { war(found, in: image) }
-        if sampleBuffer != nil || stop != nil {
+        if !Part.record.isOn() {
+        } else if sampleBuffer != nil || stop != nil {
             record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
         } else if let day {
             record(found, in: image, day: day, live: false)
@@ -741,10 +678,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
-        if reading.scan != nil { lastSeen = Date() }
+        let assesses = Part.inventory.isOn()
+        let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))) : nil
+        if reading?.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-        if let notice = announcer.take(reading, items: tracker.items, template: template) {
+        if let reading, let notice = announcer.take(reading, items: tracker.items, template: template) {
             var told = notice
             var logged = "of an item that is not in the catalog"
             if let scan = reading.scan {
@@ -760,16 +698,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
             diagnose(image, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
-                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: announcer.name,
+            name: assesses ? announcer.name : "",
             status: "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
-        if tracker.doubtful, waiting == nil, let frame = sampleBuffer ?? (stop == nil ? nil : looks.sync { latest }) { consider(frame) }
+        if assesses, tracker.doubtful, waiting == nil, let frame = sampleBuffer ?? (stop == nil ? nil : looks.sync { latest }) { consider(frame) }
         return changed
     }
 
@@ -787,7 +725,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     @discardableResult
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
-        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return false }
+        guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 else { return false }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         rows += frameLines(in: image).map(War.frameLine)
         if warScreens != nil {

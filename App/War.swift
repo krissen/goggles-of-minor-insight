@@ -71,10 +71,6 @@ struct WarView: View {
     /// The name being corrected, as it stands, and what the player has typed for it.
     @State private var correcting: String?
     @State private var spelling = ""
-    @AppStorage(WarStore.trackerKey) private var tracker = ""
-    @FocusState private var typingAddress: Bool
-    @State private var fetching = false
-    @State private var fetched = ""
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -170,44 +166,6 @@ struct WarView: View {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
-                TextField("Address of the kingdom's war tracker", text: $tracker)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    .focused($typingAddress)
-                    // What is typed gets one line when it is over, not one for each letter.
-                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
-                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
-                Button {
-                    fetching = true
-                    Task {
-                        do {
-                            if let log = try await WarStore.learn(from: tracker) {
-                                capture.wars = log
-                                FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
-                                fetched = String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")
-                            } else {
-                                FrameSink.note("fetch names: no names on the page")
-                                fetched = String(localized: "No names were found on that page.")
-                            }
-                        } catch {
-                            // The domain and code only: the description could name the address.
-                            FrameSink.note("fetch names failed: \((error as NSError).domain) \((error as NSError).code)")
-                            fetched = String(localized: "The page could not be fetched.")
-                        }
-                        fetching = false
-                    }
-                } label: {
-                    Text("Fetch names").frame(maxWidth: .infinity)
-                }
-                .secondaryButton().controlSize(.large).buttonRow(look)
-                .disabled(fetching || tracker.trimmingCharacters(in: .whitespaces).isEmpty)
-                if !fetched.isEmpty { Text(fetched).footerFont() }
-            } header: {
-                Heading("Names")
-            } footer: {
-                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
-                    .footerFont()
-            }
-            Section {
                 PhotosPicker(selection: $screenshots, matching: .screenshots) {
                     Text("Read screenshots").frame(maxWidth: .infinity)
                 }
@@ -220,7 +178,14 @@ struct WarView: View {
                         screenshots = []
                     }
                 }
-                if let entry {
+            } header: {
+                Heading("Add")
+            }
+            Section {
+                NavigationLink("Names") { TrackerNamesPage(capture: capture) }
+            }
+            if let entry {
+                Section {
                     Button("Remove this war", role: .destructive) { asksRemoval = true }
                         .secondaryButton().controlSize(.large).buttonRow(look)
                         .confirmationDialog("Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
@@ -249,6 +214,58 @@ struct WarView: View {
         } message: { read in
             Text("Read as \(read). Your spelling is kept, and used when the name is read again.")
         }
+    }
+}
+
+/// The kingdom's war tracker, where the names are spelt right: typed once and seldom used, so behind a link.
+struct TrackerNamesPage: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @State private var fetching = false
+    @FocusState private var typingAddress: Bool
+    @Environment(\.look) private var look
+
+    var body: some View {
+        ThemedForm {
+            Section {
+                TextField("Address of the kingdom's war tracker", text: $tracker)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .focused($typingAddress)
+                    // What is typed gets one line when it is over, not one for each letter.
+                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
+                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
+                Button {
+                    fetching = true
+                    Task {
+                        do {
+                            if let log = try await WarStore.learn(from: tracker) {
+                                capture.wars = log
+                                FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
+                                Notices.shared.show(Notice(String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")))
+                            } else {
+                                FrameSink.note("fetch names: no names on the page")
+                                Notices.shared.show(Notice(String(localized: "No names were found on that page."), failed: true))
+                            }
+                        } catch {
+                            // The domain and code only: the description could name the address.
+                            FrameSink.note("fetch names failed: \((error as NSError).domain) \((error as NSError).code)")
+                            Notices.shared.show(Notice(String(localized: "The page could not be fetched."), failed: true))
+                        }
+                        fetching = false
+                    }
+                } label: {
+                    Text("Fetch names").frame(maxWidth: .infinity)
+                }
+                .secondaryButton().controlSize(.large).buttonRow(look)
+                .disabled(fetching || tracker.trimmingCharacters(in: .whitespaces).isEmpty)
+            } header: {
+                Heading("Names")
+            } footer: {
+                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
+                    .footerFont()
+            }
+        }
+        .themedTitle("Names")
     }
 }
 

@@ -181,6 +181,8 @@ struct Import {
 /// The player's record: the banner, the ranks now and since last time, any statistic over time, and the data's way in and out.
 struct RankView: View {
     @ObservedObject var capture: Capture
+    /// Goes to the tab where the reading is started.
+    var openStart: () -> Void = {}
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
     @AppStorage("chartScale") private var scale = "auto"
     @AppStorage("chartRange") private var range = "1Y"
@@ -268,7 +270,15 @@ struct RankView: View {
                 Image(uiImage: banner).resizable().scaledToFit().listRowInsets(EdgeInsets()).id(capture.banners)
             }
             if days.isEmpty {
-                Text("Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it.")
+                Section {
+                    Text("Your ranks, a chart of them over time and every value of the Player Record will be here.")
+                    Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be read instead.")
+                        .foregroundStyle(.secondary)
+                    Button("Go to Start") {
+                        FrameSink.note("record: to Start from the empty page")
+                        openStart()
+                    }
+                }
             } else {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {

@@ -1,0 +1,42 @@
+import XCTest
+@testable import GogglesCore
+
+final class PartsTests: XCTestCase {
+    private let suite = UUID().uuidString
+    private lazy var defaults = UserDefaults(suiteName: suite)!
+
+    override func tearDown() { defaults.removePersistentDomain(forName: suite) }
+
+    func testANewPlayerHasNoKingdomTab() {
+        XCTAssertEqual(Part.tabs(open: .start, in: defaults), [.start, .inventory, .record])
+    }
+
+    func testAPartTurnedOffHasNoTabAndStartStays() {
+        defaults.set(false, forKey: Part.inventory.key)
+        defaults.set(false, forKey: Part.record.key)
+        defaults.set(false, forKey: Part.start.key)
+        XCTAssertEqual(Part.tabs(open: .start, in: defaults), [.start])
+    }
+
+    func testTheOpenTabStaysUntilItIsLeft() {
+        defaults.set(false, forKey: Part.record.key)
+        XCTAssertEqual(Part.tabs(open: .record, in: defaults), [.start, .inventory, .record])
+        XCTAssertFalse(Part.record.isOn(in: defaults))
+    }
+
+    func testSavedWarsTurnKingdomOnForAPlayerWhoHasNotChosen() {
+        Part.adopt(hasWars: false, in: defaults)
+        XCTAssertFalse(Part.kingdom.isOn(in: defaults))
+        Part.adopt(hasWars: true, in: defaults)
+        XCTAssertTrue(Part.kingdom.isOn(in: defaults))
+        // The last war removed: the choice stands.
+        Part.adopt(hasWars: false, in: defaults)
+        XCTAssertTrue(Part.kingdom.isOn(in: defaults))
+    }
+
+    func testAKingdomTurnedOffStaysOffWhateverIsImported() {
+        defaults.set(false, forKey: Part.kingdom.key)
+        Part.adopt(hasWars: true, in: defaults)
+        XCTAssertFalse(Part.kingdom.isOn(in: defaults))
+    }
+}

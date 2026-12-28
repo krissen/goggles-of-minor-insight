@@ -18,19 +18,19 @@ find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel}.swift "$work/Sources/"
 # The app's first page and template page, without the capture that follows them in the file.
-sed -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
+sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
 cat > "$work/Sources/Stand.swift" <<'SWIFT'
 import GogglesCore
 import SwiftUI
 
 @MainActor final class Capture: ObservableObject {
+    static let noCatalog = ""
     var status = String(localized: "Idle"), lastItem = "–", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
     var lastScan: Scan?
     var isCapturing = false
     var failed = false
     var frames = 42, banners = 0
-    var screenshotResult: String?
     @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }
     // Invented kingdoms and players: the top of a finished war with three pairs of its Attack list, and two of its Defense list.
     @Published var wars = WarStore.update { log in
@@ -58,8 +58,17 @@ import SwiftUI
 enum FrameSink {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
-    static func note(_ line: String) {}
+    static let screenTextKey = "saveScreenText"
+    static let stopsKey = "captureByStops"
+    static let stopSignalKey = "stopSignal"
+    static let stopHoldKey = "stopHold"
+    static let stopLimitKey = "stopLimit"
+    static func note(_ line: String, evenWhenOff: Bool = false) {}
+    static func removeDiagnostics() {}
+    static func removeScreenText() {}
 }
+
+enum StopSignal: String { case none, silent, sound, vibration }
 
 @main struct Preview: App {
     @StateObject private var capture = Capture()
@@ -80,6 +89,8 @@ enum FrameSink {
                 // Invented items, one of them in no catalog.
                 case "wishlist": WishlistPage(list: WishlistStore.load()[0])
                 case "record": RankView(capture: capture)
+                case "inventory": InventoryView(capture: capture)
+                case "names": TrackerNamesPage(capture: capture)
                 case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
                 case "keyboard": KeyboardSettings()
@@ -87,9 +98,14 @@ enum FrameSink {
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
                 case "war": WarView(capture: capture)
-                default: AssessView(capture: capture)
+                // The notice over a page and over a sheet, to see where it shows.
+                case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice("Nothing was found in the screenshots.", failed: true)) }
+                case "sheet": StartView(capture: capture).sheet(isPresented: .constant(true)) { DayQuestion { _ in } }
+                    .onAppear { Notices.shared.show(Notice("Screenshots read", detail: "2")) }
+                default: StartView(capture: capture)
                 }
             }
+            .modifier(NoticeBar())
             .themed()
         }
     }
@@ -124,7 +140,7 @@ language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
 xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
 sleep 10
 for look in game system; do
-    for page in assess wishlists wishlist record war settings keyboard calibration diagnostics template day; do
+    for page in start inventory wishlists wishlist record war names notice sheet settings keyboard calibration diagnostics template day; do
         xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
         xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1
