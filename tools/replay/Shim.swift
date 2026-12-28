@@ -104,7 +104,11 @@ enum RankStore {
     static let banner = FileManager.default.temporaryDirectory.appendingPathComponent("replay-banner.jpg")
     static func load() -> RankLog { log }
     @discardableResult static func update(_ change: (inout RankLog) -> Void) -> RankLog {
+        let before = log
         change(&log)
+        for day in log.measurements where before.measurements.first(where: { $0.day == day.day }) != day {
+            Replay.out("RANK  \(day.day): \(day.stats.count) values")
+        }
         return log
     }
 }
@@ -114,7 +118,13 @@ enum WishlistStore {
     nonisolated(unsafe) private static var lists: [Wishlist] = []
     static func load() -> [Wishlist] { lists }
     @discardableResult static func update(_ change: (inout [Wishlist]) -> Void) -> [Wishlist] {
+        let before = lists
         change(&lists)
+        for list in lists {
+            for (item, seen) in list.scans ?? [:] where before.first(where: { $0.name == list.name })?.scans?[item] != seen {
+                Replay.out("KEPT  \(list.name): \(item), quality \(seen.quality.map { "\($0.lowerBound)-\($0.upperBound)" } ?? "none")")
+            }
+        }
         return lists
     }
 }

@@ -1,0 +1,38 @@
+# Six adornments under a list that wants six of another quality: each is told with its quality.
+# The adornment rows are a recorded reading; the places are a layout of the item page. The list name is invented.
+wishlist {"format": 1, "name": "Wall", "entries": [{"slot": "torso", "item": "bulwark", "name": "Bulwark", "adornments": [{"name": "Manticore Eye", "item": "manticore-eye", "quality": "ornate", "count": 6}]}]}
+screen bulwark-top ocr=400
+0.50 0.094 0.90 Godforged Bulwark
+0.50 0.116 0.90 Inventory
+0.50 0.200 0.90 Godforged Bulwark
+0.50 0.220 0.90 Level 13
+0.50 0.300 0.90 STATS
+0.50 0.320 0.90 HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8)
+0.50 0.340 0.90 Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38)
+0.50 0.400 0.90 ADORNMENTS
+0.50 0.450 0.90 Legendary Jewel of the End
+0.50 0.510 0.90 HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2%
+0.50 0.570 0.90 Legendary Manticore Eye
+0.50 0.630 0.90 HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.690 0.90 Legendary Manticore Eye
+0.50 0.750 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+screen bulwark-low ocr=400
+0.50 0.020 0.90 Godforged Bulwark
+0.50 0.038 0.90 Inventory
+0.50 0.120 0.90 Legendary Manticore Eye
+0.50 0.180 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.240 0.90 Legendary Soul of Rhada
+0.50 0.300 0.90 Def: 26 Res: 26 Ward: 2%
+0.50 0.360 0.90 Legendary Soul of Rhada
+0.50 0.420 0.90 Def: 25 Res: 25 Ward: 2%
+0.50 0.480 0.90 Legendary Manticore Eye
+0.50 0.540 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.620 0.90 DETAILS
+0.50 0.680 0.90 Slots 6/6
+0.50 0.710 0.90 Max: 6
+at 0.5 bulwark-top
+at 4 bulwark-low
+end 10
+expect 4 end Wishlist: Wall. Godforged Bulwark, level 13. 0 of 6 Ornate Manticore Eye, 6 missing.
+expect 4 end Soul of Rhada: Legendary 151–156%, 157–162%. 1 more in the app.
+never 4 end it is adorned
