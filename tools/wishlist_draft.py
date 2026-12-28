@@ -3,10 +3,12 @@
 
 A draft is a starting point that the player edits: the sheet is someone's build as they wrote it, names are matched only when they are exactly a catalog name, and the rest is listed under "unmatched" to be fixed by hand (with the catalog names found inside it, if any). The order of the entries is the order of the sheet and says nothing sure about preference, so no rank is written.
 
-Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [--sheet NAME ...] -o DIR [--overview FILE] [--force]
+Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [--sheet NAME ...] -o DIR [--overview FILE] [--short-forms FILE] [--force]
        python3 -I tools/wishlist_draft.py --self-test
 
 --overview writes all the drafted lists as one page to read, in Swedish, in the order the sheets were given, with the items that most lists name at the top. A draft that differs from the file already there is not written over without --force, since that file may hold the player's edits.
+
+--short-forms reads the table that build_grid_match.py --adornments --short-forms writes: an adornment the sheet names in other words gets the name chosen there.
 
 A wishlist is JSON: format (1), name, optional class, purpose and inspiredBy, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note and shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
 """
@@ -20,7 +22,7 @@ from collections import Counter
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
-from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, rows_of, slot_cells  # noqa: E402
+from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
 
 
 def builds(sheet):
@@ -52,7 +54,7 @@ def clean(text):
     return " ".join(xlsx_dump.one_line(text).replace(" / ", " ").split())
 
 
-def drafts(sheet, items, source):
+def drafts(sheet, items, source, short_forms={}):
     by_name = {}
     for item in items:
         by_name.setdefault(norm(item["name"]), []).append(item)
@@ -79,7 +81,12 @@ def drafts(sheet, items, source):
                 continue
             for found in adornments(value):
                 target = found.pop("slot", slot)
-                key = catalog_name(norm(found["name"]), adornment_ids)
+                written = norm(found["name"])
+                key = catalog_name(written, adornment_ids)
+                if not key and written in short_forms:
+                    key = catalog_name(norm(short_forms[written]), adornment_ids)
+                    if key and written.startswith("ashen ") and not key.startswith("ashen "):
+                        found = {**found, "note": "ashen"}
                 if key:
                     found = {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]}
                 pieces = ("head", "torso", "legs") if target == "armor" else (target,)
@@ -172,6 +179,8 @@ def self_test():
     assert bow["adornments"] == [{"name": "Oak Gem", "count": 5, "item": "oak-gem"}], bow
     assert coat["adornments"] == legs["adornments"] == [{"name": "Elm Gem", "quality": "superior", "shared": "armor"}]
     assert only["unmatched"] == [{"slot": "off_hand", "text": "adornment: any gem"}]
+    (short,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in {**rows, (3, 4): "5x Ashen OG"}.items()}}, worn + gems, "invented", {"ashen og": "Oak Gem"})
+    assert short["entries"][0]["adornments"] == [{"name": "Oak Gem", "count": 5, "note": "ashen", "item": "oak-gem"}], short["entries"][0]
     assert "- **weapon:** Iron Bow · *adornments:* 5x Oak Gem" in overview([only]) and "Superior+ Elm Gem" in overview([only])
     print("ok")
 
@@ -183,6 +192,7 @@ def main():
     ap.add_argument("--sheet", action="append", help="a sheet with a build grid; may be given more than once")
     ap.add_argument("-o", "--output", type=pathlib.Path, help="directory for the drafts")
     ap.add_argument("--overview", type=pathlib.Path, help="also write the lists as one page to read")
+    ap.add_argument("--short-forms", type=pathlib.Path, help="the table of adornment names in other words")
     ap.add_argument("--force", action="store_true", help="write over drafts that have changed")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
@@ -200,7 +210,7 @@ def main():
     for name in a.sheet:
         sheet = sheets[name]
         slug = re.sub(r"[^a-z0-9]+", "-", f"{a.file.stem}-{name}".lower()).strip("-")
-        for number, draft in enumerate(drafts(sheet, items, f"{a.file.name}, sheet {name}"), 1):
+        for number, draft in enumerate(drafts(sheet, items, f"{a.file.name}, sheet {name}", read_short_forms(a.short_forms) if a.short_forms else {}), 1):
             path = a.output / f"{slug}-{number}.json"
             text = json.dumps(draft, ensure_ascii=False, indent=2) + "\n"
             if not a.force and path.exists() and path.read_text(encoding="utf-8") != text:

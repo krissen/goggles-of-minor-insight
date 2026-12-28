@@ -3,7 +3,7 @@
 
 A build grid is a block with slot labels (WEAPON, HEAD, ...) in one of the first three columns and one column per build. Unlabelled rows under a label hold alternatives for the same slot.
 
-Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N] [--adornments]
+Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N] [--adornments [--short-forms FILE]]
        python3 -I tools/build_grid_match.py --self-test
 
 With --adornments it instead counts how the adornment rows write what they name: the forms, the slot each is for, and with --unmatched the names that are not exactly an adornment of the catalog.
@@ -15,6 +15,7 @@ import json
 import pathlib
 import re
 import sys
+import tempfile
 from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
@@ -160,10 +161,56 @@ def is_adornment(item):
     return "adornment" in item.get("place", "") or "augment" in item.get("place", "")
 
 
-def adornment_report(files, items, skip_hidden, unmatched):
+def words(name):
+    return {w.removesuffix("'s").removesuffix("'").removesuffix("s") for w in norm(name).split() if w not in ("of", "the")}
+
+
+def candidates(short, names):
+    """The catalog names a sheet's short form may stand for: those with all its words, or else those it is the initials of.
+
+    When there are none, "Ashen" or a quality before the name is taken apart from it and the rest is tried.
+    """
+    bare = re.sub(rf"^(ashen|{'|'.join(QUALITIES)}) ", "", short)
+    for form in dict.fromkeys((short, bare)):
+        wanted = words(form)
+        found = [n for n in names if wanted and wanted <= words(n)]
+        if not found and " " not in form:
+            found = [n for n in names if " " in n and "".join(w[0] for w in n.split()) in (form, form.removesuffix("s").removesuffix("'"))]
+        if found:
+            return sorted(found)
+    return []
+
+
+def read_short_forms(path):
+    """short form: chosen name, for the lines of the table that have one."""
+    if not path.exists():
+        return {}
+    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#"))
+    return {row[0]: row[1].strip() for row in rows if len(row) > 1 and row[1].strip()}
+
+
+def propose_short_forms(path, counts, names):
+    """Writes the table of short forms, ambiguous first, and returns the entries of each status.
+
+    A name already in the table is kept: it is the player's own choice.
+    """
+    kept, rows, totals = read_short_forms(path), [], Counter()
+    for short, n in counts.items():
+        found = candidates(short, names)
+        proposed = names[found[0]] if len(found) == 1 else ""
+        choice = kept.get(short, proposed)
+        status = "chosen" if choice != proposed else "mapped" if proposed else "ambiguous" if found else "missing"
+        totals[status] += n
+        rows.append((("ambiguous", "missing", "chosen", "mapped").index(status), -n, short, "\t".join((short, choice, str(n), status, "; ".join(names[f] for f in found)))))
+    head = "# Write the name meant in the second column; an empty one leaves the short form as the sheet has it.\n# short form\tname\tentries\tstatus\tcandidates\n"
+    path.write_text(head + "".join(row[-1] + "\n" for row in sorted(rows)), encoding="utf-8")
+    return totals
+
+
+def adornment_report(files, items, skip_hidden, unmatched, short_forms=None):
     """Prints how often each form of writing an adornment occurs in the build grids."""
-    names = {norm(i["name"]) for i in items if is_adornment(i)}
-    cells, total, written, rest = 0, 0, Counter(), Counter()
+    names = {norm(i["name"]): i["name"] for i in items if is_adornment(i)}
+    cells, total, written, rest, short = 0, 0, Counter(), Counter(), Counter()
     for path in files:
         for sheet in xlsx_dump.read(path):
             if skip_hidden and sheet["hidden"] or not grid(sheet)[0]:
@@ -178,11 +225,16 @@ def adornment_report(files, items, skip_hidden, unmatched):
                     written.update(kind + [f"for {entry.get('slot', slot)}"])
                     if kind[0] != "catalog name":
                         rest[norm(entry["name"])] += 1
+                    if kind[0] == "other words":
+                        short[norm(entry["name"])] += 1
     print(f"adornment cells {cells}, entries {total}, {len(names)} adornments in the catalog")
     for form, n in sorted(written.items(), key=lambda pair: (-pair[1], pair[0])):
         print(f"{n:5} {form}")
     for name, n in rest.most_common(unmatched):
         print(f"      not exact: {n:3} {name}")
+    if short_forms:
+        totals = propose_short_forms(short_forms, short, names)
+        print(f"{sum(short.values())} entries in other words, {len(short)} short forms: " + ", ".join(f"{totals[s]} {s}" for s in ("mapped", "chosen", "ambiguous", "missing")))
 
 
 def grid(sheet):
@@ -226,6 +278,17 @@ def self_test():
     assert [n for _, n in entries("(Arisen) Iron Bow / (Oak Bow)")] == ["iron bow", "arisen iron bow", "oak bow"]
     assert [n for _, n in entries("Ymir/Vritra Charm")] == ["ymir vritra charm"]
     assert [n for _, n in entries("Fire Essence/Vritra Charm, Oak Bow/Elm Bow")] == ["fire essence", "vritra charm", "oak bow", "elm bow"]
+    names = {norm(n): n for n in ("Steady Hands of Selene", "Jewel of Creation", "Lyncus' Bristle", "Beard Bristle", "Arms of Selene")}
+    assert candidates("hand of selene", names) == ["steady hands of selene"]
+    assert candidates("jocs", names) == candidates("ashen joc", names) == ["jewel of creation"]
+    assert candidates("bristles", names) == ["beard bristle", "lyncus' bristle"] and candidates("opal", names) == []
+    with tempfile.TemporaryDirectory() as folder:
+        table = pathlib.Path(folder) / "short.tsv"
+        counts = Counter({"jocs": 3, "bristles": 2, "opal": 1})
+        assert propose_short_forms(table, counts, names) == {"mapped": 3, "ambiguous": 2, "missing": 1}
+        table.write_text(table.read_text().replace("bristles\t\t", "bristles\tBeard Bristle\t"))
+        assert propose_short_forms(table, counts, names) == {"mapped": 3, "chosen": 2, "missing": 1}
+        assert read_short_forms(table) == {"jocs": "Jewel of Creation", "bristles": "Beard Bristle"}
     print("ok")
 
 
@@ -238,6 +301,7 @@ def main():
     ap.add_argument("--skip-hidden", action="store_true")
     ap.add_argument("--column", metavar="SHEET:LETTERS", help="match one column of one sheet (a table of items) instead of build grids")
     ap.add_argument("--adornments", action="store_true", help="count the ways the adornment rows of the build grids are written")
+    ap.add_argument("--short-forms", type=pathlib.Path, help="with --adornments: write the table of names in other words, for wishlist_draft.py to read")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -247,7 +311,7 @@ def main():
     with open(a.catalog, encoding="utf-8") as f:
         items = json.load(f)["items"]
     if a.adornments:
-        return adornment_report(a.files, items, a.skip_hidden, a.unmatched)
+        return adornment_report(a.files, items, a.skip_hidden, a.unmatched, a.short_forms)
     names = {norm(i["name"]) for i in items}
     longest = sorted((n for n in names if n), key=len, reverse=True)
     total, rest, hits = Counter(), Counter(), Counter()
