@@ -375,6 +375,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var latest: CMSampleBuffer?
     private var arrived = Date.distantPast
     private var delivered = 0
+    /// Samples without a picture, and when the last picture came: whether a still page sends anything is not known.
+    private var idle = 0
+    private var lastFrame: Date?
     /// Whether the app itself is in front: its own pages show the headings and names the reading looks for.
     private var front = false
     private var handed = false
@@ -429,6 +432,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         looks.async { [self] in
             (latest, warSeen, warDone) = (nil, nil, false)
+            (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
             let timer = DispatchSource.makeTimerSource(queue: looks)
@@ -453,6 +457,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         looks.async { [self] in
             timer?.cancel()
             (timer, latest) = (nil, nil)
+            if let lastFrame {
+                FrameSink.note("frames: \(Int(delivered)) delivered, the last \(Int(Date().timeIntervalSince(lastFrame))) s before the end, \(Int(idle)) samples without a picture since")
+            }
             if reader.waiting > 0 {
                 leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
@@ -503,8 +510,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
+        guard type == .screen, sampleBuffer.imageBuffer != nil else { idle += 1; return }
         delivered += 1
+        if let lastFrame, Date().timeIntervalSince(lastFrame) >= 10 {
+            FrameSink.note("frames: none for \(Int(Date().timeIntervalSince(lastFrame))) s before frame \(Int(delivered)), \(Int(idle)) samples without a picture")
+        }
+        (lastFrame, idle) = (Date(), 0)
         guard !front else { return }
         (latest, arrived) = (sampleBuffer, Date())
         // Only the newest frame is handed on, so that none pile up behind a reading.
