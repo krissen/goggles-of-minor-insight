@@ -49,9 +49,9 @@ For developers:
 
 Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under War, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
 
-The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone.
+The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone. The file from Export all data also holds the keyboard calibration and its touches.
 
-The player record and the banner are files in the app. The place of a measurement is saved only if you turn that on. It is rounded to a hundredth of a degree, about a kilometre, and is taken when the capture starts. The place is also in the file you export, so look at who you send that file to.
+The player record and the banner are files in the app. The place of a measurement is saved only if you turn that on. It is rounded to a hundredth of a degree, about a kilometre. With the switch on, the place is looked up when you turn the switch on and when a capture starts, and it is stored only with a measurement. The place is also in the file you export, so look at who you send that file to.
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 
