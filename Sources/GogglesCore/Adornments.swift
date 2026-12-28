@@ -4,6 +4,107 @@
 import Foundation
 
 public struct Adornments: Equatable {
+    /// An adornment as the item screen names it, over its row of stats.
+    private struct Named: Hashable { var name: String; var quality: String?; var row: [String: Int] }
+    /// How often each has been in one frame at once, which is at least how many of it are on.
+    private var named: [Named: Int] = [:]
+
+    /// The adornments that are on: each name and quality with its number.
+    public struct Worn: Equatable {
+        public var name: String
+        /// The game's word in lower case, "ornate". Nil for a name without one.
+        public var quality: String?
+        public var count: Int
+        public init(name: String, quality: String? = nil, count: Int) { (self.name, self.quality, self.count) = (name, quality, count) }
+    }
+    /// Adornments that are alike in name, quality word and values.
+    public struct Piece: Equatable {
+        public var name: String
+        public var quality: String?
+        /// The quality in per cent that the values give, nil when the catalogue lacks the adornment or they fit none.
+        public var percent: ClosedRange<Int>?
+        public var count: Int
+
+        public init(name: String, quality: String? = nil, percent: ClosedRange<Int>? = nil, count: Int = 1) {
+            (self.name, self.quality, self.percent, self.count) = (name, quality, percent, count)
+        }
+
+        /// "Ornate 187%", "2 × 151–200%". The word can be left to the piece before.
+        func told(word: Bool = true) -> String {
+            let value = percent.map { $0.count == 1 ? "\($0.lowerBound)%" : "\($0.lowerBound)–\($0.upperBound)%" }
+            return ((count > 1 ? ["\(count) ×"] : []) + [word ? quality?.capitalized : nil, value].compactMap { $0 }).joined(separator: " ")
+        }
+
+        fileprivate var order: (Int, Int) { (percent?.lowerBound ?? .max, Adornments.rank(quality)) }
+    }
+
+    public struct Wearing: Equatable {
+        public var worn: [Worn]
+        /// The same ones told apart by their values.
+        public var pieces: [Piece]
+        /// Filled slots that no name accounts for.
+        public var unread: Int
+        public init(worn: [Worn], pieces: [Piece] = [], unread: Int = 0) { (self.worn, self.pieces, self.unread) = (worn, pieces, unread) }
+
+        /// One line for each name, the lowest quality first: that is what might be taken off.
+        public var qualityLines: [String] {
+            Dictionary(grouping: pieces.filter { $0.quality != nil || $0.percent != nil }, by: \.name).values
+                .map { $0.sorted { $0.order < $1.order } }
+                .sorted { ($0[0].order.0, $0[0].order.1, $0[0].name) < ($1[0].order.0, $1[0].order.1, $1[0].name) }
+                .map { alike in
+                    let told = alike.indices.map { alike[$0].told(word: $0 == 0 || alike[$0].quality != alike[$0 - 1].quality) }
+                    return "\(alike[0].name): \(told.joined(separator: ", "))."
+                }
+        }
+    }
+
+    /// The quality that a row's values give, by the catalogue's base for the adornment of this name.
+    static func percent(_ name: String, row: [String: Int], catalog: Catalog = .bundled) -> ClosedRange<Int>? {
+        guard let item = catalog.matches(name: name).first,
+              let result = Assessment.quality(stats: row, baseStats: item.stats, level: 1, bossScaling: false), result.exact
+        else { return nil }
+        return result.range
+    }
+
+    /// The quality words of an adornment, lowest first. A name without one stands between "poor" and "superior".
+    static let qualities = ["broken", "poor", "", "superior", "famed", "legendary", "ornate"]
+    static func rank(_ quality: String?) -> Int { qualities.firstIndex(of: quality ?? "") ?? 0 }
+    private static let names = Dictionary(Catalog.bundled.items.filter { $0.place?.contains("adornment") == true || $0.place?.contains("augment") == true }
+        .map { (spelling($0.name), $0.name) }, uniquingKeysWith: { first, _ in first })
+
+    /// A name without what differs between two writings of it: case, brackets, apostrophes, a plural.
+    static func spelling(_ name: String) -> String {
+        name.lowercased().replacing(#/\([^)]*\)/#, with: "").split { !$0.isLetter && $0 != "'" && $0 != "’" }
+            .map { word in
+                var word = word.filter(\.isLetter)
+                if word.count > 3, word.hasSuffix("s") { word.removeLast() }
+                return word
+            }.joined(separator: " ")
+    }
+
+    /// The quality word of a line that names an adornment, and the rest of it.
+    private static func parted(_ line: String) -> (name: String, quality: String?) {
+        var words = line.drop { !$0.isLetter }.split(separator: " ")
+        let quality = words.first.map { $0.lowercased() }.flatMap { qualities.contains($0) ? $0 : nil }
+        if quality != nil { words.removeFirst() }
+        return (words.joined(separator: " "), quality)
+    }
+
+    /// The name and quality of a line that is nothing but an adornment of the catalog.
+    static func name(_ line: String) -> (name: String, quality: String?)? {
+        let found = parted(line)
+        return names[spelling(found.name)].map { ($0, found.quality) }
+    }
+
+    /// The same for the line right over a row of stats, where an adornment the catalog lacks has its name:
+    /// a few words that start with a capital and end no sentence.
+    private static func title(_ line: String) -> (name: String, quality: String?)? {
+        let found = parted(line)
+        guard found.name.first?.isUppercase == true, found.name.contains(where: \.isLowercase), !found.name.contains(":"), !found.name.hasSuffix("."),
+              found.name.split(separator: " ").count <= 5, row(line) == nil else { return nil }
+        return found
+    }
+
     /// The distinct rows seen: "Att: 19 Mag: 19 Def: 13" is one kind, however many adornments share it.
     public private(set) var kinds: Set<[String: Int]> = []
     /// The filled slots, from "Slots 12/12" under DETAILS.
@@ -17,6 +118,12 @@ public struct Adornments: Equatable {
     /// Pass only lines from this band to `add`.
     public static let readable = 0.09...0.85
 
+    /// The band for a picture of this size. No phone screen is over 2.2 times as tall as it is wide, and a whole
+    /// page in one picture is over 3 times: that one has no screen edge or close button to cut rows at.
+    public static func readable(width: Double, height: Double) -> ClosedRange<Double> {
+        height > 2.5 * width ? 0...1 : readable
+    }
+
     public init() {}
     /// An item with no slot filled has no adornments, whatever rows were taken for some.
     public var isEmpty: Bool { kinds.isEmpty || used == 0 }
@@ -28,7 +135,10 @@ public struct Adornments: Equatable {
     public mutating func add(lines: [String], header: Bool? = nil) {
         let known = kinds, slotsUnread = used == nil
         var rows: [[String: Int]] = []
+        var pending: (name: String, quality: String?)?
+        var here: [Named: Int] = [:]
         defer {
+            named.merge(here, uniquingKeysWith: max)
             // The frame continues what was read when it shows a row already seen, or starts at the header.
             // shortcut: a kind skipped inside a run of identical rows is not noticed, stitch frames by position if that shows up
             let starts = header ?? lines.contains { $0.hasPrefix("ADORN") }
@@ -46,6 +156,7 @@ public struct Adornments: Equatable {
         for (index, line) in lines.enumerated() {
             if line.hasPrefix("Slots ") { used = Self.slots(line) ?? used }
             if index < firstHeader { continue }
+            if let found = Self.name(line) { pending = found }
             if line == "DETAILS" { inDetails = true }
             if line.hasPrefix("STATS") { inStats = true }
             if line.hasPrefix("ANGUIS") { inAnguished = true }
@@ -65,7 +176,14 @@ public struct Adornments: Equatable {
                 return head.merging(tail) { first, _ in first }
             }
             if index > 0, continues(lines[index - 1], line) != nil { continue }
-            if let row = continues(line, next) ?? Self.row(line) { kinds.insert(row); rows.append(row) }
+            if let row = continues(line, next) ?? Self.row(line) {
+                kinds.insert(row)
+                rows.append(row)
+                if let found = pending ?? (index > 0 ? Self.title(lines[index - 1]) : nil) {
+                    here[Named(name: found.name, quality: found.quality, row: row), default: 0] += 1
+                }
+                pending = nil
+            }
         }
     }
 
@@ -96,27 +214,58 @@ public struct Adornments: Equatable {
         return stats.isEmpty || rest.contains(where: { $0 != " " && $0 != "%" }) ? nil : stats
     }
 
-    /// The sums the rows seen can add up to: every way to fill the used slots with at least one adornment
-    /// of each kind. Empty until the slot count is read, and when there are more kinds than slots.
-    func totals() -> Set<[String: Int]> {
+    /// The ways to fill the used slots with at least one adornment of each kind, and what each adds up to.
+    /// None until the slot count is read, and when there are more kinds than slots.
+    private func fills() -> [(counts: [[String: Int]: Int], sum: [String: Int])] {
         guard let used, !gap else { return [] }
         // A row cut off by the screen's edge or read in two pieces leaves a part of itself: "Def: 26" beside
         // "Def: 26 Res: 26 Ward: 2%".
         // shortcut: a real adornment whose whole row is part of another's is dropped too and leaves the item at "?", count them apart if that shows up
-        let kinds = Array(kinds.filter { kind in
-            !self.kinds.contains { other in other != kind && kind.allSatisfy { other[$0.key] == $0.value } }
-        })
-        var totals: Set<[String: Int]> = []
-        func fill(_ index: Int, _ left: Int, _ sum: [String: Int]) {
+        let kinds = Array(kinds.filter { kind in !self.kinds.contains { Self.part(kind, of: $0) } })
+        var fills: [(counts: [[String: Int]: Int], sum: [String: Int])] = []
+        func fill(_ index: Int, _ left: Int, _ counts: [[String: Int]: Int], _ sum: [String: Int]) {
             guard index < kinds.count else {
-                if left == 0 { totals.insert(sum) }
+                if left == 0 { fills.append((counts, sum)) }
                 return
             }
             for count in stride(from: 1, through: left - (kinds.count - index - 1), by: 1) {
-                fill(index + 1, left - count, sum.merging(kinds[index].mapValues { $0 * count }, uniquingKeysWith: +))
+                var counts = counts
+                counts[kinds[index]] = count
+                fill(index + 1, left - count, counts, sum.merging(kinds[index].mapValues { $0 * count }, uniquingKeysWith: +))
             }
         }
-        fill(0, used, [:])
-        return totals
+        fill(0, used, [:], [:])
+        return fills
+    }
+
+    private static func part(_ row: [String: Int], of other: [String: Int]) -> Bool {
+        other != row && row.allSatisfy { other[$0.key] == $0.value }
+    }
+
+    /// The sums the rows seen can add up to.
+    func totals() -> Set<[String: Int]> { Set(fills().map(\.sum)) }
+
+    /// What is on the item, or nil while the slot count is unread. A frame shows only some of many alike:
+    /// `sum`, what the adornments add by the item's stats, tells how many there are when one filling gives it.
+    func wearing(sum: [String: Int]?) -> Wearing? {
+        guard let used else { return nil }
+        guard used > 0 else { return Wearing(worn: []) }
+        var named = named.filter { entry in
+            !self.named.keys.contains { $0.name == entry.key.name && $0.quality == entry.key.quality && Self.part(entry.key.row, of: $0.row) }
+        }
+        let perRow = Dictionary(grouping: named.keys, by: \.row)
+        let fitting = fills().filter { fill in
+            fill.sum == sum && perRow.allSatisfy { row, names in fill.counts[row, default: 0] >= names.reduce(0) { $0 + named[$1]! } }
+        }
+        if fitting.count == 1 {
+            // Two names over the same stats cannot be told apart by them, and keep the numbers seen.
+            for (row, names) in perRow where names.count == 1 { named[names[0]] = fitting[0].counts[row] ?? named[names[0]] }
+        }
+        let worn = Dictionary(grouping: named) { [$0.key.name, $0.key.quality ?? ""] }.values
+            .map { alike in Worn(name: alike[0].key.name, quality: alike[0].key.quality, count: alike.reduce(0) { $0 + $1.value }) }
+            .sorted { ($0.name, $0.quality ?? "") < ($1.name, $1.quality ?? "") }
+        let pieces = named.map { Piece(name: $0.key.name, quality: $0.key.quality, percent: Self.percent($0.key.name, row: $0.key.row), count: $0.value) }
+            .sorted { ($0.name, $0.order.0, $0.order.1) < ($1.name, $1.order.0, $1.order.1) }
+        return Wearing(worn: worn, pieces: pieces, unread: max(used - worn.reduce(0) { $0 + $1.count }, 0))
     }
 }

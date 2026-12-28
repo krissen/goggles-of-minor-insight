@@ -3979,6 +3979,166 @@
           }
         }
       }
+    },
+    "%@ and %lld more lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ och %2$lld listor till"
+          }
+        }
+      }
+    },
+    "%@ and 1 more list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ och 1 lista till"
+          }
+        }
+      }
+    },
+    "%lld more in the app." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld till i appen."
+          }
+        }
+      }
+    },
+    "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skärmbild av ett föremål börjar nedanför namnet. Ta den överst på föremålet, så att ”Inventory” syns."
+          }
+        }
+      }
+    },
+    "On it below that: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet under den nivån: %@."
+          }
+        }
+      }
+    },
+    "On the item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet"
+          }
+        }
+      }
+    },
+    "What the lists want" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad listorna vill ha"
+          }
+        }
+      }
+    },
+    "%lld of %lld %@ on this piece, for the whole armor." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@ på den här delen, för hela rustningen."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "At least %lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minst %1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@, %lld missing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@, %4$lld saknas."
+          }
+        }
+      }
+    },
+    "%lld adornments were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
+    "%@ or %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ eller %2$@"
+          }
+        }
+      }
+    },
+    "%@ wants low %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ vill ha lågt %2$@."
+          }
+        }
+      }
+    },
+    "Remove calibration?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kalibreringen?"
+          }
+        }
+      }
+    },
+    "The calibration is removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen är borttagen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

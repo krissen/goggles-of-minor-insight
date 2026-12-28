@@ -71,6 +71,8 @@ public struct Scan: Equatable {
     /// Whether the stats give the same quality as the game's rating. Nil without a rating, and when the stats
     /// alone give no single quality (no stats, or adornments not yet read).
     public let ratingAgrees: Bool?
+    /// The adornments on the item. Nil until its slot count is read.
+    public private(set) var wearing: Adornments.Wearing?
 
     /// The name under the standard template, for example "188% Dokkalfar Sword".
     public var generatedName: String { NameTemplate.render(NameTemplate.standard, scan: self) }
@@ -99,6 +101,7 @@ public struct Scan: Equatable {
         // reading: the scan is exact only when all readings that fit the screen give the same quality.
         var exact: [(CatalogItem, Assessment.Result)] = []
         var fallback: (CatalogItem, Assessment.Result)?
+        var worn: [String: Int]?
         for item in catalog.matches(name: screen.name) {
             for bossScaling in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
               for sum in sums {
@@ -119,6 +122,7 @@ public struct Scan: Equatable {
                 // A quality computed at the wrong level is wrong, however well it fits.
                 // That includes a level the item cannot have: 13 is the top, 20 for a celestial weapon.
                 if !screen.levelCertain || screen.level > (item.celestial ? 20 : 13) { result = .init(quality: result.quality, range: result.range, exact: false) }
+                if result.exact, !sum.isEmpty { worn = worn ?? sum }
                 if result.exact { exact.append((item, result)) } else { fallback = fallback ?? (item, result) }
               }
             }
@@ -139,10 +143,12 @@ public struct Scan: Equatable {
             let item = known ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
             self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
                       ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
+            wearing = adornments.wearing(sum: worn)
             return
         }
         guard let item = found?.0, let fromStats else { return nil }
         self.init(item: item, screen: screen, result: fromStats)
+        wearing = adornments.wearing(sum: worn)
     }
 
     init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result, ratingAgrees: Bool? = nil) {
