@@ -15,7 +15,8 @@ struct WarCount {
             var war = War(), rows: [War.Row] = []
             for line in (try String(contentsOfFile: path, encoding: .utf8) + "\n== end").split(separator: "\n") {
                 if line.hasPrefix("== ") {
-                    war.read(rows)
+                    // Only the screens the app reads: another picture may hold what looks like a pair.
+                    if rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 { war.read(rows) }
                     rows = []
                     continue
                 }
