@@ -93,6 +93,20 @@ public struct ItemScreen: Equatable {
         return stats.isEmpty ? nil : stats
     }
 
+    /// True when one is the other with one character changed, added or lost. Short lines are too alike for this to say anything.
+    static func oneApart(_ a: String, _ b: String) -> Bool {
+        let (long, short) = a.count >= b.count ? (Array(a), Array(b)) : (Array(b), Array(a))
+        guard short.count >= 8, long.count - short.count <= 1, long != short else { return false }
+        let same = zip(long, short).prefix { $0 == $1 }.count
+        return long.dropFirst(same + 1).elementsEqual(short.dropFirst(same + (long.count == short.count ? 1 : 0)))
+    }
+
+    /// Whether the catalogue has the name, with its quality word and element words in front or not.
+    private static func isListed(_ name: String) -> Bool {
+        let words = name.split(separator: " ")
+        return words.indices.contains { !Catalog.bundled.matches(name: words[$0...].joined(separator: " ")).isEmpty }
+    }
+
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
     /// a covered header or another app must not replace the last good scan.
     public init?(lines: [String]) {
@@ -112,12 +126,19 @@ public struct ItemScreen: Equatable {
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
         var shown = lines[header - 1]
-        if !between.dropFirst().contains(shown), header > 1 {
-            let joined = lines[header - 2] + " " + shown
-            guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
-            shown = joined
+        // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
+        // is taken, unless only the header's is a name in the catalogue.
+        if !between.dropFirst().contains(where: { $0.hasSuffix(shown) }),
+           let copy = between.dropFirst().first(where: { Self.oneApart($0, shown) }) {
+            if !Self.isListed(shown) || Self.isListed(copy) { shown = copy }
+        } else {
+            if !between.dropFirst().contains(shown), header > 1 {
+                let joined = lines[header - 2] + " " + shown
+                guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
+                shown = joined
+            }
+            guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
         }
-        guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
         // OCR reads "Demonforged" as "Demontorged": one wrong letter in the first word is still the quality word.
         let first = shown.prefix { $0 != " " }
         let word = Self.qualityWords.first { word in

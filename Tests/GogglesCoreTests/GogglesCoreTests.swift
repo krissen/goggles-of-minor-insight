@@ -506,6 +506,18 @@ final class AdornmentTests: XCTestCase {
         }
     }
 
+    /// From a whole-page screenshot read at 1000 wide: the header lost a letter of the name, and the item was dropped.
+    func testAHeaderReadOneLetterOffTheNameUnderThePicture() throws {
+        let rest = "19 | Ornate Fey Surtr's Cuirass | Level 10 | Rating: 97.5/100 | STATS | Def: 1 044 (+607)"
+        for header in ["Ornate Fey Surt's Cuirass", "Ornate Fey Surtr's Cuiras", "Ornate Fey Surtr's Cuiross"] {
+            let screen = try XCTUnwrap(ItemScreen(lines: lines("\(header) | Inventory | \(rest)")), header)
+            XCTAssertEqual(screen.displayName, "Ornate Fey Surtr's Cuirass", header)
+        }
+        // Two letters off, or another line altogether, is not the name.
+        XCTAssertNil(ItemScreen(lines: lines("Ornate Fey Surt's Cuiras | Inventory | \(rest)")))
+        XCTAssertNil(ItemScreen(lines: lines("07:00 | Inventory | \(rest)")))
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {
