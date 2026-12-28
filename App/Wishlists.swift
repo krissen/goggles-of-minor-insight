@@ -27,6 +27,26 @@ enum WishlistStore {
     }
 }
 
+/// The last scan of each item that was on a list when it was scanned.
+enum SightingStore {
+    private static let lock = NSLock()
+    private static let key = "wishlistSeen"
+
+    static func load() -> [String: Sighting] {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode([String: Sighting].self, from: $0) } ?? [:]
+    }
+
+    /// Scans are kept from the capture's queue and files are taken in on the main one.
+    static func keep(_ sightings: [String: Sighting]) {
+        lock.lock()
+        defer { lock.unlock() }
+        var all = load()
+        for (item, sighting) in sightings { all.take(sighting, of: item) }
+        UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: key)
+        FrameSink.note("wishlist: scans saved, \(Int(all.count)) items")
+    }
+}
+
 /// A list is shared as a file of the same format that is imported.
 extension Wishlist: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
@@ -110,6 +130,14 @@ struct WishlistPage: View {
     @State private var asksRemoval = false
     @Environment(\.dismiss) private var dismiss
     private static let known = Set(Catalog.bundled.items.map(\.id))
+    private let seen = SightingStore.load()
+
+    private static func text(_ sighting: Sighting) -> Text {
+        guard let quality = sighting.quality else { return Text("Scanned \(sighting.day)") }
+        let last = quality.formatted(.percent)
+        guard let best = sighting.best, best > quality else { return Text("Scanned \(sighting.day), \(last)") }
+        return Text("Scanned \(sighting.day), \(last), best \(best.formatted(.percent))")
+    }
 
     private static func title(_ slot: String?) -> LocalizedStringKey {
         switch slot {
@@ -140,6 +168,7 @@ struct WishlistPage: View {
                             VStack(alignment: .leading) {
                                 Text(verbatim: (entry.rank.map { "\($0). " } ?? "") + entry.name)
                                 if let note = entry.note { Text(verbatim: note).lookFont(.footnote).foregroundStyle(.secondary) }
+                                if let sighting = seen[entry.item] { Self.text(sighting).lookFont(.footnote) }
                                 if !Self.known.contains(entry.item) {
                                     Text("Not in the catalog").lookFont(.footnote).foregroundStyle(.orange)
                                 }

@@ -161,6 +161,8 @@ struct SheetPage: View {
                 {"slot": "head", "item": "moss-hat", "name": "Moss Hat"}]}
             """
         WishlistStore.update { $0.add(Wishlist.read(Data(file.utf8)).map { [$0] } ?? []) }
+        SightingStore.keep(["ash-wand": Sighting(day: "2026-12-01", quality: 188)])
+        SightingStore.keep(["ash-wand": Sighting(day: "2026-12-20", quality: 170), "oak-rod": Sighting(day: "2026-12-20")])
     }
     var body: some Scene {
         WindowGroup {

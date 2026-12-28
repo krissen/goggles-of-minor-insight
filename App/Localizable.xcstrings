@@ -3909,6 +3909,36 @@
           }
         }
       }
+    },
+    "Scanned %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %@"
+          }
+        }
+      }
+    },
+    "Scanned %@, %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Scanned %@, %@, best %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, %2$@, bäst %3$@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
