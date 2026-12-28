@@ -99,7 +99,7 @@ extension [Wishlist] {
     /// Broken piece called a find is not understood.
     public func wants(item: String) -> [String] {
         matches(item: item).compactMap { match in
-            match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "\(match.list.name): low \($0).") }
+            match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "\(match.list.name.trimmingCharacters(in: .whitespaces)): low \($0).") }
         }
     }
 
@@ -112,7 +112,8 @@ extension [Wishlist] {
 
     /// The notice with the mark before its title and the lists named first in its text, then what they want and,
     /// with `qualities`, how good each adornment is. A banner showed seven lines of some 34 to 41 characters,
-    /// so past `limit` the list names give way first and then whole lines, the least telling first.
+    /// so past `limit` the list names give way first, then whole lines, the least telling first, and last the end
+    /// of the one name left.
     public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil,
                        qualities: Bool = false, limit: Int = 220) -> Told {
         let found = matches(item: item)
@@ -148,6 +149,12 @@ extension [Wishlist] {
         // A first line that does not fit after a long detail is left to the app too: the banner would cut it.
         var shown = lines.count
         while shown > 0, text(shown).count > limit { shown -= 1 }
+        // A list's name may be of any length: what is over comes off it, so that the item's own words are not cut.
+        let over = text(shown).count - limit
+        if over > 0, !found.isEmpty {
+            let name = names[0], short = String(name.prefix(Swift.max(name.count - over - 1, 12))) + "…"
+            if short.count < name.count { first = first.replacingOccurrences(of: name, with: short) }
+        }
         let title = found.isEmpty || mark.isEmpty ? notice.title : "\(mark) \(notice.title)"
         return Told(notice: .init(title: title, detail: text(shown)), listsLeft: listsLeft, linesLeft: lines.count - shown)
     }

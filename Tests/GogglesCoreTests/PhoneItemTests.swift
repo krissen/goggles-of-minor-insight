@@ -76,5 +76,11 @@ final class PhoneItemTests: XCTestCase {
         let told = [list].marked(.init(title: "195% " + item.name, detail: detail), item: item.id, mark: "*")
         XCTAssertTrue(told.notice.detail.hasSuffix("Assessed as \(item.name)."), told.notice.detail)
         XCTAssertLessThanOrEqual(told.notice.detail.count, 220, told.notice.detail)
+        // A list name of any length is cut, not the item's own words.
+        var long = list
+        long.name = String(repeating: "Kingdom war set ", count: 12)
+        let cut = [long].marked(.init(title: "195% " + item.name, detail: detail), item: item.id, mark: "*").notice.detail
+        XCTAssertTrue(cut.contains("…") && cut.hasSuffix("Assessed as \(item.name)."), cut)
+        XCTAssertLessThanOrEqual(cut.count, 220, cut)
     }
 }
