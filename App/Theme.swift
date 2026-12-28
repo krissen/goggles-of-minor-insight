@@ -242,6 +242,8 @@ extension View {
     func secondaryButton() -> some View { modifier(Secondary()) }
     /// A small choice among several in a row, such as the chart's presets.
     func chipButton() -> some View { buttonStyle(.bordered).controlSize(.small) }
+    /// A button drawn by what it holds, as the parts of the notice are.
+    func bareButton() -> some View { buttonStyle(.plain) }
     func themed() -> some View {
         #if DEBUG
         // A misnamed font is replaced without a word, so a debug build says so.

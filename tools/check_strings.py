@@ -35,6 +35,7 @@ NOT_SHOWN = {
     "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
     "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "stop", "stops-read",
     "stop on the war page",
+    "exclamationmark.triangle.fill", "checkmark.circle.fill",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",
