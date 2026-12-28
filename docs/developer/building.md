@@ -1,37 +1,185 @@
 # Building
 
-What you need is listed under [Requirements](../../README.md#requirements).
+This page takes you from a Mac to the app on your iPhone. Check the [requirements](../../README.md#requirements) first. You type the commands in Terminal.
 
-1. Get the item data. It is not kept in this repository; see Data below.
+## Get the tools
 
-   Make a folder of your own for YACO's files, for example with `mkdir -p local/yaco`; `local/` is ignored by git. Save `https://yaco-api.fqegg.top/manifest.json` there as `manifest.json` and `https://yaco-extra.fqegg.top/manifest.json` as `extra.json`. The first names a `codex.<hash>.json` and, under `locales`, an `en.<hash>.json`; the second names a `boss_scaling.<hash>.json`. Download `codex.<hash>.json` and `locales/en.<hash>.json` from the first host and `boss_scaling.<hash>.json` from the second, and put all three directly in the folder, without a `locales` subfolder. Keep the names of the first two and save the third as `boss.json`. Then build the catalog from the root of the repository:
+1. Get Xcode 27.
+
+2. Install XcodeGen with Homebrew:
+
+   ```sh
+   brew install xcodegen
+   ```
+
+3. Check that XcodeGen is there. You should see a version number.
+
+   ```sh
+   xcodegen --version
+   ```
+
+4. Check that Python 3 is there. You should see a version number.
+
+   ```sh
+   python3 --version
+   ```
+
+Node 22.13 or later is only needed for the optional check in [Check the port against YACO](#check-the-port-against-yaco).
+
+## Get the code
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/krissen/orna-goggles.git
+   ```
+
+2. Go into it. Run all the commands below from here.
+
+   ```sh
+   cd orna-goggles
+   ```
+
+## Get the item data
+
+The item data is not kept in the repository, so you download it yourself.
+
+1. Make a folder for it. Git ignores `local/`.
+
+   ```sh
+   mkdir -p local/yaco
+   ```
+
+2. Download the first list of files:
+
+   ```sh
+   curl -f -o local/yaco/manifest.json https://yaco-api.fqegg.top/manifest.json
+   ```
+
+3. Download the second list of files:
+
+   ```sh
+   curl -f -o local/yaco/extra.json https://yaco-extra.fqegg.top/manifest.json
+   ```
+
+4. Read the first list. It names a `codex.<hash>.json` and, under `locales`, an `en.<hash>.json`.
+
+   ```sh
+   cat local/yaco/manifest.json
+   ```
+
+5. Read the second list. It names a `boss_scaling.<hash>.json`.
+
+   ```sh
+   cat local/yaco/extra.json
+   ```
+
+6. Download the codex. Replace both `CODEX_HASH` with the hash from the first list.
+
+   ```sh
+   curl -f -o local/yaco/codex.CODEX_HASH.json https://yaco-api.fqegg.top/codex.CODEX_HASH.json
+   ```
+
+7. Download the English names. Replace both `EN_HASH` with the hash from the first list. The file goes straight into `local/yaco`, not into a `locales` folder.
+
+   ```sh
+   curl -f -o local/yaco/en.EN_HASH.json https://yaco-api.fqegg.top/locales/en.EN_HASH.json
+   ```
+
+8. Download the boss scaling. Replace `BOSS_HASH` with the hash from the second list. It is saved as `boss.json`.
+
+   ```sh
+   curl -f -o local/yaco/boss.json https://yaco-extra.fqegg.top/boss_scaling.BOSS_HASH.json
+   ```
+
+9. Build the catalog. You should see a number of items and `written to Sources/GogglesCore/Resources/items.json`.
 
    ```sh
    tools/import_yaco.py local/yaco
    ```
 
-   Without the catalog the project still builds, but the app knows no items and says so, and the tests that need the catalog are skipped. The recordings of the game are not in the repository either, so the tests that replay them are skipped too.
+## Check the port against YACO
 
-2. Run the tests of the assessment engine. To also check the port against YACO's own code, save `src/utils/assess.ts` from [YACO's repository](https://github.com/67au/OrnaCodex) as `local/assess.ts` and run `tools/yaco_reference.mjs local/assess.ts` first.
+You can skip this. It checks the app's formulas against YACO's own code, and needs Node.
+
+1. Save `src/utils/assess.ts` from [YACO's repository](https://github.com/67au/OrnaCodex) as `local/assess.ts`.
+
+2. Build the reference table:
 
    ```sh
-   swift test
+   tools/yaco_reference.mjs local/assess.ts
    ```
 
-3. Generate the Xcode project and build for your phone.
+## Run the tests
+
+Run the tests to check that the data is in. You should see `0 failures`. Some tests are skipped, since the recordings of the game are not in the repository.
+
+```sh
+swift test
+```
+
+## Use your own identifiers
+
+The identifiers in the project belong to the developer's team, so change them to your own.
+
+1. Replace `io.github.krissen` with a prefix of your own. Put your prefix where it says `com.example.yourname`.
+
+   ```sh
+   /usr/bin/sed -i '' 's/io\.github\.krissen/com.example.yourname/g' project.yml Shared/SharedStore.swift
+   ```
+
+2. Check the result. You should see six lines with your prefix: the prefix, two bundle identifiers and two App Group entries in `project.yml`, and the App Group in `Shared/SharedStore.swift`.
+
+   ```sh
+   grep -n com.example.yourname project.yml Shared/SharedStore.swift
+   ```
+
+## Generate the project and sign it
+
+1. Generate the Xcode project. You should see `Created project at` and a path.
 
    ```sh
    xcodegen generate
+   ```
+
+2. Open it in Xcode:
+
+   ```sh
    open OrnaGoggles.xcodeproj
    ```
 
-   The identifiers in the project belong to the developer's team. To sign with your own, change `io.github.krissen` to a prefix of your own in `project.yml` (the bundle identifiers and both App Group entries) and in `Shared/SharedStore.swift`, and generate the project again. Then pick your team for both targets under Signing & Capabilities in Xcode. XcodeGen writes the project anew each time, so the team has to be picked again after every `xcodegen generate`. Turn on Developer Mode on the phone, then build and run.
+3. Under Signing & Capabilities, pick your team for both targets, `Goggles` and `GogglesKeyboard`.
 
-   Do not hand out builds. The catalog that a build bundles is third-party data.
+XcodeGen writes the project anew each time. Pick the team again after every `xcodegen generate`.
 
-   Each build says which one it is. The Diagnostics page behind the gear shows the version, the commit as `git describe` names it, the branch and the time of the build, and the diagnostics log carries the same line.
+## Put the app on the phone
+
+1. Turn on Developer Mode on the phone.
+
+2. In Xcode, choose your phone as the destination, then build and run. The simulator will not do. You should see Orna Goggles open on the phone.
+
+3. Allow notifications when the app asks.
 
 4. On the phone, add the keyboard under Settings › General › Keyboard › Keyboards.
+
+## Check that it works
+
+1. In Orna Goggles, tap Start capture and choose to share the screen.
+
+2. Switch to Orna and open an item in your inventory. You should see a notification with its quality.
+
+3. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. You should see the name at the top of the keyboard.
+
+The Diagnostics page behind the gear shows which build you run: the version, the commit as `git describe` names it, the branch and the time of the build.
+
+Do not hand out builds. The catalog that a build bundles is third-party data.
+
+## If it goes wrong
+
+- The app says `No item catalog in this build`. Go through [Get the item data](#get-the-item-data) again, then generate the project and run it again.
+- Xcode has lost your team. You have run `xcodegen generate`, so pick the team again.
+- The build fails for the simulator. Screen capture does not build there, so use a phone.
+- The app does not find your items. The game has to be set to English.
 
 ## Data
 

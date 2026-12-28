@@ -68,20 +68,11 @@ The app reads the screen and types a name when you tap a key. It does not play t
 
 ## Building
 
-With the [requirements](#requirements) in place, put [YACO's data files](docs/developer/building.md) in `local/yaco` and run these from the root of the repository:
+Orna Goggles is not on the App Store, so you have to build it yourself. That takes a Mac with Xcode and an iPhone, and [Building, step by step](docs/developer/building.md) takes you through it.
 
-```sh
-tools/import_yaco.py local/yaco
-swift test
-xcodegen generate
-open OrnaGoggles.xcodeproj
-```
+Do not hand out builds. The catalog that a build bundles is third-party data.
 
-Then sign with your own team and run on your phone. Do not hand out builds. The catalog that a build bundles is third-party data.
-
-Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. The catalog is generated locally and is not part of this repository.
-
-[Building, step by step](docs/developer/building.md) has the downloads, the signing and the settings on the phone.
+Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au.
 
 ## Credits
 
