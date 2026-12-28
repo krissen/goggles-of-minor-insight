@@ -21,7 +21,7 @@ The player record has been checked against two screen recordings of the same rec
 
 ## Using it
 
-The app opens on Start, where the capture button and Read screenshots are. What is read has a tab of its own: Inventory, Record and Kingdom. Each can be turned on or off under Sections, behind the gear. A section that is off has no tab, reads nothing and sends no notices, and what was read before stays on the phone. Kingdom is off until you turn it on, unless the app already holds wars.
+The app opens on Start, where the capture button and Scan screenshots are. What is read has a tab of its own: Inventory, Record and Kingdom. Each can be turned on or off under Sections, behind the gear. A section that is off has no tab, reads nothing and sends no notices, and what was read before stays on the phone. Kingdom is off until you turn it on, unless the app already holds wars.
 
 1. Open Orna Goggles and allow notifications.
 2. Tap Start capture and choose to share the screen. Then switch to Orna.
@@ -35,7 +35,7 @@ An item that the loupe has already been used on shows its rating, and the app th
 
 ### From screenshots
 
-You do not have to share the screen. Tap Read screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
+You do not have to share the screen. Tap Scan screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
 
 ## The player record
 

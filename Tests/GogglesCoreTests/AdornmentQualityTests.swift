@@ -61,8 +61,8 @@ final class AdornmentQualityTests: XCTestCase {
         XCTAssertEqual(told([list("Verse 4", wanted)]).notice.detail,
                        "Wishlist: Verse 4. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. Sturdy Feet of Prometheus: Ornate 151–200%. Arms of Selene: Ornate 181–184%. 2 of 2 Steady Hands of Selene.")
         XCTAssertEqual(told(three), [Wishlist].Told(notice: .init(title: "Celestial Lute", detail:
-            "Wishlists: Verse 4 and 2 more lists. Prov låg def wants low defense. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. 3 more in the app."),
-                                          listsLeft: 2, linesLeft: 3))
+            "Wishlists: Verse 4 and 2 more lists. Prov låg def: low defense. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. Sturdy Feet of Prometheus: Ornate 151–200%. 2 more in the app."),
+                                          listsLeft: 2, linesLeft: 2))
         let eyes = Adornments.Wearing(worn: [.init(name: "Manticore Eye", quality: "legendary", count: 3)], pieces: [
             Piece(name: "Manticore Eye", quality: "legendary", percent: 134...150),
             Piece(name: "Manticore Eye", quality: "legendary", percent: 151...166, count: 2),

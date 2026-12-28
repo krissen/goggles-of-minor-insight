@@ -577,7 +577,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
                            logged: "that \(Int(caught.missed)) stops were missed")
                 } else {
-                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
+                    notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
                 }
             }
         }
@@ -656,7 +656,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The titles of the app's notices that can lie over the War page.
     private static let banners = [
-        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Reading the kingdom war"),
+        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Scanning the kingdom war"),
         String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
         String(localized: "Scroll Attack again"), String(localized: "Scroll Defense again"),
     ]
@@ -906,7 +906,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             detail = notice.lookDetail ?? ""
         case .begun:
             logged = "that the reading of the war has begun"
-            title = String(localized: "Reading the kingdom war")
+            title = String(localized: "Scanning the kingdom war")
             detail = String(localized: "Scroll on to the end of both Attack and Defense.")
         case .ended(.attack):
             logged = "that Attack is read"

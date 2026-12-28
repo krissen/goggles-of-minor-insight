@@ -35,7 +35,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Sections")
             } footer: {
-                Text("A section that is off has no tab and reads nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+                Text("A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -58,10 +58,10 @@ struct SettingsView: View {
             }
             if kingdom {
                 Section {
-                    Toggle("Read the war stop by stop", isOn: $byStops)
+                    Toggle("Scan the war stop by stop", isOn: $byStops)
                         .onChange(of: byStops) { FrameSink.note("setting read the war stop by stop: \(byStops ? "on" : "off")") }
                     if byStops {
-                        Picker("When a stop is taken", selection: $stopSignal) {
+                        Picker("Stop signal", selection: $stopSignal) {
                             Text("Nothing").tag(StopSignal.none)
                             Text("Silent notice").tag(StopSignal.silent)
                             Text("Notice with sound").tag(StopSignal.sound)
@@ -89,7 +89,7 @@ struct SettingsView: View {
                 } header: {
                     Heading("Kingdom war")
                 } footer: {
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have.").footerFont()
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have.").footerFont()
                 }
             }
             Section {

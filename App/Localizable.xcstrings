@@ -1387,16 +1387,6 @@
         }
       }
     },
-    "Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haptik kräver också Tillåt full åtkomst för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Inget annat kräver det, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
-          }
-        }
-      }
-    },
     "Hold a block to drag it to another place. Tap Edit to remove a block or change its text." : {
       "localizations" : {
         "sv" : {
@@ -1907,16 +1897,6 @@
         }
       }
     },
-    "Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget har lästs än. Starta en avläsning och öppna rikets sida War i spelet, eller läs skärmbilder av den. Öppna både Attack och Defense och bläddra till slutet av varje lista."
-          }
-        }
-      }
-    },
     "Notifications" : {
       "localizations" : {
         "sv" : {
@@ -2226,26 +2206,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Läst som %@. Din stavning sparas och används när namnet läses igen."
-          }
-        }
-      }
-    },
-    "Read screenshots" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läs skärmbilder"
-          }
-        }
-      }
-    },
-    "Reading the kingdom war" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läser Kingdom War"
           }
         }
       }
@@ -3260,16 +3220,6 @@
         }
       }
     },
-    "The reading of the war has caught up." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läsningen av kriget har hunnit ikapp."
-          }
-        }
-      }
-    },
     "Stop taken" : {
       "localizations" : {
         "sv" : {
@@ -3286,26 +3236,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bläddra vidare."
-          }
-        }
-      }
-    },
-    "Read the war stop by stop" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läs kriget stopp för stopp"
-          }
-        }
-      }
-    },
-    "When a stop is taken" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När ett stopp är taget"
           }
         }
       }
@@ -3366,16 +3296,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stilla vid ändring under"
-          }
-        }
-      }
-    },
-    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Läsningen kan bli klar efter dig."
           }
         }
       }
@@ -3580,16 +3500,6 @@
         }
       }
     },
-    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be read instead." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att läsa en skärmbild av sidan."
-          }
-        }
-      }
-    },
     "Go to Start" : {
       "localizations" : {
         "sv" : {
@@ -3606,36 +3516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Delar"
-          }
-        }
-      }
-    },
-    "A section that is off has no tab and reads nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En avstängd del har ingen flik och läser ingenting. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
-          }
-        }
-      }
-    },
-    "Several screenshots of one item, from the top down to its slots, are read as one scroll." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, läses som en enda bläddring."
-          }
-        }
-      }
-    },
-    "What the app reads during a capture is told in notifications." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det appen läser under en avläsning meddelas i notiser."
           }
         }
       }
@@ -3680,32 +3560,12 @@
         }
       }
     },
-    "What the app reads" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Det appen läser"
-          }
-        }
-      }
-    },
     "Off. Turn it on behind the gear, under Sections." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av. Slå på den bakom kugghjulet, under Delar."
-          }
-        }
-      }
-    },
-    "No item has been read yet. Start a capture or read a screenshot on Start." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget föremål har lästs än. Starta en avläsning eller läs en skärmbild på Start."
           }
         }
       }
@@ -3920,26 +3780,6 @@
         }
       }
     },
-    "Read again from the start" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läs om från början"
-          }
-        }
-      }
-    },
-    "Read this war again from the start?" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läsa om kriget från början?"
-          }
-        }
-      }
-    },
     "Say nothing is new again after" : {
       "localizations" : {
         "sv" : {
@@ -4040,16 +3880,6 @@
         }
       }
     },
-    "What the lists want" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vad listorna vill ha"
-          }
-        }
-      }
-    },
     "%lld of %lld %@ on this piece, for the whole armor." : {
       "localizations" : {
         "sv" : {
@@ -4110,16 +3940,6 @@
         }
       }
     },
-    "%@ wants low %@." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ vill ha lågt %2$@."
-          }
-        }
-      }
-    },
     "Remove calibration?" : {
       "localizations" : {
         "sv" : {
@@ -4136,6 +3956,216 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalibreringen är borttagen."
+          }
+        }
+      }
+    },
+    "The app scans for" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen skannar efter"
+          }
+        }
+      }
+    },
+    "Stop signal" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppsignal"
+          }
+        }
+      }
+    },
+    "The app tells what it finds during a capture in notifications." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen meddelar i notiser vad den hittar under en avläsning."
+          }
+        }
+      }
+    },
+    "On your lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På dina listor"
+          }
+        }
+      }
+    },
+    "%@: low %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: lågt %2$@."
+          }
+        }
+      }
+    },
+    "Scan screenshots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna skärmbilder"
+          }
+        }
+      }
+    },
+    "Scan again from the start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna om från början"
+          }
+        }
+      }
+    },
+    "Scan this war again from the start?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna om kriget från början?"
+          }
+        }
+      }
+    },
+    "Scanning the kingdom war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannar Kingdom War"
+          }
+        }
+      }
+    },
+    "Scan the war stop by stop" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna kriget stopp för stopp"
+          }
+        }
+      }
+    },
+    "The scanning of the war has caught up." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanningen av kriget har hunnit ikapp."
+          }
+        }
+      }
+    },
+    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Det gäller inget annat, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+          }
+        }
+      }
+    },
+    "Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget har lästs än. Starta en avläsning och öppna rikets sida War i spelet, eller skanna skärmbilder av den. Öppna både Attack och Defense och bläddra till slutet av varje lista."
+          }
+        }
+      }
+    },
+    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+          }
+        }
+      }
+    },
+    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att skanna en skärmbild av sidan."
+          }
+        }
+      }
+    },
+    "A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avstängd del har ingen flik och skannar inte efter något. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+          }
+        }
+      }
+    },
+    "Several screenshots of one item, from the top down to its slots, are scanned as one scroll." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, skannas som en enda bläddring."
+          }
+        }
+      }
+    },
+    "No item has been read yet. Start a capture or scan a screenshot on Start." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget föremål har lästs än. Starta en avläsning eller skanna en skärmbild på Start."
+          }
+        }
+      }
+    },
+    "%@: none seen, 1 adornment not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ingen sedd, 1 adornment blev inte läst."
+          }
+        }
+      }
+    },
+    "%@: none seen, %lld adornments not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ingen sedd, %2$lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
+    "1 adornment was not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 adornment blev inte läst."
           }
         }
       }

@@ -92,7 +92,7 @@ extension [Wishlist] {
     /// Broken piece called a find is not understood.
     public func wants(item: String) -> [String] {
         matches(item: item).compactMap { match in
-            match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "\(match.list.name) wants low \($0).") }
+            match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "\(match.list.name): low \($0).") }
         }
     }
 
@@ -154,7 +154,7 @@ public struct ItemLines: Equatable {
 }
 
 extension [Wishlist] {
-    /// What the lists want of an item, then what is on it. A kind without lines is left out.
+    /// What the lists ask of an item, then what is on it. A kind without lines is left out.
     public func itemLines(item: String, wearing: Adornments.Wearing?) -> [ItemLines] {
         [ItemLines(kind: .lists, lines: wants(item: item) + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])),
          ItemLines(kind: .onIt, lines: wearing?.qualityLines ?? [])].filter { !$0.lines.isEmpty }
@@ -245,7 +245,8 @@ extension [Wishlist] {
     /// The same, each with whether the want is met.
     private func comparison(item: String, wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [(text: String, met: Bool, allBelow: [String])] {
         guard let entry = matches(item: item).lazy.flatMap(\.entries).first(where: { $0.adornments != nil }) else { return [] }
-        var lines = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog).map { met -> (text: String, met: Bool, allBelow: [String]) in
+        let met = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog)
+        var lines = met.map { met -> (text: String, met: Bool, allBelow: [String]) in
             let under = met.below.map { $0.told() }.joined(separator: ", ")
             func line() -> String {
                 let either = (met.wanted.or ?? []).reduce(met.wanted.name) { String(localized: "\($0) or \($1.name)") }
@@ -254,6 +255,8 @@ extension [Wishlist] {
                 // Wanted for the armor as a whole: one piece cannot tell what is missing.
                 if met.wanted.shared != nil { return String(localized: "\(on) of \(count) \(name) on this piece, for the whole armor.") }
                 if on >= count { return String(localized: "\(on) of \(count) \(name).") }
+                if on == 0, wearing.unread == 1 { return String(localized: "\(name): none seen, 1 adornment not read.") }
+                if on == 0, wearing.unread > 1 { return String(localized: "\(name): none seen, \(wearing.unread) adornments not read.") }
                 if wearing.unread > 0 { return String(localized: "At least \(on) of \(count) \(name).") }
                 return String(localized: "\(on) of \(count) \(name), \(count - on) missing.")
             }
@@ -261,7 +264,9 @@ extension [Wishlist] {
             let allBelow = Set(met.below.map(\.name)).filter { name in wearing.pieces.filter { $0.name == name }.allSatisfy(met.below.contains) }
             return (under.isEmpty ? line() : line() + " " + String(localized: "On it below that: \(under)."), whole, [String](allBelow))
         }
-        if !lines.isEmpty, wearing.unread > 0 { lines.append((String(localized: "\(wearing.unread) adornments were not read."), false, [])) }
+        if !lines.isEmpty, wearing.unread > 0, !met.contains(where: { $0.wanted.shared == nil && $0.on == 0 && $0.count > 0 }) {
+            lines.append((wearing.unread == 1 ? String(localized: "1 adornment was not read.") : String(localized: "\(wearing.unread) adornments were not read."), false, []))
+        }
         return lines
     }
 }

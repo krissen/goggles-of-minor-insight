@@ -62,6 +62,6 @@ at 0.5 lute-top
 at 4 lute-mid
 at 7 lute-low
 end 14
-expect 0 end TOLD  * Celestial Lute: Wishlists: Verse B and 2 more lists. Low Test Def wants low defense. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. 3 more in the app.
+expect 0 end TOLD  * Celestial Lute: Wishlists: Verse B and 2 more lists. Low Test Def: low defense. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. 3 more in the app.
 once 0 6 wishlist: scan kept on 3 lists
 once 6 end wishlist: scan kept on 3 lists

@@ -163,11 +163,11 @@ struct WarView: View {
                         .footerFont()
                 }
             } else {
-                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
+                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
                 PhotosPicker(selection: $screenshots, matching: .images) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
+                    Text("Scan screenshots").frame(maxWidth: .infinity)
                 }
                 .secondaryButton().controlSize(.large).buttonRow(look)
                 .onChange(of: screenshots) { _, chosen in
