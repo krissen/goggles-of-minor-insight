@@ -11,7 +11,7 @@ Name your branch after what it does, for example `fix/ring-without-slots` or `fe
 
 ## Setting up
 
-The README describes the requirements and the build step by step. In short you need a Mac with Xcode 27 and XcodeGen. You also need an iPhone on iOS 27, because the screen capture does not build for the simulator.
+The README lists the [requirements](README.md#requirements), and [docs/developer/building.md](docs/developer/building.md) describes the build step by step. In short you need a Mac with Xcode 27 and XcodeGen. You also need an iPhone on iOS 27, because the screen capture does not build for the simulator.
 
 The parts that do not touch the screen live in the Swift package `GogglesCore` and can be worked on without a phone:
 
@@ -19,7 +19,7 @@ The parts that do not touch the screen live in the Swift package `GogglesCore` a
 swift test
 ```
 
-The item catalog is not in the repository. Without it the package builds and the tests that need it are skipped, so fetch it as the README describes before you change anything in the assessment.
+The item catalog is not in the repository. Without it the package builds and the tests that need it are skipped, so fetch it as `docs/developer/building.md` describes before you change anything in the assessment.
 
 A workflow on GitHub runs `swift test` on every pull request. It has no catalog, so the tests in `OwnCatalogTests.swift` check the assessment there on invented items.
 
