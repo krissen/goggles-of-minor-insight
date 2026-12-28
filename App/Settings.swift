@@ -233,6 +233,10 @@ struct DiagnosticsPage: View {
                 LabeledContent("Notifications", value: capture.notifications)
                 LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
                 LabeledContent("Last item", value: capture.lastItem)
+                VStack(alignment: .leading) {
+                    Text("Text last read")
+                    Text(capture.seen).font(.footnote.monospaced())
+                }
             } header: {
                 Heading("Now")
             }
@@ -240,11 +244,6 @@ struct DiagnosticsPage: View {
                 Text(verbatim: BuildInfo.identity).font(.footnote.monospaced()).textSelection(.enabled)
             } header: {
                 Heading("Build")
-            }
-            Section {
-                Text(capture.seen).font(.footnote.monospaced())
-            } header: {
-                Heading("Text last read")
             }
         }
         // The title is inside the terminal, so that it is drawn as the rest of it.
