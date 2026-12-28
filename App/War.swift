@@ -172,9 +172,9 @@ struct WarView: View {
                     .prominentButton().controlSize(.large).buttonRow(look)
                     // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
                     .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
-                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a table")
+                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped, \(tableAsFile ? "file" : "text")") })
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war CSV: share tapped, \(tableAsFile ? "file" : "text")") })
                     shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
                         .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped, \(markdownAsFile ? "file" : "text")") })

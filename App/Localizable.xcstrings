@@ -2640,12 +2640,12 @@
         }
       }
     },
-    "Share as a table" : {
+    "Share as a CSV" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela som tabell"
+            "value" : "Dela som CSV"
           }
         }
       }
@@ -2670,12 +2670,12 @@
         }
       }
     },
-    "Share the table as a file" : {
+    "Share the CSV as a file" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela tabellen som fil"
+            "value" : "Dela CSV som fil"
           }
         }
       }
