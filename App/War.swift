@@ -109,6 +109,12 @@ struct WarView: View {
         return file
     }
 
+    private func markdownTable(_ entry: WarLog.Entry) -> URL {
+        let file = Self.shared(entry, ".md")
+        try? Data(entry.markdown.utf8).write(to: file, options: .atomic)
+        return file
+    }
+
     /// Where a war's picture or table is written to be shared, under the same name.
     private static func shared(_ entry: WarLog.Entry, _ type: String) -> URL {
         let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
@@ -161,6 +167,9 @@ struct WarView: View {
                     ShareLink(item: table(entry)) { Text("Share as a table").frame(maxWidth: .infinity) }
                         .secondaryButton().controlSize(.large).buttonRow(look)
                         .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped") })
+                    ShareLink(item: markdownTable(entry)) { Text("Share as a Markdown table").frame(maxWidth: .infinity) }
+                        .secondaryButton().controlSize(.large).buttonRow(look)
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped") })
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
                         .footerFont()

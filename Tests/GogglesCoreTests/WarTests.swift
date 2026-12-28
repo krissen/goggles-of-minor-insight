@@ -466,6 +466,14 @@ final class WarTests: XCTestCase {
         2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action,0,0
 
         """)
+        log.correct("Dogwood", to: "Dog | wood")
+        XCTAssertEqual(log.wars[0].markdown, """
+        | war_date | opponent | war_result | side | row_index | member_name | opponent_name | status | our_score | opponent_score |
+        | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+        | 2026-12-27 | Southmarch | Lost | Attack | 1 | Alder | Birch the Ta11 } | Loss | 0 | 0 |
+        | 2026-12-27 | Southmarch | Lost | Attack | 2 | Cedar | Dog \\| wood | No Action | 0 | 0 |
+
+        """)
     }
 
     func testAMisreadLetterIsStillTheSameName() {
