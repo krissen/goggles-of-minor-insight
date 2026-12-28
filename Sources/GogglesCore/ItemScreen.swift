@@ -117,8 +117,9 @@ public struct ItemScreen: Equatable {
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
         // The rating shares a row with "Locked" on screen, and OCR may read the two as one line.
+        // The decimal point is also read as ",", "•" or "-".
         rating = lines[header..<statsStart].lazy.compactMap { line in
-            line.range(of: "Rating: ").flatMap { Double(line[$0.upperBound...].prefix { $0.isNumber || $0 == "." || $0 == "," }.replacingOccurrences(of: ",", with: ".")) }
+            line.range(of: "Rating: ").flatMap { Double(String(line[$0.upperBound...].prefix { $0.isNumber || ".,•·-".contains($0) }.map { $0.isNumber ? $0 : "." })) }
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]

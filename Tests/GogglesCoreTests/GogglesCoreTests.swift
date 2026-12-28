@@ -518,6 +518,14 @@ final class AdornmentTests: XCTestCase {
         XCTAssertNil(ItemScreen(lines: lines("07:00 | Inventory | \(rest)")))
     }
 
+    /// The rating's point as two readings of one screenshot gave it: 97 alone is another quality, 194 for 195.
+    func testARatingWhosePointIsReadAsAnotherMark() {
+        for written in ["97.5", "97,5", "97•5", "97-5", "97·5"] {
+            let screen = ItemScreen(lines: lines("Ornate Fey Surtr's Cuirass | Inventory | Ornate Fey Surtr's Cuirass | Rating: \(written)/100 | STATS | Def: 1 044"))
+            XCTAssertEqual(screen?.rating, 97.5, written)
+        }
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {
