@@ -19,6 +19,10 @@ public struct ItemScreen: Equatable {
     /// The page says the item is randomly generated: it has no base to assess it against.
     public internal(set) var random = false
 
+    /// The item's own stats: those shown less what its adornments add. A stat that the page leaves out, being zero,
+    /// is what the adornments add taken from nothing.
+    func stats(without sum: [String: Int]) -> [String: Int] { stats.merging(sum.mapValues { -$0 }, uniquingKeysWith: +) }
+
     static let statKeys = [
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
         "Ward": "ward", "Crit": "crit", "HP": "hp", "Mana": "mana", "Foresight": "foresight",
@@ -56,10 +60,11 @@ public struct ItemScreen: Equatable {
     static let qualityWords = [
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]
-    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands spaces. OCR reads a lone 0 as "o".
+    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands spaces. OCR reads a lone 0 as "o", and
+    /// can put a space after a minus sign: "Mag: - 62".
     /// The parenthesis is the difference to the equipped item and is not matched. "Damage to Ward" and "Def/Res" are bonuses, not stats.
     static let statPattern = try! NSRegularExpression(
-        pattern: #"(?<!to |/)\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
+        pattern: #"(?<!to |/)\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*((?:- ?)?\d{1,3}(?: \d{3})*|(?:- ?)?\d+|[oO])(?![\d.])"#)
 
     /// The rename dialog and the loupe's result dim the item screen behind them, and what is read through them
     /// is not to be trusted. The loupe's result also lists the item's stats in a row of its own.

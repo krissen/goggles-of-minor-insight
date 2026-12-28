@@ -90,7 +90,7 @@ public struct Scan: Equatable {
     /// few stats for a match to show anything. Nil when it may.
     private static func failure(_ screen: ItemScreen, taking sum: [String: Int], as item: CatalogItem, bossScaling: Bool) -> Character? {
         guard item.stats.count >= 2 else { return "d" }
-        let stats = screen.stats.merging(sum) { $0 - $1 }.filter { $0.value != 0 }
+        let stats = screen.stats(without: sum).filter { $0.value != 0 }
         guard Set(stats.keys) == Set(item.stats.keys) else { return "a" }
         // Crit and dexterity take no quality, and have to read as they do on every such item.
         let unscaled = stats.allSatisfy { key, value in
@@ -158,7 +158,7 @@ public struct Scan: Equatable {
               for sum in sums {
                 if base != nil, Self.failure(screen, taking: sum, as: item, bossScaling: bossScaling) != nil { continue }
                 guard var result = Assessment.quality(
-                    stats: screen.stats.merging(sum) { $0 - $1 }, baseStats: item.stats, level: screen.level,
+                    stats: screen.stats(without: sum), baseStats: item.stats, level: screen.level,
                     bossScaling: bossScaling, celestial: item.celestial)
                 else { continue }
                 if sum.isEmpty && (!adornments.isEmpty || adornments.unread) { result = .init(quality: result.quality, range: result.range, exact: false) }

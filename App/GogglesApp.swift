@@ -852,7 +852,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if fitted.linesLeft > 0 { Self.note("notice shortened, \(Int(fitted.linesLeft)) lines left to the app") }
                 told = fitted.notice
                 // A celestial item has no quality; the numbers are its stats read as if it had one.
-                let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
+                let none = !scan.item.celestial && scan.result.range.lowerBound < 0
+                if none { Self.note("quality below zero not told, found \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%") }
+                let quality = scan.item.celestial ? "celestial" : none ? "quality untold" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
                 logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
