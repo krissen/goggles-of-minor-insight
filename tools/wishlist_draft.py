@@ -97,7 +97,8 @@ def drafts(sheet, items, source, short_forms={}):
                 key = catalog_name(written, adornment_ids)
                 if not key and written in short_forms:
                     key = catalog_name(norm(short_forms[written]), adornment_ids)
-                    if key and written.startswith("ashen ") and not key.startswith("ashen "):
+                    # "Ashen X" or "X (Ashen)": the name is replaced, the word must not be lost.
+                    if key and "ashen" in found["name"].lower() and not key.startswith("ashen "):
                         found = {**found, "note": "ashen"}
                 if key:
                     found = {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]}
@@ -199,6 +200,8 @@ def self_test():
     assert only["unmatched"] == [{"slot": "off_hand", "text": "adornment: any gem"}]
     (short,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in {**rows, (3, 4): "5x Ashen OG"}.items()}}, worn + gems, "invented", {"ashen og": "Oak Gem"})
     assert short["entries"][0]["adornments"] == [{"name": "Oak Gem", "count": 5, "note": "ashen", "item": "oak-gem"}], short["entries"][0]
+    (short,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in {**rows, (3, 4): "OG (Ashen)"}.items()}}, worn + gems, "invented", {"og": "Oak Gem"})
+    assert short["entries"][0]["adornments"][0]["note"] == "ashen"
     assert "- **weapon:** Iron Bow · *adornments:* 5x Oak Gem" in overview([only]) and "Superior+ Elm Gem" in overview([only])
     print("ok")
 

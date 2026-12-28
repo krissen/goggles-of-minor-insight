@@ -8,6 +8,8 @@ Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatch
 
 With --adornments it instead counts how the adornment rows write what they name: the forms, the slot each is for, and with --unmatched the names that are not exactly an adornment of the catalog.
 
+--short-forms writes the names in other words as a table. A short form with several candidates gets one "by context", with the reason, when only one can go on the slot it stands on, or else when the build grids write one of them in full and never another. A name the player wrote in the table is kept.
+
 Prints per sheet with a "class" row: builds (class cells), gear entries (a cell split on commas, slashes, line breaks and "or"), entries whose name is exactly a catalog name, entries that contain a catalog name among other words, and the rest. CATALOG.json is the file tools/import_yaco.py writes. Adornment rows are not counted here, only with --adornments.
 """
 import argparse
@@ -16,7 +18,7 @@ import pathlib
 import re
 import sys
 import tempfile
-from collections import Counter
+from collections import Counter, defaultdict
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
@@ -181,6 +183,23 @@ def candidates(short, names):
     return []
 
 
+# The catalog's place for what goes on a slot. A slot not listed rules nothing out.
+FITS = {"weapon": "augment__for_celestial_weapons_", **dict.fromkeys(("armor", "head", "torso", "legs"), "armor__for_adornments_")}
+# The candidates chosen so far are written 9 and 17 times and their rivals never, so any limit up to 9 chooses the same.
+WRITTEN = 3
+
+
+def by_context(found, slots, places, full):
+    """The one candidate that the sheets' own context points to, and why, or (None, "")."""
+    fits = [n for n in found if all(FITS.get(s, places[n]) == places[n] for s in slots)]
+    if len(fits) == 1:
+        return fits[0], f"the only one that can go on {', '.join(sorted(slots))}"
+    written = [n for n in fits if full[n]]
+    if len(written) == 1 and full[written[0]] >= WRITTEN:
+        return written[0], f"written in full {full[written[0]]} times in the builds, the others never"
+    return None, ""
+
+
 def read_short_forms(path):
     """short form: chosen name, for the lines of the table that have one."""
     if not path.exists():
@@ -189,20 +208,28 @@ def read_short_forms(path):
     return {row[0]: row[1].strip() for row in rows if len(row) > 1 and row[1].strip()}
 
 
-def propose_short_forms(path, counts, names):
+def propose_short_forms(path, counts, names, slots, places, full):
     """Writes the table of short forms, ambiguous first, and returns the entries of each status.
 
-    A name already in the table is kept: it is the player's own choice.
+    A name already in the table is kept: it is the player's own choice, and so is an emptied one in a row chosen by context.
     """
     kept, rows, totals = read_short_forms(path), [], Counter()
+    if path.exists():
+        kept.update((r[0], "") for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#")
+                    if len(r := line.split("\t")) > 3 and not r[1].strip() and r[3] in ("by context", "chosen"))
     for short, n in counts.items():
         found = candidates(short, names)
-        proposed = names[found[0]] if len(found) == 1 else ""
+        best, why = (found[0], "") if len(found) == 1 else by_context(found, slots[short], places, full)
+        proposed = names[best] if best else ""
         choice = kept.get(short, proposed)
-        status = "chosen" if choice != proposed else "mapped" if proposed else "ambiguous" if found else "missing"
+        status = "chosen" if choice != proposed else "by context" if why else "mapped" if proposed else "ambiguous" if found else "missing"
         totals[status] += n
-        rows.append((("ambiguous", "missing", "chosen", "mapped").index(status), -n, short, "\t".join((short, choice, str(n), status, "; ".join(names[f] for f in found)))))
-    head = "# Write the name meant in the second column; an empty one leaves the short form as the sheet has it.\n# short form\tname\tentries\tstatus\tcandidates\n"
+        order = ("ambiguous", "missing", "by context", "chosen", "mapped").index(status)
+        row = (short, choice, str(n), status, "; ".join(names[f] for f in found), *([why] if status == "by context" else []))
+        rows.append((order, -n, short, "\t".join(row)))
+    head = ("# Write the name meant in the second column; an empty one leaves the short form as the sheet has it.\n"
+            "# \"by context\" was chosen for you, for the reason in the last column: write another name, or none, to overrule it.\n"
+            "# short form\tname\tentries\tstatus\tcandidates\treason\n")
     path.write_text(head + "".join(row[-1] + "\n" for row in sorted(rows)), encoding="utf-8")
     return totals
 
@@ -210,6 +237,9 @@ def propose_short_forms(path, counts, names):
 def adornment_report(files, items, skip_hidden, unmatched, short_forms=None):
     """Prints how often each form of writing an adornment occurs in the build grids."""
     names = {norm(i["name"]): i["name"] for i in items if is_adornment(i)}
+    places = {norm(i["name"]): i["place"] for i in items if is_adornment(i)}
+    by_words = {frozenset(words(n)): n for n in names}
+    slots, full = defaultdict(set), Counter()
     cells, total, written, rest, short = 0, 0, Counter(), Counter(), Counter()
     for path in files:
         for sheet in xlsx_dump.read(path):
@@ -223,18 +253,21 @@ def adornment_report(files, items, skip_hidden, unmatched, short_forms=None):
                     total += 1
                     kind = forms(entry, names)
                     written.update(kind + [f"for {entry.get('slot', slot)}"])
+                    if name := by_words.get(frozenset(words(entry["name"]))):
+                        full[name] += 1
                     if kind[0] != "catalog name":
                         rest[norm(entry["name"])] += 1
                     if kind[0] == "other words":
                         short[norm(entry["name"])] += 1
+                        slots[norm(entry["name"])].add(entry.get("slot", slot))
     print(f"adornment cells {cells}, entries {total}, {len(names)} adornments in the catalog")
     for form, n in sorted(written.items(), key=lambda pair: (-pair[1], pair[0])):
         print(f"{n:5} {form}")
     for name, n in rest.most_common(unmatched):
         print(f"      not exact: {n:3} {name}")
     if short_forms:
-        totals = propose_short_forms(short_forms, short, names)
-        print(f"{sum(short.values())} entries in other words, {len(short)} short forms: " + ", ".join(f"{totals[s]} {s}" for s in ("mapped", "chosen", "ambiguous", "missing")))
+        totals = propose_short_forms(short_forms, short, names, slots, places, full)
+        print(f"{sum(short.values())} entries in other words, {len(short)} short forms: " + ", ".join(f"{totals[s]} {s}" for s in ("mapped", "by context", "chosen", "ambiguous", "missing")))
 
 
 def grid(sheet):
@@ -285,10 +318,22 @@ def self_test():
     with tempfile.TemporaryDirectory() as folder:
         table = pathlib.Path(folder) / "short.tsv"
         counts = Counter({"jocs": 3, "bristles": 2, "opal": 1})
-        assert propose_short_forms(table, counts, names) == {"mapped": 3, "ambiguous": 2, "missing": 1}
+        slots, places, full = defaultdict(set, bristles={"head"}), dict.fromkeys(names, FITS["head"]), Counter()
+        propose = lambda: propose_short_forms(table, counts, names, slots, places, full)
+        assert propose() == {"mapped": 3, "ambiguous": 2, "missing": 1}
         table.write_text(table.read_text().replace("bristles\t\t", "bristles\tBeard Bristle\t"))
-        assert propose_short_forms(table, counts, names) == {"mapped": 3, "chosen": 2, "missing": 1}
+        full["lyncus' bristle"] = WRITTEN
+        assert propose() == {"mapped": 3, "chosen": 2, "missing": 1}
         assert read_short_forms(table) == {"jocs": "Jewel of Creation", "bristles": "Beard Bristle"}
+        table.unlink()
+        assert propose() == {"mapped": 3, "by context": 2, "missing": 1} and "\tLyncus' Bristle\t2\tby context\t" in table.read_text()
+        assert propose()["by context"] == 2
+        table.write_text(table.read_text().replace("bristles\tLyncus' Bristle", "bristles\t"))
+        assert propose()["chosen"] == 2 and "bristles" not in read_short_forms(table)
+    both = ["beard bristle", "lyncus' bristle"]
+    assert by_context(both, {"head"}, places, Counter(dict.fromkeys(both, WRITTEN))) == (None, "")
+    assert by_context(both, {"head"}, places, Counter({both[0]: WRITTEN - 1})) == (None, "")
+    assert by_context(both, {"head"}, {**places, both[0]: FITS["weapon"]}, Counter())[0] == both[1]
     print("ok")
 
 
