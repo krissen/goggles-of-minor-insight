@@ -937,6 +937,16 @@
         }
       }
     },
+    "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skärmbild av ett föremål börjar nedanför namnet. Ta den överst på föremålet, så att ”Inventory” syns."
+          }
+        }
+      }
+    },
     "Another round" : {
       "localizations" : {
         "sv" : {

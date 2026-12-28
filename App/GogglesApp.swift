@@ -226,7 +226,7 @@ final class Capture: NSObject, ObservableObject {
     @Published var asksDay = false
     var chosenDay: String?
     /// What has been read from the screenshots chosen last, until it is told.
-    private var told: (opened: Int, chosen: Int, names: [String], pairs: Int)?
+    private var told: (opened: Int, chosen: Int, names: [String], pairs: Int, headless: Bool)?
 
     override init() {
         super.init()
@@ -252,7 +252,7 @@ final class Capture: NSObject, ObservableObject {
         let found = await sink.read(screenshots: images)
         rank = RankStore.load()
         wars = WarStore.load()
-        told = (images.count, screenshots.count, found.names, found.pairs)
+        told = (images.count, screenshots.count, found.names, found.pairs, found.headless)
         chosenDay = nil
         if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
     }
@@ -276,7 +276,9 @@ final class Capture: NSObject, ObservableObject {
         }
         if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
         if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under War.")) }
-        if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
+        if told.names.isEmpty, told.headless {
+            lines.append(String(localized: "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing."))
+        } else if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
         screenshotResult = lines.joined(separator: "\n")
         status = lines.dropFirst().joined(separator: " ")
     }
@@ -391,6 +393,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
+    /// Whether one of the screenshots being read shows an item's stats without its header.
+    private var headless = false
     /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
     /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
     private var warScreens: [War.Screen]?
@@ -427,13 +431,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int) {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int, headless: Bool) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
                 (recordEnd, recordTold, ranksTold) = (false, 0, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []
+                headless = false
                 let names: [String] = screenshots.compactMap { image in
                     // A screenshot says when it was taken, and its record belongs to that day.
                     let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
@@ -444,7 +449,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
                 let pairs = file(War.filingOrder(warScreens ?? [])).pairs
                 warScreens = nil
-                done.resume(returning: (names, recordDays, undated.count, pairs))
+                done.resume(returning: (names, recordDays, undated.count, pairs, headless))
             }
         }
     }
@@ -515,6 +520,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
+        if sampleBuffer == nil, ItemScreen.isHeadless(lines) {
+            headless = true
+            Self.note("item screenshot without its header")
+        }
         let ocrSeconds = Date().timeIntervalSince(started)
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
