@@ -55,4 +55,14 @@ final class TouchModelTests: XCTestCase {
         XCTAssertEqual(fitted["a"], TouchModel.Offset(dx: 15, dy: 0))
         XCTAssertEqual(fitted[TouchModel.every], TouchModel.Offset(dx: 15, dy: 0))
     }
+
+    func testRemovingTheTouchesFileLeavesTheOthers() throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for name in [TouchModel.touchesFile, "log.txt"] { try Data().write(to: directory.appendingPathComponent(name)) }
+        TouchModel.removeTouchesFile(in: directory)
+        TouchModel.removeTouchesFile(in: directory)  // none left to remove
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: directory.path), ["log.txt"])
+    }
 }

@@ -74,6 +74,7 @@ final class CalibrationRun: ObservableObject {
     }
 
     func remove() {
+        TouchModel.removeTouchesFile(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
         (SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)
         FrameSink.note("calibration removed")
         restart()
@@ -124,7 +125,7 @@ final class CalibrationRun: ObservableObject {
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
-        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("calibration-touches.txt")
+        let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(TouchModel.touchesFile)
         try? lines.joined(separator: "\n").write(to: file, atomically: true, encoding: .utf8)
         #endif
     }
