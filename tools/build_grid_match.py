@@ -97,12 +97,25 @@ def adornment_cells(sheet):
             yield from ((block, c, slot, v) for c, v in cells if c > 3)
 
 
+# A slot named in a cell, "Offhand: ...". It holds for all that follows it, until another is named.
+SLOT_PREFIX = re.compile(r"\b(off-?hand|weapon|head|armor|legs)\s*:", re.I)
+
+
 def adornments(value):
     """What an adornment cell names, one dict each: name, and when told count, quality, note and the slot it is for.
 
     "5x X" is a count, "2-3 X" the lower one with the range as a note, "Superior+ X" the lowest quality wanted,
     "(opt: X)" and "(or X)" an alternative, "Offhand: X" another slot's. Anything else stays in the name, as written.
     """
+    before, *named = SLOT_PREFIX.split(value)
+    out = adornments_of(before)
+    for slot, part in zip(named[::2], named[1::2]):
+        out += [{**found, "slot": SLOTS[slot.lower()]} for found in adornments_of(part)]
+    return out
+
+
+def adornments_of(value):
+    """The adornments of a cell, or of the part of one that is for a single slot."""
     alternatives = re.findall(r"\(\s*(?:opt\w*\s*:|or\b)\s*([^()]*)\)?", value, re.I)
     value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*[^()]*\)?", " ", value, flags=re.I)
     # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
@@ -112,8 +125,6 @@ def adornments(value):
     for part, note in parts:
         part = " ".join(part.split()).strip(" .")
         found = {}
-        if target := re.match(r"(off-?hand|weapon|head|armor|legs)\s*:\s*", part, re.I):
-            found["slot"], part = SLOTS[target[1].lower()], part[target.end():]
         if count := re.match(r"(\d+)(\s*-\s*\d+)?\s*(?:x\+?\s*|\s+)", part, re.I):
             found["count"], part = int(count[1]), part[count.end():]
             if count[2]:
@@ -196,6 +207,15 @@ def self_test():
     assert adornments("5x Steady Hands of Selene\n(or Arms)") == [{"name": "Steady Hands of Selene", "count": 5}, {"name": "Arms", "note": "alternative"}]
     assert adornments("1x Ruby + 2-3 Oak Gem (opt: Elm Gem)") == [{"name": "Ruby", "count": 1}, {"name": "Oak Gem", "count": 2, "note": "2-3"}, {"name": "Elm Gem", "note": "alternative"}]
     assert adornments("Full Superior+ Gems, Offhand: Oak Soul") == [{"name": "Gems", "quality": "superior"}, {"name": "Oak Soul", "slot": "off_hand"}]
+    # The slot a cell names holds however what follows is written.
+    forms_of = {"Oak Soul": ["Oak Soul"], "5x Oak Soul": ["Oak Soul"], "Oak Soul (or Elm Gem)": ["Oak Soul", "Elm Gem"],
+                "Superior+ Oak Soul": ["Oak Soul"], "Oak Soul, 2x Elm Gem\nAsh Gem": ["Oak Soul", "Elm Gem", "Ash Gem"]}
+    for prefix, slot in (("", None), ("Offhand: ", "off_hand"), ("Head: ", "head")):
+        for form, names in forms_of.items():
+            found = adornments(prefix + form)
+            assert [(a["name"], a.get("slot")) for a in found] == [(n, slot) for n in names], (prefix + form, found)
+            later = adornments(prefix + form + ", Legs: 3x Fir Gem (or Yew Gem)")
+            assert [(a["name"], a.get("slot")) for a in later] == [(n, slot) for n in names] + [("Fir Gem", "legs"), ("Yew Gem", "legs")], later
     assert [a["name"] for a in adornments("3x Ashen/Ruby, Souls of Oak/Elm Eyes")] == ["Ashen Ruby", "Souls of Oak", "Elm Eyes"]
     assert [a["name"] for a in adornments("Oak Gem 6x Elm Gem + Ash Gem, any gem + stats")] == ["Oak Gem", "Elm Gem", "Ash Gem", "any gem + stats"]
     assert forms({"name": "Oak Eyes", "count": 2}, {"oak eye"}) == ["plural or possessive of a catalog name", "with a count"]
