@@ -32,7 +32,7 @@ extension Wishlist: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
         // Called when the share sheet asks for the file, which it may do more than once, also if nothing is shared.
         DataRepresentation(exportedContentType: .json) { list in
-            FrameSink.note("wishlist '\(list.name)': file made for sharing")
+            FrameSink.note("wishlist: file made for sharing")
             return try JSONEncoder().encode(list)
         }
             .suggestedFileName { $0.name.replacingOccurrences(of: "/", with: "-") + ".json" }
