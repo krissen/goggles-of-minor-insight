@@ -192,7 +192,7 @@ Whether the app can vibrate the phone while the game is in front is therefore no
 
 ## Diagnostics and sharing a log, surveyed on 2026-12-29
 
-The app's diagnostics are three kinds of file in its Documents folder: `log.txt` (what the app did), `screen.txt` (every reading of the screen) and up to five pictures, `frame-N.jpg`. The last two are written only with the second switch on.
+The app's diagnostics are files in its Documents folder: `log.txt` (what the app did), `screen.txt` (every reading of the screen), up to five pictures, `frame-N.jpg`, and the system's reports of crashes and hangs, `report-*.json`. The text and the pictures are written only with the second switch on.
 
 **Unified logging.** Apple's [Logger](https://developer.apple.com/documentation/os/logging) stores messages centrally in memory and on disk, to be read with Console, the `log` tool, Xcode or the OSLog framework. [Debug and info messages are normally not kept on disk, and the others only up to a storage limit](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code), after which old ones are purged. The system [redacts dynamic strings unless they are marked public](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code), but not integers, floating-point numbers or Booleans, and Apple asks that sensitive values be [marked private](https://developer.apple.com/documentation/os/oslogprivacy), with a hash mask where lines have to be matched.
 
