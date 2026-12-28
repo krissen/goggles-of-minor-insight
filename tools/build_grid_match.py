@@ -3,10 +3,12 @@
 
 A build grid is a block with slot labels (WEAPON, HEAD, ...) in one of the first three columns and one column per build. Unlabelled rows under a label hold alternatives for the same slot.
 
-Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N]
+Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N] [--adornments]
        python3 -I tools/build_grid_match.py --self-test
 
-Prints per sheet with a "class" row: builds (class cells), gear entries (a cell split on commas, slashes, line breaks and "or"), entries whose name is exactly a catalog name, entries that contain a catalog name among other words, and the rest. CATALOG.json is the file tools/import_yaco.py writes. Adornment rows are not counted: they are not in that catalog.
+With --adornments it instead counts how the adornment rows write what they name: the forms, the slot each is for, and with --unmatched the names that are not exactly an adornment of the catalog.
+
+Prints per sheet with a "class" row: builds (class cells), gear entries (a cell split on commas, slashes, line breaks and "or"), entries whose name is exactly a catalog name, entries that contain a catalog name among other words, and the rest. CATALOG.json is the file tools/import_yaco.py writes. Adornment rows are not counted here, only with --adornments.
 """
 import argparse
 import json
@@ -73,6 +75,105 @@ def slot_cells(sheet):
             yield from ((block, c, slot, v) for c, v in cells if c > 3)
 
 
+# The label of an adornment row, and the slot it speaks of. A bare "Adorns" row is about the slot above it.
+# "armor" is the armor as a whole: its row names no piece.
+ADORNMENT_ROWS = {"adorns": None, "weapon adornments": "weapon", "armor adornments": "armor", "weapon adorns": "weapon", "armor adorns": "armor"}
+QUALITIES = ("broken", "poor", "superior", "famed", "legendary", "ornate")
+
+
+def adornment_cells(sheet):
+    """(block, column, slot, value) of every cell in an adornment row or in the unlabelled rows under it."""
+    slot, above, last, block = None, None, 0, 0
+    for row, cells in rows_of(sheet):
+        label = label_of(cells)
+        block += label == "class"
+        if label:
+            above = SLOTS.get(label, above if label in ADORNMENT_ROWS or label == "anguish" else None)
+            slot = (ADORNMENT_ROWS[label] or above) if label in ADORNMENT_ROWS else None
+        elif row > last + 1:
+            slot = None
+        last = row
+        if slot:
+            yield from ((block, c, slot, v) for c, v in cells if c > 3)
+
+
+def adornments(value):
+    """What an adornment cell names, one dict each: name, and when told count, quality, note and the slot it is for.
+
+    "5x X" is a count, "2-3 X" the lower one with the range as a note, "Superior+ X" the lowest quality wanted,
+    "(opt: X)" and "(or X)" an alternative, "Offhand: X" another slot's. Anything else stays in the name, as written.
+    """
+    alternatives = re.findall(r"\(\s*(?:opt\w*\s*:|or\b)\s*([^()]*)\)?", value, re.I)
+    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*[^()]*\)?", " ", value, flags=re.I)
+    # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
+    value = re.sub(r"(^|[,\n+]\s*)((?:\d+x\s+)?[A-Za-z']+)/(?=[A-Za-z']+\s*(?:$|[,\n+]))", r"\1\2 ", value)
+    parts = [(p, None) for p in re.split(r"[,\n/]|\s\+\s(?!stats\b)|\s(?=\d+x\s)|\bthen\b", value)] + [(p, "alternative") for a in alternatives for p in a.split("/")]
+    out = []
+    for part, note in parts:
+        part = " ".join(part.split()).strip(" .")
+        found = {}
+        if target := re.match(r"(off-?hand|weapon|head|armor|legs)\s*:\s*", part, re.I):
+            found["slot"], part = SLOTS[target[1].lower()], part[target.end():]
+        if count := re.match(r"(\d+)(\s*-\s*\d+)?\s*(?:x\+?\s*|\s+)", part, re.I):
+            found["count"], part = int(count[1]), part[count.end():]
+            if count[2]:
+                note = f"{count[1]}-{count[2].strip(' -')}"
+        if quality := re.match(rf"(?:full\s+)?({'|'.join(QUALITIES)})\+?\s+", part, re.I):
+            found["quality"], part = quality[1].lower(), part[quality.end():]
+        if norm(part):
+            out.append({"name": part, **found, **({"note": note} if note else {})})
+    return out
+
+
+def forms(entry, names):
+    """The ways one adornment is written, for the count of each."""
+    name = norm(entry["name"])
+    found = catalog_name(name, names)
+    kind = "catalog name" if found == name else "plural or possessive of a catalog name" if found else \
+        "a condition or advice" if re.search(r"\b(any|best|anything|that|if|or|etc|needed|preferred)\b|%", name) else "other words"
+    return [kind] + [f"with a {key}" for key in ("count", "quality", "slot") if key in entry] + (["alternative"] if entry.get("note") == "alternative" else [])
+
+
+def catalog_name(name, names):
+    """The name of the catalog that this one is, as it stands or but for one word's plural or possessive, or None."""
+    if name in names:
+        return name
+    words = name.split()
+    tries = (" ".join(words[:i] + [other] + words[i + 1:])
+             for i, word in enumerate(words)
+             for other in (word.removesuffix("s"), word.removesuffix("'s"), word.removesuffix("'")) if other != word)
+    return next((t for t in tries if t in names), None)
+
+
+def is_adornment(item):
+    return "adornment" in item.get("place", "") or "augment" in item.get("place", "")
+
+
+def adornment_report(files, items, skip_hidden, unmatched):
+    """Prints how often each form of writing an adornment occurs in the build grids."""
+    names = {norm(i["name"]) for i in items if is_adornment(i)}
+    cells, total, written, rest = 0, 0, Counter(), Counter()
+    for path in files:
+        for sheet in xlsx_dump.read(path):
+            if skip_hidden and sheet["hidden"] or not grid(sheet)[0]:
+                continue
+            for _, _, slot, value in adornment_cells(sheet):
+                found = adornments(value)
+                cells += bool(found)
+                written["cells with several"] += len(found) > 1
+                for entry in found:
+                    total += 1
+                    kind = forms(entry, names)
+                    written.update(kind + [f"for {entry.get('slot', slot)}"])
+                    if kind[0] != "catalog name":
+                        rest[norm(entry["name"])] += 1
+    print(f"adornment cells {cells}, entries {total}, {len(names)} adornments in the catalog")
+    for form, n in sorted(written.items(), key=lambda pair: (-pair[1], pair[0])):
+        print(f"{n:5} {form}")
+    for name, n in rest.most_common(unmatched):
+        print(f"      not exact: {n:3} {name}")
+
+
 def grid(sheet):
     """(number of builds, gear entries) of one sheet."""
     builds = sum(c > 3 for _, cells in rows_of(sheet) if label_of(cells) == "class" for c, _ in cells)
@@ -92,6 +193,16 @@ def self_test():
     builds, found = grid({"cells": {(r, c): ("", v) for r, c, v in cells}})
     assert builds == 1 and found == ["iron bow", "any lute", "best iron bow you have"], found
     assert [classify(e, {"iron bow"}, ["iron bow"]) for e in found] == ["exact", "other", "contains"]
+    assert adornments("5x Steady Hands of Selene\n(or Arms)") == [{"name": "Steady Hands of Selene", "count": 5}, {"name": "Arms", "note": "alternative"}]
+    assert adornments("1x Ruby + 2-3 Oak Gem (opt: Elm Gem)") == [{"name": "Ruby", "count": 1}, {"name": "Oak Gem", "count": 2, "note": "2-3"}, {"name": "Elm Gem", "note": "alternative"}]
+    assert adornments("Full Superior+ Gems, Offhand: Oak Soul") == [{"name": "Gems", "quality": "superior"}, {"name": "Oak Soul", "slot": "off_hand"}]
+    assert [a["name"] for a in adornments("3x Ashen/Ruby, Souls of Oak/Elm Eyes")] == ["Ashen Ruby", "Souls of Oak", "Elm Eyes"]
+    assert [a["name"] for a in adornments("Oak Gem 6x Elm Gem + Ash Gem, any gem + stats")] == ["Oak Gem", "Elm Gem", "Ash Gem", "any gem + stats"]
+    assert forms({"name": "Oak Eyes", "count": 2}, {"oak eye"}) == ["plural or possessive of a catalog name", "with a count"]
+    assert forms({"name": "any ward gem"}, set()) == ["a condition or advice"]
+    rows = {(1, 1): "CLASS", (1, 5): "Mage", (2, 1): "WEAPON", (2, 5): "Iron Bow", (3, 1): "Adorns", (3, 5): "Ruby", (4, 5): "Opal",
+            (5, 1): "Armor adorns", (5, 5): "Onyx", (6, 1): "PET", (6, 5): "Cat"}
+    assert [(s, v) for _, _, s, v in adornment_cells({"cells": {k: ("", v) for k, v in rows.items()}})] == [("weapon", "Ruby"), ("weapon", "Opal"), ("armor", "Onyx")]
     assert [n for _, n in entries("(Arisen) Iron Bow / (Oak Bow)")] == ["iron bow", "arisen iron bow", "oak bow"]
     assert [n for _, n in entries("Ymir/Vritra Charm")] == ["ymir vritra charm"]
     assert [n for _, n in entries("Fire Essence/Vritra Charm, Oak Bow/Elm Bow")] == ["fire essence", "vritra charm", "oak bow", "elm bow"]
@@ -106,6 +217,7 @@ def main():
     ap.add_argument("--matched", type=int, default=0, help="also list the N most frequent entries that are exactly a catalog name")
     ap.add_argument("--skip-hidden", action="store_true")
     ap.add_argument("--column", metavar="SHEET:LETTERS", help="match one column of one sheet (a table of items) instead of build grids")
+    ap.add_argument("--adornments", action="store_true", help="count the ways the adornment rows of the build grids are written")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -113,7 +225,10 @@ def main():
     if not a.files:
         ap.error("give the catalog and at least one xlsx")
     with open(a.catalog, encoding="utf-8") as f:
-        names = {norm(i["name"]) for i in json.load(f)["items"]}
+        items = json.load(f)["items"]
+    if a.adornments:
+        return adornment_report(a.files, items, a.skip_hidden, a.unmatched)
+    names = {norm(i["name"]) for i in items}
     longest = sorted((n for n in names if n), key=len, reverse=True)
     total, rest, hits = Counter(), Counter(), Counter()
     for path in a.files:
