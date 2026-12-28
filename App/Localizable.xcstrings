@@ -3080,12 +3080,12 @@
         }
       }
     },
-    "Turn on to share as a file. When off, the table is shared as text that you can copy." : {
+    "Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå på för att dela som fil. Avslaget delas tabellen som text som går att kopiera."
+            "value" : "Slå på för att dela som fil; går inte kopiera direkt. Slå av för att dela som ren text."
           }
         }
       }

@@ -67,7 +67,7 @@ struct SettingsView: View {
             } header: {
                 Heading("War")
             } footer: {
-                Text("Turn on to share as a file. When off, the table is shared as text that you can copy.").footerFont()
+                Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))

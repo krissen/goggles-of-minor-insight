@@ -108,7 +108,7 @@ struct WarView: View {
         return (Image(uiImage: image), file)
     }
 
-    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy.
+    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
         switch entry.handed(table, asFile: asFile) {
         case let .file(ending, content):
