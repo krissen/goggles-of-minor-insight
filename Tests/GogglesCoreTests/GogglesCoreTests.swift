@@ -253,7 +253,7 @@ final class AdornmentTests: XCTestCase {
     }
 
     func testAPieceOfATitanIsNamedOverItsDescription() throws {
-        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        try needCatalog("Steady Hands of Selene", "Arms of Selene")
         var adornments = Adornments()
         adornments.add(lines: lines("ADORNMENTS | • Ornate Steady Hands of Selene | A piece of a Titan themself. These pieces can be used | to augment celestial weapons at a Titan Workshop. | Att: 169 Mag: 169 | Legendary Steady Hands of Selene | to augment celestial weapons at a Titan Workshop. | Att: 142 Mag: 142 | Ornate Arms of Selene | This piece will make hybrid spells and skills more | effective. | Att: 46 Mag: 46 Crit: 1% | DETAILS | Slots 3/5"))
         XCTAssertEqual(adornments.wearing(sum: nil)?.worn, [.init(name: "Arms of Selene", quality: "ornate", count: 1),
@@ -562,7 +562,7 @@ final class AdornmentTests: XCTestCase {
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {
-        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")  // the tracker reads the bundled one
+        try needCatalog("Jewel of the End", "Manticore Eye", "Soul of Rhada")
         let stats = "STATS | HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8) | Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38) | Dragon Damage: +20% | DRAGON | ADORNMENTS | Legendary Jewel of the End | upon it. | HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%"
         let rest = lines("HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 25 Res: 25 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | DETAILS | Slots 6/6 | Max: 6")
         for rating in ["Rating: 98.5/100 | ", ""] {

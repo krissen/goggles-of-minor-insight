@@ -1,6 +1,19 @@
 import XCTest
 @testable import GogglesCore
 
+extension XCTestCase {
+    /// Adornments are named and rated by the catalogue's own of that name, which a checkout may lack: there is no
+    /// catalogue until tools/import_yaco.py has run, and one from before it kept each item's place has no adornments.
+    func needCatalog(_ names: String...) throws {
+        for name in names {
+            let held = Catalog.bundled.matches(name: name).contains { item in
+                item.place.map { $0.contains("adornment") || $0.contains("augment") } ?? false
+            }
+            try XCTSkipIf(!held, "no catalog with \(name): run tools/import_yaco.py")
+        }
+    }
+}
+
 final class AdornmentQualityTests: XCTestCase {
     private typealias Piece = Adornments.Piece
 
@@ -15,7 +28,8 @@ final class AdornmentQualityTests: XCTestCase {
         return row
     }
 
-    func testSixAdornmentsOfABulwark() {
+    func testSixAdornmentsOfABulwark() throws {
+        try needCatalog("Jewel of the End", "Manticore Eye", "Soul of Rhada")
         let wearing = Adornments.Wearing(worn: [], pieces: [
             piece("Jewel of the End", "legendary", both(26, ward: 2, defense: 13)),
             piece("Manticore Eye", "legendary", both(6, ward: 2, attack: 5, defense: 5)),
@@ -26,7 +40,8 @@ final class AdornmentQualityTests: XCTestCase {
                                               "Soul of Rhada: Legendary 151–156%, 157–162%.", "Jewel of the End: Legendary 157–162%."])
     }
 
-    func testFivePiecesOnALuteAsTheScreenShowsThem() {
+    func testFivePiecesOnALuteAsTheScreenShowsThem() throws {
+        try needCatalog("Steady Hands of Selene", "Sturdy Feet of Prometheus", "Arms of Selene")
         func row(_ name: String, _ stats: String) -> [String] { ["\(name) of \(name.hasSuffix("Feet") ? "Prometheus" : "Selene")", "A piece of a Titan themself.", stats] }
         var adornments = Adornments()
         adornments.add(lines: ["ADORNMENTS"] + row("Ornate Steady Hands", "Att: 169 Mag: 169") + row("Legendary Steady Hands", "Att: 142 Mag: 142")
