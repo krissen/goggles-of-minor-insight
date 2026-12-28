@@ -1,0 +1,28 @@
+# A screenshot of the record without a date of its own saves nothing until the day is given, and nothing when it is not.
+# The kingdom name and the numbers are invented.
+screen top ocr=400
+0.18 0.05 0.90 Achievements
+0.5 0.05 0.90 Player Record
+0.82 0.05 0.90 Leaderboards
+0.5 0.113 0.90 PLAYER
+0.12 0.169 0.90 Level
+0.86 0.169 0.90 120
+0.12 0.238 0.90 Kingdom
+0.86 0.238 0.90 Northreach
+0.5 0.428 0.90 RANKINGS
+0.12 0.483 0.90 Global Rank
+0.86 0.483 0.90 #4 321
+0.12 0.52 0.90 Regional rank
+0.86 0.52 0.90 #87
+0.12 0.556 0.90 Competitive rank
+0.86 0.556 0.90 #1 005
+screenshots 0.5 top
+day 3 none
+screenshots 5 top
+day 8 2026-01-02
+end 12
+expect 0 3 gave  names [], record days 0, undated 1
+expect 3 5 not saved 1
+never 0 8 RANK
+once 8 end RANK  2026-01-02: 5 values
+expect 8 end record days 1, not saved 0

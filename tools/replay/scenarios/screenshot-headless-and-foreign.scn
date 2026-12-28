@@ -1,0 +1,20 @@
+# An item screenshot scrolled past its header is said to be that, and a picture of another app gives nothing at all.
+# Invented text.
+screen scrolled ocr=300
+0.20 0.100 0.90 STATS
+0.50 0.130 0.90 Def: 1 001 (-385) Res: 1 001 (+278) Dex: 40 (-100)
+0.20 0.200 0.90 DETAILS
+0.50 0.230 0.90 Equip place Head
+0.50 0.300 0.90 Slots 0/3
+screen foreign ocr=300
+0.20 0.100 0.90 Weather
+0.50 0.300 0.90 Tomorrow: rain, 4 degrees
+screenshots 0.5 scrolled
+screenshots 3 foreign
+end 6
+expect 0 3 gave  names [], record days 0, undated 0, war pairs 0, headless true
+expect 3 end gave  names [], record days 0, undated 0, war pairs 0, headless false
+never 0 end TOLD
+never 0 end SAVED
+never 0 end RANK
+never 0 end KEPT
