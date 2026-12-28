@@ -967,16 +967,6 @@
         }
       }
     },
-    "Attacks won" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vunna anfall"
-          }
-        }
-      }
-    },
     "Auto" : {
       "localizations" : {
         "sv" : {
@@ -1863,16 +1853,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen av de valda linjerna har något tal under den här tiden."
-          }
-        }
-      }
-    },
-    "Not decided when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inte avgjort vid läsningen"
           }
         }
       }
@@ -3756,6 +3736,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Valet av delar på och av ersätts med filens."
+          }
+        }
+      }
+    },
+    "Attack %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
+          }
+        }
+      }
+    },
+    "Defense %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
+          }
+        }
+      }
+    },
+    "Leading %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leder med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Level %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lika %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Trailing %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
           }
         }
       }

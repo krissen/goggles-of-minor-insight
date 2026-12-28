@@ -49,6 +49,7 @@ targets:
         UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]
         UIBackgroundModes: [screen-capture]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryAddUsageDescription: Saves the picture of a war to your photos when you choose Save Image.
         NSLocationWhenInUseUsageDescription: Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone.
     entitlements:
       path: App/Goggles.entitlements

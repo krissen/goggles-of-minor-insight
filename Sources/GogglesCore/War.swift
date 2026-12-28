@@ -406,6 +406,59 @@ public struct War: Equatable, Codable {
         public var fought: Bool
     }
 
+    /// How one list went for the player's kingdom. A pair that was fought with no winner read is in none of the three.
+    public struct Tally: Equatable {
+        public var won = 0, lost = 0, idle = 0
+        public init(won: Int = 0, lost: Int = 0, idle: Int = 0) { (self.won, self.lost, self.idle) = (won, lost, idle) }
+    }
+
+    /// The war as the game counts it, in the counters under the kingdoms' names: a kingdom's score is the attacks
+    /// it won, so the other kingdom's is the defenses lost. A pair whose list is not known is not counted.
+    public struct Score: Equatable {
+        public var attack = Tally(), defence = Tally()
+        public var ours: Int { attack.won }
+        public var theirs: Int { defence.lost }
+    }
+
+    public var score: Score {
+        lines.reduce(into: Score()) { score, line in
+            guard let list = line.list else { return }
+            var tally = list == .attack ? score.attack : score.defence
+            if let won = line.won { if won { tally.won += 1 } else { tally.lost += 1 } } else if !line.fought { tally.idle += 1 }
+            if list == .attack { score.attack = tally } else { score.defence = tally }
+        }
+    }
+
+    /// Where the player's kingdom stands: the game's word once the war is decided, the count until then.
+    public enum Standing { case victory, defeat, draw, leading, trailing, level }
+
+    public var standing: Standing {
+        switch outcome {
+        case "VICTORY": return .victory
+        case "DEFEAT": return .defeat
+        case "DRAW": return .draw
+        default:
+            let score = score
+            return score.ours > score.theirs ? .leading : score.ours < score.theirs ? .trailing : .level
+        }
+    }
+
+    /// A line for the log when the game's word for the war and the count point apart, which means a row was read
+    /// wrongly. Only when both lists hold as many pairs, as a war's do: until then not all of it has been read.
+    public var contradiction: String? {
+        let lines = lines, score = score
+        let attack = lines.filter { $0.list == .attack }.count, defence = lines.filter { $0.list == .defence }.count
+        let agrees: Bool
+        switch standing {
+        case .victory: agrees = score.ours > score.theirs
+        case .defeat: agrees = score.ours < score.theirs
+        case .draw: agrees = score.ours == score.theirs
+        case .leading, .trailing, .level: return nil
+        }
+        guard !agrees, attack > 0, attack == defence else { return nil }
+        return "war count against the game's \(outcome ?? ""): ours \(score.ours), theirs \(score.theirs), pairs \(attack) and \(defence)"
+    }
+
     /// Every pair in the order it was read, with the player's own kingdom first. A pair whose list is not
     /// known is given as it stands on the page, attacker first, and without a result.
     public var lines: [Line] {
@@ -430,18 +483,20 @@ public struct WarLog: Equatable, Codable {
         public var ends: Date?
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
-        /// each pair, with the date, the other kingdom and the result of the war repeated on each.
+        /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
+        /// two kingdoms' scores, also repeated, in columns of the app's own.
         public var csv: String {
             func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
             let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in
                 index[line.list, default: 0] += 1
                 let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
                 let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
-                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status].joined(separator: ",")
+                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)].joined(separator: ",")
             }
-            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status"] + rows).joined(separator: "\n") + "\n"
+            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score"] + rows).joined(separator: "\n") + "\n"
         }
     }
 

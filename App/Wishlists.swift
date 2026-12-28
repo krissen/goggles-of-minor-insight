@@ -30,9 +30,9 @@ enum WishlistStore {
 /// A list is shared as a file of the same format that is imported.
 extension Wishlist: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
-        // Called when the file is handed over: a share sheet that is closed leaves no line.
+        // Called when the share sheet asks for the file, which it may do more than once, also if nothing is shared.
         DataRepresentation(exportedContentType: .json) { list in
-            FrameSink.note("wishlist share")
+            FrameSink.note("wishlist: file made for sharing")
             return try JSONEncoder().encode(list)
         }
             .suggestedFileName { $0.name.replacingOccurrences(of: "/", with: "-") + ".json" }

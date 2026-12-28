@@ -88,13 +88,13 @@ Start a capture and open your kingdom's War page in the game. Open both Attack a
 
 During a capture you can scroll a little and pause. Each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have, and if it fell behind, a notice says when it has caught up. Behind the gear you choose how you are told (a notice with or without sound, a vibration, or nothing), how still the page has to be, or turn this off.
 
-A pair that lies under one of the app's own notices is left unread, also with the stops turned off and on screenshots you choose, and the notice about the list asks for it again. Read from half a pair, a class could be taken for a name.
+The Kingdom tab shows the pairs of each list with their results, and how the war stands. The standing counts the attacks each kingdom has won, as the counters in the game do, and the line for each list shows the defences won too. Until the war is decided, the standing is that of the battles read so far. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair and both scores on every row.
 
-The Kingdom tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
+A pair that lies under one of the app's own notices is left unread, also with the stops turned off and on screenshots you choose, and the notice about the list asks for it again. Read from half a pair, a class could be taken for a name.
 
 Player names are hard to read from the screen. The app counts how each name is read, and shows the reading it has seen most often, the same one in Attack and Defense. Tap a name that was misread to correct it. The app remembers the correction and uses it in later readings. A kingdom may also keep its wars on a web page. Enter the address of that page under Names and tap Fetch names, and the app spells the kingdoms and players the way the page does. A name that you have corrected yourself stays as you wrote it. This works for pages built like the one titled Orna War Tracker. On other pages the app finds no names.
 
-The reading has been checked against screenshots of one finished war and a recording of one that was going on. In both, the results it read added up to the score that the page showed: 1 to 9 over 24 pairs, and 6 to 2 over 26. A capture on a phone read all 26 pairs of the second war.
+The reading has been checked against screenshots of one finished war and a recording of one that was going on. In both, the attacks it read as won added up to the counters under the kingdoms' names, which count attacks only: 1 to 9 over 24 pairs, and 6 to 2 over 26. A capture on a phone read all 26 pairs of the second war.
 
 ## How it works
 
