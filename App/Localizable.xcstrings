@@ -3730,32 +3730,12 @@
         }
       }
     },
-    "The war is already read. %lld of %lld pairs seen, nothing new." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kriget är redan läst. %lld av %lld par sedda, inget nytt."
-          }
-        }
-      }
-    },
     "%lld pairs seen." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld par sedda."
-          }
-        }
-      }
-    },
-    "%lld of %lld pairs seen." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld av %lld par sedda."
           }
         }
       }
@@ -4206,6 +4186,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tystnad när inget är nytt"
+          }
+        }
+      }
+    },
+    "%lld of %lld pairs seen so far." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld par sedda hittills."
+          }
+        }
+      }
+    },
+    "Scroll Attack as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrolla igenom Attack också."
+          }
+        }
+      }
+    },
+    "Scroll Defense as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrolla igenom Defense också."
+          }
+        }
+      }
+    },
+    "Kingdom war seen in part" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar av kriget sedda"
           }
         }
       }

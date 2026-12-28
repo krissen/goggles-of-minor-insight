@@ -906,11 +906,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func tell(_ notice: WarNotice, war: UUID?) {
         let title, detail, logged: String
         switch notice {
-        case let .known(seen, of, open):
+        case let .known(seen, of, open, _):
             logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
-            title = String(localized: "Kingdom war read")
+            title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
-        case let .changed(duels, seen, of, open):
+        case let .changed(duels, seen, of, open, _):
             logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = String(localized: "Kingdom war updated")
             detail = notice.lookDetail ?? ""
