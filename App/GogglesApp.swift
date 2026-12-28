@@ -538,7 +538,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
             let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
-                Self.note("adornments compared, \(compared.count) lines, \(wearing.worn.reduce(0) { $0 + $1.count }) named, \(wearing.unread) unread")
+                Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
                 if notice == nil { notice = Announcer.Notice(title: announcer.name, detail: "") }
             }
         }
@@ -549,7 +549,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 changed = notice.title
                 let lists = WishlistStore.load()
                 let low = lists.wants(item: scan.item.id).count
-                if low > 0 { Self.note("wishlist notice, \(low) lists want a stat low") }
+                if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
                 told = lists.marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
                                                    wearing: scan.wearing)

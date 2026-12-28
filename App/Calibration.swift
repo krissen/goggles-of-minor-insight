@@ -77,7 +77,7 @@ final class CalibrationRun: ObservableObject {
         TouchModel.removeTouchesFile(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
         let (touches, rounds) = (SharedStore.calibrationTouches.count, SharedStore.calibrationRounds)
         (SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)
-        FrameSink.note("calibration removed: \(touches) touches, \(rounds) rounds")
+        FrameSink.note("calibration removed: \(Int(touches)) touches, \(Int(rounds)) rounds")
         restart()
         result = String(localized: "The calibration is removed.")
     }
