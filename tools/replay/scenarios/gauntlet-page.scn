@@ -1,0 +1,19 @@
+# The kingdom's Gauntlet page has two "VS" and names on both sides: it is not the War page. It took 9 s to
+# read on the phone. Names are invented.
+screen gauntlet ocr=9000
+0.50 0.120 1.00 GAUNTLET
+0.50 0.160 1.00 Losses: 0 / 2
+0.20 0.400 1.00 Sleeping Lilith
+0.20 0.418 0.70 FLOOR: 1
+0.50 0.409 0.70 VS
+0.80 0.400 1.00 Birch the Tall
+0.80 0.418 0.70 Level 250
+0.20 0.560 1.00 Arcane Troll
+0.20 0.578 0.70 FLOOR: 2
+0.50 0.569 0.70 VS
+0.80 0.560 1.00 Dogwood
+0.80 0.578 0.70 Level 250
+at 0.5 gauntlet
+end 12
+never 0 end SAVED war
+never 0 end that the reading of the war has begun

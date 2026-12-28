@@ -1,0 +1,115 @@
+// What FrameSink reaches outside GogglesCore, stood in for on a Mac: the phone's notices, stores and text
+// recognition. A stand-in says what it was asked to do, or holds it in memory; none touches the user's files.
+
+import CoreImage
+import Foundation
+import GogglesCore
+import Vision
+
+// Text recognition. A screen written as text answers with its own rows; a picture is read by Vision on the Mac.
+// Either way the answer comes after as long as the scenario says it took on the phone.
+final class VNRecognizeTextRequest {
+    enum Level { case accurate }
+    struct Candidate { let string: String }
+    struct Found {
+        let boundingBox: CGRect
+        let string: String
+        func topCandidates(_ count: Int) -> [Candidate] { [Candidate(string: string)] }
+    }
+    var recognitionLevel = Level.accurate
+    var results: [Found]?
+}
+
+struct VNImageRequestHandler {
+    let image: CIImage
+    init(ciImage: CIImage) { image = ciImage }
+
+    func perform(_ requests: [VNRecognizeTextRequest]) throws {
+        let started = Date()
+        let screen = Screen.of(image)
+        let found = screen.text()
+        for request in requests { request.results = found }
+        Thread.sleep(forTimeInterval: max(Double(screen.ocr) / 1000 - Date().timeIntervalSince(started), 0))
+        Replay.out("read  \(screen.name) in \(screen.ocr) ms, \(found.count) lines: \(found.prefix(8).map(\.string).joined(separator: " | "))")
+    }
+}
+
+final class UNNotificationSound { static let `default` = UNNotificationSound() }
+final class UNMutableNotificationContent {
+    var title = "", body = ""
+    var sound: UNNotificationSound?
+}
+struct UNNotificationRequest {
+    let identifier: String
+    let content: UNMutableNotificationContent
+    let trigger: Any?
+}
+struct UNNotificationSettings {
+    enum Setting { case enabled }
+    let alertSetting = Setting.enabled, soundSetting = Setting.enabled
+}
+final class UNUserNotificationCenter {
+    private static let shared = UNUserNotificationCenter()
+    static func current() -> UNUserNotificationCenter { shared }
+    func add(_ request: UNNotificationRequest, withCompletionHandler done: ((Error?) -> Void)? = nil) {
+        Replay.out("TOLD  \(request.content.title): \(request.content.body)")
+        done?(nil)
+    }
+    func getNotificationSettings(_ done: (UNNotificationSettings) -> Void) { done(UNNotificationSettings()) }
+}
+
+struct UIBackgroundTaskIdentifier: Equatable {
+    let raw: Int
+    static let invalid = UIBackgroundTaskIdentifier(raw: 0)
+}
+@MainActor final class UIApplication {
+    static let shared = UIApplication()
+    func beginBackgroundTask(expirationHandler: @escaping @Sendable () -> Void) -> UIBackgroundTaskIdentifier { .init(raw: 1) }
+    func endBackgroundTask(_ task: UIBackgroundTaskIdentifier) {}
+}
+
+let kSystemSoundID_Vibrate = 4095
+func AudioServicesPlaySystemSoundWithCompletion(_ sound: Int, _ done: (() -> Void)?) { done?() }
+
+enum BuildInfo { static let identity = "replay" }
+enum SharedStore { static func write(name: String, status: String) {} }
+
+final class Place: @unchecked Sendable {
+    static let shared = Place()
+    let last: (latitude: Double, longitude: Double)? = nil
+}
+
+enum WarStore {
+    nonisolated(unsafe) private static var log = WarLog()
+    static func load() -> WarLog { log }
+    @discardableResult static func update(_ change: (inout WarLog) -> Void) -> WarLog {
+        let before = log
+        change(&log)
+        if log != before {
+            for entry in log.wars {
+                Replay.out("SAVED war against \(entry.war.theirs ?? "?"): \(entry.war.battles.map { "\($0.attacker) - \($0.defender)" }.joined(separator: ", "))")
+            }
+        }
+        return log
+    }
+}
+
+enum RankStore {
+    nonisolated(unsafe) private static var log = RankLog()
+    static let banner = FileManager.default.temporaryDirectory.appendingPathComponent("replay-banner.jpg")
+    static func load() -> RankLog { log }
+    @discardableResult static func update(_ change: (inout RankLog) -> Void) -> RankLog {
+        change(&log)
+        return log
+    }
+}
+
+enum WishlistStore {
+    static let markKey = "wishlistMark", standardMark = "*"
+    nonisolated(unsafe) private static var lists: [Wishlist] = []
+    static func load() -> [Wishlist] { lists }
+    @discardableResult static func update(_ change: (inout [Wishlist]) -> Void) -> [Wishlist] {
+        change(&lists)
+        return lists
+    }
+}

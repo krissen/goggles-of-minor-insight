@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Play scenarios to the app's FrameSink on this Mac: tools/replay/run.py [--source DIR] [SCENARIO ...]
+
+Without scenarios, those in tools/replay/scenarios. --source takes the app and GogglesCore of another checkout,
+such as an export of an earlier commit. See docs/replay.md.
+"""
+import argparse, os, pathlib, subprocess, sys, tempfile
+
+here = pathlib.Path(__file__).resolve().parent
+root = here.parent.parent
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--source", type=pathlib.Path, default=root)
+parser.add_argument("scenarios", nargs="*", type=pathlib.Path)
+args = parser.parse_args()
+source = args.source.resolve()
+
+
+def change(text, old, new):
+    if text.count(old) != 1:
+        sys.exit(f"replay: App/GogglesApp.swift no longer has exactly one {old!r}; fit tools/replay/run.py to it")
+    return text.replace(old, new)
+
+
+app = (source / "App/GogglesApp.swift").read_text()
+# FrameSink and what stands after it, as the app has it, with the three places a Mac cannot take it as it stands.
+sink = app[app.index("/// How a stop is told to the player"):]
+sink = change(sink, "NSObject, SCStreamOutput, @unchecked Sendable", "NSObject, @unchecked Sendable")
+sink = change(sink, "func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {\n        guard type == .screen, ",
+              "func deliver(_ sampleBuffer: CMSampleBuffer) {\n        guard ")
+line = "private static func log(_ line: String, to file: String) {\n"
+sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Replay.out("log   " + line.drop { $0 != " " }.dropFirst().trimmingCharacters(in: .newlines)) }\n')
+sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\n\n" + sink
+
+package = root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}")
+(package / "Sources").mkdir(parents=True, exist_ok=True)
+files = {
+    "Package.swift": f"""// swift-tools-version: 5.9
+import PackageDescription
+let package = Package(name: "Replay", platforms: [.macOS(.v14)],
+    dependencies: [.package(name: "GogglesCore", path: "{source}")],
+    targets: [.executableTarget(name: "Replay", dependencies: [.product(name: "GogglesCore", package: "GogglesCore")], path: "Sources")])
+""",
+    "Sources/FrameSink.swift": sink,
+    "Sources/Shim.swift": (here / "Shim.swift").read_text(),
+    "Sources/Main.swift": (here / "Main.swift").read_text(),
+}
+for name, text in files.items():
+    path = package / name
+    if not path.exists() or path.read_text() != text:  # unchanged files are not built again
+        path.write_text(text)
+
+build = subprocess.run(["swift", "build", "--package-path", str(package)], capture_output=True, text=True)
+if build.returncode:
+    sys.exit("\n".join(l for l in (build.stdout + build.stderr).splitlines() if "error" in l) or build.stdout)
+failed = []
+for scenario in args.scenarios or sorted((here / "scenarios").glob("*.scn")):
+    print(f"== {scenario.name}", flush=True)
+    with tempfile.TemporaryDirectory() as home:
+        run = subprocess.run([str(package / ".build/debug/Replay"), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600)
+    if run.returncode:
+        failed.append(scenario.name)
+print(f"replay: {'failed: ' + ', '.join(failed) if failed else 'all passed'}")
+sys.exit(bool(failed))

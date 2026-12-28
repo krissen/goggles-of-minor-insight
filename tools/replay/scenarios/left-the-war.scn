@@ -1,0 +1,57 @@
+# The player scrolls the War page stop by stop and then opens an item, while each reading of the war takes 3 s. The
+# item is to be told while kept frames still wait, not after the last of them. Names are invented.
+screen war-1 ocr=3000
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.40 0.690 0.68 VS
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+screen war-2 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.76 0.360 0.76 Level 250 Beowulf Hydrus
+screen war-3 ocr=3000
+0.56 0.416 0.64 VS
+0.27 0.440 0.90 Elm
+0.27 0.456 0.76 Level 250 Deity Ursa
+0.79 0.440 0.23 Fir
+0.79 0.456 0.20 Level 250 Beowulf Hydrus
+screen war-4 ocr=3000
+0.56 0.616 0.64 VS
+0.27 0.640 0.90 Hazel
+0.27 0.656 0.76 Level 250 Deity Ursa
+0.79 0.640 0.23 Ivy
+0.79 0.656 0.20 Level 250 Beowulf Hydrus
+screen war-5 ocr=3000
+0.56 0.516 0.64 VS
+0.27 0.540 0.90 Juniper
+0.27 0.556 0.76 Level 250 Deity Ursa
+0.79 0.540 0.23 Larch
+0.79 0.556 0.20 Level 250 Beowulf Hydrus
+screen item ocr=300
+0.50 0.100 1.00 Ornate Stone Pendant
+0.50 0.150 1.00 Inventory
+0.50 0.200 1.00 Ornate Stone Pendant
+0.50 0.250 1.00 Locked
+0.50 0.300 1.00 Rating: 93.5/100
+0.50 0.400 1.00 STATS
+0.50 0.700 1.00 DETAILS
+0.50 0.750 1.00 Equip place Accessory
+at 0.5 war-1
+at 1.2 war-2
+at 1.9 war-3
+at 2.6 war-4
+at 3.3 war-5
+# Something on the item page moves, so its frames keep coming.
+moving 4.0 19.0 item
+end 20
+expect 0 end SAVED war
+expect 4 16 TOLD  187% Stone Pendant
