@@ -216,6 +216,35 @@ final class AdornmentTests: XCTestCase {
         XCTAssertEqual(NameTemplate.render("{forged} {rating}", scan: scan), "198 99.0")
     }
 
+    func testTheNamesOfWhatIsOnAreRead() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var adornments = Adornments()
+        for frame in Self.frames.dropLast() { adornments.add(lines: lines(frame)) }
+        XCTAssertNil(adornments.wearing(sum: nil), "no slot count yet")
+        adornments.add(lines: lines(Self.frames.last!))
+        // Twelve slots, and twelve told apart by being in view together.
+        let scan = try XCTUnwrap(Scan(screen: try XCTUnwrap(ItemScreen(lines: lines(Self.top))), adornments: adornments))
+        XCTAssertEqual(scan.wearing?.unread, 0)
+        XCTAssertEqual(scan.wearing?.worn.map { "\($0.count) \($0.quality ?? "plain")" }, ["1 plain", "3 famed", "5 legendary", "3 superior"])
+    }
+
+    /// Six alike never show at once: the stats tell how many there are.
+    func testHowManyAlikeThereAreComesFromTheStats() {
+        var adornments = Adornments()
+        adornments.add(lines: lines("ADORNMENTS | Jewel of Creation | HP: 18 | Jewel of Creation | HP: 18 | DETAILS | Slots 6/6"))
+        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Jewel of Creation", count: 2)], unread: 4))
+        XCTAssertEqual(adornments.wearing(sum: ["hp": 108]), .init(worn: [.init(name: "Jewel of Creation", count: 6)]))
+    }
+
+    func testAPieceOfATitanIsNamedOverItsDescription() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        var adornments = Adornments()
+        adornments.add(lines: lines("ADORNMENTS | • Ornate Steady Hands of Selene | A piece of a Titan themself. These pieces can be used | to augment celestial weapons at a Titan Workshop. | Att: 169 Mag: 169 | Legendary Steady Hands of Selene | to augment celestial weapons at a Titan Workshop. | Att: 142 Mag: 142 | Ornate Arms of Selene | This piece will make hybrid spells and skills more | effective. | Att: 46 Mag: 46 Crit: 1% | DETAILS | Slots 3/5"))
+        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Arms of Selene", quality: "ornate", count: 1),
+                                                                  .init(name: "Steady Hands of Selene", quality: "legendary", count: 1),
+                                                                  .init(name: "Steady Hands of Selene", quality: "ornate", count: 1)]))
+    }
+
     /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
     /// and an adornment that adds ward. The item is found by the game's name in the header, not by the custom one.
     func testRenamedItemWithFewAdornments() throws {
