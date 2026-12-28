@@ -14,9 +14,11 @@ public struct Wishlist: Codable, Equatable {
         public var note: String?
         /// "armor" when it is meant for the armor as a whole, and so stands on every armor piece but is to be counted once.
         public var shared: String?
+        /// Others that do instead, in the same number and quality: their own `count` and `quality` are not read.
+        public var or: [Adornment]?
 
-        public init(name: String, item: String? = nil, count: Int? = nil, quality: String? = nil, note: String? = nil, shared: String? = nil) {
-            (self.name, self.item, self.count, self.quality, self.note, self.shared) = (name, item, count, quality, note, shared)
+        public init(name: String, item: String? = nil, count: Int? = nil, quality: String? = nil, note: String? = nil, shared: String? = nil, or: [Adornment]? = nil) {
+            (self.name, self.item, self.count, self.quality, self.note, self.shared, self.or) = (name, item, count, quality, note, shared, or)
         }
     }
 
@@ -143,19 +145,23 @@ extension Wishlist {
 
     /// Each wanted adornment that is named, against what is on. The one that asks most is given
     /// first, and a piece that is on counts once. A want that is advice, such as "any 2% ward adorns", is left out.
+    /// Alternatives count together: any of them, or some of each, makes up the number.
     public static func compare(_ wanted: [Adornment], to wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [Met] {
         let rank = Adornments.rank
         var left = wearing.worn
         let advice = #/\b(any|best|anything|that|if|or|etc|needed|preferred|otherwise)\b|%/#.ignoresCase()
-        let checkable = wanted.enumerated().compactMap { at, want -> (at: Int, want: Adornment, spelling: String)? in
-            let listed = catalog.items.first { $0.id == want.item }?.name ?? Adornments.name(want.name)?.name
-            if listed == nil, want.name.contains(advice) { return nil }
-            return (at, want, Adornments.spelling(listed ?? want.name))
+        let checkable = wanted.enumerated().compactMap { at, want -> (at: Int, want: Adornment, spellings: Set<String>)? in
+            let spellings = Set(([want] + (want.or ?? [])).compactMap { one -> String? in
+                let listed = catalog.items.first { $0.id == one.item }?.name ?? Adornments.name(one.name)?.name
+                if listed == nil, one.name.contains(advice) { return nil }
+                return Adornments.spelling(listed ?? one.name)
+            })
+            return spellings.isEmpty ? nil : (at, want, spellings)
         }
-        return checkable.sorted { ($0.want.quality.map(rank) ?? -1) > ($1.want.quality.map(rank) ?? -1) }.map { at, want, spelling in
+        return checkable.sorted { ($0.want.quality.map(rank) ?? -1) > ($1.want.quality.map(rank) ?? -1) }.map { at, want, spellings in
             var on = 0
             for index in left.indices.sorted(by: { rank(left[$0].quality) > rank(left[$1].quality) }) {
-                guard Adornments.spelling(left[index].name) == spelling, want.quality.map({ rank(left[index].quality) >= rank($0) }) ?? true else { continue }
+                guard spellings.contains(Adornments.spelling(left[index].name)), want.quality.map({ rank(left[index].quality) >= rank($0) }) ?? true else { continue }
                 let taken = min(left[index].count, (want.count ?? 1) - on)
                 left[index].count -= taken
                 on += taken
@@ -170,7 +176,8 @@ extension [Wishlist] {
     public func adornmentLines(item: String, wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [String] {
         guard let entry = matches(item: item).lazy.flatMap(\.entries).first(where: { $0.adornments != nil }) else { return [] }
         var lines = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog).map { met in
-            let name = (met.wanted.quality.map { $0.capitalized + " " } ?? "") + met.wanted.name
+            let either = (met.wanted.or ?? []).reduce(met.wanted.name) { String(localized: "\($0) or \($1.name)") }
+            let name = (met.wanted.quality.map { $0.capitalized + " " } ?? "") + either
             let (on, count) = (met.on, met.count)
             // Wanted for the armor as a whole: one piece cannot tell what is missing.
             if met.wanted.shared != nil { return String(localized: "\(on) of \(count) \(name) on this piece, for the whole armor.") }

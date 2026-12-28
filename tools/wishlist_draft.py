@@ -12,7 +12,7 @@ Usage: python3 -I tools/wishlist_draft.py CATALOG.json FILE.xlsx --sheet NAME [-
 
 A list whose name or purpose states a specialization in specializations.json gets its statPriority.
 
-A wishlist is JSON: format (1), name, optional class, purpose, inspiredBy and statPriority, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note and shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
+A wishlist is JSON: format (1), name, optional class, purpose, inspiredBy and statPriority, and entries of slot, item (the catalog id), name, and optionally note, rank and adornments: what the item should be adorned with, each a name and, when told, item (the catalog id), count, quality, note, shared ("armor": meant for the armor as a whole, so it stands on every armor piece but counts once) and or (other adornments, each a name, item and note, any of which does instead, in the same number and quality). An adornment row of the sheet gives them to the entries of its slot. The app would match a scanned item on the id; a name the catalog has twice gives one entry for each id.
 """
 import argparse
 import json
@@ -24,7 +24,7 @@ from collections import Counter
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
 import xlsx_dump  # noqa: E402
-from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
+from build_grid_match import adornment_cells, adornments, catalog_name, entries, flat, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
 
 
 # What a specialization makes a build after, by the game's own text for it, in the form of a wishlist's statPriority.
@@ -66,6 +66,18 @@ def clean(text):
     return " ".join(xlsx_dump.one_line(text).replace(" / ", " ").split())
 
 
+def in_catalog(found, adornment_ids, short_forms):
+    """An adornment as written, with the catalog's name and id where the name, or its short form, is one."""
+    written = norm(found["name"])
+    key = catalog_name(written, adornment_ids)
+    if not key and written in short_forms:
+        key = catalog_name(norm(short_forms[written]), adornment_ids)
+        # "Ashen X" or "X (Ashen)": the name is replaced, the word must not be lost.
+        if key and "ashen" in found["name"].lower() and not key.startswith("ashen "):
+            found = {**found, "note": "ashen"}
+    return {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]} if key else found
+
+
 def drafts(sheet, items, source, short_forms={}):
     by_name = {}
     for item in items:
@@ -93,15 +105,10 @@ def drafts(sheet, items, source, short_forms={}):
                 continue
             for found in adornments(value):
                 target = found.pop("slot", slot)
-                written = norm(found["name"])
-                key = catalog_name(written, adornment_ids)
-                if not key and written in short_forms:
-                    key = catalog_name(norm(short_forms[written]), adornment_ids)
-                    # "Ashen X" or "X (Ashen)": the name is replaced, the word must not be lost.
-                    if key and "ashen" in found["name"].lower() and not key.startswith("ashen "):
-                        found = {**found, "note": "ashen"}
-                if key:
-                    found = {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]}
+                others_written = found.pop("or", [])
+                found = in_catalog(found, adornment_ids, short_forms)
+                if others_written:
+                    found["or"] = [in_catalog(other, adornment_ids, short_forms) for other in others_written]
                 pieces = ("head", "torso", "legs") if target == "armor" else (target,)
                 if target == "armor":
                     found["shared"] = "armor"
@@ -127,8 +134,9 @@ def drafts(sheet, items, source, short_forms={}):
 
 
 def written_out(adornment):
+    others = "".join(" or " + written_out(other) for other in adornment.get("or", []))
     words = [f"{adornment['count']}x" if "count" in adornment else "", f"{adornment['quality'].title()}+" if "quality" in adornment else "", adornment["name"]]
-    return " ".join(filter(None, words)) + (f" ({adornment['note']})" if "note" in adornment else "")
+    return " ".join(filter(None, words)) + (f" ({adornment['note']})" if "note" in adornment else "") + others
 
 
 def outside(sheet):
@@ -202,6 +210,9 @@ def self_test():
     assert short["entries"][0]["adornments"] == [{"name": "Oak Gem", "count": 5, "note": "ashen", "item": "oak-gem"}], short["entries"][0]
     (short,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in {**rows, (3, 4): "OG (Ashen)"}.items()}}, worn + gems, "invented", {"og": "Oak Gem"})
     assert short["entries"][0]["adornments"][0]["note"] == "ashen"
+    (either,) = drafts({"name": "S", "cells": {k: ("", v) for k, v in {**rows, (3, 4): "5x OG/Elm Gem"}.items()}}, worn + gems, "invented", {"og": "Oak Gem"})
+    assert either["entries"][0]["adornments"] == [{"name": "Oak Gem", "count": 5, "item": "oak-gem", "or": [{"name": "Elm Gem"}]}], either["entries"][0]
+    assert "5x Oak Gem or Elm Gem" in overview([either])
     assert "- **weapon:** Iron Bow · *adornments:* 5x Oak Gem" in overview([only]) and "Superior+ Elm Gem" in overview([only])
     print("ok")
 

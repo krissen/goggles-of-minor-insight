@@ -87,6 +87,24 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(on([.init(name: "any 2% ward adorns"), .init(name: "Mammon's Teardrops", count: 3)], [Worn(name: "Mammon's Teardrop", count: 2)]), [2])
     }
 
+    func testAnyOfTheAlternativesMakesUpTheNumber() throws {
+        typealias Worn = Adornments.Worn
+        let catalog = Catalog(items: [])
+        var want = try JSONDecoder().decode(Wishlist.Adornment.self, from: Data(#"{"name": "Tide Gem", "count": 3, "quality": "superior", "or": [{"name": "Moss Gem"}]}"#.utf8))
+        func on(_ worn: [Worn]) -> [Int] { Wishlist.compare([want], to: .init(worn: worn), catalog: catalog).map(\.on) }
+        XCTAssertEqual(on([.init(name: "Tide Gem", quality: "ornate", count: 3)]), [3])
+        XCTAssertEqual(on([.init(name: "Moss Gem", quality: "ornate", count: 3)]), [3])
+        XCTAssertEqual(on([.init(name: "Tide Gem", quality: "ornate", count: 1), .init(name: "Moss Gem", quality: "famed", count: 1)]), [2])
+        XCTAssertEqual(on([.init(name: "Moss Gem", count: 3)]), [0])  // the choice's quality holds for both
+        var list = Wishlist(format: 1, name: "L", entries: [])
+        list.entries = [.init(slot: "weapon", item: "ash-wand", name: "Ash Wand", adornments: [want])]
+        XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: .init(worn: [.init(name: "Moss Gem", quality: "famed", count: 3)]), catalog: catalog),
+                       ["3 of 3 Superior Tide Gem or Moss Gem."])
+        // Advice as the first choice leaves the named one to be counted.
+        want = .init(name: "any ward gem", or: [.init(name: "Moss Gem")])
+        XCTAssertEqual(on([.init(name: "Moss Gem", count: 1)]), [1])
+    }
+
     func testTheLinesAboutAnItemsAdornments() {
         var list = Wishlist(format: 1, name: "Tide", entries: [])
         list.entries = [.init(slot: "weapon", item: "ash-wand", name: "Ash Wand", adornments: [

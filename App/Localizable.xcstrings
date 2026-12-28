@@ -3110,6 +3110,16 @@
         }
       }
     },
+    "%@ or %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ eller %2$@"
+          }
+        }
+      }
+    },
     "%@ wants low %@." : {
       "localizations" : {
         "sv" : {
