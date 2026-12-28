@@ -104,7 +104,7 @@ struct Backup: Codable, Transferable {
         if let wishlists {
             var added = 0
             WishlistStore.update { added = $0.add(wishlists) }
-            FrameSink.note("wishlist restore: \(added) lists added")
+            FrameSink.note("wishlist restore: \(Int(added)) lists added")
         }
         if let wishlistMark {
             UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey)

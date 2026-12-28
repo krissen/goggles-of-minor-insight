@@ -25,7 +25,7 @@ PACKAGE = "Sources/GogglesCore/*.swift"
 # Arguments that name a picture, never a text.
 PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
 # A line for the diagnostics log, in English whatever the language of the app.
-LOGGED = re.compile(r"\b(note|noteEdit)\(")
+LOGGED = re.compile(r"\b(note|noteEdit)\(|\blogged(:| \+?=) ")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
@@ -33,8 +33,6 @@ NOT_SHOWN = {
     "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
     "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
-    "of an item that is not in the catalog",
-    "of \\(scan.item.name), quality \\(scan.result.range.lowerBound) to \\(scan.result.range.upperBound)%, level \\(scan.screen.level)\\(told == notice ? \"\" : \", on a wishlist\")",
     "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "stop", "stops-read",
     "stop on the war page",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",

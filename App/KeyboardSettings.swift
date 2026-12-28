@@ -33,7 +33,7 @@ struct KeyboardSettings: View {
                 Stepper("Aim \(touchLift) pt above the touch", value: $touchLift, in: 0...12)
                     .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
                     // Stepped to a value a point at a time, so the line is written when the page is left.
-                    .noteEdit("setting aim above the touch: \(touchLift) pt", of: touchLift, editing: true)
+                    .noteEdit("setting aim above the touch: \(Double(touchLift)) pt", of: touchLift, editing: true)
                 Text("A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
                 Button("Calibrate keyboard to your touch") { calibrating = true }

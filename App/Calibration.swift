@@ -96,7 +96,7 @@ final class CalibrationRun: ObservableObject {
         let mean = fitted[TouchModel.every] ?? .init(dx: 0, dy: 0)
         // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
         guard checked <= plain else {
-            FrameSink.note("calibration not saved: \(all.count) touches, wrong keys \(plain) without it and \(checked) with it")
+            FrameSink.note("calibration not saved: \(all.count) touches, wrong keys \(Int(plain)) without it and \(Int(checked)) with it")
             result = String(localized: "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.")
                 + (earlier.isEmpty ? "" : " " + String(localized: "The calibration from before is unchanged. If you now hold the phone in another way, remove it first."))
             return
@@ -105,7 +105,7 @@ final class CalibrationRun: ObservableObject {
         SharedStore.calibrationLayout = SharedStore.layout
         SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }
         SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1
-        FrameSink.note("calibration saved: \(all.count) touches, round \(SharedStore.calibrationRounds), wrong keys \(plain) without it and \(checked) with it")
+        FrameSink.note("calibration saved: \(all.count) touches, round \(Int(SharedStore.calibrationRounds)), wrong keys \(Int(plain)) without it and \(Int(checked)) with it")
         saved = SavedCalibration()
         let lift = SharedStore.touchLift == 0 ? "" : String(localized: ", \(lifted) with the fixed \(SharedStore.touchLift) pt")
         let x = Int(abs(mean.dx).rounded()), y = Int(abs(mean.dy).rounded())

@@ -251,7 +251,7 @@ final class Capture: NSObject, ObservableObject {
         }
         FrameSink.note("screenshots: \(images.count) of \(screenshots.count) opened")
         let found = await sink.read(screenshots: images)
-        FrameSink.note("screenshots read: \(found.names.count) items, \(found.pairs) war pairs, \(found.days.count) days of the record, \(found.undated) without a date")
+        FrameSink.note("screenshots read: \(found.names.count) items, \(Int(found.pairs)) war pairs, \(found.days.count) days of the record, \(Int(found.undated)) without a date")
         rank = RankStore.load()
         wars = WarStore.load()
         told = (images.count, screenshots.count, found.names, found.pairs)
@@ -265,7 +265,7 @@ final class Capture: NSObject, ObservableObject {
     /// Saves the screenshots that waited for a day, or with nil leaves them unsaved, and tells what was read.
     func finishScreenshots(day: String?) async {
         let done = await sink.finishUndated(day: day)
-        FrameSink.note("screenshots without a date: \(day == nil ? "no day given" : "day given"), \(done.notSaved) not saved")
+        FrameSink.note("screenshots without a date: \(day == nil ? "no day given" : "day given"), \(Int(done.notSaved)) not saved")
         rank = RankStore.load()
         tell(days: done.days, notSaved: done.notSaved)
     }
@@ -463,8 +463,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
             bannerNoted = false
-            let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
-            FrameSink.note("capture starting \(day), \(BuildInfo.identity)")
+            FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
         }
     }
 
@@ -474,7 +473,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             timer?.cancel()
             (timer, latest) = (nil, nil)
             if reader.waiting > 0 {
-                FrameSink.note("stops: capture ended with \(reader.waiting) frames to read")
+                FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
                 holdBackground()
             }
         }
@@ -535,7 +534,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
         switch reader.look(small(image), at: ProcessInfo.processInfo.systemUptime) {
         case .nothing: return
-        case .passed: return FrameSink.note("stop passed over: \(reader.waiting) frames wait to be read")
+        case .passed: return FrameSink.note("stop passed over: \(Int(reader.waiting)) frames wait to be read")
         case .keep: break
         }
         // The first still frame, copied before anything is told, so that the stop's own banner is not in it.
@@ -543,7 +542,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             reader.lose()
             return FrameSink.note("stop dropped: the frame could not be copied")
         }
-        FrameSink.note("stop: frame kept, \(reader.waiting) to read")
+        FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
@@ -556,11 +555,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 let caught = reader.read(counted: war)
                 if reader.waiting == 0 { releaseBackground() }
                 guard let caught else { return }
-                FrameSink.note("reading caught up: \(caught.stops) stops, \(caught.missed) passed over")
+                FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
                 if caught.missed > 0 {
-                    notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read")
+                    notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
+                           logged: "that \(Int(caught.missed)) stops were missed")
                 } else {
-                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading has caught up."), id: "stops-read")
+                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading has caught up."), id: "stops-read", logged: "that the reading has caught up")
                 }
             }
         }
@@ -747,7 +747,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 onScan?(scan)
                 told = WishlistStore.load().marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
-                logged = "of \(scan.item.name), quality \(scan.result.range.lowerBound) to \(scan.result.range.upperBound)%, level \(scan.screen.level)\(told == notice ? "" : ", on a wishlist")"
+                logged = "of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
         }
@@ -799,25 +799,30 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     private func tell(_ notice: WarNotice) {
-        let title, detail: String
+        let title, detail, logged: String
         switch notice {
         case .begun:
+            logged = "that the reading of the war has begun"
             title = String(localized: "Reading the kingdom war")
             detail = String(localized: "Scroll on to the end of both Attack and Defense.")
         case .ended(.attack):
+            logged = "that Attack is read"
             title = String(localized: "Attack is read")
             detail = String(localized: "Go on with Defense.")
         case .ended(.defence):
+            logged = "that Defense is read"
             title = String(localized: "Defense is read")
             detail = String(localized: "Go on with Attack.")
         case .read(let pairs):
+            logged = "that the war is read, \(Int(pairs)) pairs in each list"
             title = String(localized: "Kingdom war read")
             detail = String(localized: "\(pairs) pairs in each list.")
         case .short(let list, let attack, let defence):
+            logged = "to scroll a list again, \(Int(attack)) pairs in Attack and \(Int(defence)) in Defense"
             title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
         }
-        notify(title, detail: detail, id: "war")
+        notify(title, detail: detail, id: "war", logged: logged)
     }
 
     /// The frame lines of the page, which text recognition does not see.
@@ -847,7 +852,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             changed = log.wars.map(\.war) != before
         }
         if changed {
-            FrameSink.note("war: \(pairs) pairs read, saved")
+            FrameSink.note("war: \(Int(pairs)) pairs read, saved")
             onWar?(log)
         }
         return (pairs, log)
@@ -884,7 +889,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
             if changed {
-                FrameSink.note("record: saved, \(count) values for the day")
+                FrameSink.note("record: saved, \(Int(count)) values for the day")
                 onRank?(log)
             }
             // A record that was read earlier today changes nothing, and the player is told all the same:
@@ -898,11 +903,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
-                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank")
+                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
+                       logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
             } else if !changed, recordEnd, count != recordTold {
                 // The last section has been in view and this look brought nothing new: the scroll is over.
                 recordTold = count
-                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank")
+                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -959,9 +965,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan", logged: String? = nil) {
-        // The log shows what the player was told, not only what was read. An item's notice gives its own words for it.
-        Self.note("notice \(logged ?? "'\(item)': \(detail)")")
+    private func notify(_ item: String, detail: String, id: String = "latest-scan", logged: String) {
+        // The log shows that the player was told, in words of its own: a title can hold the template and a detail a list's name.
+        Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail

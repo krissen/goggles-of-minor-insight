@@ -58,11 +58,11 @@ struct SettingsView: View {
                             Text(Measurement(value: $0, unit: UnitDuration.seconds), format: .measurement(width: .abbreviated, usage: .asProvided)).tag($0)
                         }
                     }
-                    .onChange(of: stopHold) { FrameSink.note("setting still for: \(stopHold) s") }
+                    .onChange(of: stopHold) { FrameSink.note("setting still for: \(Double(stopHold)) s") }
                     Picker("Still when changing less than", selection: $stopLimit) {
                         ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
                     }
-                    .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(stopLimit)") }
+                    .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                 }
             } header: {
                 Heading("Kingdom war")
@@ -80,7 +80,7 @@ struct SettingsView: View {
                    case let unplaced = capture.rank.measurements.filter({ $0.region == nil }).count, unplaced > 0 {
                     Button("Set \(unplaced) measurements without a region to \(region)") {
                         capture.rank = RankStore.update { $0.placeUnplaced() }
-                        FrameSink.note("record: region set on \(unplaced) measurements")
+                        FrameSink.note("record: region set on \(Int(unplaced)) measurements")
                     }
                 }
             } header: {
@@ -134,7 +134,7 @@ struct SettingsView: View {
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
         let added = capture.rank.measurements.count - before
-        FrameSink.note("import done: \(added) days added")
+        FrameSink.note("import done: \(Int(added)) days added")
         if file.backup != nil {
             (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
         } else {

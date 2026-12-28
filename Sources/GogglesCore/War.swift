@@ -540,7 +540,7 @@ public struct WarLog: Equatable, Codable {
         wars[at].war.read(rows, keeping: Set(corrections.values)) { brought = $0 }
         spell(&wars[at].war)
         let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
-        if changed > 0 || brought > 0 { note("war names: \(changed) changed, \(brought) brought into agreement") }
+        if changed > 0 || brought > 0 { note("war names: \(Int(changed)) changed, \(Int(brought)) brought into agreement") }
         // A screen that joined by its end may have the name misread: the first name stands, unless only the new one is in the rosters.
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known

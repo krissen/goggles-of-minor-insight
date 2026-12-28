@@ -12,13 +12,14 @@ It prints, and exits 1 when there is any of them:
   NOT_LOGGED with the reason.
 - "stale": an entry in KNOWN_GAPS that no longer lacks a line. Remove the entry, or one of its names.
 
-It also holds what a log line takes in (in App/ and Sources/), since a line must never hold what the player typed
-or named: a list's name, a template, an address, a corrected name, a place. The text of the code does not say where
-a value comes from, so the rule is one of allowed kinds: every value interpolated into a note, a noteEdit, a notify
-or a "logged = " text, and every line given to note() that is not a literal, must be a count, a choice between
-literals, an error's domain or number, the build's identity, or be named in VALUES with what it is. Anything else is
-printed as "value in a log line". Not seen: what a variable given to notify holds, and the line per text reading
-(diagnose), which is the screen's own text by design.
+It also holds what reaches the log (in App/ and Sources/), since a line must never hold what the player typed or
+named: a list's name, a template, an address, a corrected name, a place. The text of the code does not say where a
+value comes from, so the rule is one of form. The whole line given to note, noteEdit, log or DiagnosticsLog.append,
+given as `logged:` or assigned to `logged`, is one literal or a choice between literals. What a literal takes in is
+a number by its form (Int(...), Double(...), a .count), a choice between literals, an error's domain or number, the
+build's identity or the date. Anything else is printed as "value in a log line", unless VALUES lists that very line
+with what it takes in. Not seen: the line per text reading (diagnose), which is the screen's own text by design, and
+a new function that writes to the log by another name.
 
 It reads the source text only. A new way of saving or sending needs its pattern in SITE, a failure that is told
 without a catch block is not seen, and one call covers every site in its block, except a ShareLink, which always
@@ -76,40 +77,40 @@ NOT_LOGGED = {
 }
 
 
-# Values that are no count, choice or error and yet say nothing the player typed or named, by file, with what each is.
+# Lines that are let through although the form does not show what they take in, by file and the line as written, with
+# what that is. A line that changes is asked about again.
 VALUES = {
-    "App/Calibration.swift": {
-        "SharedStore.calibrationRounds": "a number", "plain": "a count of wrong keys", "checked": "a count of wrong keys",
-    },
     "App/GogglesApp.swift": {
+        r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
+        r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
+        r'"of \(scan.item.name), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%, level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"': "the catalog's name of the item",
+        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
         "$0": "a line of the war reading, checked where it is written, in Sources",
-        "logged ?? \"\"": "the words given for an item's notice, checked where they are set",
-        "item": "a notice's title: an item's notice gives `logged` instead",
-        "detail": "a notice's text: an item's notice gives `logged` instead",
-        "day": "today's date", "count": "a count", "pairs": "a count", "found.pairs": "a count",
-        "found.undated": "a count", "done.notSaved": "a count",
-        "String(today[0])": "a rank number", "String(today[1])": "a rank number", "String(today[2])": "a rank number",
-        "scan.item.name": "the catalog's name of the item", "scan.screen.level": "a number",
-        "scan.result.range.lowerBound": "a quality", "scan.result.range.upperBound": "a quality",
-        "reader.waiting": "a count", "caught.stops": "a count", "caught.missed": "a count",
-        "UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound": "one of the app's signals",
+        "line": "note's evenWhenOff and log hand on what they were given",
+        "named ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
-    "App/KeyboardSettings.swift": {"keyboardLayout": "one of the app's layouts", "touchLift": "a number"},
+    "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
-    "App/Rank.swift": {"added": "a count"},
-    "App/Settings.swift": {"added": "a count", "unplaced": "a count", "appearance": "one of the app's appearances",
-                           "stopSignal": "one of the app's signals", "stopHold": "a number", "stopLimit": "a number"},
-    "Sources/GogglesCore/War.swift": {"brought": "a count", "changed": "a count"},
+    "App/Settings.swift": {
+        r'"setting appearance: \(appearance)"': "one of the app's appearances",
+        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
+    },
 }
 
-# The kinds that need no entry. Literals inside an expression are written "".
+# The values that need no entry, by their form. Literals inside an expression are written "".
+CHOICE = r'(?:(?:\?\.|\?\?|[^?:])+\? "" : )+""'
 HARMLESS = re.compile(
-    r'[\w.?()]+\.count( \?\? \d+)?'
-    r'|[^?]+\? "" : ""'
-    r'|FrameSink\.code\(\w+\)|\(error as NSError\)\.(domain|code)'
-    r'|BuildInfo\.identity'
+    CHOICE
+    + r'|FrameSink\.code\(\w+\)|\(error as NSError\)\.(domain|code)'
+    r'|BuildInfo\.identity|Date\(\)\.formatted\([^"]*\)'
 )
-CALL = re.compile(r'(?<!func )\b(note|noteEdit|notify)\(|\blogged = (?=")')
+COUNT = re.compile(r'[\w$?.]+\.count( [+-] \d+)?( \?\? \d+)?')
+# What writes a line: a call that takes it first, the argument and the variable that hold the words of a notice.
+CALL = re.compile(
+    r'(?<!func )\b(?:note|noteEdit|log|DiagnosticsLog\.append)\('
+    r'|\blogged:(?!\s*String)'
+    r'|\blogged(?:\s*:\s*String\??)?\s*\+?=(?!=)'
+)
 
 
 def string_end(text, at):
@@ -154,22 +155,58 @@ def bare(expression):
     return " ".join(out.split())
 
 
+def argument(text, at):
+    """The expression that begins at `at`: up to a comma, a closing parenthesis or a line's end outside brackets."""
+    while at < len(text) and text[at].isspace():
+        at += 1
+    start, depth = at, 0
+    while at < len(text):
+        if text[at] == '"':
+            at, _ = string_end(text, at)
+            continue
+        if not depth and text[at] in ",)}\n;":
+            break
+        depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(text[at], 0)
+        at += 1
+    return text[start:at].strip()
+
+
+def interpolated(expression):
+    """What the literals of the expression take in."""
+    found, at = [], 0
+    while at < len(expression):
+        if expression[at] == '"':
+            at, inner = string_end(expression, at)
+            found += inner
+        else:
+            at += 1
+    return found
+
+
+def harmless(value):
+    if HARMLESS.fullmatch(value):
+        return True
+    # A number made here: a name given to Int or Double comes out as no name.
+    if re.match(r"(Int|Double)\(", value) and closing(value, value.index("("))[0] == len(value):
+        return True
+    outside, before = value, None
+    while outside != before:
+        outside, before = re.sub(r"\s*(\([^()]*\)|\{[^{}]*\})", "", outside), outside
+    return bool(COUNT.fullmatch(outside))
+
+
 def values(source):
-    """The expressions that log lines take in and that are of no harmless kind."""
+    """The lines that reach the log with something in them that their form does not show to be harmless."""
     text = re.sub(
         r'("(?:\\.|[^"\\\n])*")|//[^\n]*', lambda m: m[1] or "", without_block_comments(source)
     )
     found = []
     for call in CALL.finditer(text):
-        if call[1] is None:
-            _, taken = string_end(text, call.end())
-        else:
-            end, taken = closing(text, call.end() - 1)
-            given = text[call.end() : end - 1].strip()
-            # A line made elsewhere: what it holds cannot be seen here, so it is named like a value.
-            if call[1] == "note" and not given.startswith('"'):
-                taken = [given.split(", evenWhenOff")[0]] + taken
-        found += [value for value in map(bare, taken) if not HARMLESS.fullmatch(value)]
+        line = argument(text, call.end())
+        form = bare(line)
+        whole = form in ('""', "nil") or re.fullmatch(CHOICE, form) or call[0] == "logged:" and form == "logged"
+        if not whole or not all(harmless(bare(value)) for value in interpolated(line)):
+            found.append(" ".join(line.split()))
     return found
 
 
@@ -360,28 +397,30 @@ def self_test():
     }
     for source, expected in cases.items():
         assert len(unlogged(source)) == expected, (source, unlogged(source))
-    taken = {
-        # Counts, choices between literals, error codes and the build are harmless.
-        'note("saved \\(lists.count) lists, \\(rank?.values.count ?? 0) values")': [],
-        'note("switch \\(on ? "on" : "off")")': [],
-        'note("failed \\(FrameSink.code(error)) \\((error as NSError).code) \\(BuildInfo.identity)")': [],
-        # A name, a template, an address, a corrected name and a place are not.
-        'note("list \'\\(list.name)\' removed")': ["list.name"],
-        'FrameSink.note("template \\(template), at \\(address)")': ["template", "address"],
-        '.noteEdit("name is now \\(corrected)", of: corrected, editing: typing)': ["corrected"],
-        'notify(title, detail: String(localized: "Saved near \\(place)"))': ["place"],
-        'logged = "of \\(scan.screen.displayName)"': ["scan.screen.displayName"],
-        # Also inside a choice, on a second line, and when the whole line is made elsewhere.
-        'note("x \\(on ? "at \\(place)" : "off")")': ["place"],
-        'note(\n    "x \\(list.name)")': ["list.name"],
-        'note(line)': ["line"],
-        'note(list.name, evenWhenOff: true)': ["list.name"],
-        # A comment and the function itself are no lines.
-        '// note("\\(a)")\n/* note(b) */\nfunc note(_ line: String) {}': [],
-    }
-    for source, expected in taken.items():
-        assert values(source) == expected, (source, values(source))
-    print(f"{len(cases) + len(taken)} cases pass")
+    # What must fail, and what must pass.
+    refused = [
+        'note("list " + list.name)', 'Self.log("\\(list.name)\\n")', 'logged = list.name', 'logged += " \\(list.name)"',
+        'notify("a", detail: "b", logged: list.name)', '.noteEdit(list.name, of: x, editing: y)',
+        'DiagnosticsLog.append(list.name, to: url)',
+        'note("\\(list.name)")', 'note(line)', 'note(list.name, evenWhenOff: true)', 'note(\n    "x \\(list.name)")',
+        'note("x \\(on ? "at \\(place)" : "off")")', 'var logged: String = "of \\(scan.screen.displayName)"',
+        'note("\\(Int(a) + name)")', 'note("\\(name + "\\(lists.count)")")', 'note("\\(on ? "a" : name)")', 'note("\\(count)")',
+    ]
+    accepted = [
+        'note("\\(Int(seconds * 1000)) ms")', 'note("\\(lists.count + 1)")', 'note("\\(lists.filter { $0.on }.count)")',
+        'note("\\(a?.b == true ? "c" : "d")")', 'note("\\(a ? "x" : b ? "y" : "z")")',
+        'note("\\(rank?.values.count ?? 0) values, \\(Double(lift)) pt")', 'note(on ? "on" : "off")',
+        'note("failed \\(FrameSink.code(error)) \\((error as NSError).code) \\(BuildInfo.identity)")',
+        'note("started \\(Date().formatted(.iso8601.year()))")',
+        'notify(title, detail: "Saved near \\(place)", logged: "saved")', 'notify(a, detail: b, logged: logged)',
+        'func notify(_ a: String, logged: String) {}', 'let logged: String\nlogged = nil\nif logged == nil {}',
+        '// note("\\(a)")\n/* note(b) */\nfunc note(_ line: String) {}',
+    ]
+    for source in refused:
+        assert len(values(source)) == 1, (source, values(source))
+    for source in accepted:
+        assert not values(source), (source, values(source))
+    print(f"{len(cases) + len(refused) + len(accepted)} cases pass")
     return 0
 
 
