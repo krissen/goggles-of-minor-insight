@@ -50,6 +50,8 @@ NOT_SHOWN = {
     "{Exif}",
     "wishlistMark", "wishlists.json", "weapon", "off_hand", "head", "torso", "legs", "accessory", ".json",
     "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
+    # the trial reading at capture start, and the kinds of reading in the log
+    "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
 }
