@@ -122,33 +122,63 @@ final class WarTests: XCTestCase {
         return look(defence + third + defenceEnd, &log, &teller)
     }
 
+    /// A look at a war: its screens, then the end of the look, so many seconds after the war was read.
+    private func glance(_ screens: [[War.Row]], _ log: inout WarLog, at seconds: TimeInterval, file: StaticString = #filePath, line: UInt = #line) -> WarNotice? {
+        var teller = WarTeller()
+        for rows in screens {
+            let before = log.wars
+            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            XCTAssertNil(teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows)), file: file, line: line)
+        }
+        return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
+    }
+
+    private var wholeScreens: [[War.Row]] {
+        [top, further + attackEnd, defence + [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")] + defenceEnd]
+    }
+
+    /// Cedar against Dogwood, and Elm against Fir, turned the other way.
+    private var turned: [War.Row] {
+        further.map { row in
+            let light = ["Cedar": 0.20, "Dogwood": 0.90, "Elm": 0.20, "Fir": 0.90][row.text]
+            return (row.x, row.y, light ?? row.light, row.text)
+        }
+    }
+
     func testAWarReadWholeIsNotWalkedThroughAgain() {
         var (log, teller) = (WarLog(), WarTeller())
         XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
+        // The look that read the war has said so, and ends without a word.
+        XCTAssertNil(look(further + attackEnd, &log, &teller))
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
         let held = log.wars[0].war
-        XCTAssertNil(look(further + attackEnd, &log, &teller))
-        // A new capture, or the app opened again.
-        teller = WarTeller()
-        XCTAssertEqual(look(top, &log, &teller), .known)
-        XCTAssertNil(look(further + attackEnd, &log, &teller))
-        XCTAssertNil(look(defence + defenceEnd, &log, &teller))
+        XCTAssertEqual(glance(wholeScreens, &log, at: 100), .known(seen: 6, of: 6))
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
     }
 
-    func testAWarReadWholeTellsOnlyWhatChanged() {
+    func testNothingNewIsSaidOnceInTheQuietTimeAndAChangeAlways() {
         var (log, teller) = (WarLog(), WarTeller())
         _ = whole(&log, &teller)
-        // Cedar against Dogwood, and Elm against Fir, turn the other way.
-        let turned = further.map { row -> War.Row in
-            let light = ["Cedar": 0.20, "Dogwood": 0.90, "Elm": 0.20, "Fir": 0.90][row.text]
-            return (row.x, row.y, light ?? row.light, row.text)
-        }
-        teller = WarTeller()
-        XCTAssertEqual(look(turned, &log, &teller), .changed(2))
-        XCTAssertNil(look(turned, &log, &teller))
-        XCTAssertEqual(log.wars.count, 1)
+        // Only the top of the page: the part that was seen is told.
+        XCTAssertEqual(glance([top], &log, at: 0), .known(seen: 2, of: 6))
+        XCTAssertNil(glance(wholeScreens, &log, at: 3599))
+        XCTAssertEqual(glance([turned], &log, at: 3599), .changed(2, seen: 2, of: 6))
+        XCTAssertEqual(glance([turned], &log, at: 3600), .known(seen: 2, of: 6))
+    }
+
+    func testAWinnerIsNotUnsaidAndTheOppositeOneIsTaken() {
+        var log = WarLog()
+        log.read(further, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        let won = log.wars[0].war.battles.map(\.winner)
+        // Both names of a pair as light as each other: no winner to be seen.
+        log.read(further.map { ($0.x, $0.y, 0.9, $0.text) }, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        XCTAssertEqual(log.wars[0].war.battles.map(\.winner), won)
+        var lines: [String] = []
+        log.read(turned, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", note: { lines.append($0) })
+        XCTAssertNotEqual(log.wars[0].war.battles.map(\.winner), won)
+        XCTAssertTrue(lines.contains { $0.hasSuffix("outcomes read the opposite way, the new one taken") })
     }
 
     func testAHalfReadWarIsContinuedInANewCapture() {

@@ -3879,6 +3879,86 @@
           }
         }
       }
+    },
+    "The war is already read. %lld pairs seen, nothing new." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är redan läst. %lld par sedda, inget nytt."
+          }
+        }
+      }
+    },
+    "The war is already read. %lld of %lld pairs seen, nothing new." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är redan läst. %lld av %lld par sedda, inget nytt."
+          }
+        }
+      }
+    },
+    "%lld pairs seen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld par sedda."
+          }
+        }
+      }
+    },
+    "%lld of %lld pairs seen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld av %lld par sedda."
+          }
+        }
+      }
+    },
+    "Read again from the start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs om från början"
+          }
+        }
+      }
+    },
+    "Read this war again from the start?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läsa om kriget från början?"
+          }
+        }
+      }
+    },
+    "Say nothing is new again after" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Säg igen att inget är nytt efter"
+          }
+        }
+      }
+    },
+    "Every look" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje gång"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

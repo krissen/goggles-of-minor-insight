@@ -52,9 +52,17 @@ public struct War: Equatable, Codable {
         return ended.count == 2 && lists.filter { $0 == .attack }.count == lists.filter { $0 == .defence }.count
     }
 
-    /// How many duels stand otherwise than in an earlier reading of the same war. A pair keeps its place.
-    func outcomesChanged(since old: War) -> Int {
-        zip(old.battles, battles).filter { $0.fought != $1.fought || $0.winner != $1.winner }.count
+    /// The duels that stand otherwise than in an earlier reading of the same war, by place: a pair keeps its own.
+    func outcomesChanged(since old: War) -> [Int] {
+        zip(old.battles, battles).enumerated().filter { $1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner }.map(\.offset)
+    }
+
+    /// The places of the pairs that a screen shows.
+    func places(on rows: [Row]) -> Set<Int> {
+        var screen = self
+        screen.battles = []
+        screen.read(rows)
+        return Set(screen.battles.compactMap(index))
     }
 
     /// Words of the page that are no names; the second row is the kingdom's menu above the page.
@@ -441,6 +449,8 @@ public struct WarLog: Equatable, Codable {
         public var ends: Date?
         /// Set once the war has been read whole, so that a pair misread later does not unsay it.
         public var done: Bool?
+        /// When the player was last told that a look at the war brought nothing new.
+        public var toldNothing: Date?
         public var isRead: Bool { done == true || war.isComplete }
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
@@ -459,7 +469,7 @@ public struct WarLog: Equatable, Codable {
         }
     }
 
-    public private(set) var wars: [Entry] = []
+    public fileprivate(set) var wars: [Entry] = []
     /// The player's corrections: a name as it was read, by its letters and digits, and how it is spelt.
     public private(set) var corrections: [String: String] = [:]
     /// The players known of each kingdom, by the kingdom's name, as a war tracker spells them.
@@ -567,6 +577,9 @@ public struct WarLog: Equatable, Codable {
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known
         }
+        // A winner is never unsaid by a later reading, but the opposite one is taken.
+        let turned = zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
+        if turned > 0 { note("war: \(Int(turned)) outcomes read the opposite way, the new one taken") }
         if wars[at].war.isComplete { wars[at].done = true }
         wars[at].read = now
         wars[at].ends = ends ?? wars[at].ends
@@ -601,6 +614,11 @@ public struct WarLog: Equatable, Codable {
     /// The list of the newest war whose end a screen shows, for a screen that has been read into it.
     public func end(of rows: [War.Row], notices: [String] = []) -> War.List? { wars.last?.war.end(of: corrected(War.uncovered(rows, notices: notices))) }
 
+    /// The places in the newest war of the pairs a screen shows, for a screen that has been read into it.
+    public func places(on rows: [War.Row], notices: [String] = []) -> Set<Int> {
+        wars.last?.war.places(on: corrected(War.uncovered(rows, notices: notices))) ?? []
+    }
+
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
 
     /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
@@ -614,8 +632,9 @@ public struct WarLog: Equatable, Codable {
 /// What the player is told while the war is read in a capture.
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
-    /// A war read before is in view again: nothing is new, or so many duels stand otherwise than they did.
-    case known, changed(Int)
+    /// What a look at a war read before gave: nothing new, or so many duels that stand otherwise than they did,
+    /// and how many of the war's pairs were seen.
+    case known(seen: Int, of: Int), changed(Int, seen: Int, of: Int)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
 }
@@ -626,23 +645,22 @@ public struct WarTeller {
     private var told: WarNotice?
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
-    /// The duels of a war read before that have changed while this teller has watched it.
-    private var changes = 0
+    /// What the look under way at a war that is read has seen, and whether the war became read during it.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool)?
     public init() {}
 
     /// `end` is the list whose end the screen shows, after the screen was read into `entry`. What the war has
     /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
-    /// `before` are the wars as they were before the screen was read.
-    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry]) -> WarNotice? {
+    /// `before` are the wars as they were before the screen was read, and `seen` the places of the pairs it shows.
+    /// A war that is read gives nothing screen by screen: `finish` tells what the whole look gave.
+    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry], seen: Set<Int> = []) -> WarNotice? {
         let new = entry.id != war, now = entry.war.ended
-        // Once read, only a change is worth telling: no walk through the lists again.
         if let old = before.first(where: { $0.id == entry.id }), old.isRead {
-            (war, ended) = (entry.id, now)
-            if new { (told, changes) = (nil, 0) }
-            let count = entry.war.outcomesChanged(since: old.war)
-            changes += count
-            if count > 0 { return .changed(changes) }
-            return new ? .known : nil
+            (war, ended, told) = (entry.id, now, nil)
+            if look?.war != entry.id { look = (entry.id, [], [], false) }
+            look?.seen.formUnion(seen)
+            look?.changed.formUnion(entry.war.outcomesChanged(since: old.war))
+            return nil
         }
         let learnt = new ? nil : now.subtracting(ended).first
         (war, ended) = (entry.id, now)
@@ -656,6 +674,19 @@ public struct WarTeller {
         }
         guard let next, new || next != told else { return nil }
         told = next
+        if case .read = next { look = (entry.id, seen, [], true) }
         return next
+    }
+
+    /// Ends the look: a change is always told, and that there is nothing new at most once in `quiet` seconds.
+    /// The look that made the war read has told that already.
+    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval) -> WarNotice? {
+        defer { look = nil }
+        guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
+        let seen = look.seen.count, of = log.wars[at].war.battles.count
+        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of) }
+        if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
+        log.wars[at].toldNothing = now
+        return .known(seen: seen, of: of)
     }
 }
