@@ -6,12 +6,31 @@ public enum DiagnosticsLog {
     /// A day of testing: capture writes about 2 MB an hour (measured), and the file must still open in an editor.
     public static let cap = 10_000_000
 
-    /// Removes the log and the frames that diagnostics saved in the folder, and nothing else there.
+    /// What the app did, in words of its own.
+    public static let file = "log.txt"
+    /// The text of the screen as it was read, in a file of its own so that it can be removed by itself.
+    public static let screenFile = "screen.txt"
+
+    /// Removes the log, the text of the screen and the frames that diagnostics saved in the folder, and nothing else there.
     public static func remove(in folder: URL) {
+        removeScreenText(in: folder)
+        try? FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+    }
+
+    /// Removes the text of the screen and the frames, and says how many lines and frames went.
+    @discardableResult
+    public static func removeScreenText(in folder: URL) -> (lines: Int, frames: Int) {
         let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
-        for file in files where file.lastPathComponent == "log.txt" || file.lastPathComponent.wholeMatch(of: #/frame-\d\.jpg/#) != nil {
-            try? FileManager.default.removeItem(at: file)
+        var (lines, frames) = (0, 0)
+        for url in files {
+            let frame = url.lastPathComponent.wholeMatch(of: #/frame-\d\.jpg/#) != nil
+            guard frame || url.lastPathComponent == screenFile else { continue }
+            let held = frame ? 0 : (try? Data(contentsOf: url))?.count { $0 == UInt8(ascii: "\n") } ?? 0
+            guard (try? FileManager.default.removeItem(at: url)) != nil else { continue }
+            lines += held
+            if frame { frames += 1 }
         }
+        return (lines, frames)
     }
 
     /// Adds the text, which ends in a line break. A file that passes the cap is cut down to the newest whole lines

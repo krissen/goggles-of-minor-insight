@@ -151,8 +151,10 @@ struct SettingsView: View {
 struct DiagnosticsPage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+    @AppStorage(FrameSink.screenTextKey) private var saveScreenText = false
     @State private var asksRemoval = false
     @State private var removed = false
+    @State private var removedScreenText = false
 
     var body: some View {
         ThemedForm {
@@ -160,8 +162,15 @@ struct DiagnosticsPage: View {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
                     // The line that says the switch went off is written although it is off.
                     .onChange(of: saveDiagnostics) { FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true) }
+                Toggle("Also save the text of the screen", isOn: $saveScreenText)
+                    .disabled(!saveDiagnostics)
+                    .onChange(of: saveScreenText) {
+                        removedScreenText = !saveScreenText
+                        if saveScreenText { FrameSink.note("save screen text on") } else { FrameSink.removeScreenText() }
+                    }
+                if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
             } footer: {
-                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs. The log goes on from one capture to the next until you remove it below or delete the app.")
+                Text("Diagnostics is a log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
                     .footerFont()
             }
             Section {

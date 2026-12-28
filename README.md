@@ -139,7 +139,9 @@ The player record and the banner are files in the app. The place of a measuremen
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 
-Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes to its Documents folder all text it reads from the screen, whichever app is showing, together with the five latest frames. The log goes on from one capture to the next, each begun by a line with the date, the version and the build, and past 10 MB the oldest lines are dropped. Turning the switch off removes nothing; the button under Diagnostics removes the log and the saved frames. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`. The button removes them, and so does deleting the app.
+Save diagnostics is a switch under Diagnostics, behind the gear in the app, and is off by default. While it is on, the app writes what it does to `log.txt` in its Documents folder. The log holds counts and settings, not the text of the screen, and goes on from one capture to the next.
+
+A second switch, also off by default, saves the text of the screen too: all text the app reads, whichever app is showing, other players' names included, goes to `screen.txt`, together with the five latest frames. Turning the second switch off removes that file and the frames. Past 10 MB, the oldest lines of either file are dropped. Turning Save diagnostics off removes nothing; the button under Diagnostics removes both files and the frames. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`. The button removes them, and so does deleting the app.
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
 

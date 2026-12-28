@@ -43,7 +43,7 @@ NOT_SHOWN = {
     "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
     "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale",
     "en_US_POSIX", "frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
-    "goggles.frames", "icon-test", "latest-scan", "log.txt",
+    "goggles.frames", "icon-test", "latest-scan", "log.txt", "saveScreenText",
     "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
     "nameTemplate", "orna-goggles.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "yyyy-MM-dd",
     "{Exif}",

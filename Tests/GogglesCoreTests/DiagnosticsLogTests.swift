@@ -20,11 +20,24 @@ final class DiagnosticsLogTests: XCTestCase {
         let folder = url.appendingPathExtension("d")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        for name in ["log.txt", "frame-0.jpg", "frame-4.jpg", "banner.jpg", "frames.json"] {
+        for name in ["log.txt", "screen.txt", "frame-0.jpg", "frame-4.jpg", "banner.jpg", "frames.json"] {
             try Data().write(to: folder.appendingPathComponent(name))
         }
         DiagnosticsLog.remove(in: folder)
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["banner.jpg", "frames.json"])
+    }
+
+    func testRemovingTheScreenTextLeavesTheLogAndCountsWhatWent() throws {
+        let folder = url.appendingPathExtension("d")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        DiagnosticsLog.append("capture started\n", to: folder.appendingPathComponent(DiagnosticsLog.file), cap: 100)
+        for line in ["Alder | Birch\n", "Cedar\n"] { DiagnosticsLog.append(line, to: folder.appendingPathComponent(DiagnosticsLog.screenFile), cap: 100) }
+        try Data().write(to: folder.appendingPathComponent("frame-2.jpg"))
+        let removed = DiagnosticsLog.removeScreenText(in: folder)
+        XCTAssertEqual([removed.lines, removed.frames], [2, 1])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path), [DiagnosticsLog.file])
+        XCTAssertEqual(try String(contentsOf: folder.appendingPathComponent(DiagnosticsLog.file), encoding: .utf8), "capture started\n")
     }
 
     func testTheCapUnlessAnotherIsGivenIsTenMegabytes() throws {

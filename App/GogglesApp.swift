@@ -389,6 +389,11 @@ enum StopSignal: String, CaseIterable {
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
+    /// Off unless chosen: the text of the screen holds whatever is shown, from any app.
+    static let screenTextKey = "saveScreenText"
+    private static var savesScreen: Bool {
+        UserDefaults.standard.bool(forKey: diagnosticsKey) && UserDefaults.standard.bool(forKey: screenTextKey)
+    }
     static let stopsKey = "captureByStops"
     static let stopSignalKey = "stopSignal"
     static let stopHoldKey = "stopHold"
@@ -440,8 +445,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warTeller = WarTeller()
     private var scheduled = false
     private var ticks = 0
-    /// Whether this run of the app has named its build in the log.
-    private static var named = false
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
@@ -595,7 +598,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         })
         if onPage {
             lastWarStop = Date()
-            if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            if Self.savesScreen {
                 diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
             }
         }
@@ -751,7 +754,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             notify(told.title, detail: told.detail, logged: logged)
         }
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+        if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
             diagnose(image, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
@@ -927,15 +930,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
-    /// a log line per OCR pass and the five most recent frames as JPEG.
+    /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.
+    /// Pulled from the device with `devicectl device copy from`.
     private func diagnose(_ image: CIImage, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
         let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
-        Self.log(line)
+        // Asked again under the lock, so that nothing is written after a removal.
+        Self.logLock.lock()
+        defer { Self.logLock.unlock() }
+        guard Self.savesScreen else { return }
+        Self.log(line, to: DiagnosticsLog.screenFile)
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
@@ -944,13 +951,23 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     private static let logLock = NSLock()
+    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
 
     /// Writes no line: it would begin the log that was to be removed.
     static func removeDiagnostics() {
         logLock.lock()
         defer { logLock.unlock() }
-        DiagnosticsLog.remove(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
-        named = false
+        DiagnosticsLog.remove(in: folder)
+        named = []
+    }
+
+    /// Removes the text of the screen and the frames, and leaves the log of what the app did.
+    static func removeScreenText() {
+        logLock.lock()
+        let removed = DiagnosticsLog.removeScreenText(in: folder)
+        named.remove(DiagnosticsLog.screenFile)
+        logLock.unlock()
+        note("save screen text off: \(Int(removed.lines)) lines and \(Int(removed.frames)) frames removed")
     }
 
     /// A line in the diagnostics log with its time, when diagnostics are on.
@@ -963,11 +980,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private static func log(_ line: String) {
         logLock.lock()
         defer { logLock.unlock() }
-        let log = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
-        // A run names its build before its first line: an earlier build may have begun the file.
+        log(line, to: DiagnosticsLog.file)
+    }
+
+    private static var named: Set<String> = []
+
+    /// Called with the lock held. A run names its build before its first line in a file: an earlier build may have begun it.
+    private static func log(_ line: String, to file: String) {
         let head = "\(Date().formatted(date: .numeric, time: .standard)) \(BuildInfo.identity)\n"
-        DiagnosticsLog.append(named ? line : head + line, to: log)
-        named = true
+        DiagnosticsLog.append(named.contains(file) ? line : head + line, to: folder.appendingPathComponent(file))
+        named.insert(file)
     }
 
     /// An error by its domain and number: a description can carry an address or a name.
