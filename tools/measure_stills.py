@@ -23,7 +23,8 @@ STILL = 0.25
 
 
 def track(log):
-    rows = (re.match(r" *(\d+\.\d+)  (attack|defence)  (-?\d+)  ", line) for line in open(log))
+    with open(log) as lines:
+        rows = [re.match(r" *(\d+\.\d+)  (attack|defence)  (-?\d+)  ", line) for line in lines]
     return [(float(m[1]), m[2], int(m[3])) for m in rows if m]
 
 
