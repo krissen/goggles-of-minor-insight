@@ -1,0 +1,41 @@
+# Scrolling the Player Record tells the ranks once, and that the record is saved once the statistics have been seen and a look brings nothing new.
+# The kingdom name and the numbers are invented.
+screen top ocr=400
+0.18 0.05 0.90 Achievements
+0.5 0.05 0.90 Player Record
+0.82 0.05 0.90 Leaderboards
+0.5 0.113 0.90 PLAYER
+0.12 0.169 0.90 Level
+0.86 0.169 0.90 120
+0.12 0.238 0.90 Kingdom
+0.86 0.238 0.90 Northreach
+0.5 0.428 0.90 RANKINGS
+0.12 0.483 0.90 Global Rank
+0.86 0.483 0.90 #4 321
+0.12 0.52 0.90 Regional rank
+0.86 0.52 0.90 #87
+0.12 0.556 0.90 Competitive rank
+0.86 0.556 0.90 #1 005
+screen stats ocr=400
+0.5 0.1 0.90 STATISTICS
+0.12 0.2 0.90 Monsters slain
+0.86 0.2 0.90 9 876
+0.12 0.3 0.90 Bosses slain
+0.86 0.3 0.90 432
+screen tail ocr=400
+0.12 0.2 0.90 Monsters slain
+0.86 0.2 0.90 9 876
+0.12 0.3 0.90 Bosses slain
+0.86 0.3 0.90 432
+0.12 0.4 0.90 Endless record
+0.86 0.4 0.90 Floor 31
+at 0.5 top
+at 3 stats
+at 5.5 tail
+at 8 tail
+at 10.5 top
+end 16
+once 0 end TOLD  Rank saved: Global #4321 · Regional #87 · Competitive #1005.
+once 0 end TOLD  Player record saved
+never 0 5.5 TOLD  Player record saved
+never 0 end Kingdom war
