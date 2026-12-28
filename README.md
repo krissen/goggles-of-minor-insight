@@ -21,7 +21,7 @@ This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Go
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
 
-An adorned item needs one more step: *scroll down.* Slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. <!-- INSERT GIF of scanning an adorned item -->
+An adorned item needs one more step: *scroll down.* Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. <!-- INSERT GIF of scanning an adorned item -->
 
 An item that has been assessed by the loupe shows its rating readily. In that case, the app uses that rating instead of calculating from the stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
 
@@ -88,7 +88,7 @@ Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au
 - The scaling and quality formulas are ported from YACO's `src/utils/assess.ts` (MIT, © 67au). Its licence is reproduced in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). `tools/yaco_reference.mjs` runs YACO's own code to produce a table that the tests check the port against.
 - [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) showed that live assessment from screen reading worked. However, it is Android-only. The list of element words comes from its source.
 - I looked at Poke Genie, which works through notifications and a keyboard.
-- The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). (No code was copied nor harmed in the process.)
+- The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). (No code was copied or harmed in the process.)
 
 More background is in [docs/developer/prior-art.md](docs/developer/prior-art.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
