@@ -92,6 +92,7 @@ VALUES = {
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
     "App/War.swift": {"line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts"},
+    "App/Notices.swift": {r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Settings.swift": {
