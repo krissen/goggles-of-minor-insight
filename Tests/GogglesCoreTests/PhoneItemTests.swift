@@ -26,10 +26,15 @@ final class PhoneItemTests: XCTestCase {
         XCTAssertNil(ItemScreen.statBlock(lines("STATS | ADORNMENTS | Att: 4")))
     }
 
-    /// "Hellion" stands before the name as an element word does, on an item of the Dragon element.
-    func testHellionIsAWordBeforeTheName() throws {
+    /// The bare Realmspikes of 19:17: "Hellion" changes no stat, and the base is plain Realmspikes.
+    func testTheBareHellionRealmspikesAreRealmspikes() throws {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
-        let page = lines("Demonforged Hellion Realmspikes | Inventory | 00000 | Demonforged Hellion Realmspikes | Level 12 | Locked | * 10 | STATS | HP: 96 (+96) | Mag: 0 (-288) | Mana: 96 (+96) | Att: 1 379 (+1 091) | Dex: 150 (+150) | Ward: 156% (+156) | Crit: 15% (+15) Two handed | DRAGON | ABILITY | Lay Spikes")
-        XCTAssertEqual(try XCTUnwrap(Scan(lines: page)).item.id, "realmspikes")
+        let page = lines("Demonforged Hellion Realmspikes | Inventory | 000000000 | Demonforged Hellion Realmspikes | Level 12 | Locked | * 10 | STATS | Att: 1 379 (+1 091) Mag: 0 (-288) Dex: 134 (+134) | Ward: 152% (+152) Crit: 11% (+11) Two handed | DRAGON | ABILITY | Lay Spikes | DETAILS | Slots 0/9")
+        let scan = try XCTUnwrap(Scan(lines: page))
+        XCTAssertEqual(scan.item.id, "realmspikes")
+        XCTAssertEqual(scan.dropped, "Hellion")
+        XCTAssertTrue(scan.result.exact)
+        let plain = try XCTUnwrap(Scan(lines: page.map { $0.replacingOccurrences(of: "Hellion ", with: "") }))
+        XCTAssertEqual(scan.result, plain.result)
     }
 }

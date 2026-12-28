@@ -829,7 +829,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let notice {
             var told = notice
             var logged = "of an item that is not in the catalog"
+            if let screen = reading?.screen, reading?.scan == nil, let near = Scan.unlisted(screen: screen, adornments: tracker.adornments), let failed = near.failed {
+                Self.note("unlisted name not taken for \(near.base.name) without \(near.word): condition \(failed) failed")
+            }
             if let scan = reading?.scan {
+                if let word = scan.dropped {
+                    Self.note("unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%")
+                }
                 changed = notice.title
                 let lists = WishlistStore.load().heard
                 let low = lists.wants(item: scan.item.id).count
