@@ -3060,6 +3060,56 @@
         }
       }
     },
+    "%lld of %lld %@ on this piece, for the whole armor." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@ på den här delen, för hela rustningen."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "At least %lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minst %1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@, %lld missing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@, %4$lld saknas."
+          }
+        }
+      }
+    },
+    "%lld adornments were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
     "Wishlists" : {
       "localizations" : {
         "sv" : {

@@ -115,6 +115,11 @@ struct AssessView: View {
                 // The item last scanned shows what the template does to the player's own item; before that, an example.
                 LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
                                value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
+                if let scan = capture.lastScan, let wearing = scan.wearing {
+                    ForEach(Array(WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing).enumerated()), id: \.offset) { _, line in
+                        Text(verbatim: line).lookFont(.footnote)
+                    }
+                }
             } header: {
                 Heading("Latest item")
             }
@@ -516,13 +521,24 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
         if reading.scan != nil { lastSeen = Date() }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-        if let notice = announcer.take(reading, items: tracker.items, template: template) {
+        // The slot count ends a scroll through the adornments: what is missing is told then, also when the
+        // item's quality was known before and there is nothing else new.
+        var notice = announcer.take(reading, items: tracker.items, template: template)
+        if let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
+            let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
+            if !compared.isEmpty {
+                Self.note("adornments compared, \(compared.count) lines, \(wearing.worn.reduce(0) { $0 + $1.count }) named, \(wearing.unread) unread")
+                if notice == nil { notice = Announcer.Notice(title: announcer.name, detail: "") }
+            }
+        }
+        if let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
+        if let notice {
             var told = notice
             if let scan = reading.scan {
                 changed = notice.title
-                onScan?(scan)
                 told = WishlistStore.load().marked(notice, item: scan.item.id,
-                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
+                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
+                                                   wearing: scan.wearing)
             }
             notify(told.title, detail: told.detail)
         }

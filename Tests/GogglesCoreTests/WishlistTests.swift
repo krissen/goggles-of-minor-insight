@@ -59,4 +59,43 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(lists.add([changed]), 0)
         XCTAssertEqual(lists, [try list(), changed])
     }
+
+    func testWhatIsWantedAgainstWhatIsOn() {
+        typealias Worn = Adornments.Worn
+        let catalog = Catalog(items: [CatalogItem(id: "steady-hands-of-selene", name: "Steady Hands of Selene", stats: [:], boss: 0)])
+        let hands = "Steady Hands of Selene"
+        func on(_ wanted: [Wishlist.Adornment], _ worn: [Worn]) -> [Int] {
+            Wishlist.compare(wanted, to: .init(worn: worn), catalog: catalog).map(\.on)
+        }
+        let five = Wishlist.Adornment(name: hands, item: "steady-hands-of-selene", count: 5)
+        let ornate = Wishlist.Adornment(name: hands, item: "steady-hands-of-selene", count: 5, quality: "ornate")
+        // None wanted, all on, some on, the wrong quality, more on than wanted.
+        XCTAssertEqual(on([], [Worn(name: hands, count: 5)]), [])
+        XCTAssertEqual(on([five], [Worn(name: hands, quality: "ornate", count: 2), Worn(name: hands, count: 3)]), [5])
+        XCTAssertEqual(on([five], [Worn(name: hands, quality: "famed", count: 3), Worn(name: "Arms of Selene", count: 2)]), [3])
+        XCTAssertEqual(on([ornate], [Worn(name: hands, quality: "legendary", count: 4), Worn(name: hands, quality: "ornate", count: 1)]), [1])
+        XCTAssertEqual(on([five], [Worn(name: hands, count: 7)]), [5])
+        // The stricter want takes its piece first, and a piece counts once.
+        var any = five
+        any.count = 1
+        var one = ornate
+        one.count = 1
+        XCTAssertEqual(on([any, one], [Worn(name: hands, quality: "ornate", count: 1), Worn(name: hands, quality: "famed", count: 1)]), [1, 1])
+        XCTAssertEqual(on([any, one], [Worn(name: hands, quality: "ornate", count: 1)]), [0, 1])
+        // Another spelling and no id; no count is one; advice is not checked; a gem the catalog lacks is.
+        XCTAssertEqual(on([.init(name: "steady hand of selene (Ashen)")], [Worn(name: hands, count: 2)]), [1])
+        XCTAssertEqual(on([.init(name: "any 2% ward adorns"), .init(name: "Mammon's Teardrops", count: 3)], [Worn(name: "Mammon's Teardrop", count: 2)]), [2])
+    }
+
+    func testTheLinesAboutAnItemsAdornments() {
+        var list = Wishlist(format: 1, name: "Tide", entries: [])
+        list.entries = [.init(slot: "weapon", item: "ash-wand", name: "Ash Wand", adornments: [
+            .init(name: "Tide Gem", count: 3, quality: "ornate"), .init(name: "Moss Gem", count: 2), .init(name: "Sand Gem", count: 5, shared: "armor")])]
+        let wearing = Adornments.Wearing(worn: [.init(name: "Tide Gem", quality: "ornate", count: 1), .init(name: "Moss Gem", count: 2)])
+        XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: wearing),
+                       ["1 of 3 Ornate Tide Gem, 2 missing.", "2 of 2 Moss Gem.", "0 of 5 Sand Gem on this piece, for the whole armor."])
+        XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: .init(worn: wearing.worn, unread: 4)).map { $0.hasPrefix("At least") || $0.hasPrefix("4 ") },
+                       [true, false, false, true])
+        XCTAssertEqual([list].adornmentLines(item: "moss-hat", wearing: wearing), [])
+    }
 }

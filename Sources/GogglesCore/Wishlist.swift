@@ -76,11 +76,62 @@ extension [Wishlist] {
 
     /// The notice with the mark before its title and the lists named first in its text, where a banner shows them.
     /// An item on no list leaves the notice as it was, and an empty mark leaves the title.
-    public func marked(_ notice: Announcer.Notice, item: String, mark: String) -> Announcer.Notice {
+    public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil) -> Announcer.Notice {
         let found = matches(item: item)
         guard !found.isEmpty else { return notice }
         let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }.joined(separator: ", ")
         return Announcer.Notice(title: mark.isEmpty ? notice.title : "\(mark) \(notice.title)",
-                                detail: String(localized: "Wishlist: \(names). \(notice.detail)"))
+                                detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")]
+                                    + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
+    }
+}
+
+extension Wishlist {
+    /// How much of one wanted adornment is on.
+    public struct Met: Equatable {
+        public var wanted: Adornment
+        public var on: Int
+        public var count: Int { wanted.count ?? 1 }
+    }
+
+    /// Each wanted adornment that is named, against what is on. The one that asks most is given
+    /// first, and a piece that is on counts once. A want that is advice, such as "any 2% ward adorns", is left out.
+    public static func compare(_ wanted: [Adornment], to wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [Met] {
+        func rank(_ quality: String?) -> Int { Adornments.qualities.firstIndex(of: quality ?? "") ?? 0 }
+        var left = wearing.worn
+        let advice = #/\b(any|best|anything|that|if|or|etc|needed|preferred|otherwise)\b|%/#.ignoresCase()
+        let checkable = wanted.enumerated().compactMap { at, want -> (at: Int, want: Adornment, spelling: String)? in
+            let listed = catalog.items.first { $0.id == want.item }?.name ?? Adornments.name(want.name)?.name
+            if listed == nil, want.name.contains(advice) { return nil }
+            return (at, want, Adornments.spelling(listed ?? want.name))
+        }
+        return checkable.sorted { ($0.want.quality.map(rank) ?? -1) > ($1.want.quality.map(rank) ?? -1) }.map { at, want, spelling in
+            var on = 0
+            for index in left.indices.sorted(by: { rank(left[$0].quality) > rank(left[$1].quality) }) {
+                guard Adornments.spelling(left[index].name) == spelling, want.quality.map({ rank(left[index].quality) >= rank($0) }) ?? true else { continue }
+                let taken = min(left[index].count, (want.count ?? 1) - on)
+                left[index].count -= taken
+                on += taken
+            }
+            return (at, Met(wanted: want, on: on))
+        }.sorted { $0.0 < $1.0 }.map(\.1)
+    }
+}
+
+extension [Wishlist] {
+    /// What the first list that names adornments for the item wants, against what is on, one short line each.
+    public func adornmentLines(item: String, wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [String] {
+        guard let entry = matches(item: item).lazy.flatMap(\.entries).first(where: { $0.adornments != nil }) else { return [] }
+        var lines = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog).map { met in
+            let name = (met.wanted.quality.map { $0.capitalized + " " } ?? "") + met.wanted.name
+            let (on, count) = (met.on, met.count)
+            // Wanted for the armor as a whole: one piece cannot tell what is missing.
+            if met.wanted.shared != nil { return String(localized: "\(on) of \(count) \(name) on this piece, for the whole armor.") }
+            if on >= count { return String(localized: "\(on) of \(count) \(name).") }
+            if wearing.unread > 0 { return String(localized: "At least \(on) of \(count) \(name).") }
+            return String(localized: "\(on) of \(count) \(name), \(count - on) missing.")
+        }
+        if !lines.isEmpty, wearing.unread > 0 { lines.append(String(localized: "\(wearing.unread) adornments were not read.")) }
+        return lines
     }
 }
