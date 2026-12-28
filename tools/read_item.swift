@@ -24,7 +24,7 @@ extension Bundle { static var module: Bundle { Bundle(path: "Sources/GogglesCore
             if text.hasPrefix("all: ") { all = text.dropFirst(5).components(separatedBy: " | ") }
             guard text.hasPrefix("band: ") else { continue }
             let band = text.dropFirst(6).components(separatedBy: " | ")
-            scan = tracker.read(lines: whole ? all : band, whole: all).scan ?? scan
+            scan = tracker.read(lines: all, whole: whole ? all : band).scan ?? scan
         }
         guard let scan else { return print("no item") }
         print("\(scan.screen.displayName) | level \(scan.screen.level) | stats \(scan.screen.stats.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))")
