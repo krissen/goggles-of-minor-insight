@@ -10,9 +10,15 @@ here = pathlib.Path(__file__).resolve().parent
 root = here.parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", type=pathlib.Path, default=root)
+parser.add_argument("--list", action="store_true", help="say what each scenario guards")
 parser.add_argument("scenarios", nargs="*", type=pathlib.Path)
 args = parser.parse_args()
 source = args.source.resolve()
+every = sorted((here / "scenarios").glob("*.scn"))
+if args.list:
+    for scenario in args.scenarios or every:
+        print(f"{scenario.stem:28}{scenario.read_text().splitlines()[0].lstrip('# ')}")
+    sys.exit()
 
 
 def change(text, old, new):
@@ -29,6 +35,9 @@ sink = change(sink, "func stream(_ stream: SCStream, didOutputSampleBuffer sampl
               "func deliver(_ sampleBuffer: CMSampleBuffer) {\n        guard ")
 line = "private static func log(_ line: String, to file: String) {\n"
 sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Replay.out("log   " + line.drop { $0 != " " }.dropFirst().trimmingCharacters(in: .newlines)) }\n')
+# A build that does not know whether the app is in front cannot be told, and reads on.
+front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("front: this build has no notion of it")'
+sink += "\nextension FrameSink {\n    func harnessFront(_ on: Bool) { %s }\n}\n" % front
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\n\n" + sink
 
 package = root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}")
@@ -53,7 +62,7 @@ build = subprocess.run(["swift", "build", "--package-path", str(package)], captu
 if build.returncode:
     sys.exit("\n".join(l for l in (build.stdout + build.stderr).splitlines() if "error" in l) or build.stdout)
 failed = []
-for scenario in args.scenarios or sorted((here / "scenarios").glob("*.scn")):
+for scenario in args.scenarios or every:
     print(f"== {scenario.name}", flush=True)
     with tempfile.TemporaryDirectory() as home:
         run = subprocess.run([str(package / ".build/debug/Replay"), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600)

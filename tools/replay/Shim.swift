@@ -38,7 +38,11 @@ final class UNNotificationSound { static let `default` = UNNotificationSound() }
 final class UNMutableNotificationContent {
     var title = "", body = ""
     var sound: UNNotificationSound?
+    var categoryIdentifier = ""
+    var userInfo: [AnyHashable: Any] = [:]
 }
+/// The action a notice about a read war carries. A build without it asks for neither.
+enum NoticeActions { static let category = "war", warKey = "war" }
 struct UNNotificationRequest {
     let identifier: String
     let content: UNMutableNotificationContent
@@ -85,9 +89,10 @@ enum WarStore {
     @discardableResult static func update(_ change: (inout WarLog) -> Void) -> WarLog {
         let before = log
         change(&log)
-        if log != before {
+        if log.wars.map(\.war) != before.wars.map(\.war) {
             for entry in log.wars {
-                Replay.out("SAVED war against \(entry.war.theirs ?? "?"): \(entry.war.battles.map { "\($0.attacker) - \($0.defender)" }.joined(separator: ", "))")
+                let duels = entry.war.battles.map { battle in "\(battle.attacker) - \(battle.defender)" + (battle.winner.map { " (\($0))" } ?? "") }
+                Replay.out("SAVED \(log.wars.count) wars, this against \(entry.war.theirs ?? "?"): \(duels.joined(separator: ", "))")
             }
         }
         return log

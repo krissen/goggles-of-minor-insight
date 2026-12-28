@@ -1,5 +1,5 @@
-# The player scrolls the War page stop by stop and then opens an item, while each reading of the war takes 3 s. The
-# item is to be told while kept frames still wait, not after the last of them. Names are invented.
+# An item opened while kept frames of the war wait is told before the last of them is read.
+# Each reading of the war takes 3 s. Something on the item page moves, so its frames keep coming. Names are invented.
 screen war-1 ocr=3000
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -13,28 +13,48 @@ screen war-1 ocr=3000
 0.70 0.714 0.85 Birch the Tall
 0.70 0.730 0.74 Level 250 Beowulf Hydrus
 screen war-2 ocr=3000
-0.53 0.336 0.66 VS
-0.28 0.350 0.85 Cedar
-0.27 0.365 0.76 Level 250 Realmshifter Dorado
-0.76 0.344 0.91 Dogwood
-0.76 0.360 0.76 Level 250 Beowulf Hydrus
+0.56 0.326 0.64 VS
+0.27 0.350 0.90 Elm
+0.27 0.366 0.76 Level 250 Deity Ursa
+0.79 0.350 0.23 Fir
+0.79 0.366 0.20 Level 250 Beowulf Hydrus
+0.56 0.456 0.64 VS
+0.27 0.480 0.90 Hazel
+0.27 0.496 0.76 Level 250 Deity Ursa
+0.79 0.480 0.23 Ivy
+0.79 0.496 0.20 Level 250 Beowulf Hydrus
 screen war-3 ocr=3000
-0.56 0.416 0.64 VS
-0.27 0.440 0.90 Elm
-0.27 0.456 0.76 Level 250 Deity Ursa
-0.79 0.440 0.23 Fir
-0.79 0.456 0.20 Level 250 Beowulf Hydrus
+0.56 0.346 0.64 VS
+0.27 0.370 0.90 Hazel
+0.27 0.386 0.76 Level 250 Deity Ursa
+0.79 0.370 0.23 Ivy
+0.79 0.386 0.20 Level 250 Beowulf Hydrus
+0.56 0.476 0.64 VS
+0.27 0.500 0.90 Juniper
+0.27 0.516 0.76 Level 250 Deity Ursa
+0.79 0.500 0.23 Larch
+0.79 0.516 0.20 Level 250 Beowulf Hydrus
 screen war-4 ocr=3000
-0.56 0.616 0.64 VS
-0.27 0.640 0.90 Hazel
-0.27 0.656 0.76 Level 250 Deity Ursa
-0.79 0.640 0.23 Ivy
-0.79 0.656 0.20 Level 250 Beowulf Hydrus
+0.56 0.366 0.64 VS
+0.27 0.390 0.90 Juniper
+0.27 0.406 0.76 Level 250 Deity Ursa
+0.79 0.390 0.23 Larch
+0.79 0.406 0.20 Level 250 Beowulf Hydrus
+0.56 0.496 0.64 VS
+0.27 0.520 0.90 Maple
+0.27 0.536 0.76 Level 250 Deity Ursa
+0.79 0.520 0.23 Nettle
+0.79 0.536 0.20 Level 250 Beowulf Hydrus
 screen war-5 ocr=3000
+0.56 0.386 0.64 VS
+0.27 0.410 0.90 Maple
+0.27 0.426 0.76 Level 250 Deity Ursa
+0.79 0.410 0.23 Nettle
+0.79 0.426 0.20 Level 250 Beowulf Hydrus
 0.56 0.516 0.64 VS
-0.27 0.540 0.90 Juniper
+0.27 0.540 0.90 Olive
 0.27 0.556 0.76 Level 250 Deity Ursa
-0.79 0.540 0.23 Larch
+0.79 0.540 0.23 Pine
 0.79 0.556 0.20 Level 250 Beowulf Hydrus
 screen item ocr=300
 0.50 0.100 1.00 Ornate Stone Pendant
@@ -53,5 +73,5 @@ at 3.3 war-5
 # Something on the item page moves, so its frames keep coming.
 moving 4.0 19.0 item
 end 20
-expect 0 end SAVED war
+expect 0 end SAVED 1 wars
 expect 4 16 TOLD  187% Stone Pendant

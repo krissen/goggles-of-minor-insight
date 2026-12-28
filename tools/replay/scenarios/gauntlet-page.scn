@@ -1,5 +1,5 @@
-# The kingdom's Gauntlet page has two "VS" and names on both sides: it is not the War page. It took 9 s to
-# read on the phone. Names are invented.
+# The Gauntlet, with two "VS" and names on both sides, is not read as the War page.
+# It took 9 s to read on the phone. Names are invented.
 screen gauntlet ocr=9000
 0.50 0.120 1.00 GAUNTLET
 0.50 0.160 1.00 Losses: 0 / 2
@@ -15,5 +15,5 @@ screen gauntlet ocr=9000
 0.80 0.578 0.70 Level 250
 at 0.5 gauntlet
 end 12
-never 0 end SAVED war
+never 0 end SAVED
 never 0 end that the reading of the war has begun

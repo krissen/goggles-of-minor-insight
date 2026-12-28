@@ -12,6 +12,7 @@ private let size = CGSize(width: 1206, height: 2622)
 
 struct Row { let x, y, light: Double; let text: String }
 
+
 final class Screen: @unchecked Sendable {
     nonisolated(unsafe) static var all: [Screen] = []
     private static let context = CIContext()
@@ -19,6 +20,8 @@ final class Screen: @unchecked Sendable {
     let name: String
     var ocr = 300
     var rows: [Row] = []
+    /// The frame lines of the War page, from the top: text recognition does not see them.
+    var lines: [Double] = []
     var picture: URL?
     private var read: [VNRecognizeTextRequest.Found]?
 
@@ -73,6 +76,11 @@ final class Screen: @unchecked Sendable {
                 image = grey(row.light).cropped(to: CGRect(x: box.minX * size.width, y: box.minY * size.height, width: box.width * size.width, height: box.height * size.height))
                     .composited(over: image)
             }
+            for line in lines {
+                let at = (1 - line) * size.height
+                image = grey(0).cropped(to: CGRect(x: 0, y: at - 30, width: size.width, height: 60)).composited(over: image)
+                image = grey(0.5).cropped(to: CGRect(x: 0, y: at - 2, width: size.width, height: 4)).composited(over: image)
+            }
         }
         for bit in 0..<16 {
             let level: CIColor = number & 1 << bit != 0 ? .white : .black
@@ -101,8 +109,20 @@ final class Screen: @unchecked Sendable {
 }
 
 private struct Scenario {
-    var events: [(at: Double, screens: [Screen], screenshots: Bool)] = []
-    var checks: [(wanted: Bool, from: Double, to: Double, part: String)] = []
+    enum Event {
+        case show(Screen), screenshots([Screen]), front(Bool)
+        var screens: [Screen] {
+            switch self {
+            case .show(let screen): [screen]
+            case .screenshots(let screens): screens
+            case .front: []
+            }
+        }
+    }
+    var events: [(at: Double, what: Event)] = []
+    /// `count` is how many printed lines of the span have to hold `part`; nil is one or more.
+    var checks: [(count: Int?, from: Double, to: Double, part: String)] = []
+    var receipts = false
     var end = 10.0
 
     init(_ url: URL) throws {
@@ -134,15 +154,19 @@ private struct Scenario {
                 for (index, name) in names.enumerated() {
                     let frame = screen("\(folder.lastPathComponent)/\(name)", ocr: Array(word.dropFirst(4)))
                     frame.picture = folder.appendingPathComponent(name)
-                    events.append((at + Double(index) / rate, [frame], false))
+                    events.append((at + Double(index) / rate, .show(frame)))
                 }
-            case "at": events.append((Double(word[1])!, [screen(String(word[2]))], false))
+            case "at": events.append((Double(word[1])!, .show(screen(String(word[2])))))
             case "moving":
                 // A page on which something moves: the system goes on sending its frame.
-                for at in stride(from: Double(word[1])!, to: Double(word[2])!, by: 0.5) { events.append((at, [screen(String(word[3]))], false)) }
-            case "screenshots": events.append((Double(word[1])!, word.dropFirst(2).map { screen(String($0)) }, true))
-            case "expect", "never":
-                checks.append((first == "expect", Double(word[1])!, Double(word[2]) ?? .infinity, String(line.split(separator: " ", maxSplits: 3)[3])))
+                for at in stride(from: Double(word[1])!, to: Double(word[2])!, by: 0.5) { events.append((at, .show(screen(String(word[3]))))) }
+            case "screenshots": events.append((Double(word[1])!, .screenshots(word.dropFirst(2).map { screen(String($0)) })))
+            case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
+            case "line": current!.lines.append(Double(word[1])!)
+            case "expect", "never", "once":
+                checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
+                               String(line.split(separator: " ", maxSplits: 3)[3])))
+            case "receipts": receipts = true
             case "end": end = Double(word[1])!
             default: fatalError("\(url.lastPathComponent):\(number + 1): not understood: \(line)")
             }
@@ -177,7 +201,7 @@ private struct Scenario {
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
         // Drawn before the clock starts.
         // A recording's frames are drawn as they are due: hundreds of whole screens do not fit in memory.
-        for event in scenario.events { for screen in event.screens where !screen.name.contains("/") { _ = screen.frame } }
+        for event in scenario.events { for screen in event.what.screens where !screen.name.contains("/") { _ = screen.frame } }
         // The Mac's first recognition can take minutes, which the phone's times do not hold.
         if let screen = Screen.all.first(where: { $0.picture != nil }) { _ = screen.text() }
         let sink = FrameSink()
@@ -191,19 +215,23 @@ private struct Scenario {
         sink.reset()
         for event in scenario.events {
             wait(until: event.at)
-            if event.screenshots {
-                out("shots \(event.screens.map(\.name).joined(separator: " "))")
+            switch event.what {
+            case .screenshots(let screens):
+                out("shots \(screens.map(\.name).joined(separator: " "))")
                 let done = DispatchSemaphore(value: 0)
                 Task.detached {
-                    let result = await sink.read(screenshots: event.screens.map(\.image))
+                    let result = await sink.read(screenshots: screens.map(\.image))
                     out("gave  names \(result.names), record days \(result.days.count), undated \(result.undated), war pairs \(result.pairs)")
                     done.signal()
                 }
                 done.wait()
-            } else {
-                if !event.screens[0].name.contains("/") { out("shown \(event.screens[0].name)") }
+            case .front(let on):
+                out("front \(on ? "on" : "off")")
+                sink.harnessFront(on)
+            case .show(let screen):
+                if !screen.name.contains("/") { out("shown \(screen.name)") }
                 // A still screen sends no second frame.
-                sink.looks.async { sink.deliver(event.screens[0].frame) }
+                sink.looks.async { sink.deliver(screen.frame) }
             }
         }
         wait(until: scenario.end)
@@ -215,13 +243,28 @@ private struct Scenario {
         }
         var failed = 0
         for check in scenario.checks {
-            let seen = lock.withLock { said.contains { $0.at >= check.from && $0.at <= check.to && $0.line.contains(check.part) } }
-            if seen != check.wanted {
+            let seen = lock.withLock { said.count { $0.at >= check.from && $0.at <= check.to && $0.line.contains(check.part) } }
+            if check.count.map({ seen != $0 }) ?? (seen == 0) {
                 failed += 1
-                print("FAIL  \(check.wanted ? "expected" : "never") \(check.from)-\(check.to) s: \(check.part)")
+                print("FAIL  \(check.count.map { $0 == 0 ? "never" : "once" } ?? "expected") \(check.from)-\(check.to) s, seen \(seen): \(check.part)")
             }
         }
-        print("\(scenario.checks.count) checks, \(failed) failed")
+        if scenario.receipts {
+            // A receipt says "this stop is taken": one for a kept stop at most, or they come in a clump.
+            var given = 0, clumped = 0
+            for said in lock.withLock({ said }) {
+                if said.line.contains("stop: frame kept") { given = 0 }
+                if said.line.contains("TOLD  Stop taken") {
+                    given += 1
+                    if given > 1 { clumped += 1 }
+                }
+            }
+            if clumped > 0 {
+                failed += 1
+                print("FAIL  receipts: \(clumped) came for a stop that had one, or after a later stop was kept")
+            }
+        }
+        print("\(scenario.checks.count + (scenario.receipts ? 1 : 0)) checks, \(failed) failed")
         exit(failed == 0 ? 0 : 1)
     }
 }

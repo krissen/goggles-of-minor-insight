@@ -1,5 +1,5 @@
-# The app's own Kingdom tab is on screen during a capture, with its heading and a war listed: it is not the
-# game's War page, and nothing of it is to be saved or told. Names are invented.
+# The app's own Kingdom tab, in front during a capture, is not read as the game's War page.
+# It has the heading and a war listed, so nothing of it may be saved or told. Names are invented.
 screen own-tab ocr=370
 0.50 0.060 1.00 KINGDOM WAR
 0.15 0.140 1.00 War
@@ -14,9 +14,10 @@ screen own-tab ocr=370
 0.80 0.480 1.00 Birch the Tall
 0.20 0.540 1.00 Cedar
 0.80 0.540 1.00 Dogwood
+front 0 on
 at 0.5 own-tab
 end 4
-never 0 end SAVED war
+never 0 end SAVED
 never 0 end that the reading of the war has begun
 never 0 end stop on the war page
 never 0 end TOLD  Reading the kingdom war
