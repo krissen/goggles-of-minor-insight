@@ -7,6 +7,8 @@ public struct Announcer {
     public private(set) var name = ""
     /// True while the item on screen has no exact quality, so that its rows are read more often.
     public private(set) var searching = false
+    /// True while the item on screen is randomly generated, which the keyboard says in the name's place.
+    public private(set) var random = false
     private var lastUnknown = ""
     private var lastHeld = 0
 
@@ -24,6 +26,7 @@ public struct Announcer {
             // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
             let open = !scan.result.exact && !scan.item.celestial
             searching = open
+            random = false
             lastUnknown = ""
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let new = NameTemplate.render(template, scan: scan)
@@ -58,9 +61,9 @@ public struct Announcer {
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
         if reading.lost {
-            (name, searching) = ("", false)
+            (name, searching, random) = ("", false, false)
         } else if let screen = reading.screen, screen.displayName != lastUnknown {
-            (name, searching, lastUnknown) = ("", false, screen.displayName)
+            (name, searching, lastUnknown, random) = ("", false, screen.displayName, screen.random)
             return Notice(title: screen.displayName, detail: screen.random
                 ? String(localized: "A randomly generated item cannot be assessed.")
                 : String(localized: "Not in the catalog, or no stat to assess"))

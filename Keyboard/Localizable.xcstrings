@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A randomly generated item cannot be assessed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett slumpat föremål går inte att bedöma."
+          }
+        }
+      }
+    },
     "Caps lock" : {
       "localizations" : {
         "sv" : {

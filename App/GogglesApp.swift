@@ -886,7 +886,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
             name: assesses ? announcer.name : "",
-            status: "frame \(frames) at \(time), \(lines.count) text lines"
+            status: (assesses && announcer.random ? "\(KeyboardBar.randomMark), " : "") + "frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.

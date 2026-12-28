@@ -2,12 +2,42 @@
 // It needs no Full Access: it only reads the App Group container. Full Access is asked for so that those
 // who want haptics can turn it on; iOS gives a keyboard no haptics without it.
 
+import os
 import UIKit
 
 /// Every text on the keyboard goes through this.
 private func keyboardText(_ key: String) -> String { KeyboardText.of(key, in: SharedStore.language) }
 
+/// What the keyboard did, one line each, never anything typed or any name: in the shared folder with Full Access,
+/// and in the extension's own Documents without it, where the app cannot read them (see docs/developer).
+private enum KeyboardLog {
+    private static let logger = Logger(subsystem: "io.github.krissen.ornagoggles.keyboard", category: "keyboard")
+    /// The copy of the keys inside the app, for calibration, writes nothing.
+    private static let on = Bundle.main.bundlePath.hasSuffix(".appex")
+    private static var folders: [URL] {
+        [FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup),
+         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first].compactMap { $0 }
+    }
+
+    static func note(_ line: String) {
+        guard on else { return }
+        logger.notice("\(line, privacy: .public)")
+        let text = "\(Date().formatted(.iso8601)) \(ProcessInfo.processInfo.processIdentifier) \(line)\n"
+        for folder in folders {
+            let file = folder.appendingPathComponent("keyboard-log.txt")
+            var kept = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            // The newer half stays when the file has grown enough.
+            if kept.utf8.count > 100_000 { kept = String(kept.suffix(50_000)) }
+            if (try? (kept + text).write(to: file, atomically: true, encoding: .utf8)) != nil { return }
+        }
+        logger.error("no folder took the line")
+    }
+}
+
 final class KeyboardViewController: UIInputViewController {
+    /// Tells the controllers of one process apart in the log.
+    private static var made = 0
+    private var number = 0
     private var timer: Timer?
     private var insert = UIButton()
     private weak var clear: UIButton?
@@ -48,6 +78,7 @@ final class KeyboardViewController: UIInputViewController {
     private var corrected: (from: String, to: String, after: String)?
     private var typedCapital = false
     private var built: KeyboardLayout?
+    private var barShown: String?
     private var builtLanguage: String?
     /// The game's own words, which autocorrection leaves alone.
     private var names: Set<String> = []
@@ -262,13 +293,38 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(picker)
     }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        Self.made += 1
+        number = Self.made
+        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess)")
+    }
+
+    /// Where the keys are, for the log: a keyboard that came up empty shows here which part is missing.
+    private var state: String {
+        "view \(Int(view.bounds.width))x\(Int(view.bounds.height)), in a window \(view.window != nil), hidden \(view.isHidden), "
+            + "keys in the view \(stack.superview === view), stack \(Int(stack.frame.width))x\(Int(stack.frame.height)), keys \(stack.frames().count)"
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        KeyboardLog.note("keyboard \(number) memory warning, \(state)")
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // No switch key of our own: the system shows one, and asking whether it does (needsInputModeSwitchKey)
         // crashed the keyboard here every second time it came up, leaving it empty.
         let layout = KeyboardLayout.named(SharedStore.layout)
         let language = SharedStore.language
-        if layout != built || language != builtLanguage { build(layout); (built, builtLanguage) = (layout, language) }
+        // Keys that are not in the view any more, should the system have given it a new one, are built again.
+        if layout != built || language != builtLanguage || stack.superview !== view {
+            build(layout)
+            (built, builtLanguage) = (layout, language)
+            KeyboardLog.note("keyboard \(number) built \(layout.name)")
+        }
+        KeyboardLog.note("keyboard \(number) will appear, \(state)")
+        barShown = nil
         stack.typesOnTouch = SharedStore.typesOnTouch
         stack.lift = CGFloat(SharedStore.touchLift)
         // A calibration belongs to the layout it was typed on: the keys of another are elsewhere.
@@ -303,10 +359,17 @@ final class KeyboardViewController: UIInputViewController {
         // The system holds back touches near the screen's edges to tell them from its own gestures,
         // which makes the outer keys slow. A keyboard has no use for that wait.
         view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+        KeyboardLog.note("keyboard \(number) appeared, \(state)")
+        // Once more when the showing is over: the view can get its size late.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else { return }
+            KeyboardLog.note("keyboard \(number) a second on, \(state)")
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        KeyboardLog.note("keyboard \(number) hidden")
         timer?.invalidate()
         deleting?.invalidate()
         clearing?.cancel()
@@ -513,8 +576,19 @@ final class KeyboardViewController: UIInputViewController {
         clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
-        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? keyboardText("No item seen yet")
+        let bar = KeyboardBar(name: latest?.name, status: latest?.status)
+        let (name, kind): (String, String) = switch bar {
+        case let .name(name): (name, "a name")
+        case .random: (keyboardText("A randomly generated item cannot be assessed."), "random item")
+        case .nothing: (keyboardText("No item seen yet"), "nothing seen")
+        }
+        if barShown != kind {
+            barShown = kind
+            KeyboardLog.note("keyboard \(number) bar shows \(kind)")
+        }
         guard insert.configuration?.title != name else { return }
+        // The sentence is longer than a name usually is, and the bar is one line.
+        insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: bar == .random ? 13 : 16); return text }
         insert.configuration?.title = name
         insert.accessibilityLabel = name
     }

@@ -9,3 +9,16 @@ public enum KeyboardText {
         return texts.localizedString(forKey: key, value: key, table: nil)
     }
 }
+
+/// What the keyboard's bar shows, from the two lines the app last shared (see `SharedStore.write`).
+public enum KeyboardBar: Equatable {
+    case nothing, random
+    case name(String)
+
+    /// What the status line begins with while the item on screen is randomly generated, and so has no name to insert.
+    public static let randomMark = "random item"
+
+    public init(name: String?, status: String?) {
+        self = name.map { !$0.isEmpty } == true ? .name(name!) : status?.hasPrefix(Self.randomMark) == true ? .random : .nothing
+    }
+}

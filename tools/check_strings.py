@@ -60,6 +60,10 @@ NOT_SHOWN = {
     "render", "lightness", "marks", "store", "teller", "tell", "screen text",
     "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
     "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
+    # keyboard log: its place, the words for the bar's kinds and where the keys are
+    "io.github.krissen.ornagoggles.keyboard", "keyboard", ".appex", "keyboard-log.txt", "no folder took the line", "a name", "random item", "nothing seen",
+    "view \\(Int(view.bounds.width))x\\(Int(view.bounds.height)), in a window \\(view.window != nil), hidden \\(view.isHidden), ",
+    "keys in the view \\(stack.superview === view), stack \\(Int(stack.frame.width))x\\(Int(stack.frame.height)), keys \\(stack.frames().count)",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
 }
