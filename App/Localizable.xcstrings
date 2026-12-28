@@ -277,12 +277,22 @@
         }
       }
     },
-    "%lld pairs in Attack and %lld in Defense. Scroll both lists to the end to get them all." : {
+    "%lld pairs in each list." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld par i Attack och %2$lld i Defense. Bläddra till slutet av båda listorna för att få med alla."
+            "value" : "%lld par i varje lista."
+          }
+        }
+      }
+    },
+    "%lld pairs read in Attack and %lld in Defense, and a war has as many in each." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld par lästa i Attack och %2$lld i Defense, och ett krig har lika många i båda."
           }
         }
       }
@@ -987,6 +997,16 @@
         }
       }
     },
+    "Attack is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack är läst"
+          }
+        }
+      }
+    },
     "Auto" : {
       "localizations" : {
         "sv" : {
@@ -1207,6 +1227,16 @@
         }
       }
     },
+    "Defense is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense är läst"
+          }
+        }
+      }
+    },
     "Delete" : {
       "localizations" : {
         "sv" : {
@@ -1353,6 +1383,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Global #%1$@ · Regional #%2$@ · Competitive #%3$@. Bläddra vidare för att få med resten."
+          }
+        }
+      }
+    },
+    "Go on with Attack." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt med Attack."
+          }
+        }
+      }
+    },
+    "Go on with Defense." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fortsätt med Defense."
           }
         }
       }
@@ -2260,6 +2310,16 @@
         }
       }
     },
+    "Reading the kingdom war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser Kingdom War"
+          }
+        }
+      }
+    },
     "Record" : {
       "localizations" : {
         "sv" : {
@@ -2466,6 +2526,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skärmbilder lästa"
+          }
+        }
+      }
+    },
+    "Scroll Attack again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Attack igen"
+          }
+        }
+      }
+    },
+    "Scroll Defense again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Defense igen"
+          }
+        }
+      }
+    },
+    "Scroll on to the end of both Attack and Defense." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra vidare till slutet av både Attack och Defense."
           }
         }
       }
@@ -3296,6 +3386,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela som Markdown-tabell"
+          }
+        }
+      }
+    },
+    "Remove calibration?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kalibreringen?"
+          }
+        }
+      }
+    },
+    "The calibration is removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen är borttagen."
           }
         }
       }

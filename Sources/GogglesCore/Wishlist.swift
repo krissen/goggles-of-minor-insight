@@ -3,6 +3,23 @@
 import Foundation
 
 public struct Wishlist: Codable, Equatable {
+    /// One thing an entry's item should be adorned with, in the game's word for it.
+    public struct Adornment: Codable, Equatable {
+        public var name: String
+        /// The catalog id. Absent when the list says it in other words, such as "any 2% ward adorns".
+        public var item: String?
+        public var count: Int?
+        /// The lowest quality wanted, as the game writes it, in lower case: "superior".
+        public var quality: String?
+        public var note: String?
+        /// "armor" when it is meant for the armor as a whole, and so stands on every armor piece but is to be counted once.
+        public var shared: String?
+
+        public init(name: String, item: String? = nil, count: Int? = nil, quality: String? = nil, note: String? = nil, shared: String? = nil) {
+            (self.name, self.item, self.count, self.quality, self.note, self.shared) = (name, item, count, quality, note, shared)
+        }
+    }
+
     public struct Entry: Codable, Equatable {
         /// Kept as the file has it, so that a slot the app does not know is shown and not refused.
         public var slot: String
@@ -12,6 +29,7 @@ public struct Wishlist: Codable, Equatable {
         public var note: String?
         /// 1 is the first choice in the slot.
         public var rank: Int?
+        public var adornments: [Adornment]?
     }
 
     public var format: Int
