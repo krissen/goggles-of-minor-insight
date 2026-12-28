@@ -358,6 +358,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var background = UIBackgroundTaskIdentifier.invalid
     /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
     private var warSeen: Date?
+    /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
+    private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
     private var lastWarStop = Date.distantPast
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
@@ -421,6 +423,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             timer?.cancel()
             (timer, latest) = (nil, nil)
             if reader.waiting > 0 {
+                leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
                 holdBackground()
             }
@@ -439,7 +442,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 guard background == .invalid else { return }
                 FrameSink.note("stops: background time asked for")
                 background = UIApplication.shared.beginBackgroundTask { [weak self] in
-                    FrameSink.note("stops: background time ran out")
+                    let left = self.map { sink in sink.looks.sync { sink.reader.waiting } } ?? 0
+                    FrameSink.note("stops: background time ran out, \(Int(left)) frames not read")
                     self?.releaseBackground()
                 }
             }
@@ -501,7 +505,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 warSeen = war ? Date() : nil
                 if war, !told { signalStop() }
                 let caught = reader.read(counted: war)
-                if reader.waiting == 0 { releaseBackground() }
+                if reader.waiting == 0 {
+                    releaseBackground()
+                    if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are read") }
+                    leftAtEnd = 0
+                }
                 guard let caught else { return }
                 FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
                 if caught.missed > 0 {
