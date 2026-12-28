@@ -48,6 +48,16 @@ def stops(track):
     return found
 
 
+def intervals(track, at):
+    """For each moment, which unbroken stretch of the log on one list it lies in, or -1 for none."""
+    spans, first = np.full(len(at), -1), 0
+    for i, row in enumerate(track):
+        if i + 1 == len(track) or track[i + 1][1] != row[1] or track[i + 1][0] - row[0] >= 0.15:
+            spans[(at >= track[first][0]) & (at <= row[0])] = first
+            first = i + 1
+    return spans
+
+
 def moving(track, at):
     """Whether the page moves more than ten pixels, or changes list, around a moment. None when it is not on the page."""
     near = [row for row in track if abs(row[0] - at) <= 0.11]
@@ -84,6 +94,7 @@ def differences(film, rows, still, high):
     """Prints how much looks differ within a stop and across a movement, for several times between the looks."""
     at = np.arange(len(film)) / 60
     place = np.interp(at, [row[0] for row in rows], [row[2] for row in rows])
+    span = intervals(rows, at)
     stop = np.full(len(film), -1)
     for i, s in enumerate(still):
         stop[(at >= s[0] + 0.03) & (at <= s[1] - 0.03)] = i
@@ -97,7 +108,8 @@ def differences(film, rows, still, high):
         same = (stop[k:] == stop[:-k]) & (stop[k:] >= 0)
         # The log's places are in pixels of the frame, and 20 of them are meant for a phone 2622 high.
         moved = np.abs(place[k:] - place[:-k]) > 20 * high / 2622
-        seen = (at[k:] <= rows[-1][0]) & (at[:-k] >= rows[0][0])
+        # Between two stretches the place is unknown, or is another list's: nothing is compared across.
+        seen = (span[k:] == span[:-k]) & (span[k:] >= 0)
         print(f"differ   {lag} s apart: still {spread(differ[same & seen], (50, 95, 100))}, moved {spread(differ[moved & seen & ~same], (0, 5, 50))}")
 
 
@@ -115,7 +127,15 @@ def pictures(recording):
     return np.frombuffer(raw, np.uint8).reshape(-1, 326, 150)[:, 29:285].astype(np.int16)
 
 
+def self_test():
+    rows = [(0.0, "attack", 0), (0.1, "attack", 0), (0.4, "attack", 90), (0.5, "attack", 90), (0.6, "defence", 90)]
+    assert list(intervals(rows, np.array([0.05, 0.2, 0.45, 0.55, 0.6, 0.7]))) == [0, -1, 2, -1, 4, -1]
+    print("ok")
+
+
 def main():
+    if sys.argv[1:] == ["--self-test"]:
+        return self_test()
     if len(sys.argv) < 3 or len(sys.argv) % 2 == 0:
         sys.exit(__doc__)
     live = {}
