@@ -114,7 +114,7 @@ cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$wo
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
-   "$root"/Sources/GogglesCore/{Typing,TouchModel}.swift "$work/Sources/"
+   "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
 # The app's first page and template page, without the capture that follows them in the file.
 sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
@@ -147,6 +147,7 @@ import SwiftUI
     func start() {}
     func stop() {}
     func requestNotifications() async {}
+    func inFront(_ on: Bool) {}
     func read(screenshots: [Any]) async {}
     var asksDay = false
     var chosenDay: String?
