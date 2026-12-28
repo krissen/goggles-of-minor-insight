@@ -753,10 +753,28 @@ public struct WarLog: Equatable, Codable {
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
     /// What a look at a war read before gave: nothing new, or so many duels that stand otherwise than they did,
-    /// and how many of the war's pairs were seen.
-    case known(seen: Int, of: Int), changed(Int, seen: Int, of: Int)
+    /// how many of the war's pairs were seen, and how many duels have no outcome yet.
+    case known(seen: Int, of: Int, open: Int), changed(Int, seen: Int, of: Int, open: Int)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
+}
+
+extension WarNotice {
+    /// What the notice at the end of a look says; nil for the others.
+    public var lookDetail: String? {
+        func stillNone(_ open: Int) -> String {
+            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 still has none.") : String(localized: "\(open) still have none."))
+        }
+        switch self {
+        case let .known(seen, of, open):
+            return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.")
+                : String(localized: "The war is already read. \(seen) of \(of) pairs seen, nothing new.")) + stillNone(open)
+        case let .changed(duels, seen, of, open):
+            return (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
+                + stillNone(open) + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : String(localized: "\(seen) of \(of) pairs seen."))
+        default: return nil
+        }
+    }
 }
 
 /// Says which notice each screen of a capture calls for. A new one begins with nothing told.
@@ -803,10 +821,11 @@ public struct WarTeller {
     public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval) -> WarNotice? {
         defer { look = nil }
         guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
-        let seen = look.seen.count, of = log.wars[at].war.battles.count
-        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of) }
+        let battles = log.wars[at].war.battles
+        let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
+        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open) }
         if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
         log.wars[at].toldNothing = now
-        return .known(seen: seen, of: of)
+        return .known(seen: seen, of: of, open: open)
     }
 }

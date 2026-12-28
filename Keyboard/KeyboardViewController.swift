@@ -4,6 +4,9 @@
 
 import UIKit
 
+/// Every text on the keyboard goes through this.
+private func keyboardText(_ key: String) -> String { KeyboardText.of(key, in: SharedStore.language) }
+
 final class KeyboardViewController: UIInputViewController {
     private var timer: Timer?
     private var insert = UIButton()
@@ -45,6 +48,7 @@ final class KeyboardViewController: UIInputViewController {
     private var corrected: (from: String, to: String, after: String)?
     private var typedCapital = false
     private var built: KeyboardLayout?
+    private var builtLanguage: String?
     /// The game's own words, which autocorrection leaves alone.
     private var names: Set<String> = []
     private var lastSpace = Date.distantPast
@@ -83,7 +87,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
-        let clear = button(String(localized: "Clear"), acting: true) { [weak self] in self?.clearField() }
+        let clear = button(keyboardText("Clear"), acting: true) { [weak self] in self?.clearField() }
         clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
         let top = UIStackView(arrangedSubviews: [clear, insert])
         self.clear = clear
@@ -127,12 +131,12 @@ final class KeyboardViewController: UIInputViewController {
         }
         func delete() -> UIButton {
             // Deletes when the finger lands and, held, keeps deleting (see the stack's held below).
-            let made = button("Delete", label: String(localized: "Delete"), symbol: "delete.left", acting: true) {}
+            let made = button("Delete", label: keyboardText("Delete"), symbol: "delete.left", acting: true) {}
             made.addAction(UIAction { [weak self] _ in self?.deleteOnce() }, for: .touchDown)
             made.addAction(UIAction { [weak self] _ in self?.deleting?.invalidate() }, for: [.touchUpInside, .touchCancel])
             return made
         }
-        shift = button("Shift", label: String(localized: "Shift"), symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
+        shift = button("Shift", label: keyboardText("Shift"), symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
         shift.changesSelectionAsPrimaryAction = false
         let middle = row(each(letterRows[1]))
         // A middle row with fewer keys than the top one is set in by half a key, as on the system keyboard.
@@ -168,14 +172,14 @@ final class KeyboardViewController: UIInputViewController {
             self?.bubble.isHidden = true
             for (index, panel) in panels.enumerated() { panel.isHidden = index != shown }
             other?.configuration?.title = shown == 0 ? "123" : "ABC"
-            other?.accessibilityLabel = shown == 0 ? String(localized: "Numbers") : String(localized: "Letters")
+            other?.accessibilityLabel = shown == 0 ? keyboardText("Numbers") : keyboardText("Letters")
             // The keys of the layer now showing must be in place before the next touch looks for its key.
             self?.stack.layoutIfNeeded()
         }
         showLayer(0)
         // The space bar has no word on it, as on the system keyboard.
-        let space = button("space", label: String(localized: "space"), symbol: "", acting: false) { [weak self] in self?.typeSpace() }
-        enter = button("Return", label: String(localized: "Return"), symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        let space = button("space", label: keyboardText("space"), symbol: "", acting: false) { [weak self] in self?.typeSpace() }
+        enter = button("Return", label: keyboardText("Return"), symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
         returnName = nil
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 6
@@ -263,7 +267,8 @@ final class KeyboardViewController: UIInputViewController {
         // No switch key of our own: the system shows one, and asking whether it does (needsInputModeSwitchKey)
         // crashed the keyboard here every second time it came up, leaving it empty.
         let layout = KeyboardLayout.named(SharedStore.layout)
-        if layout != built { build(layout); built = layout }
+        let language = SharedStore.language
+        if layout != built || language != builtLanguage { build(layout); (built, builtLanguage) = (layout, language) }
         stack.typesOnTouch = SharedStore.typesOnTouch
         stack.lift = CGFloat(SharedStore.touchLift)
         // A calibration belongs to the layout it was typed on: the keys of another are elsewhere.
@@ -318,7 +323,7 @@ final class KeyboardViewController: UIInputViewController {
         shiftImage = image
         shift.isSelected = on
         shift.configuration?.image = UIImage(systemName: image)
-        shift.accessibilityLabel = capsLock ? String(localized: "Caps lock") : String(localized: "Shift")
+        shift.accessibilityLabel = capsLock ? keyboardText("Caps lock") : keyboardText("Shift")
         // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
         UIView.performWithoutAnimation {
             for (key, letter) in letterKeys {
@@ -416,11 +421,11 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The return key says what it does where the field tells, and is blue then, as on the system keyboard.
     private func updateReturn() {
-        let search = String(localized: "search")
+        let search = keyboardText("search")
         let names: [UIReturnKeyType: String] = [
-            .go: String(localized: "go"), .search: search, .google: search, .yahoo: search, .send: String(localized: "send"),
-            .done: String(localized: "done"), .next: String(localized: "next"), .join: String(localized: "join"),
-            .route: String(localized: "route"), .continue: String(localized: "continue"),
+            .go: keyboardText("go"), .search: search, .google: search, .yahoo: search, .send: keyboardText("send"),
+            .done: keyboardText("done"), .next: keyboardText("next"), .join: keyboardText("join"),
+            .route: keyboardText("route"), .continue: keyboardText("continue"),
         ]
         let name = textDocumentProxy.returnKeyType.flatMap { names[$0] }
         guard name != returnName || (name == nil && enter.configuration?.image == nil) else { return }
@@ -428,7 +433,7 @@ final class KeyboardViewController: UIInputViewController {
         enter.tag = name == nil ? 0 : KeyStack.prominent
         enter.configuration?.image = name == nil ? UIImage(systemName: "return") : nil
         enter.configuration?.title = name
-        enter.accessibilityLabel = name ?? String(localized: "Return")
+        enter.accessibilityLabel = name ?? keyboardText("Return")
         enter.setNeedsUpdateConfiguration()
     }
 
@@ -508,7 +513,7 @@ final class KeyboardViewController: UIInputViewController {
         clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
-        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? String(localized: "No item seen yet")
+        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? keyboardText("No item seen yet")
         guard insert.configuration?.title != name else { return }
         insert.configuration?.title = name
         insert.accessibilityLabel = name

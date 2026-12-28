@@ -133,6 +133,8 @@ final class WarTests: XCTestCase {
         return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
     }
 
+    private func open(_ log: WarLog) -> Int { log.wars[0].war.battles.filter { $0.winner == nil }.count }
+
     private var wholeScreens: [[War.Row]] {
         [top, further + attackEnd, defence + [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")] + defenceEnd]
     }
@@ -152,20 +154,29 @@ final class WarTests: XCTestCase {
         XCTAssertNil(look(further + attackEnd, &log, &teller))
         XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
         let held = log.wars[0].war
-        XCTAssertEqual(glance(wholeScreens, &log, at: 100), .known(seen: 6, of: 6))
+        XCTAssertEqual(glance(wholeScreens, &log, at: 100), .known(seen: 6, of: 6, open: open(log)))
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
+    }
+
+    func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
+        XCTAssertEqual(WarNotice.changed(2, seen: 26, of: 26, open: 5).lookDetail,
+                       "2 duels have a new outcome. 5 still have none. 26 pairs seen.")
+        XCTAssertEqual(WarNotice.known(seen: 26, of: 26, open: 5).lookDetail,
+                       "The war is already read. 26 pairs seen, nothing new. 5 still have none.")
+        XCTAssertEqual(WarNotice.changed(1, seen: 2, of: 26, open: 1).lookDetail, "1 duel has a new outcome. 1 still has none. 2 of 26 pairs seen.")
+        XCTAssertEqual(WarNotice.known(seen: 26, of: 26, open: 0).lookDetail, "The war is already read. 26 pairs seen, nothing new.")
     }
 
     func testNothingNewIsSaidOnceInTheQuietTimeAndAChangeAlways() {
         var (log, teller) = (WarLog(), WarTeller())
         _ = whole(&log, &teller)
         // Only the top of the page: the part that was seen is told.
-        XCTAssertEqual(glance([top], &log, at: 0), .known(seen: 2, of: 6))
+        XCTAssertEqual(glance([top], &log, at: 0), .known(seen: 2, of: 6, open: open(log)))
         XCTAssertNil(glance(wholeScreens, &log, at: 3599))
-        XCTAssertEqual(glance([turned], &log, at: 3599), .changed(2, seen: 2, of: 6))
-        XCTAssertEqual(glance([turned], &log, at: 3600), .known(seen: 2, of: 6))
+        XCTAssertEqual(glance([turned], &log, at: 3599), .changed(2, seen: 2, of: 6, open: open(log)))
+        XCTAssertEqual(glance([turned], &log, at: 3600), .known(seen: 2, of: 6, open: open(log)))
     }
 
     func testAWinnerIsNotUnsaidAndTheOppositeOneIsTaken() {

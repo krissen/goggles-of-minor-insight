@@ -12,6 +12,11 @@ enum SharedStore {
         get { setting("haptics") == "on" }
         set { set(newValue ? "on" : "off", for: "haptics") }
     }
+    /// The language the app runs in, written by the app; the keyboard's texts follow it.
+    static var language: String? {
+        get { setting("language") }
+        set { newValue.map { set($0, for: "language") } }
+    }
     /// Whether a key types when the finger lands or, as on the system keyboard, when it lifts (the default).
     static var typesOnTouch: Bool {
         get { Typing.typesOnTouch(stored: setting("typesOnTouch"), usedBefore: usedBefore) }
