@@ -388,6 +388,58 @@ final class AdornmentTests: XCTestCase {
         }
     }
 
+    /// From a screenshot on 2026-12-28, level 11, unadorned and appraised: 100.0 is (199 + 1) / 2. The picture was
+    /// scrolled past "Inventory", so the app does not take it; the header is put back to assess what it shows.
+    func testAMasterforgedItemsStatsAndRatingAgree() throws {
+        let stats = ["defense": 158, "resistance": 158, "hp": 288, "dexterity": 108, "crit": 1, "foresight": 36]
+        let catalog = Catalog(items: [CatalogItem(id: "g", name: "Psi Olympia Garb", stats: stats, boss: 1)])
+        let shown = lines("Masterforged Psi Olympia Garb | Level 11 | Exotic ? | Rating: 100.0/100 | * 9 | STATS | HP: 1 368 (+1 309) | Mana: o (-77) Att: o (-23) | Mag: 0 (-23) | Def: 756 (+319) | Res: 756 (+319) | Dex: 262 (+262) Ward: 0% (-4) | Foresight: 182 (+182) | Crit: 1% (+1) | DETAILS | Equip place Torso | Slots 0/7 | Max: 7")
+        XCTAssertNil(ItemScreen(lines: shown))
+        let screen = ["Masterforged Psi Olympia Garb", "Inventory"] + shown
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 199)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        let unrated = try XCTUnwrap(Scan(lines: screen.filter { !$0.hasPrefix("Rating") }, catalog: catalog))
+        XCTAssertEqual(unrated.result, .init(quality: 199, range: 199...199, exact: true))
+        for (stat, base) in stats {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 11, quality: 199, bossScaling: true), unrated.screen.stats[stat], stat)
+        }
+    }
+
+    /// From a screenshot on 2026-12-28: no level line and no forge word is level 1, and the dexterity is the base.
+    func testALevelOneItemWithoutALevelLine() throws {
+        let catalog = Catalog(items: [CatalogItem(id: "s", name: "Crooked Shotel", stats: ["attack": 178, "dexterity": 34], boss: 1)])
+        let screen = lines("Superior Crooked Shotel | Inventory | Superior Crooked Shotel | Rating: 55.5/100 | * 8 | STATS | Att: 198 (-90) Mag: 0 (-288) Dex: 34 (+34) | Damage to Ward: +15% | DETAILS | Equip place Weapon | Slots 0/0 | Max: 3")
+        let rated = try XCTUnwrap(Scan(lines: screen, catalog: catalog))
+        XCTAssertEqual(rated.result.quality, 111)
+        XCTAssertEqual(rated.ratingAgrees, true)
+        XCTAssertEqual(rated.screen.level, 1)
+        XCTAssertTrue(rated.screen.levelCertain)
+        XCTAssertEqual(Assessment.value(of: "attack", base: 178, level: 1, quality: 111, bossScaling: true), 198)
+        XCTAssertEqual(Assessment.value(of: "dexterity", base: 34, level: 1, quality: 111, bossScaling: true), 34)
+    }
+
+    /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
+    /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
+    func testAnAdornedGodforgedItemAsItIsScrolled() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")  // the tracker reads the bundled one
+        let stats = "STATS | HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8) | Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38) | Dragon Damage: +20% | DRAGON | ADORNMENTS | Legendary Jewel of the End | upon it. | HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%"
+        let rest = lines("HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 26 Res: 26 Ward: 2% | Legendary Soul of Rhada | damage taken. | Def: 25 Res: 25 Ward: 2% | Legendary Manticore Eye | damage to you. | HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2% | DETAILS | Slots 6/6 | Max: 6")
+        for rating in ["Rating: 98.5/100 | ", ""] {
+            var tracker = Tracker()
+            let top = lines("Godforged Bulwark | Inventory | Godforged Bulwark | Level 13 | \(rating)\(stats)")
+            _ = tracker.read(lines: top, whole: top)
+            let scan = try XCTUnwrap(tracker.read(lines: rest, whole: rest).scan)
+            XCTAssertEqual(scan.result.quality, 194, rating)
+            XCTAssertTrue(scan.result.exact, rating)
+            XCTAssertEqual(scan.wearing?.unread, 0, rating)
+            XCTAssertEqual(scan.wearing?.worn.map(\.count).reduce(0, +), 6, rating)
+        }
+        for (stat, base, shown, added) in [("defense", 245, 1202, 79), ("resistance", 245, 1202, 79), ("ward", 2, 42, 12)] {
+            XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 194, bossScaling: false) + added, shown, stat)
+        }
+    }
+
     /// An item the loupe has been used on shows its rating, which gives the quality without any stats.
     func testTheGamesRatingGivesTheQuality() throws {
         let pendant = try XCTUnwrap(Scan(lines: lines("Ornate Stone Pendant | Inventory | Ornate Stone Pendant | Locked | Rating: 93.5/100 | 6 | STATS | DETAILS | Equip place Accessory"), catalog: Catalog(items: [])))
