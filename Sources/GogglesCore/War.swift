@@ -56,6 +56,8 @@ public struct War: Equatable, Codable {
     /// the unit that places on a card are measured in, which follows the page and not the screen.
     private static let heightLine = "↕"
     public static func textHeight(_ height: Double, of anchor: Row) -> Row { (x: anchor.x, y: anchor.y, light: height, text: heightLine) }
+    /// The Gauntlet, the kingdom's dungeon, sets its fights out as the war page does, and numbers their floors.
+    public static func isGauntlet(_ lines: [String]) -> Bool { lines.contains { $0.hasPrefix("FLOOR:") } }
     public static func isAnchor(_ text: String) -> Bool { text == "VS" || text == "REPLAY" }
     /// A text by its letters and digits, small and without accents: the reader mistakes signs and accents most.
     static func letters(_ text: String) -> String {

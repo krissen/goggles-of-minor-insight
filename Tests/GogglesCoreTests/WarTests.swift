@@ -127,6 +127,11 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(look(defence + third + defenceEnd, &log, &teller), .read(pairs: 3))
     }
 
+    func testTheGauntletIsNotTheWarPage() {
+        XCTAssertTrue(War.isGauntlet(["GAUNTLET", "VS", "FLOOR: 8", "Level 250"]))
+        XCTAssertFalse(War.isGauntlet(["KINGDOM WAR", "Gauntlet", "VS", "Level 250"]))
+    }
+
     func testACaptureStartedAgainKeepsTheListAlreadyReadToItsEnd() {
         var (log, teller) = (WarLog(), WarTeller())
         _ = look(top, &log, &teller)
