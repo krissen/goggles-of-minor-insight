@@ -53,6 +53,8 @@ struct WarView: View {
     /// The name being corrected, as it stands, and what the player has typed for it.
     @State private var correcting: String?
     @State private var spelling = ""
+    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = true
+    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = true
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -102,16 +104,18 @@ struct WarView: View {
         return (Image(uiImage: image), file)
     }
 
-    /// The table as a file: shared as a bare string it gets a made-up name and is saved as plain text.
-    private func table(_ entry: WarLog.Entry) -> URL {
-        let file = Self.shared(entry, ".csv")
-        try? Data(entry.csv.utf8).write(to: file, options: .atomic)
-        return file
+    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, but saves it under a made-up name.
+    @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
+        switch entry.handed(table, asFile: asFile) {
+        case let .file(ending, content):
+            ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }
+        case let .text(text):
+            ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }
+        }
     }
 
-    private func markdownTable(_ entry: WarLog.Entry) -> URL {
-        let file = Self.shared(entry, ".md")
-        try? Data(entry.markdown.utf8).write(to: file, options: .atomic)
+    private func written(_ content: String, to file: URL) -> URL {
+        try? Data(content.utf8).write(to: file, options: .atomic)
         return file
     }
 
@@ -164,18 +168,26 @@ struct WarView: View {
                     .prominentButton().controlSize(.large).buttonRow(look)
                     // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
                     .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
-                    ShareLink(item: table(entry)) { Text("Share as a table").frame(maxWidth: .infinity) }
+                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped") })
-                    ShareLink(item: markdownTable(entry)) { Text("Share as a Markdown table").frame(maxWidth: .infinity) }
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped, \(tableAsFile ? "file" : "text")") })
+                    shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped") })
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped, \(markdownAsFile ? "file" : "text")") })
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
                         .footerFont()
                 }
             } else {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
+            }
+            Section {
+                Toggle("Share the table as a file", isOn: $tableAsFile)
+                    .onChange(of: tableAsFile) { FrameSink.note("setting share the table as a file: \(tableAsFile ? "on" : "off")") }
+                Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
+                    .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
+            } footer: {
+                Text("Turn off to share as text that you can copy. When on, the table is shared as a file.").footerFont()
             }
             Section {
                 PhotosPicker(selection: $screenshots, matching: .images) {

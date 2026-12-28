@@ -1107,6 +1107,17 @@ private func scored(attack: String, defence: String, outcome: String? = nil) thr
 }
 
 final class WarScoreTests: XCTestCase {
+    func testEachTableIsHandedOverByItsOwnSwitch() throws {
+        var entry = WarLog.Entry(day: "2026-12-27", read: Date(timeIntervalSince1970: 1_800_000_000))
+        entry.war = try scored(attack: "w", defence: "l")
+        XCTAssertEqual(entry.handed(.csv, asFile: true), .file(ending: ".csv", content: entry.csv))
+        XCTAssertEqual(entry.handed(.csv, asFile: false), .text(entry.csv))
+        XCTAssertEqual(entry.handed(.markdown, asFile: true), .file(ending: ".md", content: entry.markdown))
+        XCTAssertEqual(entry.handed(.markdown, asFile: false), .text(entry.markdown))
+        // Two places in the settings, so that one switch cannot turn the other.
+        XCTAssertNotEqual(WarLog.Entry.Table.csv.key, WarLog.Entry.Table.markdown.key)
+    }
+
     func testAKingdomScoresItsAttacks() throws {
         let score = try scored(attack: "wwlif", defence: "wlli").score
         XCTAssertEqual(score.attack, War.Tally(won: 2, lost: 1, idle: 1))

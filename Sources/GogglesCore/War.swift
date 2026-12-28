@@ -673,6 +673,25 @@ public struct WarLog: Equatable, Codable {
             return rows.map { "| " + $0.joined(separator: " | ") + " |" }.joined(separator: "\n") + "\n"
         }
 
+        /// The tables a war is shared as, each with a switch of its own for how it is handed over.
+        public enum Table: CaseIterable {
+            case csv, markdown
+
+            /// Where the switch is stored.
+            public var key: String { self == .csv ? "shareTableAsFile" : "shareMarkdownTableAsFile" }
+        }
+
+        /// A file, by the ending of its name and what it holds, or text, which the share sheet can copy.
+        public enum Handed: Equatable {
+            case file(ending: String, content: String)
+            case text(String)
+        }
+
+        public func handed(_ table: Table, asFile: Bool) -> Handed {
+            let (ending, content) = table == .csv ? (".csv", csv) : (".md", markdown)
+            return asFile ? .file(ending: ending, content: content) : .text(content)
+        }
+
         /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
         private func table(_ cell: (String) -> String) -> [[String]] {
             let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""

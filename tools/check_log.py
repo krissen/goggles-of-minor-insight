@@ -75,8 +75,8 @@ NOT_LOGGED = {
     },
     "App/War.swift": {
         "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by the tap gesture on it",
-        'ShareLink(item: table(entry)) { Text("Share as a table").frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
-        'ShareLink(item: markdownTable(entry)) { Text("Share as a Markdown table").frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
+        'ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
+        'ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
