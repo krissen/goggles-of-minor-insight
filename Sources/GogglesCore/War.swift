@@ -190,8 +190,13 @@ public struct War: Equatable, Codable {
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
             let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
-            if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
-            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }
+            // A name cut off never takes the place of the whole one.
+            func whole(_ held: String?, _ read: String) -> String {
+                guard let held, Self.letters(held).count > Self.letters(read).count, Self.letters(held).hasPrefix(Self.letters(read)) else { return read }
+                return held
+            }
+            if let left = names.first(where: { $0.x < 0.5 }) { ours = whole(ours, left.text) }
+            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = whole(theirs, right.text) }
             // A war that is still going on has a countdown here, and its only such word is for the player's own match.
             if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
                let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }

@@ -160,6 +160,15 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
     }
 
+    func testACutKingdomNameNeverTakesThePlaceOfTheWholeOne() {
+        func header(_ theirs: String) -> [War.Row] {
+            [(0.24, 0.128, 0.95, "KINGDOM WAR"), (0.52, 0.222, 1.00, "VS"), (0.27, 0.245, 0.99, "NORTHREACH"), (0.75, 0.246, 0.99, theirs)]
+        }
+        var war = War()
+        for theirs in ["SOUTHM", "SOUTHMARCH", "SOUTHM"] { war.read(header(theirs)) }
+        XCTAssertEqual(war.theirs, "SOUTHMARCH")
+    }
+
     func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
         XCTAssertEqual(WarNotice.changed(2, seen: 26, of: 26, open: 5).lookDetail,
                        "2 duels have a new outcome. 5 still have none. 26 pairs seen.")
