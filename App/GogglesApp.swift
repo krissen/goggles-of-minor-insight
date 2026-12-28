@@ -861,7 +861,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
         guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return false }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
-        rows += frameLines(in: image).map(War.frameLine)
+        rows += marks(rows, in: image)
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
@@ -876,7 +876,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         lastRecord = Date()
         if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
                                          seen: log.places(on: rows, notices: Self.banners)) { tell(notice, war: entry.id) }
-        if entry.isRead { awaitLookOver(of: entry.id) }
+        if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
         looks.async { [self] in warDone = done }
@@ -900,7 +900,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet) }
         lookReading += 1
         guard let notice else { return }
-        Self.note("war: a look at a war read before is over")
+        Self.note("war: a look is over")
         tell(notice, war: war ?? log.wars.last?.id)
     }
 
@@ -935,6 +935,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             logged = "to scroll a list again, \(Int(attack)) pairs in Attack and \(Int(defence)) in Defense"
             title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
+        case let .unplaced(pairs, list):
+            logged = "that \(Int(pairs)) pairs have no list"
+            title = switch list {
+            case .attack: String(localized: "Scroll Attack again")
+            case .defence: String(localized: "Scroll Defense again")
+            case nil: String(localized: "Scroll both lists again")
+            }
+            detail = String(localized: "Pairs without a list: \(pairs). Scroll slower, so that each screen overlaps the one before.")
         }
         // A war read before may be read anew, from the notice itself.
         let again = switch notice {
@@ -944,12 +952,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         notify(title, detail: detail, id: "war", readAgain: again, logged: logged)
     }
 
-    /// The frame lines of the page, which text recognition does not see.
-    private func frameLines(in image: CIImage) -> [Double] {
+    /// The frame lines of the page and its chosen tab, which text recognition does not see.
+    private func marks(_ rows: [War.Row], in image: CIImage) -> [War.Row] {
         let (width, height) = (Int(image.extent.width), Int(image.extent.height))
         var grey = [UInt8](repeating: 0, count: width * height)
         ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
-        return War.lines(in: grey, width: width, height: height)
+        return War.marks(rows, in: grey, width: width, height: height)
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
