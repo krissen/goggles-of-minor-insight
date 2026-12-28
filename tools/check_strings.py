@@ -49,7 +49,7 @@ NOT_SHOWN = {
     "nameTemplate", "orna-goggles_\\(stamp.string(from: Date())).json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "celestial", "quality \\(Int(scan.result.range.lowerBound)) to \\(Int(scan.result.range.upperBound))%", "yyMMdd_HHmmss", "yyyy-MM-dd",
     "{Exif}",
     "wishlistMark", "wishlists.json", "weapon", "off_hand", "head", "torso", "legs", "accessory", ".json",
-    "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", " -", "https", "https://", "war", "warTracker", "wars.json",
+    "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
 }

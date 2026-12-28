@@ -1,3 +1,4 @@
+import Combine
 import CoreTransferable
 import GogglesCore
 import SwiftUI
@@ -22,9 +23,15 @@ enum WishlistStore {
         var lists = load()
         let before = lists
         change(&lists)
-        if lists != before { try? JSONEncoder().encode(lists).write(to: file, options: .atomic) }
+        if lists != before {
+            try? JSONEncoder().encode(lists).write(to: file, options: .atomic)
+            NotificationCenter.default.post(name: changed, object: nil)
+        }
         return lists
     }
+
+    /// Posted on whatever thread wrote the file: a capture keeps a scan while a page that shows it is open.
+    static let changed = Notification.Name("wishlistsChanged")
 }
 
 /// A list is shared as a file of the same format that is imported.
@@ -111,11 +118,11 @@ struct WishlistPage: View {
     @Environment(\.dismiss) private var dismiss
     private static let known = Set(Catalog.bundled.items.map(\.id))
     @State private var asksClearing = false
-    @State private var cleared = false
+    @State private var scans: [String: Sighting] = [:]
 
     /// As the store has them now: the list the page was opened with may be older than the last scan.
-    private var scanned: [String: Sighting] {
-        cleared ? [:] : WishlistStore.load().first { $0.same(as: list) }?.scans ?? [:]
+    private func refresh() {
+        scans = WishlistStore.load().first { $0.same(as: list) }?.scans ?? [:]
     }
 
     private static func title(_ slot: String?) -> LocalizedStringKey {
@@ -180,12 +187,10 @@ struct WishlistPage: View {
         WishlistStore.update { lists in
             for at in lists.indices where lists[at].same(as: list) { lists[at].scans = nil }
         }
-        cleared = true
         FrameSink.note("wishlist: scans of a list cleared")
     }
 
     var body: some View {
-        let scans = scanned
         ThemedForm {
             Section {
                 LabeledContent("Name", value: list.name)
@@ -211,5 +216,7 @@ struct WishlistPage: View {
             }
         }
         .themedTitle("Wishlist")
+        .onAppear(perform: refresh)
+        .onReceive(NotificationCenter.default.publisher(for: WishlistStore.changed).receive(on: DispatchQueue.main)) { _ in refresh() }
     }
 }
