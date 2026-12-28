@@ -3290,16 +3290,6 @@
         }
       }
     },
-    "Still when changing less than" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stilla vid ändring under"
-          }
-        }
-      }
-    },
     "Some stops were missed" : {
       "localizations" : {
         "sv" : {
@@ -3780,16 +3770,6 @@
         }
       }
     },
-    "Say nothing is new again after" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Säg igen att inget är nytt efter"
-          }
-        }
-      }
-    },
     "Every look" : {
       "localizations" : {
         "sv" : {
@@ -4166,6 +4146,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nollställ kriget"
+          }
+        }
+      }
+    },
+    "Stillness limit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stillhetsgräns"
+          }
+        }
+      }
+    },
+    "Quiet time for nothing new" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystnad när inget är nytt"
           }
         }
       }
