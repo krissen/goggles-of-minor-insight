@@ -24,7 +24,6 @@ final class AdornmentQualityTests: XCTestCase {
             piece("Soul of Rhada", "legendary", ["defense": 25, "resistance": 25, "ward": 2])])
         XCTAssertEqual(wearing.qualityLines, ["Manticore Eye: Legendary 134–150%, 2 × 151–166%.",
                                               "Soul of Rhada: Legendary 151–156%, 157–162%.", "Jewel of the End: Legendary 157–162%."])
-        XCTAssertEqual(wearing.told(after: .init(title: "t", detail: "")).detail, wearing.qualityLines.joined(separator: " "))
     }
 
     func testFivePiecesOnALuteAsTheScreenShowsThem() {
@@ -37,15 +36,42 @@ final class AdornmentQualityTests: XCTestCase {
                                                                     "Sturdy Feet of Prometheus: Ornate 151–200%.", "Arms of Selene: Ornate 181–184%."])
     }
 
-    func testTheNoticeKeepsWholeLinesAndCountsTheRest() {
-        let wearing = Adornments.Wearing(worn: [], pieces: [
-            Piece(name: "Tide Gem", quality: "ornate", percent: 187...187),
-            Piece(name: "Tide Gem", quality: "legendary", percent: 142...142),
-            Piece(name: "Moss Gem", quality: "famed", percent: 120...130, count: 2),
-            Piece(name: "Sand Gem")])
-        XCTAssertEqual(wearing.qualityLines, ["Moss Gem: 2 × Famed 120–130%.", "Tide Gem: Legendary 142%, Ornate 187%."])
-        XCTAssertEqual(wearing.told(after: .init(title: "t", detail: "d"), limit: 1).detail,
-                       "d Moss Gem: 2 × Famed 120–130%. 2 more adornments in the app.")
+    /// The case from the phone: a lute on three lists with five adornments, and a bulwark on one with six.
+    func testTheNoticeFitsABanner() {
+        let lute = Adornments.Wearing(worn: [.init(name: "Steady Hands of Selene", quality: "ornate", count: 1),
+                                             .init(name: "Steady Hands of Selene", quality: "legendary", count: 2)], pieces: [
+            Piece(name: "Steady Hands of Selene", quality: "legendary", percent: 142...142),
+            Piece(name: "Steady Hands of Selene", quality: "legendary", percent: 157...157),
+            Piece(name: "Steady Hands of Selene", quality: "ornate", percent: 187...187),
+            Piece(name: "Sturdy Feet of Prometheus", quality: "ornate", percent: 151...200),
+            Piece(name: "Arms of Selene", quality: "ornate", percent: 181...184)])
+        func list(_ name: String, _ adornments: [Wishlist.Adornment]? = nil, priority: [String]? = nil) -> Wishlist {
+            var list = Wishlist(format: 1, name: name, entries: [])
+            list.entries = [.init(slot: "weapon", item: "lute", name: "Lute", adornments: adornments)]
+            list.statPriority = priority
+            return list
+        }
+        let wanted: [Wishlist.Adornment] = [.init(name: "Steady Hands of Selene", count: 2), .init(name: "Crimson Pinion", count: 8)]
+        let notice = Announcer.Notice(title: "Celestial Lute", detail: "")
+        let three = [list("Verse 4", wanted), list("Prov låg def", priority: ["defense:low"]), list("Prov adornments")]
+        func told(_ lists: [Wishlist], _ wearing: Adornments.Wearing = lute) -> [Wishlist].Told {
+            lists.marked(notice, item: "lute", mark: "", wearing: wearing, qualities: true)
+        }
+        XCTAssertEqual(told([]).notice.detail, "Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. Sturdy Feet of Prometheus: Ornate 151–200%. Arms of Selene: Ornate 181–184%.")
+        XCTAssertEqual(told([list("Verse 4", wanted)]).notice.detail,
+                       "Wishlist: Verse 4. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. Sturdy Feet of Prometheus: Ornate 151–200%. Arms of Selene: Ornate 181–184%. 2 of 2 Steady Hands of Selene.")
+        XCTAssertEqual(told(three), [Wishlist].Told(notice: .init(title: "Celestial Lute", detail:
+            "Wishlists: Verse 4 and 2 more lists. Prov låg def wants low defense. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. 3 more in the app."),
+                                          listsLeft: 2, linesLeft: 3))
+        let eyes = Adornments.Wearing(worn: [.init(name: "Manticore Eye", quality: "legendary", count: 3)], pieces: [
+            Piece(name: "Manticore Eye", quality: "legendary", percent: 134...150),
+            Piece(name: "Manticore Eye", quality: "legendary", percent: 151...166, count: 2),
+            Piece(name: "Soul of Rhada", quality: "legendary", percent: 151...156),
+            Piece(name: "Soul of Rhada", quality: "legendary", percent: 157...162),
+            Piece(name: "Jewel of the End", quality: "legendary", percent: 157...162)])
+        XCTAssertEqual(told([list("Bulwark", [.init(name: "Manticore Eye", count: 6, quality: "ornate")])], eyes).notice.detail,
+                       "Wishlist: Bulwark. 0 of 6 Ornate Manticore Eye, 6 missing. On it below that: Legendary 134–150%, 2 × Legendary 151–166%. Soul of Rhada: Legendary 151–156%, 157–162%. Jewel of the End: Legendary 157–162%.")
+        XCTAssertEqual(three.itemLines(item: "lute", wearing: lute).map(\.kind), [.lists, .onIt])
     }
 
     func testAPieceUnderTheWantedQualityIsSaidSo() {

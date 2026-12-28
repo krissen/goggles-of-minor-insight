@@ -89,15 +89,62 @@ extension [Wishlist] {
         }
     }
 
-    /// The notice with the mark before its title and the lists named first in its text, where a banner shows them.
-    /// An item on no list leaves the notice as it was, and an empty mark leaves the title.
-    public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil) -> Announcer.Notice {
+    /// A notice as it is shown, and what did not fit in it.
+    public struct Told: Equatable {
+        public var notice: Announcer.Notice
+        public var listsLeft = 0
+        public var linesLeft = 0
+    }
+
+    /// The notice with the mark before its title and the lists named first in its text, then what they want and,
+    /// with `qualities`, how good each adornment is. A banner showed seven lines of some 34 to 41 characters,
+    /// so past `limit` the list names give way first and then whole lines, the least telling first.
+    public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil,
+                       qualities: Bool = false, limit: Int = 220) -> Told {
         let found = matches(item: item)
-        guard !found.isEmpty else { return notice }
-        let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }.joined(separator: ", ")
-        return Announcer.Notice(title: mark.isEmpty ? notice.title : "\(mark) \(notice.title)",
-                                detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")] + wants(item: item)
-                                    + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
+        let compared = wearing.map { comparison(item: item, wearing: $0) } ?? []
+        // In the order they are given up, last first: a want that is met says the least, the pieces tell it too.
+        // A name whose every piece is told as below what is wanted needs no line of its own.
+        let told = Set(compared.flatMap(\.allBelow))
+        let pieces = (qualities ? wearing?.qualityLines ?? [] : []).filter { line in !told.contains { line.hasPrefix("\($0):") } }
+        let lines = wants(item: item) + compared.filter { !$0.met }.map(\.text) + pieces + compared.filter(\.met).map(\.text)
+        guard !found.isEmpty || !lines.isEmpty else { return Told(notice: notice) }
+        let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }
+        func head(_ names: String) -> String {
+            let text = found.isEmpty ? notice.detail : found.count > 1
+                ? String(localized: "Wishlists: \(names). \(notice.detail)") : String(localized: "Wishlist: \(names). \(notice.detail)")
+            return text.trimmingCharacters(in: .whitespaces)
+        }
+        func joined(_ parts: [String]) -> String { parts.filter { !$0.isEmpty }.joined(separator: " ") }
+        var first = head(names.joined(separator: ", ")), listsLeft = 0
+        if found.count > 1, joined([first] + lines).count > limit {
+            listsLeft = found.count - 1
+            first = head(listsLeft == 1 ? String(localized: "\(names[0]) and 1 more list")
+                : String(localized: "\(names[0]) and \(listsLeft) more lists"))
+        }
+        func text(_ shown: Int) -> String {
+            joined([first] + lines.prefix(shown) + (shown < lines.count ? [String(localized: "\(lines.count - shown) more in the app.")] : []))
+        }
+        // The first line is given whatever its length: a notice with a count alone says nothing.
+        var shown = lines.count
+        while shown > 1, text(shown).count > limit { shown -= 1 }
+        let title = found.isEmpty || mark.isEmpty ? notice.title : "\(mark) \(notice.title)"
+        return Told(notice: .init(title: title, detail: text(shown)), listsLeft: listsLeft, linesLeft: lines.count - shown)
+    }
+}
+
+/// The lines about one item, told apart by what they speak of.
+public struct ItemLines: Equatable {
+    public enum Kind: Hashable { case lists, onIt }
+    public var kind: Kind
+    public var lines: [String]
+}
+
+extension [Wishlist] {
+    /// What the lists want of an item, then what is on it. A kind without lines is left out.
+    public func itemLines(item: String, wearing: Adornments.Wearing?) -> [ItemLines] {
+        [ItemLines(kind: .lists, lines: wants(item: item) + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])),
+         ItemLines(kind: .onIt, lines: wearing?.qualityLines ?? [])].filter { !$0.lines.isEmpty }
     }
 }
 
@@ -179,8 +226,13 @@ extension Wishlist {
 extension [Wishlist] {
     /// What the first list that names adornments for the item wants, against what is on, one short line each.
     public func adornmentLines(item: String, wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [String] {
+        comparison(item: item, wearing: wearing, catalog: catalog).map(\.text)
+    }
+
+    /// The same, each with whether the want is met.
+    private func comparison(item: String, wearing: Adornments.Wearing, catalog: Catalog = .bundled) -> [(text: String, met: Bool, allBelow: [String])] {
         guard let entry = matches(item: item).lazy.flatMap(\.entries).first(where: { $0.adornments != nil }) else { return [] }
-        var lines = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog).map { met in
+        var lines = Wishlist.compare(entry.adornments!, to: wearing, catalog: catalog).map { met -> (text: String, met: Bool, allBelow: [String]) in
             let under = met.below.map { $0.told() }.joined(separator: ", ")
             func line() -> String {
                 let either = (met.wanted.or ?? []).reduce(met.wanted.name) { String(localized: "\($0) or \($1.name)") }
@@ -192,9 +244,11 @@ extension [Wishlist] {
                 if wearing.unread > 0 { return String(localized: "At least \(on) of \(count) \(name).") }
                 return String(localized: "\(on) of \(count) \(name), \(count - on) missing.")
             }
-            return under.isEmpty ? line() : line() + " " + String(localized: "On it below that: \(under).")
+            let whole = met.wanted.shared == nil && met.on >= met.count
+            let allBelow = Set(met.below.map(\.name)).filter { name in wearing.pieces.filter { $0.name == name }.allSatisfy(met.below.contains) }
+            return (under.isEmpty ? line() : line() + " " + String(localized: "On it below that: \(under)."), whole, [String](allBelow))
         }
-        if !lines.isEmpty, wearing.unread > 0 { lines.append(String(localized: "\(wearing.unread) adornments were not read.")) }
+        if !lines.isEmpty, wearing.unread > 0 { lines.append((String(localized: "\(wearing.unread) adornments were not read."), false, [])) }
         return lines
     }
 }

@@ -115,15 +115,19 @@ struct AssessView: View {
                 // The item last scanned shows what the template does to the player's own item; before that, an example.
                 LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
                                value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
-                if let scan = capture.lastScan {
-                    let lists = WishlistStore.load()
-                    let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) + $0.qualityLines } ?? [])
-                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                        Text(verbatim: line).lookFont(.footnote)
-                    }
-                }
             } header: {
                 Heading("Latest item")
+            }
+            if let scan = capture.lastScan {
+                ForEach(WishlistStore.load().itemLines(item: scan.item.id, wearing: scan.wearing), id: \.kind) { group in
+                    Section {
+                        ForEach(Array(group.lines.enumerated()), id: \.offset) { _, line in
+                            Text(verbatim: line).lookFont(.footnote)
+                        }
+                    } header: {
+                        Heading(group.kind == .lists ? "What the lists want" : "On the item")
+                    }
+                }
             }
             Section {
                 Text(template).monospaced()
@@ -558,10 +562,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 let lists = WishlistStore.load()
                 let low = lists.wants(item: scan.item.id).count
                 if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
-                told = lists.marked(notice, item: scan.item.id,
-                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
-                                                   wearing: scan.wearing)
-                if reading.slotsRead, let wearing = scan.wearing { told = wearing.told(after: told) }
+                let fitted = lists.marked(notice, item: scan.item.id,
+                                          mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
+                                          wearing: scan.wearing, qualities: reading.slotsRead)
+                if fitted.listsLeft > 0 { Self.note("notice shortened, \(Int(fitted.listsLeft)) list names left out") }
+                if fitted.linesLeft > 0 { Self.note("notice shortened, \(Int(fitted.linesLeft)) lines left to the app") }
+                told = fitted.notice
             }
             notify(told.title, detail: told.detail)
         }
