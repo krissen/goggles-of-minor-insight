@@ -693,9 +693,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
-        if sampleBuffer == nil, Part.inventory.isOn(), ItemScreen.isHeadless(lines) {
+        // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
+        if warScreens == nil || !Part.inventory.isOn() {
+        } else if ItemScreen.isHeadless(lines) {
             headless = true
             Self.note("item screenshot without its header")
+        } else if ItemScreen.isUnread(lines) {
+            Self.note("item screenshot with a header that did not read as an item's")
         }
         let ocrSeconds = Date().timeIntervalSince(started)
 
@@ -867,7 +871,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = Self.screen(found)
         if !screen.stats.isEmpty {
-            if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
             // The place is where the phone is now, which says nothing about where a screenshot was taken.
@@ -887,6 +890,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
+                // Only these count as a day read: other screens have two columns too.
+                if !recordDays.contains(day) { recordDays.append(day) }
                 lastRecord = Date()
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
             }
