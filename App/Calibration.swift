@@ -24,9 +24,10 @@ struct Calibration: View {
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() }.secondaryButton() }
-                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { run.remove() }.secondaryButton() }
                         Button("Done") { dismiss() }.prominentButton()
                     }
+                    // On a row of its own, away from the ones used every time.
+                    if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { run.remove() }.secondaryButton() }
                 }
                 .padding()
             }
