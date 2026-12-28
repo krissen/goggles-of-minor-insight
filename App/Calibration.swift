@@ -7,6 +7,7 @@ import UIKit
 struct Calibration: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var run = CalibrationRun()
+    @State private var asksRemoval = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -24,7 +25,14 @@ struct Calibration: View {
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() }.secondaryButton() }
-                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { run.remove() }.secondaryButton() }
+                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { asksRemoval = true }
+                            .secondaryButton()
+                            .confirmationDialog("Remove calibration?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                                Button("Remove", role: .destructive) { run.remove() }
+                            } message: {
+                                Text("The calibration on this phone will be removed.")
+                            }
+                        }
                         Button("Done") { dismiss() }.prominentButton()
                     }
                 }
@@ -69,6 +77,7 @@ final class CalibrationRun: ObservableObject {
         (SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)
         FrameSink.note("calibration removed")
         restart()
+        result = String(localized: "The calibration is removed.")
     }
 
     func landed(_ point: CGPoint, frames: [String: CGRect]) {
