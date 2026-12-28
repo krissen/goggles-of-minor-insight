@@ -364,7 +364,19 @@ public struct WarLog: Equatable, Codable {
         /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
         /// two kingdoms' scores, also repeated, in columns of the app's own.
         public var csv: String {
-            func cell(_ text: String) -> String { "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+            let rows = table { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }
+            return rows.map { $0.joined(separator: ",") }.joined(separator: "\n") + "\n"
+        }
+
+        /// The same table in Markdown, for a note or a chat that draws it.
+        public var markdown: String {
+            var rows = table { $0.replacingOccurrences(of: "\\", with: "\\\\").replacingOccurrences(of: "|", with: "\\|") }
+            rows.insert(rows[0].map { _ in "---" }, at: 1)
+            return rows.map { "| " + $0.joined(separator: " | ") + " |" }.joined(separator: "\n") + "\n"
+        }
+
+        /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
+        private func table(_ cell: (String) -> String) -> [[String]] {
             let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
             let score = war.score
             var index: [War.List?: Int] = [:]
@@ -372,9 +384,9 @@ public struct WarLog: Equatable, Codable {
                 index[line.list, default: 0] += 1
                 let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
                 let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
-                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)].joined(separator: ",")
+                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)]
             }
-            return (["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score"] + rows).joined(separator: "\n") + "\n"
+            return ["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score".components(separatedBy: ",")] + rows
         }
     }
 

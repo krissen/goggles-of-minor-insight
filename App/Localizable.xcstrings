@@ -3289,6 +3289,16 @@
           }
         }
       }
+    },
+    "Share as a Markdown table" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela som Markdown-tabell"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
