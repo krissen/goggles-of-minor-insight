@@ -19,10 +19,10 @@ final class AdornmentQualityTests: XCTestCase {
         let wearing = Adornments.Wearing(worn: [], pieces: [
             piece("Jewel of the End", "legendary", both(26, ward: 2, defense: 13)),
             piece("Manticore Eye", "legendary", both(6, ward: 2, attack: 5, defense: 5)),
-            piece("Manticore Eye", "legendary", both(7, ward: 2, attack: 5, defense: 5), count: 3),
+            piece("Manticore Eye", "legendary", both(7, ward: 2, attack: 5, defense: 5), count: 2),
             piece("Soul of Rhada", "legendary", ["defense": 26, "resistance": 26, "ward": 2]),
             piece("Soul of Rhada", "legendary", ["defense": 25, "resistance": 25, "ward": 2])])
-        XCTAssertEqual(wearing.qualityLines, ["Manticore Eye: Legendary 134–150%, 3 × 151–166%.",
+        XCTAssertEqual(wearing.qualityLines, ["Manticore Eye: Legendary 134–150%, 2 × 151–166%.",
                                               "Soul of Rhada: Legendary 151–156%, 157–162%.", "Jewel of the End: Legendary 157–162%."])
         XCTAssertEqual(wearing.told(after: .init(title: "t", detail: "")).detail, wearing.qualityLines.joined(separator: " "))
     }

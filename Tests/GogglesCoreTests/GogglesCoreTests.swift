@@ -574,6 +574,8 @@ final class AdornmentTests: XCTestCase {
             XCTAssertTrue(scan.result.exact, rating)
             XCTAssertEqual(scan.wearing?.unread, 0, rating)
             XCTAssertEqual(scan.wearing?.worn.map(\.count).reduce(0, +), 6, rating)
+            XCTAssertEqual(scan.wearing?.qualityLines, ["Manticore Eye: Legendary 134–150%, 2 × 151–166%.",
+                                                        "Soul of Rhada: Legendary 151–156%, 157–162%.", "Jewel of the End: Legendary 157–162%."], rating)
         }
         for (stat, base, shown, added) in [("defense", 245, 1202, 79), ("resistance", 245, 1202, 79), ("ward", 2, 42, 12)] {
             XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 194, bossScaling: false) + added, shown, stat)
