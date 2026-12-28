@@ -105,8 +105,8 @@ final class WarTests: XCTestCase {
         ])
     }
 
-    private let attackEnd: [War.Row] = [(0.20, 0.730, 0.90, "Elm"), (0.80, 0.730, 0.90, "Fir"), War.frameLine(at: 0.794)]
-    private let defenceEnd: [War.Row] = [(0.21, 0.730, 0.90, "Dogwood"), (0.75, 0.730, 0.90, "Cedar"), War.frameLine(at: 0.783)]
+    private let attackEnd: [War.Row] = [(0.50, 0.706, 0.66, "VS"), (0.20, 0.730, 0.90, "Elm"), (0.80, 0.730, 0.90, "Fir"), War.frameLine(at: 0.794)]
+    private let defenceEnd: [War.Row] = [(0.50, 0.706, 0.66, "VS"), (0.21, 0.730, 0.90, "Dogwood"), (0.75, 0.730, 0.90, "Cedar"), War.frameLine(at: 0.783)]
 
     /// A screen as a capture takes it in: read into the log, then asked for its notice.
     private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
@@ -117,7 +117,7 @@ final class WarTests: XCTestCase {
 
     /// Attack has three pairs and Defense three, both seen to their ends.
     private func whole(_ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
-        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        let third: [War.Row] = [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
         for rows in [top, further + attackEnd, defence] { _ = look(rows, &log, &teller) }
         return look(defence + third + defenceEnd, &log, &teller)
     }
@@ -136,7 +136,7 @@ final class WarTests: XCTestCase {
     private func open(_ log: WarLog) -> Int { log.wars[0].war.battles.filter { $0.winner == nil }.count }
 
     private var wholeScreens: [[War.Row]] {
-        [top, further + attackEnd, defence + [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")] + defenceEnd]
+        [top, further + attackEnd, defence + [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")] + defenceEnd]
     }
 
     /// Cedar against Dogwood, and Elm against Fir, turned the other way.
@@ -167,6 +167,13 @@ final class WarTests: XCTestCase {
         var war = War()
         for theirs in ["SOUTHM", "SOUTHMARCH", "SOUTHM"] { war.read(header(theirs)) }
         XCTAssertEqual(war.theirs, "SOUTHMARCH")
+    }
+
+    func testAnotherAppsBannerIsNoPair() {
+        var war = War()
+        war.read([(0.25, 0.325, 1.00, "Morning run"), (0.86, 0.325, 0.60, "now"), (0.42, 0.348, 0.90, "5 km in 25 minutes"),
+                  (0.56, 0.576, 0.64, "VS"), (0.27, 0.600, 0.90, "Hazel"), (0.79, 0.600, 0.90, "Ivy")])
+        XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
     }
 
     func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
@@ -205,7 +212,7 @@ final class WarTests: XCTestCase {
         var (log, teller) = (WarLog(), WarTeller())
         for rows in [top, further + attackEnd] { _ = look(rows, &log, &teller) }
         teller = WarTeller()
-        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        let third: [War.Row] = [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
         XCTAssertEqual(look(defence, &log, &teller), .begun)
         XCTAssertEqual(look(defence + third + defenceEnd, &log, &teller), .read(pairs: 3))
         XCTAssertEqual(log.wars.count, 1)
@@ -232,7 +239,7 @@ final class WarTests: XCTestCase {
         XCTAssertNil(look(defence, &log, &teller))
         // Attack has three pairs here and Defense two.
         XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
-        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        let third: [War.Row] = [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
         XCTAssertEqual(look(defence + third + defenceEnd, &log, &teller), .read(pairs: 3))
     }
 
@@ -291,7 +298,7 @@ final class WarTests: XCTestCase {
 
     func testAnEndStandsWhenAPairAboveItIsAddedOrTheScreenJoinsByTheCountdown() {
         var log = readToTheEndOfAttack()
-        log.read(further + [(0.20, 0.600, 0.9, "Hazel"), (0.80, 0.600, 0.9, "Ivy")] + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        log.read(further + [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.9, "Hazel"), (0.80, 0.600, 0.9, "Ivy")] + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
         XCTAssertEqual(log.wars[0].war.ended, [.attack])
         var (joined, teller) = (WarLog(), WarTeller())
         func look(_ rows: [War.Row]) -> WarNotice? {
@@ -313,7 +320,7 @@ final class WarTests: XCTestCase {
         _ = look(further + attackEnd, &log, &teller)
         XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
         // Scrolled back up, with no end in view.
-        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        let third: [War.Row] = [(0.50, 0.576, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
         XCTAssertEqual(look(defence + third, &log, &teller), .read(pairs: 3))
         XCTAssertNil(look(defence + third, &log, &teller))
     }
@@ -794,7 +801,7 @@ final class WarTests: XCTestCase {
                 let attack = list == .attack
                 let lines: Lines = [line(0, names[at]), line(0.015, classes[at].map { attack ? "Level 250 " + $0 : $0 }),
                                     attack ? line(0.028, ["Ascension Level 5\(at)", "Ascension Level 6\(at)"]) : [nil, nil]]
-                return (hit.contains(at) ? change(lines) : lines.flatMap { $0 }).compactMap { $0 }
+                return [(0.50, y - 0.024, 0.6, "VS")] + (hit.contains(at) ? change(lines) : lines.flatMap { $0 }).compactMap { $0 }
             }
         }
         var cells = 0

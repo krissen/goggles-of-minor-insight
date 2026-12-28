@@ -6,6 +6,7 @@
 //   swiftc -O Sources/GogglesCore/War.swift tools/war_lines.swift -parse-as-library -o local/war_lines
 //   local/war_lines local/war/shots local/war/ongoing
 //
+// PAIRS=1 in the environment adds each picture's pairs and text lines.
 // Frames of a recording: ffmpeg -i recording.mp4 -vf fps=4 -q:v 2 local/war/ongoing/%03d.jpg
 //
 // One row per picture: heading (H), number of "VS" read, tabs, "YOUR MATCH" (M), pairs, the lowest pair's
@@ -58,17 +59,24 @@ import Vision
                              "pairs=\(pairs)", low.map { String(format: "low=%.3f", $0.y) + "(\($0.text))" } ?? "low=-"]
                 let found = lines.map { line in String(format: "%.3f", line) + (lowest.map { String(format: "[%+.3f]", line - $0) } ?? "") }
                 print("\(path) \(marks.joined(separator: " ")) lines: \(found.joined(separator: " "))")
+                // PAIRS=1: each pair with the lines about it, to see why one is taken or left.
+                if ProcessInfo.processInfo.environment["PAIRS"] != nil {
+                    for battle in war.battles { print("  PAIR \(battle.attacker) | \(battle.defender)") }
+                    for row in rows.sorted(by: { $0.y < $1.y }) { print(String(format: "  ROW %.3f %.3f ", row.y, row.x) + row.text) }
+                }
                 // As in the app: only screens that look like the war page are read.
                 guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                 let all = rows + lines.map(War.frameLine)
                 // Four frames a second, so that the countdown gives the same end in every frame.
                 let shown = Date(timeIntervalSince1970: Double(index) / 4)
+                let before = log.wars
                 let taken = log.read(all, at: shown, day: "", taken: shown)
                 if let entry = log.wars.last, taken > 0 || rows.contains(where: { $0.text == "KINGDOM WAR" }),
-                   let notice = teller.notice(for: entry, end: log.end(of: all)) {
+                   let notice = teller.notice(for: entry, end: log.end(of: all), before: before) {
                     print("\(path) NOTICE \(notice), war \(log.wars.count) against \(entry.war.theirs ?? "?"), \(entry.war.battles.count) pairs")
                 }
             }
+            print("TOTAL \(argument): pairs per war \(log.wars.map { $0.war.battles.count })")
         }
     }
 }

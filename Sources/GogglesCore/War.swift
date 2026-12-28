@@ -244,12 +244,20 @@ public struct War: Equatable, Codable {
             // A line more than the others have is text from the pictures.
             return block[max(block.count - sizes, 0)]
         }
+        /// Looked for among all lines of the list: those of the lowest pair may lie below where names are taken.
+        func classed(_ name: Row) -> Bool {
+            list.contains { detail($0.text) != nil && abs($0.x - name.x) < 0.1 && (0.005..<0.04).contains($0.y - name.y) }
+        }
         var pairs: [Battle] = []
         var title: String?
         // Without the tabs under it, the frame around the player's own match looks like the end of a list.
         let lines = tabs == nil && rows.contains { $0.text == "YOUR MATCH" } ? [] : rows.filter { $0.text == Self.frameLine }.map(\.y)
         for block in blocks {
             guard let (name, other) = names(block) else { continue }
+            // Another app's banner over the page has text on both sides too, a title and a time. A pair also has
+            // the "VS" just above its names or, where that was not read, a class or level line right under one.
+            guard rows.contains(where: { $0.text.hasPrefix("VS") && abs($0.x - 0.5) < 0.15 && (-0.01..<0.045).contains(name.y - $0.y) })
+                    || classed(name) || classed(other) else { continue }
             if pairs.isEmpty, let tabs {
                 title = list.filter { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }.min { $0.y < $1.y }?.text
             }
