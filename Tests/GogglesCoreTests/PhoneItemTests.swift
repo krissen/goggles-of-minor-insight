@@ -36,6 +36,9 @@ final class PhoneItemTests: XCTestCase {
         XCTAssertTrue(scan.result.exact)
         let plain = try XCTUnwrap(Scan(lines: page.map { $0.replacingOccurrences(of: "Hellion ", with: "") }))
         XCTAssertEqual(scan.result, plain.result)
+        var tracker = Tracker(), announcer = Announcer()
+        let notice = announcer.take(tracker.read(lines: page, whole: page), items: tracker.items, template: NameTemplate.standard)
+        XCTAssertEqual(notice?.detail, "Demonforged Hellion Realmspikes, level 12. Assessed as Realmspikes.")
     }
 
     /// Tick 440: a random shield, told as such and not as missing from the catalog.

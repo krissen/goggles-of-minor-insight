@@ -50,7 +50,9 @@ public struct Announcer {
                 : slotsRead ? String(localized: "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly.")
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
                 : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
-            return Notice(title: new, detail: scan.dropped == nil ? told : told + " " + String(localized: "Assessed as \(scan.item.name)."))
+            return Notice(title: new, detail: scan.dropped == nil ? told
+                // The line with the level comes without a stop.
+                : (told.hasSuffix(".") ? told : told + ".") + " " + String(localized: "Assessed as \(scan.item.name)."))
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
         if reading.lost {
