@@ -16,6 +16,17 @@ final class DiagnosticsLogTests: XCTestCase {
         XCTAssertEqual(try text(), "one\n")
     }
 
+    func testRemovingTakesTheLogAndTheFramesAndNothingElse() throws {
+        let folder = url.appendingPathExtension("d")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for name in ["log.txt", "frame-0.jpg", "frame-4.jpg", "banner.jpg", "frames.json"] {
+            try Data().write(to: folder.appendingPathComponent(name))
+        }
+        DiagnosticsLog.remove(in: folder)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["banner.jpg", "frames.json"])
+    }
+
     func testLinesAreAddedToWhatIsThere() throws {
         DiagnosticsLog.append("one\n", to: url, cap: 100)
         DiagnosticsLog.append("two\n", to: url, cap: 100)

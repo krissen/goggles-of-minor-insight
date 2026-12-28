@@ -151,6 +151,8 @@ struct SettingsView: View {
 struct DiagnosticsPage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+    @State private var asksRemoval = false
+    @State private var removed = false
 
     var body: some View {
         ThemedForm {
@@ -159,8 +161,18 @@ struct DiagnosticsPage: View {
                     // The line that says the switch went off is written although it is off.
                     .onChange(of: saveDiagnostics) { FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true) }
             } footer: {
-                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs. The log goes on from one capture to the next until you remove it below or delete the app.")
                     .footerFont()
+            }
+            Section {
+                Button("Remove the log and the frames", role: .destructive) { asksRemoval = true }
+                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            FrameSink.removeDiagnostics()
+                            removed = true
+                        }
+                    }
+                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
             }
             Section {
                 LabeledContent("Status", value: capture.status)

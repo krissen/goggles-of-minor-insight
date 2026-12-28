@@ -6,6 +6,14 @@ public enum DiagnosticsLog {
     /// A day of testing: capture writes about 2 MB an hour (measured), and the file must still open in an editor.
     public static let cap = 10_000_000
 
+    /// Removes the log and the frames that diagnostics saved in the folder, and nothing else there.
+    public static func remove(in folder: URL) {
+        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.lastPathComponent == "log.txt" || file.lastPathComponent.wholeMatch(of: #/frame-\d\.jpg/#) != nil {
+            try? FileManager.default.removeItem(at: file)
+        }
+    }
+
     /// Adds the text, which ends in a line break. A file that passes the cap is cut down to the newest whole lines
     /// within three quarters of it, so that the whole file is rewritten once in a great many lines and not for each.
     public static func append(_ text: String, to url: URL, cap: Int = cap) {

@@ -945,6 +945,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private static let logLock = NSLock()
 
+    /// Writes no line: it would begin the log that was to be removed.
+    static func removeDiagnostics() {
+        logLock.lock()
+        defer { logLock.unlock() }
+        DiagnosticsLog.remove(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
+        named = false
+    }
+
     /// A line in the diagnostics log with its time, when diagnostics are on.
     static func note(_ line: String, evenWhenOff: Bool = false) {
         guard evenWhenOff || UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
