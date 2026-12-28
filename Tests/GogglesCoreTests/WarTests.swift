@@ -48,6 +48,168 @@ final class WarTests: XCTestCase {
         ])
     }
 
+    private let attackEnd: [War.Row] = [(0.20, 0.730, 0.90, "Elm"), (0.80, 0.730, 0.90, "Fir"), War.frameLine(at: 0.794)]
+    private let defenceEnd: [War.Row] = [(0.21, 0.730, 0.90, "Dogwood"), (0.75, 0.730, 0.90, "Cedar"), War.frameLine(at: 0.783)]
+
+    /// A screen as a capture takes it in: read into the log, then asked for its notice.
+    private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
+        log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        return teller.notice(for: log.wars.last!, end: log.end(of: rows))
+    }
+
+    func testTellsThatTheReadingHasBegunThenEachEnd() {
+        var (log, teller) = (WarLog(), WarTeller())
+        XCTAssertEqual(look(top, &log, &teller), .begun)
+        XCTAssertNil(look(further, &log, &teller))
+        XCTAssertEqual(look(further + attackEnd, &log, &teller), .ended(.attack))
+        XCTAssertNil(look(further + attackEnd, &log, &teller))
+        XCTAssertNil(look(defence, &log, &teller))
+        // Attack has three pairs here and Defense two.
+        XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
+        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        XCTAssertEqual(look(defence + third + defenceEnd, &log, &teller), .read(pairs: 3))
+    }
+
+    func testACaptureStartedAgainKeepsTheListAlreadyReadToItsEnd() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = look(top, &log, &teller)
+        _ = look(further + attackEnd, &log, &teller)
+        teller = WarTeller()
+        XCTAssertEqual(look(defence, &log, &teller), .begun)
+        XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
+    }
+
+    func testAnEndSeenBeforeItsListIsKnownCounts() {
+        var (log, teller) = (WarLog(), WarTeller())
+        // Started down the Attack list, with no heading read yet.
+        XCTAssertEqual(look(further, &log, &teller), .begun)
+        XCTAssertNil(look(further + [War.frameLine(at: 0.41)], &log, &teller))
+        XCTAssertEqual(log.wars.last?.war.ended, [])
+        // The heading tells which list the end was of.
+        XCTAssertEqual(look(top, &log, &teller), .ended(.attack))
+        XCTAssertNil(look(top, &log, &teller))
+    }
+
+    func testAnEndStandsAfterTheNameUnderItIsCorrected() {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        log.read(further + attackEnd, at: Date(timeIntervalSince1970: 1), day: "2026-01-01")
+        log.correct("Elm", to: "Rowan")
+        XCTAssertEqual(log.wars.last?.war.ended, [.attack])
+    }
+
+    /// The Attack list read to its end, under the pair of Elm and Fir.
+    private func readToTheEndOfAttack() -> WarLog {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        log.read(further + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        return log
+    }
+
+    func testAnEndStandsWhenTheNamesOfItsPairChange() {
+        // Read longer later, with no line in view: the attacker, then the defender.
+        for (left, right) in [("Elmm", "Fir"), ("Elm", "Firr")] {
+            var log = readToTheEndOfAttack()
+            log.read(further + [(0.20, 0.600, 0.9, left), (0.80, 0.600, 0.9, right)], at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            XCTAssertEqual(log.wars[0].war.ended, [.attack], left + right)
+            // The end in view again, with the shorter reading of the name.
+            XCTAssertEqual(log.end(of: further + attackEnd), .attack, left + right)
+        }
+        var log = readToTheEndOfAttack()
+        log.correct("Fir", to: "Rowan")
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+        log = readToTheEndOfAttack()
+        log.learn(["NORTHREACH": ["E1m"], "SOUTHMARCH": ["F1r"]])
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+    }
+
+    func testAnEndStandsWhenAPairAboveItIsAddedOrTheScreenJoinsByTheCountdown() {
+        var log = readToTheEndOfAttack()
+        log.read(further + [(0.20, 0.600, 0.9, "Hazel"), (0.80, 0.600, 0.9, "Ivy")] + attackEnd, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        XCTAssertEqual(log.wars[0].war.ended, [.attack])
+        var (joined, teller) = (WarLog(), WarTeller())
+        func look(_ rows: [War.Row]) -> WarNotice? {
+            joined.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", taken: Date(timeIntervalSince1970: 0))
+            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows))
+        }
+        XCTAssertEqual(look(going("Ends: 20:00:00")), .begun)
+        XCTAssertEqual(look(further + attackEnd), .ended(.attack))
+        // The other kingdom's name is misread, and the countdown tells that it is the same war.
+        XCTAssertNil(look(going("Ends: 20:00:00", "SQUTHNLARCII")))
+        XCTAssertEqual(joined.wars.count, 1)
+        XCTAssertEqual(joined.wars[0].war.ended, [.attack])
+    }
+
+    func testAPairAddedAboveTheLastOnesCompletesAShortList() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = look(top, &log, &teller)
+        _ = look(further + attackEnd, &log, &teller)
+        XCTAssertEqual(look(defence + defenceEnd, &log, &teller), .short(.defence, attack: 3, defence: 2))
+        // Scrolled back up, with no end in view.
+        let third: [War.Row] = [(0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy")]
+        XCTAssertEqual(look(defence + third, &log, &teller), .read(pairs: 3))
+        XCTAssertNil(look(defence + third, &log, &teller))
+    }
+
+    func testAWarReadBeforeTheCaptureIsNotToldAgainWithoutAnEndInView() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in [top, further + attackEnd, defence + defenceEnd] { _ = look(rows, &log, &teller) }
+        teller = WarTeller()
+        XCTAssertEqual(look(top, &log, &teller), .begun)
+        XCTAssertNil(look(further, &log, &teller))
+    }
+
+    func testALineElsewhereIsNoEndOfAList() {
+        var war = War()
+        war.read(top)
+        // Far under the last pair, as when its own pair is hidden behind the buttons.
+        war.read(further + [War.frameLine(at: 0.60)])
+        // Under the frame of the player's own match, with the tabs below the edge of the screen.
+        war.read([(0.22, 0.800, 0.9, "Alder"), (0.73, 0.800, 0.9, "Birch the Tall"), (0.22, 0.60, 0.9, "YOUR MATCH"), War.frameLine(at: 0.855)])
+        XCTAssertEqual(war.ended, [])
+        war.read(further + attackEnd)
+        XCTAssertEqual(war.ended, [.attack])
+    }
+
+    func testAWarWithNoPairFoughtCanBeReadToItsEnd() {
+        var war = War()
+        war.read(top.filter { $0.text != "REPLAY" }.map { ($0.x, $0.y, 0.9, $0.text) })
+        war.read(further.filter { $0.text != "REPLAY" }.map { ($0.x, $0.y, 0.9, $0.text) } + attackEnd)
+        XCTAssertEqual(war.ended, [.attack])
+        XCTAssertFalse(war.lines.contains { $0.fought })
+    }
+
+    func testFindsAThinLightLineWithBlackAroundIt() {
+        let (width, height) = (100, 1000)
+        var grey = [UInt8](repeating: 0, count: width * height)
+        func fill(_ rows: Range<Int>, columns: Range<Int> = 0..<100) {
+            for y in rows { for x in columns { grey[y * width + x] = 90 } }
+        }
+        fill(500..<502)
+        // A button is thick, and a line of text does not reach across.
+        fill(600..<640)
+        fill(700..<702, columns: 20..<60)
+        // The round buttons in front of a frame's line change nothing.
+        fill(800..<802)
+        fill(790..<812, columns: 13..<27)
+        XCTAssertEqual(War.lines(in: grey, width: width, height: height), [0.501, 0.801])
+    }
+
+    func testAWarSavedWithoutTheEndsIsStillRead() throws {
+        let war = try JSONDecoder().decode(War.self, from: Data(#"{"battles":[]}"#.utf8))
+        XCTAssertEqual(war.ended, [])
+    }
+
+    func testTheOpponentOfOnesOwnMatchIsNoKingdom() {
+        var log = WarLog()
+        log.read(top, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        // Scrolled so that the header's "VS" was not read.
+        log.read([(0.24, 0.099, 0.5, "KINGDOM WAR"), (0.46, 0.488, 0.4, "VS"), (0.23, 0.510, 0.5, "Alder"), (0.72, 0.510, 0.5, "Birch the Tall")],
+                 at: Date(timeIntervalSince1970: 1), day: "2026-01-01")
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars.last?.war.theirs, "SOUTHMARCH")
+    }
+
     func testAWarThatIsGoingOnHasNoOutcome() {
         var war = War()
         war.read([
@@ -448,6 +610,15 @@ final class WarTests: XCTestCase {
             }
         }
         print("matrix cells:", cells)
+    }
+
+    func testNoiseFromAFigureAboveANameDropsNoPlayer() {
+        var war = War()
+        war.read(further)
+        // A misread "VS" above the left name, and a scrap of the figure above the right one.
+        war.read(further + [(0.45, 0.335, 0.6, "VSI"), (0.75, 0.425, 0.5, "L")])
+        XCTAssertEqual(war.battles.map(\.attacker), ["Cedar", "Elm"])
+        XCTAssertEqual(war.battles.map(\.defender), ["Dogwood", "Fir"])
     }
 
     func testMisreadButtonsOfTheListsAreNoPair() {

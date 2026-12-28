@@ -1,6 +1,6 @@
 # Kingdom wars
 
-Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way.
+Start a capture and open your kingdom's War page in the game. Open both Attack and Defense and scroll each list to its end. The app reads each pair, who attacked whom and who won, and saves the war under the War tab. Screenshots of the page are read the same way. During a capture a notice says when the reading has begun, when the end of a list has been seen, and when both lists are read, with the number of pairs. The two lists of a war have the same number of pairs, so if the numbers differ the notice says which list to scroll again.
 
 The War tab shows the pairs of each list with their results. Share as a picture makes one picture of the whole war. Share as a table gives the pairs as comma-separated text, with one row for each pair.
 
