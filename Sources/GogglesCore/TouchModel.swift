@@ -2,7 +2,7 @@ import Foundation
 
 /// Where one player's touches land on the keyboard, learned from a text typed with the aimed keys known.
 /// A finger lands off the point it aims at, by an amount that differs between people and across the screen
-/// (see docs/prior-art.md), so the offset is measured per key and the key is chosen with it.
+/// (see docs/developer/prior-art.md), so the offset is measured per key and the key is chosen with it.
 public enum TouchModel {
     public struct Touch: Codable, Equatable {
         public let aimed: String
@@ -20,6 +20,13 @@ public enum TouchModel {
     }
     /// The entry that holds the mean over all keys, used for keys with no touches of their own.
     public static let every = "*"
+    /// The file of touches a debug build leaves in the app's documents.
+    public static let touchesFile = "calibration-touches.txt"
+
+    /// Run by every build: a release installed over a debug build keeps the file.
+    public static func removeTouchesFile(in directory: URL) {
+        try? FileManager.default.removeItem(at: directory.appendingPathComponent(touchesFile))
+    }
 
     /// The touches without those far from the others for the same key: one slip can pull a key's offset a long way.
     /// Far is more than three times the usual distance from the middle of the key's touches, and more than 10 points.

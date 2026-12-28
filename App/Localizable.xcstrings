@@ -3349,6 +3349,26 @@
           }
         }
       }
+    },
+    "Remove calibration?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort kalibreringen?"
+          }
+        }
+      }
+    },
+    "The calibration is removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalibreringen är borttagen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

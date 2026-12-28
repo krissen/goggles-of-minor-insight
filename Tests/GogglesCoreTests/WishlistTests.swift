@@ -19,6 +19,19 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(list)), list)
     }
 
+    func testAdornmentsAreReadAndWrittenBackUnchanged() throws {
+        let adorned = file.replacingOccurrences(of: "\"rank\": 2", with: """
+            "rank": 2, "adornments": [{"name": "Oak Gem", "item": "oak-gem", "count": 5, "quality": "superior", "note": "2-3", "shared": "armor"},
+                                       {"name": "any ward gem"}]
+            """)
+        let list = try XCTUnwrap(Wishlist.read(Data(adorned.utf8)))
+        XCTAssertEqual(list.entries[0].adornments, [
+            .init(name: "Oak Gem", item: "oak-gem", count: 5, quality: "superior", note: "2-3", shared: "armor"), .init(name: "any ward gem"),
+        ])
+        XCTAssertNil(list.entries[1].adornments)
+        XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(list)), list)
+    }
+
     func testAFileOfAnotherKindOrFormatIsRefused() {
         XCTAssertNil(Wishlist.read(Data("{}".utf8)))
         XCTAssertNil(Wishlist.read(Data(file.replacingOccurrences(of: "\"format\": 1", with: "\"format\": 2").utf8)))
