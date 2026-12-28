@@ -350,6 +350,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     let queue = DispatchQueue(label: "goggles.frames")
     /// Where the frames arrive and are looked at for stops, which a reading under way must not hold up.
     let looks = DispatchQueue(label: "goggles.looks")
+    /// Hands the kept stops to `queue` one at a time, so that the screen as it is now is read between two of them.
+    private let stops = DispatchQueue(label: "goggles.stops")
     // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
     private var latest: CMSampleBuffer?
     private var delivered = 0
@@ -432,10 +434,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 holdBackground()
             }
         }
-        queue.async { [self] in
-            waiting = nil
-            SharedStore.write(name: "", status: status)
-            FrameSink.note("capture ended")
+        queue.async { [self] in waiting = nil }
+        // After the kept frames that still wait.
+        stops.async { [self] in
+            queue.sync {
+                SharedStore.write(name: "", status: status)
+                FrameSink.note("capture ended")
+            }
         }
     }
 
@@ -503,8 +508,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let seen = Date()
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
         if told { signalStop() }
-        queue.async { [self] in
-            let war = readStop(CIImage(cgImage: kept), seen: seen)
+        stops.async { [self] in
+            let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
                 warSeen = war ? Date() : nil
                 if war, !told { signalStop() }
@@ -520,7 +525,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
                            logged: "that \(Int(caught.missed)) stops were missed")
                 } else {
-                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading has caught up."), id: "stops-read", logged: "that the reading has caught up")
+                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
                 }
             }
         }
@@ -554,7 +559,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             read(image, from: nil, stop: (found: $0, seen: seen))
         })
         if onPage {
-            lastWarStop = Date()
+            lastWarStop = seen
             if Self.savesScreen {
                 diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
             }
@@ -680,7 +685,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let found = stop?.found ?? recognise(image)
         let read = found.map { (1 - $0.box.midY, $0.text) }
         // A stop's text has been looked at for the war already.
-        if stop == nil { war(found, in: image) }
+        // Nor is a live frame filed ahead of kept frames of the war, which were seen before it.
+        if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
             record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)

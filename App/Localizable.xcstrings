@@ -3270,12 +3270,12 @@
         }
       }
     },
-    "The reading has caught up." : {
+    "The reading of the war has caught up." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Läsningen har hunnit ikapp."
+            "value" : "Läsningen av kriget har hunnit ikapp."
           }
         }
       }

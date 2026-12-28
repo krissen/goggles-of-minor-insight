@@ -178,7 +178,7 @@ struct WarView: View {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
-                PhotosPicker(selection: $screenshots, matching: .screenshots) {
+                PhotosPicker(selection: $screenshots, matching: .images) {
                     Text("Read screenshots").frame(maxWidth: .infinity)
                 }
                 .secondaryButton().controlSize(.large).buttonRow(look)

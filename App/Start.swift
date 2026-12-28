@@ -40,7 +40,7 @@ struct StartView: View {
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 // For the player who would not have the screen recorded: the same reading, from pictures they choose.
-                PhotosPicker(selection: $screenshots, matching: .screenshots) {
+                PhotosPicker(selection: $screenshots, matching: .images) {
                     Text("Read screenshots").frame(maxWidth: .infinity)
                 }
                     .secondaryButton().controlSize(.large)
