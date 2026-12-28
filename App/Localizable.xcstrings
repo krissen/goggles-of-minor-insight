@@ -2660,6 +2660,26 @@
         }
       }
     },
+    "Share the Markdown table as a file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela Markdown-tabellen som fil"
+          }
+        }
+      }
+    },
+    "Share the table as a file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela tabellen som fil"
+          }
+        }
+      }
+    },
     "Shift" : {
       "localizations" : {
         "sv" : {
@@ -3056,6 +3076,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Turn off to share as text that you can copy. When on, the table is shared as a file." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå av för att dela som kopierbar text. Påslaget delas tabellen som fil."
           }
         }
       }
