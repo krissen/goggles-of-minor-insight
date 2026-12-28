@@ -47,27 +47,14 @@ public struct Adornments: Equatable {
         public init(worn: [Worn], pieces: [Piece] = [], unread: Int = 0) { (self.worn, self.pieces, self.unread) = (worn, pieces, unread) }
 
         /// One line for each name, the lowest quality first: that is what might be taken off.
-        public var qualityLines: [String] { lines.map(\.text) }
-
-        private var lines: [(text: String, count: Int)] {
+        public var qualityLines: [String] {
             Dictionary(grouping: pieces.filter { $0.quality != nil || $0.percent != nil }, by: \.name).values
                 .map { $0.sorted { $0.order < $1.order } }
                 .sorted { ($0[0].order.0, $0[0].order.1, $0[0].name) < ($1[0].order.0, $1[0].order.1, $1[0].name) }
                 .map { alike in
                     let told = alike.indices.map { alike[$0].told(word: $0 == 0 || alike[$0].quality != alike[$0 - 1].quality) }
-                    return ("\(alike[0].name): \(told.joined(separator: ", ")).", alike.reduce(0) { $0 + $1.count })
+                    return "\(alike[0].name): \(told.joined(separator: ", "))."
                 }
-        }
-
-        /// The notice with the qualities after its text. A banner shows some four lines, so whole lines are given
-        /// up to `limit` characters, the first one always, and the rest are counted.
-        public func told(after notice: Announcer.Notice, limit: Int = 160) -> Announcer.Notice {
-            var (shown, left) = ([String](), 0)
-            for line in lines {
-                if left == 0, shown.isEmpty || (shown + [line.text]).joined(separator: " ").count <= limit { shown.append(line.text) } else { left += line.count }
-            }
-            if left > 0 { shown.append(String(localized: "\(left) more adornments in the app.")) }
-            return Announcer.Notice(title: notice.title, detail: ([notice.detail] + shown).filter { !$0.isEmpty }.joined(separator: " "))
         }
     }
 

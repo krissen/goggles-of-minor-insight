@@ -4,6 +4,26 @@
     "" : {
       "shouldTranslate" : false
     },
+    "%@ and %lld more lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ och %2$lld listor till"
+          }
+        }
+      }
+    },
+    "%@ and 1 more list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ och 1 lista till"
+          }
+        }
+      }
+    },
     "%@ If it is adorned, scroll slowly down to Slots under DETAILS." : {
       "localizations" : {
         "sv" : {
@@ -197,12 +217,12 @@
         }
       }
     },
-    "%lld more adornments in the app." : {
+    "%lld more in the app." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld adornments till i appen."
+            "value" : "%lld till i appen."
           }
         }
       }
@@ -1977,6 +1997,16 @@
         }
       }
     },
+    "On the item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet"
+          }
+        }
+      }
+    },
     "On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first." : {
       "localizations" : {
         "sv" : {
@@ -3040,6 +3070,16 @@
         }
       }
     },
+    "What the lists want" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vad listorna vill ha"
+          }
+        }
+      }
+    },
     "What was read of it is deleted from this phone." : {
       "localizations" : {
         "sv" : {
@@ -3086,6 +3126,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önskelistor"
+          }
+        }
+      }
+    },
+    "Wishlists: %@. %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önskelistor: %1$@. %2$@"
           }
         }
       }

@@ -100,15 +100,21 @@ struct InventoryView: View {
                     LabeledContent("Item", value: capture.lastItem)
                     if let scan = capture.lastScan {
                         LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
-                        let lists = WishlistStore.load()
-                        let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) + $0.qualityLines } ?? [])
-                        ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                            Text(verbatim: line).lookFont(.footnote)
-                        }
                     }
                 }
             } header: {
                 Heading("Latest item")
+            }
+            if let scan = capture.lastScan {
+                ForEach(WishlistStore.load().itemLines(item: scan.item.id, wearing: scan.wearing), id: \.kind) { group in
+                    Section {
+                        ForEach(Array(group.lines.enumerated()), id: \.offset) { _, line in
+                            Text(verbatim: line).lookFont(.footnote)
+                        }
+                    } header: {
+                        Heading(group.kind == .lists ? "What the lists want" : "On the item")
+                    }
+                }
             }
             Section {
                 NavigationLink("Your lists") { WishlistsPage() }

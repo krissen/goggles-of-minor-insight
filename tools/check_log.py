@@ -84,7 +84,7 @@ VALUES = {
     "App/GogglesApp.swift": {
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
-        r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
+        r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
         r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
         "$0": "a line of the war reading, checked where it is written, in Sources",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",

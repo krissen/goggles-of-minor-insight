@@ -45,10 +45,10 @@ final class WishlistTests: XCTestCase {
         XCTAssertEqual(lists.matches(item: "ash-wand")[0].entries.map(\.slot), ["off_hand", "weapon"])
         XCTAssertTrue(lists.matches(item: "moss-hat").isEmpty)
         // Under `swift test` there is no string catalog, and the English key is the text.
-        XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "🥳"),
+        XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "🥳").notice,
                        .init(title: "🥳 170% Ash Wand", detail: "Wishlists: Ember build (#1), Tide build. Level 1"))
-        XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "").title, notice.title)
-        XCTAssertEqual(lists.marked(notice, item: "moss-hat", mark: "🥳"), notice)
+        XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "").notice.title, notice.title)
+        XCTAssertEqual(lists.marked(notice, item: "moss-hat", mark: "🥳").notice, notice)
     }
 
     func testAListIsNotAddedTwiceAndNoneIsReplaced() throws {
@@ -154,7 +154,7 @@ final class WishlistTests: XCTestCase {
         new.statPriority = ["defense:low"]
         XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(new)), new)
         let notice = Announcer.Notice(title: "Ash Wand", detail: "Level 1")
-        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").detail, "Wishlist: Ember build (#1). Level 1 Ember build wants low defense.")
+        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").notice.detail, "Wishlist: Ember build (#1). Level 1 Ember build wants low defense.")
         XCTAssertEqual([new].wants(item: "ash-wand"), ["Ember build wants low defense."])
         XCTAssertEqual([new].wants(item: "moss-hat"), [])
         XCTAssertEqual([try list()].wants(item: "ash-wand"), [])
