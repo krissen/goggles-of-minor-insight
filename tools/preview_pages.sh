@@ -2,39 +2,60 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
-# APP_LANGUAGE=sv renders in that language (default en).
+# APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
 # also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
 # the next. One run at a time, and none while another simulator is booted.
 # It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
-# up to that long for the load to fall before it gives up.
+# up to that long, at most 300, for the load to fall before it gives up. During the run it stops itself, and says
+# where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
+# Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
+# as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
 # A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
 # APP_LANGUAGE set the names end in the language.
-# tools/preview_pages.sh --self-test tries the load gate, then boots a device three times and ends each run one of
-# those ways.
+# tools/preview_pages.sh --self-test-gates tries the lock and both load limits without a simulator; --self-test
+# does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
 lock=/tmp/goggles-preview.lock
+load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
+above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
 devices() { xcrun simctl list devices | sed -n 's/^ *goggles-preview (\([0-9A-F-]*\)).*/\1/p'; }
-if [ "${1:-}" = --self-test ]; then
-    set -m # each run in a process group of its own, so that it can be interrupted as from a terminal
+if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     log=$(mktemp)
+    fake=$(mktemp)
+    trap 'rm -f "$log" "$fake" "$fake.args"' EXIT
+    check() { # name, the status it got, the status it should, a line the log should hold
+        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e $lock ]; then
+            echo "ok   $1: exit $2"
+        else
+            echo "FAIL $1: exit $2, $(cat "$log")" >&2
+            exit 1
+        fi
+    }
+    run_gate() { status=0; env "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
+    check "load before the start" $status 1 '^load .* is above the limit 0'
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
+    check "load during the run" $status 143 '^stopped: load .* above 0 during hold'
+    printf '#!/bin/sh\necho "$1 $2" >"%s.args"\nshift 2\nexec "$@"\n' "$fake" >"$fake"
+    chmod +x "$fake"
+    run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
+    check "under the lock" $status 1 '^load .* is above the limit 0'
+    grep -qx -- '--kind capture' "$fake.args" || { echo "FAIL lock: called as $(cat "$fake.args")" >&2; exit 1; }
+    printf '#!/bin/sh\nexit 75\n' >"$fake"
+    run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
+    if [ $status != 75 ] || [ -s "$log" ]; then echo "FAIL lock not had: exit $status, $(cat "$log")" >&2; exit 1; fi
+    echo "ok   lock not had: exit 75, nothing run"
+    [ "$1" = --self-test ] || exit 0
+    export PREVIEW_HEAVY_LOCK=
+    set -m # each run in a process group of its own, so that it can be interrupted as from a terminal
     run=""
     # A run has a process group of its own, so a signal to the self-test has to be passed on.
     trap '[ -z "$run" ] || kill -- "-$run" 2>/dev/null || true; rm -f "$log"' EXIT
     trap 'exit 130' INT
     trap 'exit 143' TERM HUP
-    for wait in 0 1; do
-        status=0
-        PREVIEW_LOAD=0 bash "$0" --wait $wait >"$log" 2>&1 || status=$?
-        if [ $status != 0 ] && grep -q '^load .* is above the limit 0' "$log" && [ ! -e $lock ]; then
-            echo "ok   load, wait $wait: exit $status, $(cat "$log")"
-        else
-            echo "FAIL load, wait $wait: exit $status, $(cat "$log")" >&2
-            exit 1
-        fi
-    done
     for how in failure limit interrupt; do
         case $how in
         failure) PREVIEW_HOLD=fail bash "$0" >"$log" 2>&1 & ;;
@@ -58,6 +79,10 @@ if [ "${1:-}" = --self-test ]; then
     done
     exit 0
 fi
+heavy=${PREVIEW_HEAVY_LOCK-${XDG_CONFIG_HOME:-$HOME/.config}/orna-goggles/heavy-lock}
+if [ -z "${PREVIEW_LOCKED:-}" ] && [ -x "$heavy" ]; then
+    PREVIEW_LOCKED=1 exec "$heavy" --kind capture bash "$0" "$@"
+fi
 wait=0
 if [ "${1:-}" = --wait ]; then
     wait=${2:?"--wait needs a number of seconds"}
@@ -66,8 +91,8 @@ fi
 # A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
 if [ -z "${PREVIEW_LIMITED:-}" ]; then
     limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
-    deadline=$((SECONDS + wait))
-    while load=$(LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'); LC_ALL=C awk -v a="$load" -v b="$limit" 'BEGIN { exit !(a > b) }'; do
+    deadline=$((SECONDS + (wait < 300 ? wait : 300)))
+    while load=$(load_now); above "$load" "$limit"; do
         if [ $SECONDS -ge $deadline ]; then
             echo "load $load is above the limit $limit: not starting" >&2
             exit 1
@@ -75,7 +100,7 @@ if [ -z "${PREVIEW_LIMITED:-}" ]; then
         sleep $((deadline - SECONDS < 15 ? deadline - SECONDS : 15))
     done
 fi
-[ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=60 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
+[ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=180 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
 remove_devices() {
@@ -86,6 +111,30 @@ remove_devices() {
 }
 shlock -f $lock -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
 work=$(mktemp -d)
+step() {
+    echo "$1" >"$work/step"
+    echo "$(date +%T) load $(load_now): $1"
+}
+# $PPID is the run's `timeout`, which passes the signal to every process of the run, the build included.
+watch() {
+    local load stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))}
+    while sleep "${PREVIEW_STOP_EVERY:-5}"; do
+        load=$(load_now)
+        if above "$load" "$stop"; then
+            echo "stopped: load $load is above $stop during $(cat "$work/step")" >&2
+            kill -TERM $PPID
+            return
+        fi
+    done
+}
+if [ "${PREVIEW_HOLD:-}" = nosim ]; then # the self-test: no simulator at all
+    trap 'rm -rf "$work" $lock' EXIT
+    trap 'exit 143' TERM
+    step hold
+    watch &
+    sleep 60
+    exit 1
+fi
 # By name, not by the id of this run: a signal can fall between the device being made and its id being kept.
 # Holding the lock, every such device is this run's or one left behind.
 trap 'trap "" INT TERM HUP; remove_devices; rm -rf "$work" $lock' EXIT
@@ -109,6 +158,10 @@ if [ -n "${PREVIEW_HOLD:-}" ]; then # the self-test: a booted device and no buil
     exit 1
 fi
 mkdir -p "$out" "$work/Sources"
+step "preparing the build"
+watch &
+watcher=$!
+trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
@@ -280,24 +333,32 @@ targets:
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
 (cd "$work" && xcodegen generate >/dev/null)
-xcodebuild -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
+step "building"
+# Half the cores: a build on all of them alone drives the load towards the limit.
+xcodebuild -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
     grep -E 'error:|BUILD' | tee "$work/build.log"
 grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build" >&2; exit 1; }
 
+step "booting the simulator"
 boot
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
+step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
-language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
-xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
+step "first launch"
+xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
-for look in game system; do
-    for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
-        scroll=top
-        [ "${page%-end}" = "$page" ] || scroll=end
-        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" "${language[@]}" >/dev/null
-        sleep 3
-        xcrun simctl io "$device" screenshot "$out/$look-$page${APP_LANGUAGE:+-$APP_LANGUAGE}.png" >/dev/null 2>&1
+for language in ${APP_LANGUAGE:-en}; do
+    for look in game system; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+            scroll=top
+            [ "${page%-end}" = "$page" ] || scroll=end
+            step "page $language $look $page"
+            xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
+            sleep 3
+            xcrun simctl io "$device" screenshot "$out/$look-$page${APP_LANGUAGE:+-$language}.png" >/dev/null 2>&1
+        done
     done
 done
+step done
 echo "$out"
