@@ -106,6 +106,21 @@ final class AssessmentTests: XCTestCase {
         XCTAssertFalse(result.exact)
     }
 
+    /// Every stat the catalog has, at four qualities and three levels, with a boss-scaled base of 48.
+    func testEachStatShownAtEachQualityAndLevel() {
+        // (48 + level * 6), times quality plus the forge bonus of level 13, rounded up.
+        let scaled = [1: [34, 48, 72, 96], 10: [76, 108, 162, 216], 13: [92, 130, 193, 256]]
+        let dexterity = [1: 48, 10: 108, 13: 126]
+        for key in ["attack", "magic", "defense", "resistance", "hp", "mana", "ward", "foresight", "dexterity", "crit"] {
+            for level in [1, 10, 13] {
+                for (at, quality) in [70, 100, 150, 200].enumerated() {
+                    XCTAssertEqual(Assessment.value(of: key, base: 48, level: level, quality: quality, bossScaling: true),
+                                   key == "crit" ? 48 : key == "dexterity" ? dexterity[level]! : scaled[level]![at], "\(key), level \(level), \(quality) %")
+                }
+            }
+        }
+    }
+
     func testAssessmentPicksTheLargestStatAndSkipsCritAndDexterity() throws {
         let result = try XCTUnwrap(Assessment.quality(
             stats: ["attack": 262, "dexterity": 900, "crit": 3, "magic": 0],
