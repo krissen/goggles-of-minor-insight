@@ -3890,32 +3890,12 @@
         }
       }
     },
-    "The war is already read. %lld of %lld pairs seen, nothing new." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kriget är redan läst. %lld av %lld par sedda, inget nytt."
-          }
-        }
-      }
-    },
     "%lld pairs seen." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld par sedda."
-          }
-        }
-      }
-    },
-    "%lld of %lld pairs seen." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld av %lld par sedda."
           }
         }
       }
@@ -4246,6 +4226,136 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tystnad när inget är nytt"
+          }
+        }
+      }
+    },
+    "%lld of %lld pairs seen so far." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld par sedda hittills."
+          }
+        }
+      }
+    },
+    "Scroll Attack as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrolla igenom Attack också."
+          }
+        }
+      }
+    },
+    "Scroll Defense as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrolla igenom Defense också."
+          }
+        }
+      }
+    },
+    "Kingdom war seen in part" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar av kriget sedda"
+          }
+        }
+      }
+    },
+    "Seen %lld times, first %@, last %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd %1$lld gånger, första %2$@, senast %3$@"
+          }
+        }
+      }
+    },
+    "Seen once, %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd en gång, %@"
+          }
+        }
+      }
+    },
+    "level %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nivå %lld"
+          }
+        }
+      }
+    },
+    "Copies kept" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade exemplar"
+          }
+        }
+      }
+    },
+    "Best quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bästa kvalitet"
+          }
+        }
+      }
+    },
+    "Worst quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sämsta kvalitet"
+          }
+        }
+      }
+    },
+    "Last seen" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast sedda"
+          }
+        }
+      }
+    },
+    "Remove this copy?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort exemplaret?"
+          }
+        }
+      }
+    },
+    "What was scanned of it is forgotten. The count of times seen stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som skannats av det glöms. Räknaren för hur ofta det setts står kvar."
           }
         }
       }

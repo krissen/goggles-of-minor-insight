@@ -781,8 +781,9 @@ public struct WarLog: Equatable, Codable {
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
     /// What a look at a war read before gave: nothing new, or so many duels that stand otherwise than they did,
-    /// how many of the war's pairs were seen, and how many duels have no outcome yet.
-    case known(seen: Int, of: Int, open: Int), changed(Int, seen: Int, of: Int, open: Int)
+    /// how many of the war's pairs were seen, and how many duels have no outcome yet. `left` is the list still to
+    /// scroll when the look saw all of the other one and not all of the war.
+    case known(seen: Int, of: Int, open: Int, left: War.List? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
 }
@@ -793,13 +794,21 @@ extension WarNotice {
         func stillNone(_ open: Int) -> String {
             open == 0 ? "" : " " + (open == 1 ? String(localized: "1 duel still has no outcome.") : String(localized: "\(open) duels still have no outcome."))
         }
+        /// Every duel is wanted, so a look that saw only part of the war says what is left.
+        func part(_ seen: Int, _ of: Int, _ left: War.List?) -> String {
+            let soFar = String(localized: "\(seen) of \(of) pairs seen so far.")
+            return switch left {
+            case .attack: soFar + " " + String(localized: "Scroll Attack as well.")
+            case .defence: soFar + " " + String(localized: "Scroll Defense as well.")
+            case nil: soFar
+            }
+        }
         switch self {
-        case let .known(seen, of, open):
-            return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.")
-                : String(localized: "The war is already read. \(seen) of \(of) pairs seen, nothing new.")) + stillNone(open)
-        case let .changed(duels, seen, of, open):
+        case let .known(seen, of, open, left):
+            return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.") : part(seen, of, left)) + stillNone(open)
+        case let .changed(duels, seen, of, open, left):
             return (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
-                + stillNone(open) + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : String(localized: "\(seen) of \(of) pairs seen."))
+                + stillNone(open) + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : part(seen, of, left))
         default: return nil
         }
     }
@@ -851,9 +860,13 @@ public struct WarTeller {
         guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
         let battles = log.wars[at].war.battles
         let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
-        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open) }
+        let war = log.wars[at].war
+        let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
+        let left: War.List? = seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
+        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
         if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
-        log.wars[at].toldNothing = now
-        return .known(seen: seen, of: of, open: open)
+        // Only a look at the whole war uses up the quiet time.
+        if seen >= of { log.wars[at].toldNothing = now }
+        return .known(seen: seen, of: of, open: open, left: left)
     }
 }

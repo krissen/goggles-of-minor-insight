@@ -459,6 +459,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lookReading += 1
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
+            readOnceForNothing()
         }
     }
 
@@ -605,15 +606,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func readStop(_ image: CIImage, seen: Date) -> Bool {
         let started = Date()
         var found: [(box: CGRect, text: String)] = []
+        var took = 0.0
         let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
-            found = recognise(image)
+            found = recognise(image, kind: "stop")
+            took = Date().timeIntervalSince(started)
             return found
         }, page: {
             war($0, in: image, seen: seen)
         }, other: {
             // The page is left, or never was: the text is the item reading's, with no second look at the screen.
             lastWarStop = .distantPast
-            read(image, from: nil, stop: (found: $0, seen: seen))
+            read(image, from: nil, stop: (found: $0, seen: seen, took: took))
         })
         if onPage {
             lastWarStop = seen
@@ -737,13 +740,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Returns the name given to the item in the picture, when the picture brought a new one.
     @discardableResult
     private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil,
-                      stop: (found: [(box: CGRect, text: String)], seen: Date)? = nil) -> String? {
+                      stop: (found: [(box: CGRect, text: String)], seen: Date, took: TimeInterval)? = nil) -> String? {
         // A kept stop is older than a frame that waits, which is still to be read.
         if stop == nil { waiting = nil }
         lastOCR = Date()
 
-        let started = Date()
-        let found = stop?.found ?? recognise(image)
+        // A stop's reading was made before this call, and counts in the time of the pass.
+        let started = Date() - (stop?.took ?? 0)
+        let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live")
         let read = found.map { (1 - $0.box.midY, $0.text) }
         // A stop's text has been looked at for the war already.
         // Nor is a live frame filed ahead of kept frames of the war, which were seen before it.
@@ -816,10 +820,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
             let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
             let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
-            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, name: NameTemplate.render(template, scan: scan),
-                                    wearing: reading.slotsRead ? scan.wearing : nil)
-            var kept = 0
-            WishlistStore.update { kept = $0.keep(sighting, of: scan.item.id) }
+            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, level: scan.screen.levelCertain ? scan.screen.level : nil,
+                                    name: NameTemplate.render(template, scan: scan), wearing: reading.slotsRead ? scan.wearing : nil)
+            var (kept, counted) = (0, false)
+            WishlistStore.update { lists in
+                func seen() -> Int { lists.reduce(0) { $0 + ($1.scans?[scan.item.id]?.seen ?? 0) } }
+                let before = seen()
+                kept = lists.keep(sighting, of: scan.item.id)
+                counted = seen() > before
+            }
+            if counted { Self.note("wishlist: a copy counted as seen") }
             if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
         }
         if Self.savesScreen {
@@ -839,15 +849,25 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         return changed
     }
 
-    private func recognise(_ image: CIImage) -> [(box: CGRect, text: String)] {
+    /// A trial: whether it is the first reading of a capture that stalls. Its time is logged and its text dropped.
+    private func readOnceForNothing() {
+        guard let words = CIFilter(name: "CITextImageGenerator", parameters: ["inputText": "Kingdom War", "inputFontSize": 48])?.outputImage else { return }
+        let started = Date()
+        _ = recognise(words.composited(over: CIImage(color: .white).cropped(to: words.extent.insetBy(dx: -20, dy: -20))), kind: "trial")
+        let seconds = (Date().timeIntervalSince(started) * 10).rounded() / 10
+        FrameSink.note("reading thrown away at capture start took \(seconds) s")
+    }
+
+    private func recognise(_ image: CIImage, kind: String) -> [(box: CGRect, text: String)] {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         let started = Date()
         try? VNImageRequestHandler(ciImage: image).perform([request])
-        // Usually under a second, and at times over a minute: what the phone was like then is noted.
-        let seconds = Int(Date().timeIntervalSince(started))
-        if seconds >= 3 {
-            Self.note("text recognition took \(Int(seconds)) s, thermal state \(Int(ProcessInfo.processInfo.thermalState.rawValue)), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")")
+        // Usually under half a second, and at times over a minute: what the phone was like then is noted.
+        let seconds = (Date().timeIntervalSince(started) * 10).rounded() / 10
+        if seconds > 1 {
+            let waiting = looks.sync { reader.waiting }
+            Self.note("text recognition took \(seconds) s, \(kind) reading, \(Int(waiting)) waiting, thermal state \(Int(ProcessInfo.processInfo.thermalState.rawValue)), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")")
         }
         return (request.results ?? []).compactMap { result in
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
@@ -907,11 +927,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func tell(_ notice: WarNotice, war: UUID?) {
         let title, detail, logged: String
         switch notice {
-        case let .known(seen, of, open):
+        case let .known(seen, of, open, _):
             logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
-            title = String(localized: "Kingdom war read")
+            title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
-        case let .changed(duels, seen, of, open):
+        case let .changed(duels, seen, of, open, _):
             logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = String(localized: "Kingdom war updated")
             detail = notice.lookDetail ?? ""
