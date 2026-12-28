@@ -11,7 +11,7 @@ Name your branch after what it does, for example `fix/ring-without-slots` or `fe
 
 ## Setting up
 
-The README describes the requirements and the build step by step. In short you need a Mac with Xcode 27 and XcodeGen. You also need an iPhone on iOS 27, because the screen capture does not build for the simulator.
+The README lists the [requirements](README.md#requirements), and [docs/developer/building.md](docs/developer/building.md) describes the build step by step. In short you need a Mac with Xcode 27 and XcodeGen. You also need an iPhone on iOS 27, because the screen capture does not build for the simulator.
 
 The parts that do not touch the screen live in the Swift package `GogglesCore` and can be worked on without a phone:
 
@@ -19,7 +19,7 @@ The parts that do not touch the screen live in the Swift package `GogglesCore` a
 swift test
 ```
 
-The item catalog is not in the repository. Without it the package builds and the tests that need it are skipped, so fetch it as the README describes before you change anything in the assessment.
+The item catalog is not in the repository. Without it the package builds and the tests that need it are skipped, so fetch it as `docs/developer/building.md` describes before you change anything in the assessment.
 
 A workflow on GitHub runs `swift test` on every pull request. It has no catalog, so the tests in `OwnCatalogTests.swift` check the assessment there on invented items.
 
@@ -28,11 +28,11 @@ A workflow on GitHub runs `swift test` on every pull request. It has no catalog,
 - `Sources/GogglesCore` holds the assessment: reading an item screen from recognized text, the formulas, the name template and the touch model. Everything here has tests, and a change here should come with one.
 - `App` is the iOS app: the screen capture, the notifications and the settings.
 - `Keyboard` is the keyboard extension. The app also builds the keyboard's view controller, which the calibration uses, so a change there reaches both. `Shared` holds what the app and the keyboard both read, such as the settings.
-- `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here and has a line at its top on how to run it. `tools/stitch_war.swift` joins a screen recording of the war page into one picture of each list; `tools/measure_stills.py` and `tools/measure_frames.swift` measure what its limits and choices rest on.
+- `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here and has a line at its top on how to run it. `python3 -I tools/check_links.py` checks that the relative links in the Markdown files resolve; run it after moving a page or a heading. `tools/stitch_war.swift` joins a screen recording of the war page into one picture of each list; `tools/measure_stills.py` and `tools/measure_frames.swift` measure what its limits and choices rest on.
 - The texts the player reads are in `App/Localizable.xcstrings` and `Keyboard/Localizable.xcstrings`, with English in the code as the key. A text in the keyboard's file needs an entry in both, since the app builds that file too. The texts of notifications are made in `GogglesCore` and looked up in the app's catalog. After adding or changing a text, run `python3 -I tools/check_strings.py`: it lists literals with no entry and entries without Swedish.
-- How a page is put together, and which role a button has, is in `docs/style.md`. `tools/check_style.sh` fails when a page styles a button itself.
+- How a page is put together, and which role a button has, is in `docs/developer/style.md`. `tools/check_style.sh` fails when a page styles a button itself.
 - Every new action writes a line to the diagnostics log, so that a test on a phone can be confirmed from the log. `python3 -I tools/check_log.py` checks this wherever the app saves, removes, shares, starts or stops something, or catches an error. The comment at the head of the tool says what the check cannot see.
-- `docs/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
+- `docs/developer/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
 
 ## What must stay out
 
