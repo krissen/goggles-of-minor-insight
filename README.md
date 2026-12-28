@@ -3,21 +3,13 @@
 [![License][license-shield]](LICENSE)
 [![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
 
-An iPhone app that reads the quality of an item in Orna while you look at it, and helps you rename the item so that the quality is in its name.
+This is a companion app for the GPS game Orna by Northern forge. Orna Goggles is in no way affiliated with Nothren forge. It is a fan project built to scratch my personal, highly subjective needs. See the [disclaimer](#disclaimer).
 
-Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name.
+The primary use was to scan in-game inventory items, to assess the items. Yes, there already was [THE BOT'S NAME], but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
 
-The app also keeps your player record. When you look at Player Record in the game, it saves your ranks and statistics for the day and shows how they change over time.
+Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. [INSERT GIF HERE]
 
-Orna Goggles is a fan project and is not affiliated with Northern Forge Studios. See the [disclaimer](#disclaimer).
-
-## Status
-
-Early and experimental. It runs on the developer's phone and is not on the App Store.
-
-Assessment has been checked against eleven item screens from the game, at level 1 and level 10 and with and without anguish. Levels 2 to 9 have not been checked against the game. The game's Appraiser's Loupe has confirmed six assessments. Five of those six items were forged and adorned. The loupe disagreed about a ring whose stats fit 112.5 %. The app now leaves that ring without a quality until its rating is on the screen. Three celestial weapons from a screen recording come out at 100 %. The app first had to take the Titan pieces off two of them.
-
-The player record has been checked against two screen recordings of the same record, one scrolled calmly and one that visits other screens and scrolls fast. All 54 values were read correctly from both. Reading from screenshots, the banner and import of an older rank log have been tried on a phone. Export followed by import on another phone has not.
+A secondary use, is to keep track of your stats. Have I progressed in competitive? In my region? How have I fared over time? The game only tells you your current level(s). Orna Goggles reads it, saves it, and shows a nice graph of how wisely you've spent your time. [INSERT IMAGE HERE, maybe two; one of the ranking graph. One of, idk, some other stats.]
 
 ## Using it
 
@@ -27,13 +19,15 @@ The player record has been checked against two screen recordings of the same rec
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
 
-An adorned item needs one more step. The app shows a question mark where the quality would be, and the notification asks you to scroll. Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit.
+An adorned item needs one more step: *scroll down.* Slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. [INSERT GIF of scanning an adorned item]
 
-An item that the loupe has already been used on shows its rating, and the app then takes the quality from that. Some accessories show no stats and can only be assessed that way. A forged item whose level line is not on the screen also stays at a question mark, because its stats fit more than one level.
+An item that has been assessed by the loupe shows its rating readily. In that case, the games uses that reading instead of calculating off of stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
+
+<!-- FROM HERE, MOVE TO DOCS -->
 
 ### From screenshots
 
-You do not have to share the screen. Tap Read screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
+You do not have to share the screen (live video). Tap Read screenshots and choose screenshots from your photo library. The app reads them the same way as a capture. For an adorned item, choose the screenshots in order from the top of the item's screen down to "Slots".
 
 ## The player record
 
@@ -136,6 +130,8 @@ The keyboard's settings are on a page of their own in the app:
 
 Not built yet: word suggestions, swipe typing, an emoji layer and a layout for landscape.
 
+<!-- PRIVACY STAYS ON THE MAIN PAGE -->
+
 ## Privacy
 
 Everything happens on the phone. The app has no account and no server. It uses the network for one thing: when you tap Fetch names under War, it fetches the page whose address you have entered. The keyboard has no network code and works without Full Access.
@@ -158,6 +154,8 @@ The app reads the screen and types a name when you tap a key. It does not play t
 - Python 3 for the catalog tool, and Node 22.13 or later for the reference table (tested with Node 26).
 
 ## Building
+
+<!-- TOO TERSE! Suggest having a *short* version here, and an elaborated version as a separate document. -->
 
 1. Get the item data. It is not kept in this repository; see Data below.
 
@@ -194,12 +192,14 @@ The app reads the screen and types a name when you tap a key. It does not play t
 
 Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also records the slot of the item when YACO gives it. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The catalog is generated locally and is not part of this repository.
 
+<!-- KEEP CREDITS etc below ON THE MAIN PAGE, readme-->
+
 ## Credits
 
 - The scaling and quality formulas are ported from YACO's `src/utils/assess.ts` (MIT, © 67au). Its licence is reproduced in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). `tools/yaco_reference.mjs` runs YACO's own code to produce a table that the tests check the port against.
 - [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) showed that live assessment from screen reading worked. However, it is Android-only. The list of element words comes from its source.
-- Like Poke Genie, the app works through notifications and a keyboard.
-- The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). No code is taken from it.
+- I looked at Poke Genie, which works through notifications and a keyboard.
+- The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). (No code was copied nor harmed in the process.)
 
 More background is in [docs/prior-art.md](docs/prior-art.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
