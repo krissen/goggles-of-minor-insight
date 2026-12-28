@@ -127,6 +127,20 @@ public struct War: Equatable, Codable {
         return isClass(text) ? level ? .level : .kind : nil
     }
 
+    /// Where a line stands on its card, told by the card's "REPLAY", or on one without it by its "VS": true where a
+    /// name stands, false further down, where the class does. Nil when neither is by it, when the line is above them,
+    /// and on the two monarchs' card, whose titles push its "REPLAY" down to the class.
+    // shortcut: shares of the screen's height, measured on one phone like the others here. An unfought name of the
+    // Attack list stands at most 0.026 under its "VS", a class of the Defense list at least 0.027.
+    private static func atNamePlace(_ line: Row, on rows: [Row]) -> Bool? {
+        if rows.contains(where: { ["KING", "QUEEN"].contains($0.text) && abs(line.y - $0.y) < 0.05 }) { return nil }
+        for (anchor, above, below) in [("REPLAY", -0.008, 0.011), ("VS", 0.004, 0.0265)] {
+            let near = rows.filter { $0.text == anchor && abs(line.y - $0.y) < 0.05 }.map { line.y - $0.y }
+            if let down = near.min(by: { abs($0) < abs($1) }) { return down < above ? nil : down < below }
+        }
+        return nil
+    }
+
     /// The lines of two players that are at the same height, both given from the top. Each line is matched once
     /// and in order, or a name could be matched to a class line: as many as can be, and of those the nearest.
     private static func matched(_ left: [Row], _ right: [Row]) -> [(left: Row, right: Row)] {
@@ -150,8 +164,9 @@ public struct War: Equatable, Codable {
     }
 
     /// Takes in one screen of the page. Returns how many pairs it read. The names in `kept` are never replaced by
-    /// another reading, and `brought` is told how many names the two lists had differently and now share.
-    @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }) -> Int {
+    /// another reading, and `brought` is told how many names the two lists had differently and now share. `left` is
+    /// told how many pairs were not taken because no line of theirs could be a name.
+    @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }, left: (Int) -> Void = { _ in }) -> Int {
         settle()
         let top = rows.first { $0.text == "KINGDOM WAR" }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
@@ -194,6 +209,7 @@ public struct War: Equatable, Codable {
         for line in players {
             if let match = line.text.firstMatch(of: levelAndClass) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
         }
+        var unnamed = 0
         /// The names of a block: the line above its class line, whatever the names look like. The last line that looks like
         /// a class is that one, so a name that looks like one stands above it. Nil when the block cannot tell its names.
         func names(_ block: [(left: Row, right: Row)]) -> (left: Row, right: Row)? {
@@ -202,14 +218,25 @@ public struct War: Equatable, Codable {
                 // In the Defense list the class alone stands under the names, and it may be one not known yet. A full row
                 // above such a line is the names, unless it is a level with a class or a class that is known.
                 if sizes == 2, at == block.count - 2, detail(block[at + 1].left.text) != .ascension, detail(block[at + 1].right.text) != .ascension,
-                   ![block[at].left.text, block[at].right.text].contains(where: { isClass($0) || $0.wholeMatch(of: levelAndClass) != nil }) { return block[at] }
+                   Self.atNamePlace(block[at].left, on: list) == true
+                    || ![block[at].left.text, block[at].right.text].contains(where: { isClass($0) || $0.wholeMatch(of: levelAndClass) != nil }) { return block[at] }
                 if at > 0 { return block[at - 1] }
                 // Nothing but a name has a line under it and no number: a class alone is the last line of its block.
                 return block.count > 1 && last([.level]) == nil ? block[0] : nil
             }
             // The class line was not read, or not told by its text: the name is at most two above the ascension level.
             if let at = last([.ascension]) { return block.count > 1 ? block[max(at - 2, 0)] : nil }
-            // A line more than the others have is text from the pictures.
+            // A line alone may be a name or the class under it. It is not taken when it stands where a class does,
+            // or when nothing tells where it stands and the other pairs have more lines.
+            if block.count == 1 {
+                let place = Self.atNamePlace(block[0].left, on: list)
+                if place == false || place == nil && block.count < sizes {
+                    unnamed += 1
+                    return nil
+                }
+            }
+            // A line more than the others have is text from the pictures: the name is the one that stands where a name does.
+            if block.count > 1, let name = block.first(where: { Self.atNamePlace($0.left, on: list) == true }) { return name }
             return block[max(block.count - sizes, 0)]
         }
         var pairs: [Battle] = []
@@ -237,6 +264,7 @@ public struct War: Equatable, Codable {
             take(pair)
         }
         brought(agree(keeping: kept))
+        left(unnamed)
         return pairs.count
     }
 
@@ -533,8 +561,9 @@ public struct WarLog: Equatable, Codable {
         if !fits { wars.append(Entry(day: day, read: now)) }
         let at = wars.count - 1, known = wars[at].war.theirs
         let before = wars[at].war.battles
-        var brought = 0
-        wars[at].war.read(rows, keeping: Set(corrections.values)) { brought = $0 }
+        var (brought, left) = (0, 0)
+        wars[at].war.read(rows, keeping: Set(corrections.values), brought: { brought = $0 }, left: { left = $0 })
+        if left > 0 { note("war: \(left) pairs not taken, no line of theirs could be told as the names") }
         spell(&wars[at].war)
         let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
         if changed > 0 || brought > 0 { note("war names: \(changed) changed, \(brought) brought into agreement") }

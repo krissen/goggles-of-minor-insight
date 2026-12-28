@@ -49,7 +49,7 @@ final class WarTests: XCTestCase {
     }
 
     private let attackEnd: [War.Row] = [(0.20, 0.730, 0.90, "Elm"), (0.80, 0.730, 0.90, "Fir"), War.frameLine(at: 0.794)]
-    private let defenceEnd: [War.Row] = [(0.21, 0.730, 0.90, "Dogwood"), (0.75, 0.730, 0.90, "Cedar"), War.frameLine(at: 0.783)]
+    private let defenceEnd: [War.Row] = [(0.21, 0.730, 0.90, "Dogwood"), (0.75, 0.730, 0.90, "Cedar"), War.frameLine(at: 0.783), (0.48, 0.717, 0.60, "VS")]
 
     /// A screen as a capture takes it in: read into the log, then asked for its notice.
     private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
@@ -590,7 +590,7 @@ final class WarTests: XCTestCase {
     /// level or an ascension level, on one side or both, and a class may be one the reading has no other way to know.
     func testNoFrameChangesTheWarForGood() {
         let looks = [["Cedar", "Dogwood"], ["Hercules", "Dogwood"], ["Cedar", "Ara"], ["Ara", "Hercules"], ["Storm Corvus", "Dogwood"], ["Cedar", "Ursa of Ursa"],
-                     ["Level Headed", "Dogwood"], ["Level Headed", "Level Best"], ["Level 99", "Dogwood"], ["Ascension Day", "Dogwood"], ["Cedar", "Ascension"], ["Ascension Day", "Level 99"]]
+                     ["Level Headed", "Dogwood"], ["Level Headed", "Level Best"], ["Level 99", "Dogwood"], ["Ascension Day", "Dogwood"], ["Cedar", "Ascension"], ["Ascension Day", "Level 99"], ["Level 99 Mage", "Dogwood"]]
         let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
         // The second pair's classes: known by their constellations, or one or both unknown until the Attack list is read.
         for second in [classes[1], ["Beastmaster", "Grand Paladin"]] {
@@ -602,6 +602,33 @@ final class WarTests: XCTestCase {
         }
         // No class of the screen is known.
         for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [["Paladin", "Druid"], ["Beastmaster", "Grand Paladin"], ["Warden", "Bard"]]) }
+    }
+
+    /// A line alone in the Defense list, by where it stands: the frames that saved a pair of two classes.
+    func testAClassLeftAloneOnACardIsNoName() {
+        let head: [War.Row] = [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense")]
+        func card(_ anchor: String, _ down: Double, _ left: String, _ right: String) -> [War.Row] {
+            head + [(0.25, 0.300, 0.9, "Elm"), (0.75, 0.300, 0.9, "Fir"), (0.25, 0.315, 0.7, "Bard"), (0.75, 0.315, 0.7, "Warden"),
+                    (0.46, 0.500, 0.7, anchor), (0.25, 0.500 + down, 0.9, left), (0.75, 0.500 + down, 0.9, right)]
+        }
+        // The class stands 0.029 under an unfought card's "VS" and 0.015 under a "REPLAY", the name 0.013 and level with it.
+        for (anchor, down, named) in [("VS", 0.013, true), ("VS", 0.029, false), ("REPLAY", 0, true), ("REPLAY", 0.015, false), ("VSI", 0.013, false)] {
+            var (war, log, notes) = (War(), WarLog(), [String]())
+            war.read(card(anchor, down, "Paladin", "Druid"))
+            XCTAssertEqual(war.battles.map(\.attacker), named ? ["Elm", "Paladin"] : ["Elm"], "\(anchor) \(down)")
+            log.read(card(anchor, down, "Paladin", "Druid"), at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { notes.append($0) }
+            XCTAssertEqual(notes, named ? [] : ["war: 1 pairs not taken, no line of theirs could be told as the names"], "\(anchor) \(down)")
+        }
+    }
+
+    /// The titles between the monarchs push their card's "REPLAY" down to the class: it tells nothing there.
+    func testAClassLevelWithTheMonarchsReplayIsNoName() {
+        var war = War()
+        war.read([(0.28, 0.275, 0.9, "Attack"), (0.72, 0.275, 0.9, "Defense"),
+                  (0.65, 0.363, 0.9, "KING"), (0.66, 0.382, 0.7, "VS"), (0.65, 0.401, 0.9, "QUEEN"), (0.66, 0.429, 0.9, "REPLAY"),
+                  (0.32, 0.429, 0.7, "Paladin"), (0.84, 0.429, 0.7, "Druid"),
+                  (0.21, 0.510, 0.9, "Elm"), (0.75, 0.510, 0.9, "Fir"), (0.21, 0.525, 0.7, "Bard"), (0.75, 0.525, 0.7, "Warden")])
+        XCTAssertEqual(war.battles.map(\.attacker), ["Elm"])
     }
 
     private func matrix(_ names: [[String]], _ classes: [[String]]) {
@@ -636,20 +663,17 @@ final class WarTests: XCTestCase {
                 let attack = list == .attack
                 let lines: Lines = [line(0, names[at]), line(0.015, classes[at].map { attack ? "Level 250 " + $0 : $0 }),
                                     attack ? line(0.028, ["Ascension Level 5\(at)", "Ascension Level 6\(at)"]) : [nil, nil]]
-                return (hit.contains(at) ? change(lines) : lines.flatMap { $0 }).compactMap { $0 }
+                // The "VS" of the card, which tells where its lines stand.
+                return [(0.5, y - 0.013, 0.6, "VS")] + (hit.contains(at) ? change(lines) : lines.flatMap { $0 }).compactMap { $0 }
             }
         }
         var cells = 0
         for list in [War.List.attack, .defence] {
-            // In the Defense list an unknown class is told only by its place under a name: where a line of the pair
-            // is gone, nothing says which one is left.
-            let unknown = list == .defence && classes[1].contains { ["Beastmaster", "Grand Paladin"].contains($0) }
-            for (kind, named, change) in kinds where (list == .attack || !kind.hasPrefix("ascension")) && !(unknown && kind.hasSuffix("missing")) {
+            for (kind, named, change) in kinds where list == .attack || !kind.hasPrefix("ascension") {
                 for hit in [[1], [0, 1, 2]] as [Set<Int>] {
-                    // Scraps on both sides make a row of their own. With both classes of the pair unknown, the text cannot
-                    // tell that row from the names when every pair has it, or when the names look like a class.
-                    let looksLikeAClass = names[1].contains { $0.hasPrefix("Ascension") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa"].contains($0) }
-                    if list == .defence, classes[1] == ["Beastmaster", "Grand Paladin"], kind == "scraps on both sides", hit.count == 3 || looksLikeAClass { continue }
+                    // Scraps on both sides make a row above the names. Where a name looks like a class or a level, the line above it is taken.
+                    let looksLikeAClass = names[1].contains { $0.hasPrefix("Ascension") || $0.hasPrefix("Level 99") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa"].contains($0) }
+                    if list == .defence, classes[1] == ["Beastmaster", "Grand Paladin"], kind == "scraps on both sides", looksLikeAClass { continue }
                     let bad = frame(list, hit: hit, change), good = frame(list, hit: []) { $0.flatMap { $0 } }
                     for (order, frames) in [("bad, good", [bad, good]), ("good, bad", [good, bad]), ("bad, bad", [bad, bad]), ("bad, bad, good", [bad, bad, good])] {
                         var war = War()
@@ -657,7 +681,7 @@ final class WarTests: XCTestCase {
                         // What one frame cannot tell: with the class line gone, a name that looks like a line under a name is
                         // alone in the Defense list, and in the Attack list a name with a level's number is where that line would be.
                         let untold = names[1].contains { name in
-                            list == .attack ? name == "Level 99" : name.hasPrefix("Ascension") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa", "Level 99"].contains(name)
+                            list == .attack ? name.hasPrefix("Level 99") : name.hasPrefix("Ascension") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa", "Level 99", "Level 99 Mage"].contains(name)
                         }
                         let expected = names.enumerated().filter { at, _ in
                             order != "bad, bad" || !hit.contains(at) || named && !(at == 1 && untold && kind == "class line missing")
