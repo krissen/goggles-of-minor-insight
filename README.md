@@ -80,7 +80,7 @@ One file holds one list, written as JSON:
 
 `format` is 1. `name` and `entries` are required, while `class`, `purpose` and `inspiredBy` are optional. `inspiredBy` is free text or a link. Each entry has a `slot` (`weapon`, `off_hand`, `head`, `torso`, `legs` or `accessory`), an `item`, which is the id in the item catalog, and a `name` for the reader. `note`, `rank` and `adornments` are optional, and rank 1 is the first choice in the slot. The app ignores other keys. An entry whose id is not in the catalog is kept, shown by its name and marked as unknown.
 
-`adornments` says what the item should be adorned with. The app keeps it in the list but does not show or compare it yet.
+`adornments` says what the item should be adorned with. The app keeps it in the list and does not show or compare it.
 
 ```json
 "adornments": [
@@ -89,7 +89,7 @@ One file holds one list, written as JSON:
 ]
 ```
 
-Each adornment has a `name`. The rest is optional: `item` (the id in the catalog, absent when the list says it in other words), `count`, `quality` (the lowest wanted: `broken`, `poor`, `superior`, `famed`, `legendary` or `ornate`), `note`, and `shared`, which is `armor` when the adornment is meant for the armor as a whole. It then stands on every armor piece and counts once.
+Each adornment has a `name`. The rest is optional: `item` (the id in the catalog, absent when the list says it in other words), `count`, `quality` (the lowest wanted: `broken`, `poor`, `superior`, `famed`, `legendary` or `ornate`), `note`, and `shared`, which is `armor` when the adornment is meant for the armour as a whole. It then stands on every armour piece and counts once.
 
 ## Kingdom wars
 
