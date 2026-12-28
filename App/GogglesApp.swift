@@ -549,6 +549,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         rows += frameLines(in: image).map(War.frameLine)
+        rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))

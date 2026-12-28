@@ -635,6 +635,32 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map(\.attacker), ["Elm"])
     }
 
+    /// A screen with the page drawn `k` times as large, around its middle, as another shape of screen draws it:
+    /// every distance changes by that, and so does the height of the text of "VS" and "REPLAY".
+    private func drawn(_ rows: [War.Row], _ k: Double) -> [War.Row] {
+        let moved: [War.Row] = rows.map { ($0.x, 0.5 + ($0.y - 0.5) * k, $0.light, $0.text) }
+        return moved + moved.filter { War.isAnchor($0.text) }.map { War.textHeight(($0.text == "VS" ? 0.013 : 0.0095) * k, of: $0) }
+    }
+
+    func testReadsThePageDrawnSmallerAndLarger() {
+        var usual = War()
+        for screen in [top, further, defence] { usual.read(screen) }
+        // A name under a class that is not known, and a class left alone where the names were not read.
+        let cards: [War.Row] = [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense"),
+                                (0.25, 0.300, 0.9, "Elm"), (0.75, 0.300, 0.9, "Fir"), (0.25, 0.317, 0.7, "Bard"), (0.75, 0.317, 0.7, "Warden"),
+                                (0.46, 0.500, 0.7, "VS"), (0.25, 0.529, 0.9, "Paladin"), (0.75, 0.529, 0.9, "Druid"),
+                                (0.46, 0.600, 0.7, "VS"), (0.25, 0.613, 0.9, "Gorse"), (0.75, 0.613, 0.9, "Holly"),
+                                (0.25, 0.630, 0.7, "Ranger"), (0.75, 0.630, 0.7, "Cleric")]
+        for k in [0.6, 0.75, 1, 1.15] {
+            var war = War()
+            for screen in [top, further, defence] { war.read(drawn(screen, k)) }
+            XCTAssertEqual(war.lines, usual.lines, "\(k)")
+            var other = War()
+            other.read(drawn(cards, k))
+            XCTAssertEqual(other.battles.map(\.attacker), ["Elm", "Gorse"], "\(k)")
+        }
+    }
+
     private func matrix(_ names: [[String]], _ classes: [[String]]) {
         /// Changes the lines of one pair: 0 the names, 1 the classes and 2 the ascension levels, left and right.
         typealias Lines = [[War.Row?]]

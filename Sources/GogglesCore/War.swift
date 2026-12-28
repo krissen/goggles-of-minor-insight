@@ -48,10 +48,15 @@ public struct War: Equatable, Codable {
 
     /// Words of the page that are no names; the second row is the kingdom's menu above the page.
     private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
-                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine]
+                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine, heightLine]
     /// What stands for a frame's line among the lines of text of a screen.
     private static let frameLine = "———"
     public static func frameLine(at y: Double) -> Row { (x: 0.5, y: y, light: 0, text: frameLine) }
+    /// What carries how tall the text of a "VS" or "REPLAY" is, as a share of the screen's height, beside its row:
+    /// the unit that places on a card are measured in, which follows the page and not the screen.
+    private static let heightLine = "↕"
+    public static func textHeight(_ height: Double, of anchor: Row) -> Row { (x: anchor.x, y: anchor.y, light: height, text: heightLine) }
+    public static func isAnchor(_ text: String) -> Bool { text == "VS" || text == "REPLAY" }
     /// A text by its letters and digits, small and without accents: the reader mistakes signs and accents most.
     static func letters(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
@@ -130,13 +135,17 @@ public struct War: Equatable, Codable {
     /// Where a line stands on its card, told by the card's "REPLAY", or on one without it by its "VS": true where a
     /// name stands, false further down, where the class does. Nil when neither is by it, when the line is above them,
     /// and on the two monarchs' card, whose titles push its "REPLAY" down to the class.
-    // shortcut: shares of the screen's height, measured on one phone like the others here. An unfought name of the
-    // Attack list stands at most 0.026 under its "VS", a class of the Defense list at least 0.027.
+    /// Distances are in heights of that word's text. In them a name stands at most 0.7 under "REPLAY" and a class at
+    /// least 1.2; under "VS" 1.3 and 1.75. A screen's text without a height counts as that of the phone measured on.
     private static func atNamePlace(_ line: Row, on rows: [Row]) -> Bool? {
-        if rows.contains(where: { ["KING", "QUEEN"].contains($0.text) && abs(line.y - $0.y) < 0.05 }) { return nil }
-        for (anchor, above, below) in [("REPLAY", -0.008, 0.011), ("VS", 0.004, 0.0265)] {
-            let near = rows.filter { $0.text == anchor && abs(line.y - $0.y) < 0.05 }.map { line.y - $0.y }
-            if let down = near.min(by: { abs($0) < abs($1) }) { return down < above ? nil : down < below }
+        for (anchor, usual, above, below) in [("REPLAY", 0.0095, -1.0, 0.95), ("VS", 0.013, 0.25, 1.55)] {
+            let near = rows.filter { $0.text == anchor }.map { at in
+                (down: line.y - at.y, tall: rows.first { $0.text == heightLine && $0.x == at.x && $0.y == at.y }?.light ?? usual)
+            }.filter { abs($0.down) < 5 * $0.tall }
+            guard let at = near.min(by: { abs($0.down) < abs($1.down) }) else { continue }
+            if rows.contains(where: { ["KING", "QUEEN"].contains($0.text) && abs(line.y - $0.y) < 4 * at.tall }) { return nil }
+            let down = at.down / at.tall
+            return down < above ? nil : down < below
         }
         return nil
     }
