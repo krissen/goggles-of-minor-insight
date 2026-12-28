@@ -818,7 +818,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.asyncAfter(deadline: .now() + Self.lookOver) { [weak self] in
             guard let self, reading == lookReading else { return }
             // Frames that wait to be read may be of the same look.
-            if looks.sync(execute: { reader.waiting }) > 0 { return awaitLookOver(of: war) }
+            if looks.sync(execute: { self.reader.waiting }) > 0 { return awaitLookOver(of: war) }
             finishLook(war)
         }
     }
