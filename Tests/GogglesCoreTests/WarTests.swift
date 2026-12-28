@@ -587,15 +587,24 @@ final class WarTests: XCTestCase {
 
     /// Every kind of frame that has misled the reading, in every order with a good one, in both lists. A frame may
     /// lack a pair; no frame may add a pair that is not there, or take one away. A name may look like a class line, a
-    /// level or an ascension level, on one side or both.
+    /// level or an ascension level, on one side or both, and a class may be one the reading has no other way to know.
     func testNoFrameChangesTheWarForGood() {
         let looks = [["Cedar", "Dogwood"], ["Hercules", "Dogwood"], ["Cedar", "Ara"], ["Ara", "Hercules"], ["Storm Corvus", "Dogwood"], ["Cedar", "Ursa of Ursa"],
                      ["Level Headed", "Dogwood"], ["Level Headed", "Level Best"], ["Level 99", "Dogwood"], ["Ascension Day", "Dogwood"], ["Cedar", "Ascension"], ["Ascension Day", "Level 99"]]
-        for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]]) }
+        let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
+        // The second pair's classes: known by their constellations, or one or both unknown until the Attack list is read.
+        for second in [classes[1], ["Beastmaster", "Grand Paladin"]] {
+            for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]]) }
+        }
+        // One class known is enough to tell the row, so two looks stand for those.
+        for second in [["Beastmaster", "Deity Ursa"], ["Hera Ara", "Grand Paladin"]] {
+            for look in [["Level 99", "Dogwood"], ["Cedar", "Ara"]] { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]]) }
+        }
+        // No class of the screen is known.
+        for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [["Paladin", "Druid"], ["Beastmaster", "Grand Paladin"], ["Warden", "Bard"]]) }
     }
 
-    private func matrix(_ names: [[String]]) {
-        let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
+    private func matrix(_ names: [[String]], _ classes: [[String]]) {
         /// Changes the lines of one pair: 0 the names, 1 the classes and 2 the ascension levels, left and right.
         typealias Lines = [[War.Row?]]
         func scrap(_ x: Double, _ lines: Lines, _ text: String) -> War.Row { (x, (lines[0][0]?.y ?? 0) - 0.015, 0.6, text) }
@@ -632,8 +641,15 @@ final class WarTests: XCTestCase {
         }
         var cells = 0
         for list in [War.List.attack, .defence] {
-            for (kind, named, change) in kinds where list == .attack || !kind.hasPrefix("ascension") {
+            // In the Defense list an unknown class is told only by its place under a name: where a line of the pair
+            // is gone, nothing says which one is left.
+            let unknown = list == .defence && classes[1].contains { ["Beastmaster", "Grand Paladin"].contains($0) }
+            for (kind, named, change) in kinds where (list == .attack || !kind.hasPrefix("ascension")) && !(unknown && kind.hasSuffix("missing")) {
                 for hit in [[1], [0, 1, 2]] as [Set<Int>] {
+                    // Scraps on both sides make a row of their own. With both classes of the pair unknown, the text cannot
+                    // tell that row from the names when every pair has it, or when the names look like a class.
+                    let looksLikeAClass = names[1].contains { $0.hasPrefix("Ascension") || ["Hercules", "Ara", "Storm Corvus", "Ursa of Ursa"].contains($0) }
+                    if list == .defence, classes[1] == ["Beastmaster", "Grand Paladin"], kind == "scraps on both sides", hit.count == 3 || looksLikeAClass { continue }
                     let bad = frame(list, hit: hit, change), good = frame(list, hit: []) { $0.flatMap { $0 } }
                     for (order, frames) in [("bad, good", [bad, good]), ("good, bad", [good, bad]), ("bad, bad", [bad, bad]), ("bad, bad, good", [bad, bad, good])] {
                         var war = War()
@@ -646,13 +662,13 @@ final class WarTests: XCTestCase {
                         let expected = names.enumerated().filter { at, _ in
                             order != "bad, bad" || !hit.contains(at) || named && !(at == 1 && untold && kind == "class line missing")
                         }.map(\.element).sorted { $0[0] < $1[0] }
-                        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }.sorted { $0[0] < $1[0] }, expected, "\(names[1]), \(list), \(kind), pairs \(hit.sorted()), \(order)")
+                        XCTAssertEqual(war.battles.map { [$0.attacker, $0.defender] }.sorted { $0[0] < $1[0] }, expected, "\(names[1]), \(classes[1]), \(list), \(kind), pairs \(hit.sorted()), \(order)")
                         cells += 1
                     }
                 }
             }
         }
-        print("matrix cells:", cells)
+        XCTAssertGreaterThan(cells, 0)
     }
 
     func testNoiseFromAFigureAboveANameDropsNoPlayer() {
