@@ -172,7 +172,7 @@ final class WarTests: XCTestCase {
     func testAnotherAppsBannerIsNoPair() {
         var war = War()
         war.read([(0.25, 0.325, 1.00, "Morning run"), (0.86, 0.325, 0.60, "now"), (0.42, 0.348, 0.90, "5 km in 25 minutes"),
-                  (0.56, 0.576, 0.64, "VS"), (0.27, 0.600, 0.90, "Hazel"), (0.79, 0.600, 0.90, "Ivy")])
+                  (0.56, 0.587, 0.64, "VS"), (0.27, 0.600, 0.90, "Hazel"), (0.79, 0.600, 0.90, "Ivy")])
         XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
     }
 
