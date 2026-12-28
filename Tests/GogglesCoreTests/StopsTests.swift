@@ -29,6 +29,28 @@ final class StopsTests: XCTestCase {
         XCTAssertEqual(stops([0, 0, 0, 0, 90, 1, 1, 1, 1]), [3])
     }
 
+    func testTheReadingThatFellBehindTellsWhenItHasCaughtUp() {
+        var backlog = StopBacklog()
+        // In step with the player: nothing to tell.
+        XCTAssertTrue(backlog.keep())
+        XCTAssertNil(backlog.read(counted: true))
+        XCTAssertTrue(backlog.keep() && backlog.keep() && backlog.keep())
+        XCTAssertNil(backlog.read(counted: true))
+        XCTAssertNil(backlog.read(counted: false))
+        XCTAssertEqual(backlog.read(counted: true), 2)
+        // Behind on screens that are not of the page: nothing to tell either.
+        XCTAssertTrue(backlog.keep() && backlog.keep())
+        XCTAssertNil(backlog.read(counted: false))
+        XCTAssertNil(backlog.read(counted: false))
+    }
+
+    func testThereIsRoomForSoManyFrames() {
+        var backlog = StopBacklog()
+        for _ in 0..<StopBacklog.room { XCTAssertTrue(backlog.keep()) }
+        XCTAssertFalse(backlog.keep())
+        XCTAssertEqual(backlog.waiting, StopBacklog.room)
+    }
+
     func testDifference() {
         XCTAssertEqual(StopDetector.difference(look(0), look(255)), 1)
         XCTAssertEqual(StopDetector.difference(look(7), look(7)), 0)

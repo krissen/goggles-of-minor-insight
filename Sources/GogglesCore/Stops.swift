@@ -14,7 +14,7 @@ public struct StopDetector {
     private var told = false
     private var kept: [UInt8]?
 
-    public init(limit: Double = 0.005, hold: Double = 0.25) {
+    public init(limit: Double = 0.005, hold: Double = 0.2) {
         (self.limit, self.hold) = (limit, hold)
     }
 
@@ -41,5 +41,34 @@ public struct StopDetector {
         if let kept, Self.difference(grey, kept) < limit { return false }
         kept = grey
         return true
+    }
+}
+
+/// The kept frames that wait to be read. The reading may lag behind the player, who is told when it has caught up.
+public struct StopBacklog {
+    /// A kept frame is a whole screen, some 13 MB.
+    public static let room = 8
+    public private(set) var waiting = 0
+    private var lagged = false
+    private var stops = 0
+
+    public init() {}
+
+    /// Takes in a kept frame. False when there is no room for it.
+    public mutating func keep() -> Bool {
+        guard waiting < Self.room else { return false }
+        waiting += 1
+        lagged = lagged || waiting > 1
+        return true
+    }
+
+    /// One frame is read, and `counted` says whether it was of the page. Gives the number of its stops when a
+    /// reading that had fallen behind has now caught up.
+    public mutating func read(counted: Bool) -> Int? {
+        waiting = max(waiting - 1, 0)
+        if counted { stops += 1 }
+        guard waiting == 0 else { return nil }
+        defer { (lagged, stops) = (false, 0) }
+        return lagged && stops > 0 ? stops : nil
     }
 }
