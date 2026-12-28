@@ -86,6 +86,8 @@ VALUES = {
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
         r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
         r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
+        r'"text recognition took \(seconds) s, \(kind) reading, \(Int(waiting)) waiting, thermal state \(Int(ProcessInfo.processInfo.thermalState.rawValue)), low power \(ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off")"': "a time in seconds and one of the app's four kinds of reading",
+        r'"reading thrown away at capture start took \(seconds) s"': "a time in seconds",
         "$0": "a line of the war reading, checked where it is written, in Sources",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
