@@ -255,6 +255,12 @@ extension View {
     func footerFont() -> some View { modifier(FooterFont()) }
     func prominentButton() -> some View { modifier(Prominent()) }
     func secondaryButton() -> some View { modifier(Secondary()) }
+    /// A button as a row of its own, without the row's ground and separator.
+    func buttonRow(_ look: Look) -> some View {
+        listRowInsets(look == .system ? EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0) : EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
     /// A small choice among several in a row, such as the chart's presets.
     func chipButton() -> some View { buttonStyle(.bordered).controlSize(.small) }
     /// A button drawn by what it holds, as the parts of the notice are.

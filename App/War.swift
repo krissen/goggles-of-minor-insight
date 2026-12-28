@@ -288,15 +288,6 @@ struct TrackerNamesPage: View {
     }
 }
 
-private extension View {
-    /// A button that is a row of its own in a list: a card gives it its margin; without cards the row has to.
-    func buttonRow(_ look: Look) -> some View {
-        listRowInsets(look == .system ? EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0) : EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-    }
-}
-
 /// One pair: the kingdom's own player, how it went, and the other player. The loser is dimmed, as in the game.
 struct WarRow: View {
     let line: War.Line
