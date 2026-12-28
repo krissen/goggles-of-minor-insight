@@ -592,16 +592,20 @@ final class WarTests: XCTestCase {
         let looks = [["Cedar", "Dogwood"], ["Hercules", "Dogwood"], ["Cedar", "Ara"], ["Ara", "Hercules"], ["Storm Corvus", "Dogwood"], ["Cedar", "Ursa of Ursa"],
                      ["Level Headed", "Dogwood"], ["Level Headed", "Level Best"], ["Level 99", "Dogwood"], ["Ascension Day", "Dogwood"], ["Cedar", "Ascension"], ["Ascension Day", "Level 99"], ["Level 99 Mage", "Dogwood"]]
         let classes = [["Deity Ursa", "Beowulf Hydrus"], ["Hera Ara", "Deity Ursa"], ["Warden", "Grand Summoner Auriga"]]
+        var screens: [([[String]], [[String]])] = []
         // The second pair's classes: known by their constellations, or one or both unknown until the Attack list is read.
         for second in [classes[1], ["Beastmaster", "Grand Paladin"]] {
-            for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]]) }
+            for look in looks { screens.append(([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]])) }
         }
         // One class known is enough to tell the row, so two looks stand for those.
         for second in [["Beastmaster", "Deity Ursa"], ["Hera Ara", "Grand Paladin"]] {
-            for look in [["Level 99", "Dogwood"], ["Cedar", "Ara"]] { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]]) }
+            for look in [["Level 99", "Dogwood"], ["Cedar", "Ara"]] { screens.append(([["Alder", "Birch"], look, ["Elm", "Fir"]], [classes[0], second, classes[2]])) }
         }
         // No class of the screen is known.
-        for look in looks { matrix([["Alder", "Birch"], look, ["Elm", "Fir"]], [["Paladin", "Druid"], ["Beastmaster", "Grand Paladin"], ["Warden", "Bard"]]) }
+        for look in looks { screens.append(([["Alder", "Birch"], look, ["Elm", "Fir"]], [["Paladin", "Druid"], ["Beastmaster", "Grand Paladin"], ["Warden", "Bard"]])) }
+        // Each screen's cells are its own, so they run side by side.
+        let all = screens
+        DispatchQueue.concurrentPerform(iterations: all.count) { matrix(all[$0].0, all[$0].1) }
     }
 
     /// A line alone in the Defense list, by where it stands: the frames that saved a pair of two classes.
