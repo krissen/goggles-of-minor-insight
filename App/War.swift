@@ -186,14 +186,6 @@ struct WarView: View {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
-                Toggle("Share the table as a file", isOn: $tableAsFile)
-                    .onChange(of: tableAsFile) { FrameSink.note("setting share the table as a file: \(tableAsFile ? "on" : "off")") }
-                Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
-                    .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
-            } footer: {
-                Text("Turn off to share as text that you can copy. When on, the table is shared as a file.").footerFont()
-            }
-            Section {
                 TextField("Address of the kingdom's war tracker", text: $tracker)
                     .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
                     .focused($typingAddress)
