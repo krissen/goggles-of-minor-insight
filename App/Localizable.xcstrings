@@ -197,6 +197,16 @@
         }
       }
     },
+    "%lld more adornments in the app." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld adornments till i appen."
+          }
+        }
+      }
+    },
     "%lld names of %lld kingdoms are known." : {
       "localizations" : {
         "sv" : {
@@ -1953,6 +1963,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "On it below that: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet under den nivån: %@."
           }
         }
       }

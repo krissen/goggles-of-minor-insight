@@ -101,7 +101,7 @@ struct InventoryView: View {
                     if let scan = capture.lastScan {
                         LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
                         let lists = WishlistStore.load()
-                        let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) } ?? [])
+                        let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) + $0.qualityLines } ?? [])
                         ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                             Text(verbatim: line).lookFont(.footnote)
                         }

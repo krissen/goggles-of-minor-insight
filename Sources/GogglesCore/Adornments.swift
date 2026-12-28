@@ -17,11 +17,66 @@ public struct Adornments: Equatable {
         public var count: Int
         public init(name: String, quality: String? = nil, count: Int) { (self.name, self.quality, self.count) = (name, quality, count) }
     }
+    /// Adornments that are alike in name, quality word and values.
+    public struct Piece: Equatable {
+        public var name: String
+        public var quality: String?
+        /// The quality in per cent that the values give, nil when the catalogue lacks the adornment or they fit none.
+        public var percent: ClosedRange<Int>?
+        public var count: Int
+
+        public init(name: String, quality: String? = nil, percent: ClosedRange<Int>? = nil, count: Int = 1) {
+            (self.name, self.quality, self.percent, self.count) = (name, quality, percent, count)
+        }
+
+        /// "Ornate 187%", "2 × 151–200%". The word can be left to the piece before.
+        func told(word: Bool = true) -> String {
+            let value = percent.map { $0.count == 1 ? "\($0.lowerBound)%" : "\($0.lowerBound)–\($0.upperBound)%" }
+            return ((count > 1 ? ["\(count) ×"] : []) + [word ? quality?.capitalized : nil, value].compactMap { $0 }).joined(separator: " ")
+        }
+
+        fileprivate var order: (Int, Int) { (percent?.lowerBound ?? .max, Adornments.rank(quality)) }
+    }
+
     public struct Wearing: Equatable {
         public var worn: [Worn]
+        /// The same ones told apart by their values.
+        public var pieces: [Piece]
         /// Filled slots that no name accounts for.
         public var unread: Int
-        public init(worn: [Worn], unread: Int = 0) { (self.worn, self.unread) = (worn, unread) }
+        public init(worn: [Worn], pieces: [Piece] = [], unread: Int = 0) { (self.worn, self.pieces, self.unread) = (worn, pieces, unread) }
+
+        /// One line for each name, the lowest quality first: that is what might be taken off.
+        public var qualityLines: [String] { lines.map(\.text) }
+
+        private var lines: [(text: String, count: Int)] {
+            Dictionary(grouping: pieces.filter { $0.quality != nil || $0.percent != nil }, by: \.name).values
+                .map { $0.sorted { $0.order < $1.order } }
+                .sorted { ($0[0].order.0, $0[0].order.1, $0[0].name) < ($1[0].order.0, $1[0].order.1, $1[0].name) }
+                .map { alike in
+                    let told = alike.indices.map { alike[$0].told(word: $0 == 0 || alike[$0].quality != alike[$0 - 1].quality) }
+                    return ("\(alike[0].name): \(told.joined(separator: ", ")).", alike.reduce(0) { $0 + $1.count })
+                }
+        }
+
+        /// The notice with the qualities after its text. A banner shows some four lines, so whole lines are given
+        /// up to `limit` characters, the first one always, and the rest are counted.
+        public func told(after notice: Announcer.Notice, limit: Int = 160) -> Announcer.Notice {
+            var (shown, left) = ([String](), 0)
+            for line in lines {
+                if left == 0, shown.isEmpty || (shown + [line.text]).joined(separator: " ").count <= limit { shown.append(line.text) } else { left += line.count }
+            }
+            if left > 0 { shown.append(String(localized: "\(left) more adornments in the app.")) }
+            return Announcer.Notice(title: notice.title, detail: ([notice.detail] + shown).filter { !$0.isEmpty }.joined(separator: " "))
+        }
+    }
+
+    /// The quality that a row's values give, by the catalogue's base for the adornment of this name.
+    static func percent(_ name: String, row: [String: Int], catalog: Catalog = .bundled) -> ClosedRange<Int>? {
+        guard let item = catalog.matches(name: name).first,
+              let result = Assessment.quality(stats: row, baseStats: item.stats, level: 1, bossScaling: false), result.exact
+        else { return nil }
+        return result.range
     }
 
     /// The quality words of an adornment, lowest first. A name without one stands between "poor" and "superior".
@@ -222,6 +277,8 @@ public struct Adornments: Equatable {
         let worn = Dictionary(grouping: named) { [$0.key.name, $0.key.quality ?? ""] }.values
             .map { alike in Worn(name: alike[0].key.name, quality: alike[0].key.quality, count: alike.reduce(0) { $0 + $1.value }) }
             .sorted { ($0.name, $0.quality ?? "") < ($1.name, $1.quality ?? "") }
-        return Wearing(worn: worn, unread: max(used - worn.reduce(0) { $0 + $1.count }, 0))
+        let pieces = named.map { Piece(name: $0.key.name, quality: $0.key.quality, percent: Self.percent($0.key.name, row: $0.key.row), count: $0.value) }
+            .sorted { ($0.name, $0.order.0, $0.order.1) < ($1.name, $1.order.0, $1.order.1) }
+        return Wearing(worn: worn, pieces: pieces, unread: max(used - worn.reduce(0) { $0 + $1.count }, 0))
     }
 }

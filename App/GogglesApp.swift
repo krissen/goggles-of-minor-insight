@@ -718,8 +718,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
                 Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
-                if notice == nil { notice = Announcer.Notice(title: announcer.name, detail: "") }
             }
+            if !wearing.qualityLines.isEmpty {
+                Self.note("adornment qualities told, \(Int(wearing.pieces.reduce(0) { $0 + $1.count })) pieces, \(Int(wearing.pieces.filter { $0.percent != nil }.reduce(0) { $0 + $1.count })) with a per cent")
+            }
+            if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.name, detail: "") }
         }
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         if let notice {
@@ -741,6 +744,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 // A celestial item has no quality; the numbers are its stats read as if it had one.
                 let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
                 logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(told == notice ? "" : ", on a wishlist")"
+                // After the log line, which takes a changed notice to mean that the item is on a list.
+                if reading?.slotsRead == true, let wearing = scan.wearing { told = wearing.told(after: told) }
             }
             notify(told.title, detail: told.detail, logged: logged)
         }

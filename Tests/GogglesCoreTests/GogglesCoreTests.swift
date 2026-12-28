@@ -247,17 +247,18 @@ final class AdornmentTests: XCTestCase {
     func testHowManyAlikeThereAreComesFromTheStats() {
         var adornments = Adornments()
         adornments.add(lines: lines("ADORNMENTS | Jewel of Creation | HP: 18 | Jewel of Creation | HP: 18 | DETAILS | Slots 6/6"))
-        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Jewel of Creation", count: 2)], unread: 4))
-        XCTAssertEqual(adornments.wearing(sum: ["hp": 108]), .init(worn: [.init(name: "Jewel of Creation", count: 6)]))
+        XCTAssertEqual(adornments.wearing(sum: nil)?.worn, [.init(name: "Jewel of Creation", count: 2)])
+        XCTAssertEqual(adornments.wearing(sum: nil)?.unread, 4)
+        XCTAssertEqual(adornments.wearing(sum: ["hp": 108])?.worn, [.init(name: "Jewel of Creation", count: 6)])
     }
 
     func testAPieceOfATitanIsNamedOverItsDescription() throws {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
         var adornments = Adornments()
         adornments.add(lines: lines("ADORNMENTS | • Ornate Steady Hands of Selene | A piece of a Titan themself. These pieces can be used | to augment celestial weapons at a Titan Workshop. | Att: 169 Mag: 169 | Legendary Steady Hands of Selene | to augment celestial weapons at a Titan Workshop. | Att: 142 Mag: 142 | Ornate Arms of Selene | This piece will make hybrid spells and skills more | effective. | Att: 46 Mag: 46 Crit: 1% | DETAILS | Slots 3/5"))
-        XCTAssertEqual(adornments.wearing(sum: nil), .init(worn: [.init(name: "Arms of Selene", quality: "ornate", count: 1),
+        XCTAssertEqual(adornments.wearing(sum: nil)?.worn, [.init(name: "Arms of Selene", quality: "ornate", count: 1),
                                                                   .init(name: "Steady Hands of Selene", quality: "legendary", count: 1),
-                                                                  .init(name: "Steady Hands of Selene", quality: "ornate", count: 1)]))
+                                                                  .init(name: "Steady Hands of Selene", quality: "ornate", count: 1)])
     }
 
     /// A second adorned item, from four screenshots: renamed by its owner, three of fifteen slots filled,
@@ -573,6 +574,8 @@ final class AdornmentTests: XCTestCase {
             XCTAssertTrue(scan.result.exact, rating)
             XCTAssertEqual(scan.wearing?.unread, 0, rating)
             XCTAssertEqual(scan.wearing?.worn.map(\.count).reduce(0, +), 6, rating)
+            XCTAssertEqual(scan.wearing?.qualityLines, ["Manticore Eye: Legendary 134–150%, 2 × 151–166%.",
+                                                        "Soul of Rhada: Legendary 151–156%, 157–162%.", "Jewel of the End: Legendary 157–162%."], rating)
         }
         for (stat, base, shown, added) in [("defense", 245, 1202, 79), ("resistance", 245, 1202, 79), ("ward", 2, 42, 12)] {
             XCTAssertEqual(Assessment.value(of: stat, base: base, level: 13, quality: 194, bossScaling: false) + added, shown, stat)
