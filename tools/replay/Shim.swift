@@ -42,6 +42,7 @@ enum TextReading {
     struct Result {
         var found: [(box: CGRect, text: String)] = []
         var performMs = 0, cpuMs = 0
+        var firstProgressMs: Int?
         var input = "CIImage", queue = "replay"
         var variations: [String] = []
         var error: NSError?

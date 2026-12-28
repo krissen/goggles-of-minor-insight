@@ -424,6 +424,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The record of the reading under way, the times of the capture's readings and what they are counted from.
     /// Touched only on `queue`.
     private var reading: (record: ReadingRecord, recognised: Date)?
+    private var parts: [(name: String, seconds: Double)] = []
     private var readingTimes = ReadingTimes()
     private var readings = 0
     private var lastReadingEnded: Date?
@@ -783,7 +784,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
-            record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
+            timed("record") { record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true) }
         } else if let day {
             record(found, in: image, day: day, live: false)
         } else if Self.screen(found).stats.isEmpty {
@@ -865,8 +866,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
-            diagnose(image, lines: read.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
-                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+            timed("screen text") {
+                diagnose(image, lines: read.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+                         outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+            }
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
@@ -901,6 +904,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         finishReading([], war: false)
     }
 
+    /// Runs a part of the work on a reading's text and counts its time to it, for the reading's line.
+    private func timed<T>(_ name: String, _ work: () -> T) -> T {
+        let started = Date()
+        defer {
+            let seconds = Date().timeIntervalSince(started)
+            if let at = parts.firstIndex(where: { $0.name == name }) { parts[at].seconds += seconds } else { parts.append((name, seconds)) }
+        }
+        return work()
+    }
+
     /// Reads the text and begins the record of the reading, which `finishReading` completes.
     private func recognise(_ image: CIImage, kind: String, buffer: CVPixelBuffer? = nil, seen: Date? = nil, imageMs: Int = 0) -> [(box: CGRect, text: String)] {
         var record = ReadingRecord(kind: kind)
@@ -917,6 +930,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             = (imageMs, result.performMs, result.cpuMs, result.input, result.queue, result.variations)
         (record.width, record.height) = (Int(image.extent.width), Int(image.extent.height))
         record.error = result.error.map { Self.code($0) }
+        record.firstProgressMs = result.firstProgressMs
+        parts = []
         (record.availableMB, record.footprintMB) = TextReading.memory()
         (record.thermal, record.lowPower) = (ProcessInfo.processInfo.thermalState.rawValue, ProcessInfo.processInfo.isLowPowerModeEnabled)
         reading = (record, Date())
@@ -929,6 +944,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var record = pending.record
         reading = nil
         record.afterMs = Int(Date().timeIntervalSince(pending.recognised) * 1000)
+        record.parts = parts.map { "\($0.name) \(Int($0.seconds * 1000))" }
         record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text)) != nil ? "item" : "other"
         lastReadingEnded = Date()
         readingTimes.add(record)
@@ -945,24 +961,27 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
         guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return false }
-        let page = grey(image)
-        var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: War.lightness(of: $0.box, in: page.pixels, width: page.width, height: page.height), text: $0.text) }
+        let page = timed("render") { grey(image) }
+        var rows: [War.Row] = timed("lightness") {
+            found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: War.lightness(of: $0.box, in: page.pixels, width: page.width, height: page.height), text: $0.text) }
+        }
         // The frame lines and the tabs, which text recognition does not see.
-        rows += War.marks(rows, in: page.pixels, width: page.width, height: page.height)
+        rows += timed("marks") { War.marks(rows, in: page.pixels, width: page.width, height: page.height) }
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
             return true
         }
-        let (pairs, log, before) = file([(rows, Date())], seen: seen)
+        let (pairs, log, before) = timed("store") { file([(rows, Date())], seen: seen) }
         // Other pages have two "VS" too, the Gauntlet's for one: with no pair and no heading this is not the war page.
         guard pairs > 0 || heading else { return false }
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
-        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
-                                         seen: log.places(on: rows, notices: Self.banners)) { tell(notice, war: entry.id) }
+        let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
+                                                        seen: log.places(on: rows, notices: Self.banners)) }
+        if let notice { timed("tell") { tell(notice, war: entry.id) } }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead

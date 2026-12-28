@@ -14,6 +14,8 @@ parser.add_argument("--ocr", type=int, default=400, help="milliseconds a reading
 parser.add_argument("--again", action="append", default=[], metavar="FROM-TO",
                     help="then look once more at these seconds of it, after a pause long enough to end the look before; repeatable")
 parser.add_argument("--source", help="passed on to run.py")
+parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"),
+                    help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
 parser.add_argument("recordings", nargs="+", type=pathlib.Path)
 args = parser.parse_args()
 failed = False
@@ -27,7 +29,7 @@ for recording in args.recordings:
     seconds = len(list(frames.glob("*.jpg"))) / args.fps
     scenario = rec / f"{name}.scn"
     # The page stands still after each look, so that what is left to read is read and the look is over.
-    lines, at = [f"frames 0 {name} {args.fps} ocr={args.ocr}"], seconds + 30
+    lines, at = [f"setting {key} {value}" for key, value in args.setting] + [f"frames 0 {name} {args.fps} ocr={args.ocr}"], seconds + 30
     for span in args.again:
         start, stop = (float(x) for x in span.split("-"))
         part = rec / f"{name}-{span}"

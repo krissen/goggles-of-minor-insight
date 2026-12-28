@@ -12,6 +12,10 @@ public struct ReadingRecord: Equatable {
     /// Making the image, Vision's own work, and what the app did with the text. `cpuMs` is the processor time of the
     /// whole app during Vision's work.
     public var imageMs = 0, performMs = 0, cpuMs = 0, afterMs = 0
+    /// What `afterMs` went to, "file 12": the parts that were timed, in the order they first ran.
+    public var parts: [String] = []
+    /// From the start of Vision's work to its first word of progress. Nil when it gave none.
+    public var firstProgressMs: Int?
     public var width = 0, height = 0
     public var input = "CIImage"
     public var app = "active"
@@ -33,8 +37,10 @@ public struct ReadingRecord: Equatable {
     public var line: String {
         let age = ageMs.map { "age \($0) ms, " } ?? ""
         let since = sinceReadingMs.map { "\($0) ms since the last, " } ?? ""
+        let progress = firstProgressMs.map { ", first progress \($0)" } ?? ""
+        let went = parts.isEmpty ? "" : " (\(parts.joined(separator: ", ")))"
         return "reading \(number): \(kind), \(screen), \(totalMs) ms\(error.map { ", failed with \($0)" } ?? ""); "
-            + "\(age)\(waiting) waiting; image \(imageMs), vision \(performMs) (cpu \(cpuMs)), after \(afterMs); \(width)x\(height) \(input); "
+            + "\(age)\(waiting) waiting; image \(imageMs), vision \(performMs) (cpu \(cpuMs)\(progress)), after \(afterMs)\(went); \(width)x\(height) \(input); "
             + "app \(app), thermal \(thermal), low power \(lowPower ? "on" : "off"), \(availableMB) MB left, \(footprintMB) MB used; "
             + "\(since)\(sinceInstall) s since install, \(sinceLaunch) s since launch, \(sinceCapture) s since capture; "
             + "queue \(queue), \(variations.isEmpty ? "no variations" : variations.joined(separator: " and "))"

@@ -12,6 +12,7 @@ enum TextReading {
     struct Result {
         var found: [(box: CGRect, text: String)] = []
         var performMs = 0, cpuMs = 0
+        var firstProgressMs: Int?
         var input = "CIImage", queue = ""
         var variations: [String] = []
         var error: NSError?
@@ -48,10 +49,14 @@ enum TextReading {
         result.queue = queueClass()
         let cpu = clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID)
         let started = DispatchTime.now()
+        // Vision tells no more of its work than this: before the first word of progress it may be loading a model.
+        nonisolated(unsafe) var first: DispatchTime?
+        request.progressHandler = { _, _, _ in first = first ?? DispatchTime.now() }
         do { try handler.perform([request]) } catch { result.error = error as NSError }
         result.performMs = Int((DispatchTime.now().uptimeNanoseconds - started.uptimeNanoseconds) / 1_000_000)
         result.cpuMs = Int((clock_gettime_nsec_np(CLOCK_PROCESS_CPUTIME_ID) - cpu) / 1_000_000)
         if set.bool(forKey: priorityKey), usual != QOS_CLASS_UNSPECIFIED { pthread_set_qos_class_self_np(usual, 0) }
+        result.firstProgressMs = first.map { Int(($0.uptimeNanoseconds - started.uptimeNanoseconds) / 1_000_000) }
         result.found = (request.results ?? []).compactMap { result in
             result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
         }

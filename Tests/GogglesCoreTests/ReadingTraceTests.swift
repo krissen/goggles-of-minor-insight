@@ -24,6 +24,8 @@ final class ReadingTraceTests: XCTestCase {
         XCTAssertEqual(reading.line, "reading 12: live, war, 1430 ms; age 80 ms, 1 waiting; image 0, vision 1210 (cpu 90), after 220; 1206x2622 CIImage; "
             + "app background, thermal 1, low power off, 900 MB left, 210 MB used; 300 ms since the last, 5000 s since install, 400 s since launch, 60 s since capture; "
             + "queue default, no variations")
+        (reading.firstProgressMs, reading.parts) = (700, ["marks 40", "file 12"])
+        XCTAssertTrue(reading.line.contains("vision 1210 (cpu 90, first progress 700), after 220 (marks 40, file 12); "))
         (reading.ageMs, reading.sinceReadingMs, reading.error, reading.variations) = (nil, nil, "com.apple.Vision 9", ["cpu", "pixel buffer"])
         XCTAssertTrue(reading.line.hasPrefix("reading 12: live, war, 1430 ms, failed with com.apple.Vision 9; 1 waiting;"))
         XCTAssertTrue(reading.line.hasSuffix("queue default, cpu and pixel buffer"))

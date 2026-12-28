@@ -57,6 +57,7 @@ NOT_SHOWN = {
     "timeEveryReading", "readOnCPU", "readAtUserPriority", "readPixelBuffer", "CIImage", "cpu", "pixel buffer",
     "user priority", "user interactive", "user initiated", "utility", "default", "unspecified", "gpu", "neural engine",
     "another", "not told",
+    "render", "lightness", "marks", "store", "teller", "tell", "screen text",
     "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
     "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
