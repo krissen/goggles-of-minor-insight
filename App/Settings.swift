@@ -1,3 +1,4 @@
+import GogglesCore
 import SwiftUI
 
 /// What is set once and seldom changed, behind the gear: the keyboard, the place, the data and the diagnostics.
@@ -13,6 +14,10 @@ struct SettingsView: View {
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
+    @AppStorage(FrameSink.stopsKey) private var byStops = true
+    @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
+    @AppStorage(FrameSink.stopHoldKey) private var stopHold = StopDetector().hold
+    @AppStorage(FrameSink.stopLimitKey) private var stopLimit = StopDetector().limit
 
     var body: some View {
         ThemedForm {
@@ -36,6 +41,33 @@ struct SettingsView: View {
                 NavigationLink("Keyboard") { KeyboardSettings() }
             } footer: {
                 Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.").footerFont()
+            }
+            Section {
+                Toggle("Read the war stop by stop", isOn: $byStops)
+                    .onChange(of: byStops) { FrameSink.note("setting read the war stop by stop: \(byStops ? "on" : "off")") }
+                if byStops {
+                    Picker("When a stop is taken", selection: $stopSignal) {
+                        Text("Nothing").tag(StopSignal.none)
+                        Text("Silent notice").tag(StopSignal.silent)
+                        Text("Notice with sound").tag(StopSignal.sound)
+                        Text("Vibration").tag(StopSignal.vibration)
+                    }
+                    .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
+                    Picker("Still for", selection: $stopHold) {
+                        ForEach([0.2, 0.3, 0.5], id: \.self) {
+                            Text(Measurement(value: $0, unit: UnitDuration.seconds), format: .measurement(width: .abbreviated, usage: .asProvided)).tag($0)
+                        }
+                    }
+                    .onChange(of: stopHold) { FrameSink.note("setting still for: \(stopHold) s") }
+                    Picker("Still when changing less than", selection: $stopLimit) {
+                        ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
+                    }
+                    .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(stopLimit)") }
+                }
+            } header: {
+                Heading("Kingdom war")
+            } footer: {
+                Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have.").footerFont()
             }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)

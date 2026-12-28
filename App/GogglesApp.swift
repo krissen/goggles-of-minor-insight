@@ -1,5 +1,6 @@
 // The app: starts the screen capture, reads each frame, assesses the item and shares its name with the keyboard.
 
+import AudioToolbox
 import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
@@ -330,7 +331,7 @@ final class Capture: NSObject, ObservableObject {
         let config = SCStreamConfiguration()
         do {
             let new = SCStream(filter: filter, configuration: config, delegate: self)
-            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
+            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.looks)
             try await new.startCapture()
             FrameSink.note("capture started")
             stream = new
@@ -377,13 +378,36 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
     }
 }
 
+/// How a stop is told to the player while the game is in front. Which ways get through is found out on the phone.
+enum StopSignal: String, CaseIterable {
+    case none, silent, sound, vibration
+}
+
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 /// While the item on screen has no exact quality it may be adorned, and OCR runs twice a second
 /// so that no adornment row scrolls past unread.
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
+    static let stopsKey = "captureByStops"
+    static let stopSignalKey = "stopSignal"
+    static let stopHoldKey = "stopHold"
+    static let stopLimitKey = "stopLimit"
+    static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) as? Bool ?? true }
+    /// Where the pictures are read.
     let queue = DispatchQueue(label: "goggles.frames")
+    /// Where the frames arrive and are looked at for stops, which a reading under way must not hold up.
+    let looks = DispatchQueue(label: "goggles.looks")
+    // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
+    private var latest: CMSampleBuffer?
+    private var handed = false
+    private var timer: DispatchSourceTimer?
+    private var detector = StopDetector()
+    private var backlog = StopBacklog()
+    /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
+    private var warSeen: Date?
+    /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
+    private var lastWarStop = Date.distantPast
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
     var onScan: ((Scan) -> Void)?
     var onRank: ((RankLog) -> Void)?
@@ -421,7 +445,18 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
+        looks.async { [self] in
+            (latest, warSeen, detector) = (nil, nil, StopDetector())
+            timer?.cancel()
+            let timer = DispatchSource.makeTimerSource(queue: looks)
+            timer.schedule(deadline: .now() + 0.1, repeating: 0.1)
+            timer.setEventHandler { [weak self] in self?.look() }
+            timer.resume()
+            self.timer = timer
+            Self.noteStopSettings()
+        }
         queue.async { [self] in
+            lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
             bannerNoted = false
@@ -432,6 +467,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Nothing is on screen to name any more. A frame still waiting to be read is dropped, or it would write the last name back.
     func end(status: String) {
+        looks.async { [self] in
+            timer?.cancel()
+            (timer, latest) = (nil, nil)
+            if backlog.waiting > 0 { FrameSink.note("stops: capture ended with \(backlog.waiting) frames to read") }
+        }
         queue.async { [self] in
             waiting = nil
             SharedStore.write(name: "", status: status)
@@ -442,8 +482,121 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
         frames += 1
-        consider(sampleBuffer)
+        latest = sampleBuffer
+        // Only the newest frame is handed on, so that none pile up behind a reading.
+        guard !handed else { return }
+        handed = true
+        queue.async { [self] in
+            let frame = looks.sync {
+                handed = false
+                return latest
+            }
+            if let frame { consider(frame) }
+        }
     }
+
+    /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
+    /// frames, so the newest one is looked at again.
+    private func look() {
+        guard Self.byStops, let pixels = latest?.imageBuffer else { return }
+        let image = CIImage(cvPixelBuffer: pixels)
+        detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
+        detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
+        guard detector.take(small(image), at: ProcessInfo.processInfo.systemUptime) else { return }
+        FrameSink.note("stop found")
+        // The first still frame, copied before anything is told, so that the stop's own banner is not in it.
+        guard backlog.keep() else { return FrameSink.note("stop dropped: \(backlog.waiting) frames wait to be read") }
+        guard let kept = ciContext.createCGImage(image, from: image.extent) else {
+            _ = backlog.read(counted: false)
+            return FrameSink.note("stop dropped: the frame could not be copied")
+        }
+        FrameSink.note("stop: frame kept, \(backlog.waiting) to read")
+        let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
+        if told { signalStop() }
+        queue.async { [self] in
+            let war = readStop(CIImage(cgImage: kept))
+            looks.async { [self] in
+                warSeen = war ? Date() : nil
+                if war, !told { signalStop() }
+                if let stops = backlog.read(counted: war) {
+                    FrameSink.note("reading caught up: \(stops) stops")
+                    notify(String(localized: "All stops are read"), detail: String(localized: "The reading has caught up."), id: "stops-read")
+                }
+            }
+        }
+    }
+
+    /// The picture as the stop detector compares it: small, grey, without the top, where banners and the status
+    /// bar are, and the foot with its round buttons.
+    private func small(_ image: CIImage) -> [UInt8] {
+        let (width, height) = (150, 326)
+        let scaled = image.transformed(by: CGAffineTransform(scaleX: Double(width) / image.extent.width, y: Double(height) / image.extent.height),
+                                       highQualityDownsample: true)
+        // Rows from the top 0.18 to 0.875; Core Image counts from the foot.
+        let part = CGRect(x: 0, y: height / 8, width: width, height: 227)
+        var grey = [UInt8](repeating: 0, count: width * Int(part.height))
+        ciContext.render(scaled, toBitmap: &grey, rowBytes: width, bounds: part, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        return grey
+    }
+
+    /// Reads the kept frame of a stop, and says whether it shows the War page.
+    private func readStop(_ image: CIImage) -> Bool {
+        let started = Date()
+        let found = recognise(image)
+        let onPage = war(found, in: image)
+        if onPage {
+            lastWarStop = Date()
+        } else if lastWarStop != .distantPast {
+            // The page is left: what is on screen now was passed over, and a still screen sends no new frame.
+            lastWarStop = .distantPast
+            if let frame = looks.sync(execute: { latest }) { consider(frame) }
+        }
+        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+            diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: onPage ? "stop on the war page" : "stop on another screen")
+        }
+        return onPage
+    }
+
+    /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
+    private func signalStop() {
+        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .sound {
+        case .none:
+            FrameSink.note("stop signal: none")
+        case .vibration:
+            FrameSink.note("stop signal: vibration asked")
+            // The call says when it is done, not whether the phone moved.
+            AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate) { FrameSink.note("stop signal: vibration call returned") }
+        case let way:
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Stop taken")
+            content.body = String(localized: "Scroll on.")
+            content.sound = way == .sound ? .default : nil
+            let sound = way == .sound
+            // The same identifier for every stop: one banner is replaced and none pile up.
+            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stop", content: content, trigger: nil)) { error in
+                if let error {
+                    FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
+                } else {
+                    FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound accepted")
+                }
+            }
+        }
+    }
+
+    /// What the phone lets the app's notices do, and the settings of the capture by stops.
+    private static func noteStopSettings() {
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)")
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
+        }
+    }
+
+    /// The titles of the app's notices that can lie over the War page.
+    private static let banners = [
+        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Reading the kingdom war"),
+        String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
+        String(localized: "Scroll Attack again"), String(localized: "Scroll Defense again"),
+    ]
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
     func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int) {
@@ -492,6 +645,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
         let pace: TimeInterval = scrolling ? 0.5 : 2
         let wait = pace - Date().timeIntervalSince(lastOCR)
+        // Stops of the War page are being read: the frames between them would only hold those up.
+        if Self.byStops, Date().timeIntervalSince(lastWarStop) < 10 { waiting = nil; return }
         guard wait > 0 else { read(frame); return }
         waiting = frame
         guard !scheduled else { return }
@@ -515,12 +670,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         lastOCR = Date()
 
         let started = Date()
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        try? VNImageRequestHandler(ciImage: image).perform([request])
-        let found = (request.results ?? []).compactMap { result in
-            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
-        }
+        let found = recognise(image)
         let read = found.map { (1 - $0.box.midY, $0.text) }
         war(found, in: image)
         if sampleBuffer != nil {
@@ -571,23 +721,35 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         return changed
     }
 
+    private func recognise(_ image: CIImage) -> [(box: CGRect, text: String)] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        try? VNImageRequestHandler(ciImage: image).perform([request])
+        return (request.results ?? []).compactMap { result in
+            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
+        }
+    }
+
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
-    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) {
+    @discardableResult
+    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
-        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return }
+        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return false }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         rows += frameLines(in: image).map(War.frameLine)
+        rows = War.uncovered(rows, notices: Self.banners)
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
-            return
+            return true
         }
         let (pairs, log) = file([(rows, Date())])
         // The top of the page may show no pair yet, and the reading has begun all the same.
-        guard pairs > 0 || heading, let entry = log.wars.last else { return }
+        guard pairs > 0 || heading, let entry = log.wars.last else { return true }
         lastRecord = Date()
         if let notice = warTeller.notice(for: entry, end: log.end(of: rows)) { tell(notice) }
+        return true
     }
 
     private func tell(_ notice: WarNotice) {

@@ -3349,6 +3349,136 @@
           }
         }
       }
+    },
+    "All stops are read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla stopp är lästa"
+          }
+        }
+      }
+    },
+    "The reading has caught up." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läsningen har hunnit ikapp."
+          }
+        }
+      }
+    },
+    "Stop taken" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppet är taget"
+          }
+        }
+      }
+    },
+    "Scroll on." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra vidare."
+          }
+        }
+      }
+    },
+    "Read the war stop by stop" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs kriget stopp för stopp"
+          }
+        }
+      }
+    },
+    "When a stop is taken" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När ett stopp är taget"
+          }
+        }
+      }
+    },
+    "Nothing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget"
+          }
+        }
+      }
+    },
+    "Silent notice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyst notis"
+          }
+        }
+      }
+    },
+    "Notice with sound" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notis med ljud"
+          }
+        }
+      }
+    },
+    "Vibration" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration"
+          }
+        }
+      }
+    },
+    "Still for" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stilla i"
+          }
+        }
+      }
+    },
+    "Still when changing less than" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stilla vid ändring under"
+          }
+        }
+      }
+    },
+    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The reading may finish after you have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Läsningen kan bli klar efter dig."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

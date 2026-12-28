@@ -91,11 +91,14 @@ VALUES = {
         "String(today[0])": "a rank number", "String(today[1])": "a rank number", "String(today[2])": "a rank number",
         "scan.item.name": "the catalog's name of the item", "scan.screen.level": "a number",
         "scan.result.range.lowerBound": "a quality", "scan.result.range.upperBound": "a quality",
+        "backlog.waiting": "a count", "stops": "a count",
+        "UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound": "one of the app's signals",
     },
     "App/KeyboardSettings.swift": {"keyboardLayout": "one of the app's layouts", "touchLift": "a number"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Rank.swift": {"added": "a count"},
-    "App/Settings.swift": {"added": "a count", "unplaced": "a count", "appearance": "one of the app's appearances"},
+    "App/Settings.swift": {"added": "a count", "unplaced": "a count", "appearance": "one of the app's appearances",
+                           "stopSignal": "one of the app's signals", "stopHold": "a number", "stopLimit": "a number"},
     "Sources/GogglesCore/War.swift": {"brought": "a count", "changed": "a count"},
 }
 
