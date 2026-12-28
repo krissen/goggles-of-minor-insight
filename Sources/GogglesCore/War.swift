@@ -242,10 +242,15 @@ public struct War: Equatable, Codable {
 
     /// The list whose end this screen shows, when it is known which one that is.
     func end(of rows: [Row]) -> List? {
+        pairs(on: rows).first { $0.bottom == true }.flatMap(index).flatMap { list(of: battles[$0]) }
+    }
+
+    /// The pairs of one screen alone, read with what is known of the war.
+    func pairs(on rows: [Row]) -> [Battle] {
         var screen = self
         screen.battles = []
         screen.read(rows)
-        return screen.battles.first { $0.bottom == true }.flatMap(index).flatMap { list(of: battles[$0]) }
+        return screen.battles
     }
 
     /// Writes every name anew, the kingdoms' and the players'.

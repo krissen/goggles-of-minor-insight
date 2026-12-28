@@ -14,6 +14,11 @@
 // spelling, to the letter. A player who is in no roster is given by eye, as own=Name or foe=Name before the
 // folders: the name is then "right" in the count, while the rules still know only the rosters.
 // The output names real players: keep it out of the repository.
+//
+// With --early, and no wars.json, it measures instead what holding back Defense pairs with no class would do,
+// where names and classes stand on a card, and how many false pairs come of names taken out of Defense screens:
+//
+//   local/war_names --early [--list] local/war/ongoing local/war/paused
 
 import Foundation
 import Vision
@@ -61,8 +66,132 @@ struct Slot: Hashable { var player: String; var list: War.List }
         names.map { ($0, apart(text, $0)) }.filter { $0.1 <= within }.min { $0.1 < $1.1 }?.0
     }
 
+    static func rows(_ screen: [Seen]) -> [War.Row] { screen.map { (x: $0.x, y: $0.y, light: 0.5, text: $0.text) } }
+
+    /// What holding pairs back would do, and what becomes of a Defense screen with lines missing. Each folder is read in its own order and with its Defense screens first,
+    /// as when a capture starts in Defense and knows no class. A pair is wrong when its two players are not a pair
+    /// of the whole reading's Attack list. With --list each wrong or held pair is named.
+    static func early(_ arguments: [String]) throws {
+        let list = arguments.contains("--list")
+        for folder in arguments where folder != "--list" {
+            let screens = try rows(in: folder).filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            var whole = War()
+            for screen in screens { whole.read(rows(screen)) }
+            let attacks = whole.battles.filter { whole.list(of: $0) == .attack }
+            func fought(_ pair: War.Battle) -> Bool { attacks.contains { War.same($0.attacker, pair.defender) && War.same($0.defender, pair.attacker) } }
+            func seen(_ player: String, in pairs: [War.Battle]) -> Bool { pairs.contains { War.same($0.attacker, player) || War.same($0.defender, player) } }
+            // The list of each screen, by the whole reading.
+            let lists: [War.List?] = screens.map { screen in
+                return whole.pairs(on: rows(screen)).compactMap { pair in whole.battles.first { War.same($0.attacker, pair.attacker) || War.same($0.defender, pair.defender) }.flatMap(whole.list) }.first
+            }
+            let natural = Array(screens.indices)
+            defer { holes(screens.map { rows($0) }, whole: whole) }
+            print("\n== \(folder): \(screens.count) screens of the page, \(lists.filter { $0 == .attack }.count) Attack, \(lists.filter { $0 == .defence }.count) Defense; \(attacks.count) pairs in Attack")
+            for (label, order) in [("as recorded", natural), ("Defense first", natural.filter { lists[$0] == .defence } + natural.filter { lists[$0] != .defence })] {
+                var war = War()
+                var early = 0, earlyBare = 0, attackSeen = false
+                // Each different pair read from a Defense screen with no class under its names, by when it was first read.
+                var held: [String: (pair: War.Battle, at: Int, known: Int?)] = [:]
+                var attackSoFar: [War.Battle] = []
+                for (step, at) in order.enumerated() {
+                    let found = war.pairs(on: rows(screens[at]))
+                    war.read(rows(screens[at]))
+                    if lists[at] == .attack { attackSeen = true; attackSoFar += found }
+                    if lists[at] == .defence, !attackSeen { early += 1; earlyBare += found.contains { bare($0, on: rows(screens[at])) } ? 1 : 0 }
+                    if lists[at] == .defence {
+                        for pair in found where bare(pair, on: rows(screens[at])) {
+                            let key = "\(pair.attacker) / \(pair.defender)"
+                            if held[key] == nil { held[key] = (pair, step, nil) }
+                        }
+                    }
+                    for (key, entry) in held where entry.known == nil && seen(entry.pair.attacker, in: attackSoFar) && seen(entry.pair.defender, in: attackSoFar) { held[key]!.known = step }
+                }
+                let wrong = held.filter { !fought($0.value.pair) }, right = held.filter { fought($0.value.pair) }
+                // A pair is saved wrong when no right reading shares a name with it and so takes it over.
+                let saved = war.battles.filter { war.list(of: $0) == .defence && !fought($0) }
+                print("\(label): \(early) Defense screens before any Attack, \(earlyBare) of them with a pair with no class; readings with no class: \(right.count) right pairs, \(wrong.count) wrong; wrong pairs left in the saved war: \(saved.count)")
+                let waits = right.values.compactMap { entry in entry.known.map { $0 - entry.at } }.sorted()
+                print("   hold until both are in Attack: stops \(wrong.values.filter { $0.known == nil }.count) of \(wrong.count) wrong; holds \(right.values.filter { $0.known != $0.at }.count) right, never lets \(right.values.filter { $0.known == nil }.count) through; screens waited, median \(waits.isEmpty ? 0 : waits[waits.count / 2]), most \(waits.last ?? 0)")
+                if list {
+                    for (key, entry) in wrong { print("      wrong: \(key)\(entry.known == nil ? "" : ", both players in Attack")") }
+                    for pair in saved { print("      saved wrong: \(pair.attacker) / \(pair.defender)") }
+                }
+            }
+        }
+    }
+
+    static let constellations = ["Ursa", "Hydrus", "Ara", "Dorado", "Auriga", "Corvus", "Hercules"]
+
+    /// Whether a name of a pair has no level or class of a known constellation under it on the screen.
+    static func bare(_ pair: War.Battle, on screen: [War.Row]) -> Bool {
+        ![pair.attacker, pair.defender].allSatisfy { text in
+            screen.filter { $0.text == text }.contains { name in
+                screen.contains { row in
+                    abs(row.x - name.x) < 0.2 && (0.005..<0.025).contains(row.y - name.y) &&
+                        (row.text.hasPrefix("Level") || row.text.hasPrefix("Ascension") || constellations.contains { row.text.hasSuffix($0) })
+                }
+            }
+        }
+    }
+
+    /// Where a line stands on its card: down from the card's "REPLAY", or else its "VS".
+    static func place(_ line: War.Row, on screen: [War.Row]) -> (anchor: String, down: Double)? {
+        for anchor in ["REPLAY", "VS"] {
+            let near = screen.filter { $0.text == anchor && abs(line.y - $0.y) < 0.04 }.map { line.y - $0.y }
+            if let down = near.min(by: { abs($0) < abs($1) }) { return (anchor, down) }
+        }
+        return nil
+    }
+
+    /// Takes lines out of the Defense screens, card by card, with every class made unknown, and reads each
+    /// screen alone: the pairs that then have a class line for a name, and what each rule would do with them.
+    static func holes(_ screens: [[War.Row]], whole: War) {
+        var places: [String: [Double]] = [:]
+        var totals: [String: (cases: Int, falsePairs: Int, atNamePlace: Int, atClassPlace: Int, nowhere: Int)] = [:]
+        for screen in screens {
+            // The classes get a word that no list of classes has, and a number that tells the lines apart.
+            var classes: Set<String> = []
+            let rows = screen.enumerated().map { index, row -> War.Row in
+                guard constellations.contains(where: { row.text.hasSuffix($0) }), !row.text.hasPrefix("Level") else { return row }
+                classes.insert("\(row.text) q\(index)")
+                return (row.x, row.y, row.light, "\(row.text) q\(index)")
+            }
+            guard !classes.isEmpty, !rows.contains(where: { $0.text.hasPrefix("Level") && $0.y > 0.45 }) else { continue }
+            let pairs = War().pairs(on: rows)
+            for row in rows where classes.contains(row.text) { if let found = place(row, on: rows) { places["class under \(found.anchor)", default: []].append(found.down) } }
+            for pair in pairs where !classes.contains(pair.attacker) && !classes.contains(pair.defender) {
+                guard let left = rows.first(where: { $0.text == pair.attacker }), let right = rows.first(where: { $0.text == pair.defender }) else { continue }
+                for row in [left, right] { if let found = place(row, on: rows) { places["name under \(found.anchor)", default: []].append(found.down) } }
+                let under = [left, right].compactMap { name in rows.first { classes.contains($0.text) && abs($0.x - name.x) < 0.2 && (0.005..<0.025).contains($0.y - name.y) }?.text }
+                for (kind, out) in [("one name missing", [left.text]), ("both names missing", [left.text, right.text]), ("both class lines missing", under)] where !out.isEmpty {
+                    let holed = rows.filter { !out.contains($0.text) }
+                    var total = totals[kind] ?? (0, 0, 0, 0, 0)
+                    total.cases += 1
+                    for found in War().pairs(on: holed) where classes.contains(found.attacker) || classes.contains(found.defender) {
+                        total.falsePairs += 1
+                        let line = holed.first { classes.contains($0.text) && ($0.text == found.attacker || $0.text == found.defender) }!
+                        switch place(line, on: holed) {
+                        case nil: total.nowhere += 1
+                        case let at? where at.down < (at.anchor == "VS" ? 0.022 : 0.008): total.atNamePlace += 1
+                        default: total.atClassPlace += 1
+                        }
+                    }
+                    totals[kind] = total
+                }
+            }
+        }
+        for (key, values) in places.sorted(by: { $0.key < $1.key }) {
+            let sorted = values.sorted()
+            print(String(format: "   %@: %d lines, %.3f to %.3f, middle 96%% %.3f to %.3f", key, sorted.count, sorted.first!, sorted.last!, sorted[sorted.count / 50], sorted[sorted.count * 49 / 50]))
+        }
+        for (kind, total) in totals.sorted(by: { $0.key < $1.key }) {
+            print("   \(kind): \(total.cases) cards, \(total.falsePairs) false pairs; line at a class's place \(total.atClassPlace), at a name's \(total.atNamePlace), with no VS or REPLAY by it \(total.nowhere)")
+        }
+    }
+
     static func main() throws {
         var arguments = Array(CommandLine.arguments.dropFirst())
+        if arguments.first == "--early" { return try early(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
         guard let ours = saved.wars.last?.war.ours, let own = saved.rosters.first(where: { War.same($0.key, ours) })?.value else { return print("no roster for the own kingdom") }
