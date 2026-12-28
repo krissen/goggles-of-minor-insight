@@ -201,7 +201,7 @@ Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au
 - I looked at Poke Genie, which works through notifications and a keyboard.
 - The idea that the keyboard takes every touch in one view and finds the nearest key itself comes from [tasty-imitation-keyboard](https://github.com/archagon/tasty-imitation-keyboard). (No code was copied nor harmed in the process.)
 
-More background is in [docs/prior-art.md](docs/prior-art.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
+More background is in [docs/developer/prior-art.md](docs/developer/prior-art.md). To contribute, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Disclaimer
 

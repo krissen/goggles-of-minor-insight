@@ -30,9 +30,9 @@ A workflow on GitHub runs `swift test` on every pull request. It has no catalog,
 - `Keyboard` is the keyboard extension. The app also builds the keyboard's view controller, which the calibration uses, so a change there reaches both. `Shared` holds what the app and the keyboard both read, such as the settings.
 - `tools` holds the scripts that build the catalog, the reference table and the icon, and one that reads text from a screenshot as the app does. A script made to measure or generate something belongs here and has a line at its top on how to run it. `tools/stitch_war.swift` joins a screen recording of the war page into one picture of each list; `tools/measure_stills.py` and `tools/measure_frames.swift` measure what its limits and choices rest on.
 - The texts the player reads are in `App/Localizable.xcstrings` and `Keyboard/Localizable.xcstrings`, with English in the code as the key. A text in the keyboard's file needs an entry in both, since the app builds that file too. The texts of notifications are made in `GogglesCore` and looked up in the app's catalog. After adding or changing a text, run `python3 -I tools/check_strings.py`: it lists literals with no entry and entries without Swedish.
-- How a page is put together, and which role a button has, is in `docs/style.md`. `tools/check_style.sh` fails when a page styles a button itself.
+- How a page is put together, and which role a button has, is in `docs/developer/style.md`. `tools/check_style.sh` fails when a page styles a button itself.
 - Every new action writes a line to the diagnostics log, so that a test on a phone can be confirmed from the log. `python3 -I tools/check_log.py` checks this wherever the app saves, removes, shares, starts or stops something, or catches an error. The comment at the head of the tool says what the check cannot see.
-- `docs/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
+- `docs/developer/prior-art.md` records what was looked at before something was built, and why it was built the way it was. Add to it when you bring in an idea from another project or a paper.
 
 ## What must stay out
 
