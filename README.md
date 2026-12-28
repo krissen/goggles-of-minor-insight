@@ -5,11 +5,13 @@
 
 This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Goggles is in no way affiliated with Northern Forge Studios. It is a fan project built to scratch my personal, highly subjective needs. See the [disclaimer](#disclaimer).
 
-The primary use was to scan in-game inventory items, to assess the items. Yes, there already was Rawrbot, but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
+1. The primary use was to scan in-game inventory items, to assess the items. Yes, there already was Rawrbot, but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
 
-Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. <!-- INSERT GIF HERE -->
+   Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. <!-- INSERT GIF HERE -->
 
-A secondary use is to keep track of your stats. Have I progressed in competitive? In my region? How have I fared over time? The game only tells you your current level(s). Orna Goggles reads it, saves it, and shows a nice graph of how wisely you've spent your time. <!-- INSERT IMAGE HERE, maybe two; one of the ranking graph. One of, idk, some other stats. -->
+2. A secondary use is to keep track of your stats. Have I progressed in competitive? In my region? How have I fared over time? The game only tells you your current level(s). Orna Goggles reads it, saves it, and shows a nice graph of how wisely you've spent your time. <!-- INSERT IMAGE HERE, maybe two; one of the ranking graph. One of, idk, some other stats. -->
+
+3. A third use is to keep track of your kingdom wars. Who attacked whom? Who won? How did the whole war go? Scroll through Attack and Defense on your kingdom's War page, and Orna Goggles reads each pair and its result, saves the war, and lets you share it as one picture or as a table. <!-- INSERT IMAGE HERE, of a shared war picture -->
 
 ## Using it
 
