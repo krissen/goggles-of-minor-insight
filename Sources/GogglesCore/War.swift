@@ -63,6 +63,22 @@ public struct War: Equatable, Codable {
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
 
+    /// The lines of a screen without those under a banner of the app's own, known by the title of one of its notices
+    /// near the top. A pair that reaches under the banner is left out whole, to be read at a later stop.
+    public static func uncovered(_ rows: [Row], notices: [String]) -> [Row] {
+        func isNotice(_ row: Row) -> Bool { row.y < 0.2 && notices.contains { same($0, row.text, cut: false) } }
+        guard let title = rows.first(where: isNotice) else { return rows }
+        // The text under a title reaches 0.04 below it, not measured on a phone; lines of one player are closer than 0.03.
+        var end = title.y + 0.07
+        var covered = Set<Int>()
+        for (at, row) in rows.enumerated().sorted(by: { $0.element.y < $1.element.y }) {
+            let player = (row.x < 0.4 || row.x > 0.6) && row.text != frameLine && !["Attack", "Defense"].contains(row.text)
+            if row.y < end { covered.insert(at) } else if player, row.y - end < 0.03 { covered.insert(at) } else { continue }
+            if player { end = max(end, row.y) }
+        }
+        return rows.enumerated().filter { !covered.contains($0.offset) || $0.element.text == frameLine || ["KINGDOM WAR", "Attack", "Defense"].contains($0.element.text) }.map(\.element)
+    }
+
     /// The thin light lines across the screen, from the top (0 to 1): the game frames each list, and the
     /// frame's bottom comes under its last pair. `grey` is the picture, one byte a pixel, the top row first.
     /// Measured: a frame's line is 3 to 5 pixels thick and at least 40 of 255 light, with black (at most 1)

@@ -31,6 +31,24 @@ final class WarTests: XCTestCase {
         (0.46, 0.478, 0.67, "VS"), (0.46, 0.509, 0.86, "REPLAY"), (0.21, 0.510, 0.23, "Dogwood"), (0.75, 0.510, 0.93, "Cedar"),
     ]
 
+    func testARowUnderTheAppsBannerIsLeftUnread() {
+        // Scrolled so that a pair of the Defense list lies half under the banner: its names are hidden, and the class
+        // line left in view would be taken for one.
+        let banner: [War.Row] = [(0.25, 0.095, 1.00, "Stop taken"), (0.88, 0.095, 0.60, "now"), (0.22, 0.120, 0.90, "Scroll on.")]
+        let half: [War.Row] = [(0.20, 0.160, 0.90, "Deity Ursa"), (0.70, 0.160, 0.90, "Beowulf Hydrus"),
+                               (0.20, 0.175, 0.90, "Ascension Level 60"), (0.70, 0.175, 0.90, "Ascension Level 60")]
+        let whole: [War.Row] = [(0.28, 0.350, 0.85, "Cedar"), (0.76, 0.344, 0.91, "Dogwood"),
+                                (0.28, 0.365, 0.76, "Level 250 Realmshifter Dorado"), (0.76, 0.360, 0.76, "Level 250 Beowulf Hydrus")]
+        var covered = War()
+        covered.read(banner + half + whole)
+        XCTAssertEqual(covered.battles.map(\.attacker), ["Deity Ursa", "Cedar"], "without the cut a class is taken for a name")
+        var war = War()
+        XCTAssertEqual(war.read(War.uncovered(banner + half + whole, notices: ["Stop taken"])), 1)
+        XCTAssertEqual(war.battles.map(\.attacker), ["Cedar"])
+        // Without a banner nothing is taken away, and the page's own heading is not one.
+        XCTAssertEqual(War.uncovered(top, notices: ["Stop taken", "Kingdom war read"]).count, top.count)
+    }
+
     func testReadsThePairsOfBothLists() {
         var war = War()
         XCTAssertEqual(war.read(top), 2)
