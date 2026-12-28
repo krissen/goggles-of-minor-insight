@@ -408,12 +408,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var tracker = Tracker()
     private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
-    /// values the player has been told are saved.
+    /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
     private var lastRecord = Date.distantPast
     private var recordEnd = false
     private var recordTold = 0
-    /// What the record's screen read last showed.
-    private var recordScreen: [String: String] = [:]
+    private var recordLook = 0
+    /// The day of the look under way, and whether it has read a value that is not written yet.
+    private var recordDay: String?
+    private var recordUnsaved = false
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
     private var bannerNoted = false
@@ -452,6 +454,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
+            (recordDay, recordUnsaved) = (nil, false)
+            recordLook += 1
             lookReading += 1
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
@@ -477,6 +481,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         stops.async { [self] in
             queue.sync {
                 finishLook()
+                finishRecordLook()
                 SharedStore.write(name: "", status: status)
                 FrameSink.note("capture ended")
             }
@@ -777,7 +782,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // item's quality was known before and there is nothing else new.
         var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template) }
         if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
-            let compared = WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing)
+            let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
                 Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
             }
@@ -792,7 +797,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             var logged = "of an item that is not in the catalog"
             if let scan = reading?.scan {
                 changed = notice.title
-                let lists = WishlistStore.load()
+                let lists = WishlistStore.load().heard
                 let low = lists.wants(item: scan.item.id).count
                 if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
                 let fitted = lists.marked(notice, item: scan.item.id,
@@ -801,16 +806,21 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if fitted.listsLeft > 0 { Self.note("notice shortened, \(Int(fitted.listsLeft)) list names left out") }
                 if fitted.linesLeft > 0 { Self.note("notice shortened, \(Int(fitted.linesLeft)) lines left to the app") }
                 told = fitted.notice
-                let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
-                let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
-                var kept = 0
-                WishlistStore.update { kept = $0.keep(Sighting(day: day, quality: range, stats: scan.screen.stats), of: scan.item.id) }
-                if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
                 // A celestial item has no quality; the numbers are its stats read as if it had one.
                 let quality = scan.item.celestial ? "celestial" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
                 logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"
             }
             notify(told.title, detail: told.detail, logged: logged)
+        }
+        // Kept in muted lists too, and also when no notice goes out.
+        if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
+            let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+            let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
+            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, name: NameTemplate.render(template, scan: scan),
+                                    wearing: reading.slotsRead ? scan.wearing : nil)
+            var kept = 0
+            WishlistStore.update { kept = $0.keep(sighting, of: scan.item.id) }
+            if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
         }
         if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
@@ -989,7 +999,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // The place is where the phone is now, which says nothing about where a screenshot was taken.
             let place = (live ? Place.shared.last : nil).map { (($0.latitude * 100).rounded() / 100, ($0.longitude * 100).rounded() / 100) }
             var (changed, news) = (false, [Int]())
-            let log = RankStore.update { log in
+            let log = RankStore.update(later: live) { log in
                 let before = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) }
                 changed = log.take(screen, day: day, latitude: place?.0, longitude: place?.1)
                 let after = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) } ?? []
@@ -997,7 +1007,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
             if changed {
-                FrameSink.note("record: saved, \(Int(count)) values for the day")
+                if live { recordUnsaved = true } else { FrameSink.note("record: saved, \(Int(count)) values for the day") }
                 onRank?(log)
             }
             // A record that was read earlier today changes nothing, and the player is told all the same:
@@ -1007,21 +1017,18 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if !recordDays.contains(day) { recordDays.append(day) }
                 lastRecord = Date()
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
+                if live {
+                    recordDay = day
+                    awaitRecordLookOver()
+                }
             }
             let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
-            // The same still screen is read twice, from the stop and live: that is one look.
-            let again = screen.stats == recordScreen
-            recordScreen = screen.stats
-            if recordEnd { awaitRecordStill(values: count) }
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
                        detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
                        logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
-            } else if !changed, recordEnd, !again {
-                // The last section has been in view and this look brought nothing new: the scroll is over.
-                tellRecordSaved(values: count)
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -1046,13 +1053,26 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
     }
 
-    /// A player who rests at the foot of the record gives no other look: nothing new for a while ends the scroll too.
-    private func awaitRecordStill(values count: Int) {
-        let last = lastRecord
-        queue.asyncAfter(deadline: .now() + 5) { [weak self] in
-            guard let self, recordEnd, lastRecord == last else { return }
-            tellRecordSaved(values: count)
+    private func awaitRecordLookOver() {
+        recordLook += 1
+        let look = recordLook
+        queue.asyncAfter(deadline: .now() + Self.lookOver) { [weak self] in
+            guard let self, look == recordLook else { return }
+            // Frames that wait to be read may be of the same look.
+            if looks.sync(execute: { self.reader.waiting }) > 0 { return awaitRecordLookOver() }
+            finishRecordLook()
         }
+    }
+
+    /// Writes what the look read, and tells once that the record is saved if it came to its last section.
+    private func finishRecordLook() {
+        recordLook += 1
+        RankStore.save()
+        guard let day = recordDay else { return }
+        let count = RankStore.load().measurements.last { $0.day == day }?.stats.count ?? 0
+        if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
+        if recordEnd { tellRecordSaved(values: count) }
+        (recordDay, recordUnsaved, recordEnd) = (nil, false, false)
     }
 
     /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.

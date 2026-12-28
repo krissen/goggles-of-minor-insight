@@ -415,6 +415,28 @@ final class WarTests: XCTestCase {
         XCTAssertTrue(war.battles.isEmpty)
     }
 
+    func testTheGamesWordForAWonWarIsReadWithItsMark() {
+        var war = War()
+        war.read([
+            (0.24, 0.177, 0.50, "KINGDOM WAR"), (0.42, 0.270, 0.51, "VS"), (0.22, 0.294, 0.51, "NORTHREACH"), (0.69, 0.294, 0.51, "SOUTHMARCH"),
+            (0.50, 0.450, 0.50, "VICTORY!"),
+        ])
+        XCTAssertEqual(war.outcome, "VICTORY")
+        XCTAssertEqual(war.standing, .victory)
+    }
+
+    func testAWarsDayIsWrittenWithTheTimeItWasFirstRead() throws {
+        var log = WarLog()
+        let zone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_000_000), day: "2027-01-15")
+        log.read(top, at: Date(timeIntervalSince1970: 1_800_003_600), day: "2027-01-15")
+        XCTAssertEqual(log.wars[0].when(in: zone), "2027-01-15 08:00")
+        // A war saved before the moment was kept has its day alone.
+        var old = log.wars[0]
+        old.began = nil
+        XCTAssertEqual(old.when(in: zone), "2027-01-15")
+    }
+
     func testAScreenGoesToTheWarItBelongsTo() {
         var log = WarLog()
         let start = Date(timeIntervalSince1970: 1_800_000_000)
@@ -595,18 +617,19 @@ final class WarTests: XCTestCase {
         log.learn(rosters)
         XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch the Tal1", "Dogwood"])
         log.correct("Birch the Tal1", to: "Birch the Ta11 }")
+        let when = log.wars[0].when()
         XCTAssertEqual(log.wars[0].csv, """
         war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score
-        2026-12-27,"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss,0,0
-        2026-12-27,"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action,0,0
+        \(when),"Southmarch",Lost,Attack,1,"Alder","Birch the Ta11 }",Loss,0,0
+        \(when),"Southmarch",Lost,Attack,2,"Cedar","Dogwood",No Action,0,0
 
         """)
         log.correct("Dogwood", to: "Dog | wood")
         XCTAssertEqual(log.wars[0].markdown, """
         | war_date | opponent | war_result | side | row_index | member_name | opponent_name | status | our_score | opponent_score |
         | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-        | 2026-12-27 | Southmarch | Lost | Attack | 1 | Alder | Birch the Ta11 } | Loss | 0 | 0 |
-        | 2026-12-27 | Southmarch | Lost | Attack | 2 | Cedar | Dog \\| wood | No Action | 0 | 0 |
+        | \(when) | Southmarch | Lost | Attack | 1 | Alder | Birch the Ta11 } | Loss | 0 | 0 |
+        | \(when) | Southmarch | Lost | Attack | 2 | Cedar | Dog \\| wood | No Action | 0 | 0 |
 
         """)
     }

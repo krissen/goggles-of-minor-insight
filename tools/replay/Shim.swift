@@ -105,14 +105,18 @@ enum RankStore {
     nonisolated(unsafe) private static var log = RankLog()
     static let banner = FileManager.default.temporaryDirectory.appendingPathComponent("replay-banner.jpg")
     static func load() -> RankLog { log }
-    @discardableResult static func update(_ change: (inout RankLog) -> Void) -> RankLog {
-        let before = log
+    /// What the app's file would hold: a line is printed for each day a write changes.
+    nonisolated(unsafe) private static var written = RankLog()
+    @discardableResult static func update(later: Bool = false, _ change: (inout RankLog) -> Void) -> RankLog {
         change(&log)
-        for day in log.measurements where before.measurements.first(where: { $0.day == day.day }) != day {
+        if later { return log }
+        for day in log.measurements where written.measurements.first(where: { $0.day == day.day }) != day {
             Replay.out("RANK  \(day.day): \(day.stats.count) values")
         }
+        written = log
         return log
     }
+    static func save() { update { _ in } }
 }
 
 enum WishlistStore {

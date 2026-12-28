@@ -74,12 +74,12 @@ struct SettingsView: View {
                             }
                         }
                         .onChange(of: stopHold) { FrameSink.note("setting still for: \(Double(stopHold)) s") }
-                        Picker("Still when changing less than", selection: $stopLimit) {
+                        Picker("Stillness limit", selection: $stopLimit) {
                             ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Picker("Say nothing is new again after", selection: $warQuiet) {
+                    Picker("Quiet time for nothing new", selection: $warQuiet) {
                         Text("Every look").tag(0.0)
                         ForEach([900, 3600, 14400], id: \.self) {
                             Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag(Double($0))

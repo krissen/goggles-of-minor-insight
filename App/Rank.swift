@@ -11,21 +11,39 @@ enum RankStore {
     private static let file = documents.appendingPathComponent("rank.json")
     static let banner = documents.appendingPathComponent("banner.jpg")
 
+    /// What a look at the record has read and not yet written. Touched only under the lock.
+    nonisolated(unsafe) private static var held: RankLog?
+
+    private static func current() -> RankLog {
+        held ?? (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
+    }
+
     static func load() -> RankLog {
-        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
+        lock.lock()
+        defer { lock.unlock() }
+        return current()
     }
 
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
+    /// With `later` the change is kept in memory, where every reader sees it, until a change without it or `save`:
+    /// a look at the record reads many frames, and one write is enough for them.
     @discardableResult
-    static func update(_ change: (inout RankLog) -> Void) -> RankLog {
+    static func update(later: Bool = false, _ change: (inout RankLog) -> Void) -> RankLog {
         lock.lock()
         defer { lock.unlock() }
-        var log = load()
+        var log = current()
         let before = log
         change(&log)
-        if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        if later {
+            if log != before { held = log }
+        } else if log != before || held != nil {
+            try? JSONEncoder().encode(log).write(to: file, options: .atomic)
+            held = nil
+        }
         return log
     }
+
+    static func save() { update { _ in } }
 }
 
 /// Where the phone is, asked for when a capture starts and only if the player has turned it on.

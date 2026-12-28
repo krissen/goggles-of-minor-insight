@@ -1,4 +1,4 @@
-# Known limit: a rest of 5 s on the first STATISTICS screen tells that the record is saved, and it is told again when the scroll goes on and brings more values.
+# A player who rests on the way down the record is told that it is saved once, when the look is over, with all its values.
 # The kingdom name and the numbers are invented.
 screen top ocr=400
 0.18 0.05 0.90 Achievements
@@ -32,6 +32,8 @@ screen tail ocr=400
 at 0.5 top
 at 3 stats
 at 12 tail
-end 22
-once 8 12 TOLD  Player record saved
-once 12 end TOLD  Player record saved
+end 42
+once 0 end TOLD  Player record saved
+never 0 30 TOLD  Player record saved
+once 30 end TOLD  Player record saved: 8 values read today.
+once 30 end RANK  

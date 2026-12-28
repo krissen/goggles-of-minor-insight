@@ -58,10 +58,12 @@ private struct Page: ViewModifier {
     @Environment(\.look) private var look
 
     func body(content: Content) -> some View {
+        // Air under the last row, so that the foot of a page does not sit against the tab bar.
+        let page = content.contentMargins(.bottom, 20, for: .scrollContent)
         if look == .system {
-            content
+            page
         } else {
-            content.listStyle(.plain).scrollContentBackground(.hidden).background(.black)
+            page.listStyle(.plain).scrollContentBackground(.hidden).background(.black)
         }
     }
 }
@@ -197,7 +199,7 @@ struct ThemedForm<Content: View>: View {
 
     var body: some View {
         if look == .system {
-            Form { content }.scrollDismissesKeyboard(.immediately)
+            Form { content }.themedPage().scrollDismissesKeyboard(.immediately)
         } else {
             List { content }.themedPage().buttonStyle(Pressed()).scrollDismissesKeyboard(.immediately)
         }
@@ -225,6 +227,17 @@ struct Heading: View {
                 .overlay(alignment: .bottom) { Look.rule.frame(height: 1) }
                 .listRowInsets(EdgeInsets())
         }
+    }
+}
+
+/// The heading of a part of a section, a level under `Heading`.
+struct SubHeading: View {
+    private let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        Text(title).lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
     }
 }
 

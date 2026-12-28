@@ -9,18 +9,20 @@
 # also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
 # the next. One run at a time, and none while another simulator is booted.
 # It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
-# up to that long, at most 300, for the load to fall before it gives up. During the run it stops itself, and says
+# up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
+# PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
 # where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
 # as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
 # A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
 # APP_LANGUAGE set the names end in the language.
-# tools/preview_pages.sh --self-test-gates tries the lock and both load limits without a simulator; --self-test
+# tools/preview_pages.sh --self-test-gates tries the lock, the swap limit and both load limits without a simulator; --self-test
 # does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
 lock=/tmp/goggles-preview.lock
 load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
 above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
+swap_now() { LC_ALL=C sysctl -n vm.swapusage | sed -n 's/.*used = \([0-9]*\).*/\1/p'; }
 devices() { xcrun simctl list devices | sed -n 's/^ *goggles-preview (\([0-9A-F-]*\)).*/\1/p'; }
 if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     log=$(mktemp)
@@ -34,7 +36,9 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
             exit 1
         fi
     }
-    run_gate() { status=0; env "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate() { status=0; env PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_SWAP=-1
+    check "swap before the start" $status 1 '^swap in use .* MB is above the limit -1'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
     check "load before the start" $status 1 '^load .* is above the limit 0'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
@@ -91,6 +95,11 @@ fi
 # A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
 if [ -z "${PREVIEW_LIMITED:-}" ]; then
     limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+    swap=$(swap_now) swap_limit=${PREVIEW_SWAP:-4096}
+    if above "$swap" "$swap_limit"; then
+        echo "swap in use $swap MB is above the limit $swap_limit: not starting" >&2
+        exit 1
+    fi
     deadline=$((SECONDS + (wait < 300 ? wait : 300)))
     while load=$(load_now); above "$load" "$limit"; do
         if [ $SECONDS -ge $deadline ]; then

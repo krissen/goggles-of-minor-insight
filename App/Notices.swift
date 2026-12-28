@@ -37,15 +37,27 @@ import UserNotifications
     func register() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
-        let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Scan again from the start"), options: [.foreground, .destructive])
+        let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Reset war"), options: [.foreground, .destructive])
         center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: [])])
     }
 
-    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard response.actionIdentifier == Self.readAgainAction,
-              let war = (response.notification.request.content.userInfo[Self.warKey] as? String).flatMap(UUID.init) else { return }
-        FrameSink.note("war: read again asked from a notice")
-        await MainActor.run { readAgain = war }
+    // The system's completion takes a snapshot of the app and has to be called on the main thread. The async form of
+    // this method calls it wherever its task happens to run, which ended the app.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        let request = response.notification.request
+        let asked = response.actionIdentifier == Self.readAgainAction
+        // The identifier is one of the app's own words for the kind of notice.
+        let kind = request.identifier
+        FrameSink.note("notice tapped: \(kind), \(asked ? "reset war" : "opened")")
+        let war = asked ? (request.content.userInfo[Self.warKey] as? String).flatMap(UUID.init) : nil
+        nonisolated(unsafe) let done = completionHandler
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated {
+                if let war { self.readAgain = war }
+                done()
+            }
+        }
     }
 }
 
