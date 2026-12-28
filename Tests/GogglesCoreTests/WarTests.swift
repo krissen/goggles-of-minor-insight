@@ -169,6 +169,19 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.theirs, "SOUTHMARCH")
     }
 
+    func testAScreenWithOnePairAndNoCountdownBeginsNoWar() {
+        let header: [War.Row] = [(0.24, 0.128, 0.95, "KINGDOM WAR"), (0.52, 0.222, 1.00, "VS"), (0.27, 0.245, 0.99, "NORTHREACH"), (0.75, 0.246, 0.99, "SOUTHMARCH")]
+        let pair: [War.Row] = [(0.50, 0.587, 0.66, "VS"), (0.20, 0.600, 0.90, "Hazel"), (0.80, 0.600, 0.90, "Ivy"), (0.20, 0.615, 0.70, "Level 250 Deity Ursa"), (0.80, 0.615, 0.70, "Level 250 Deity Ursa")]
+        var log = WarLog()
+        log.read(header + pair, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        XCTAssertEqual(log.wars.count, 0)
+        for more in [[(0.70, 0.128, 0.90, "Ends: 5:37:46")], [(0.50, 0.500, 0.90, "YOUR MATCH")]] as [[War.Row]] {
+            var log = WarLog()
+            log.read(header + pair + more, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            XCTAssertEqual(log.wars.count, 1)
+        }
+    }
+
     func testAnotherAppsBannerIsNoPair() {
         var war = War()
         war.read([(0.25, 0.325, 1.00, "Morning run"), (0.86, 0.325, 0.60, "now"), (0.42, 0.348, 0.90, "5 km in 25 minutes"),
@@ -442,7 +455,7 @@ final class WarTests: XCTestCase {
 
     /// An attack and a defence screen of one pair, the player's name as given.
     private func list(_ kingdom: String, _ left: String, _ right: String) -> [War.Row] {
-        [(0.50, 0.12, 0.9, "KINGDOM WAR"), (0.50, 0.21, 0.9, "VS"), (0.25, 0.23, 0.9, "NORTHREACH"), (0.75, 0.23, 0.9, "SOUTHMARCH"),
+        [(0.50, 0.12, 0.9, "KINGDOM WAR"), (0.50, 0.50, 0.9, "YOUR MATCH"), (0.50, 0.21, 0.9, "VS"), (0.25, 0.23, 0.9, "NORTHREACH"), (0.75, 0.23, 0.9, "SOUTHMARCH"),
          (0.25, 0.50, 0.9, "Attack"), (0.75, 0.50, 0.9, "Defense"), (0.50, 0.55, 0.9, kingdom),
          (0.20, 0.60, 0.9, left), (0.80, 0.60, 0.9, right), (0.20, 0.62, 0.9, "Level 250 Deity Ursa"), (0.80, 0.62, 0.9, "Level 250 Deity Ursa")]
     }

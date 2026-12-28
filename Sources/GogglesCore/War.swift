@@ -577,6 +577,12 @@ public struct WarLog: Equatable, Codable {
                 wars.append(wars.remove(at: fits))
             }
         } else {
+            // A screen caught between two apps can pass for the top of a page: every war's real top has had a countdown,
+            // the player's own match or two pairs.
+            guard !rows.contains(where: { $0.text == "KINGDOM WAR" }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
+                note("war: a screen with too little to begin a war, not taken")
+                return 0
+            }
             wars.append(Entry(day: day, read: now))
         }
         let at = wars.count - 1, known = wars[at].war.theirs
