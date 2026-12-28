@@ -38,12 +38,12 @@ public struct Announcer {
             // Stats above the cap are those of an adorned item: what it wears is counted in them.
             // Looked up in the app's catalog. Under `swift test` there is none, and the English key is the text.
             // No item has a quality below zero: such a number is a fault of the reading or the solving, and is not told.
-            let problem = range.lowerBound < 0 ? ""
+            let problem = range.lowerBound < 0 ? String(localized: "The stats give no quality an item can have.")
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "The stats give \(found), more than any item has, so it is adorned.")
                 : range.count == 1 ? String(localized: "The quality is not certain (found \(found)).")
                 : String(localized: "No single quality fits (\(found)).")
             let level = String(scan.screen.level)
-            var told = scan.item.celestial
+            let told = scan.item.celestial
                 ? String(localized: "Level \(level). Celestial weapons have no quality.")
                 : scan.result.exact
                 ? String(localized: "\(scan.screen.displayName), level \(level)")
@@ -52,8 +52,6 @@ public struct Announcer {
                 : slotsRead ? String(localized: "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly.")
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
                 : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
-            // With nothing said about the number, the sentence around it is left with the space where it stood.
-            if range.lowerBound < 0 { told = told.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces) }
             return Notice(title: new, detail: scan.dropped == nil ? told
                 // The line with the level comes without a stop.
                 : (told.hasSuffix(".") ? told : told + ".") + " " + String(localized: "Assessed as \(scan.item.name)."))

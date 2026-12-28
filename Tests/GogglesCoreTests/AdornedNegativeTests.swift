@@ -73,7 +73,12 @@ final class AdornedNegativeTests: XCTestCase {
             let notice = announcer.take(tracker.read(lines: page, whole: page, catalog: catalog), items: tracker.items, template: NameTemplate.standard)
             XCTAssertEqual(notice?.title, "?% Thing")
             XCTAssertNotNil(notice)
-            XCTAssertFalse(notice?.detail.contains("74") ?? true, notice?.detail ?? "")
+            let detail = notice?.detail ?? ""
+            XCTAssertTrue(detail.contains("The stats give no quality an item can have.") && !detail.contains("74"), detail)
+            // The longest of these sentences fits the banner, also behind a list's name of any length.
+            let list = Wishlist(format: 1, name: String(repeating: "Kingdom war set ", count: 12), entries: [.init(slot: "weapon", item: "x", name: "Thing", rank: 1)])
+            let told = [list].marked(notice!, item: "x", mark: "*").notice.detail
+            XCTAssertTrue(told.contains(detail) && told.count <= 220, "\(told.count): \(told)")
         }
     }
 }

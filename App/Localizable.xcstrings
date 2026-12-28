@@ -2940,6 +2940,16 @@
         }
       }
     },
+    "The stats give no quality an item can have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdena ger ingen kvalitet som ett föremål kan ha."
+          }
+        }
+      }
+    },
     "These screenshots of the player record carry no date. Choose the day they were taken." : {
       "localizations" : {
         "sv" : {
