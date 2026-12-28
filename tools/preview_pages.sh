@@ -3,13 +3,79 @@
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # APP_LANGUAGE=sv renders in that language (default en).
-# The pictures are named <look>-<page>.png. Needs xcodegen and an iOS simulator runtime.
+# The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
+#
+# A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
+# also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
+# the next. One run at a time, and none while another simulator is booted.
+# tools/preview_pages.sh --self-test boots a device three times and ends each run one of those ways.
 set -euo pipefail
+lock=/tmp/goggles-preview.lock
+devices() { xcrun simctl list devices | sed -n 's/^ *goggles-preview (\([0-9A-F-]*\)).*/\1/p'; }
+if [ "${1:-}" = --self-test ]; then
+    set -m # each run in a process group of its own, so that it can be interrupted as from a terminal
+    log=$(mktemp)
+    run=""
+    # A run has a process group of its own, so a signal to the self-test has to be passed on.
+    trap '[ -z "$run" ] || kill -- "-$run" 2>/dev/null || true; rm -f "$log"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM HUP
+    for how in failure limit interrupt; do
+        case $how in
+        failure) PREVIEW_HOLD=fail bash "$0" >"$log" 2>&1 & ;;
+        limit) PREVIEW_HOLD=wait PREVIEW_LIMIT=180 bash "$0" >"$log" 2>&1 & ;;
+        interrupt) PREVIEW_HOLD=wait PREVIEW_LIMIT=600 bash "$0" >"$log" 2>&1 & ;;
+        esac
+        run=$!
+        if [ $how = interrupt ]; then
+            for _ in $(seq 150); do grep -q '^booted' "$log" && break; sleep 2; done
+            kill -INT -- "-$run"
+        fi
+        status=0
+        wait $run || status=$?
+        cat "$log"
+        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e $lock ]; then
+            echo "ok   $how: exit $status, no device and no lock left"
+        else
+            echo "FAIL $how: exit $status, devices left: $(devices)" >&2
+            exit 1
+        fi
+    done
+    exit 0
+fi
+[ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=60 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
+remove_devices() {
+    devices | while read -r id; do
+        xcrun simctl shutdown "$id" 2>/dev/null || true
+        xcrun simctl delete "$id" && echo "removed goggles-preview $id"
+    done
+}
+shlock -f $lock -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
 work=$(mktemp -d)
-device=""
-trap 'rm -rf "$work"; [ -z "$device" ] || xcrun simctl delete "$device"' EXIT
+# By name, not by the id of this run: a signal can fall between the device being made and its id being kept.
+# Holding the lock, every such device is this run's or one left behind.
+trap 'trap "" INT TERM HUP; remove_devices; rm -rf "$work" $lock' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+remove_devices
+if xcrun simctl list devices booted | grep -v 'goggles-preview (' | grep '(Booted)' >&2; then
+    echo "another simulator is booted: not starting beside it" >&2
+    exit 1
+fi
+boot() {
+    runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
+    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
+    xcrun simctl boot "$device"
+    xcrun simctl bootstatus "$device" >/dev/null
+}
+if [ -n "${PREVIEW_HOLD:-}" ]; then # the self-test: a booted device and no build
+    boot
+    echo "booted $device"
+    [ "$PREVIEW_HOLD" = fail ] || sleep 600
+    exit 1
+fi
 mkdir -p "$out" "$work/Sources"
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
@@ -143,10 +209,7 @@ xcodebuild -project "$work/Preview.xcodeproj" -scheme Preview -destination 'gene
     grep -E 'error:|BUILD' | tee "$work/build.log"
 grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build" >&2; exit 1; }
 
-runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
-device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
-xcrun simctl boot "$device"
-xcrun simctl bootstatus "$device" >/dev/null
+boot
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
