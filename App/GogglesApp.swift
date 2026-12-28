@@ -373,6 +373,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private let stops = DispatchQueue(label: "goggles.stops")
     // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
     private var latest: CMSampleBuffer?
+    private var arrived = Date.distantPast
     private var delivered = 0
     /// Whether the app itself is in front: its own pages show the headings and names the reading looks for.
     private var front = false
@@ -400,7 +401,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var announcer = Announcer()
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
-    private var waiting: CMSampleBuffer?
+    private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
     /// values the player has been told are saved.
     private var lastRecord = Date.distantPast
@@ -505,17 +506,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
         delivered += 1
         guard !front else { return }
-        latest = sampleBuffer
+        (latest, arrived) = (sampleBuffer, Date())
         // Only the newest frame is handed on, so that none pile up behind a reading.
         guard !handed else { return }
         handed = true
         queue.async { [self] in
-            let (frame, count) = looks.sync {
+            let (frame, at, count) = looks.sync {
                 handed = false
-                return (latest, delivered)
+                return (latest, arrived, delivered)
             }
             frames = count
-            if let frame { consider(frame) }
+            if let frame { consider(frame, at: at) }
         }
     }
 
@@ -684,22 +685,24 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
-    private func consider(_ frame: CMSampleBuffer) {
+    private func consider(_ frame: CMSampleBuffer, at arrival: Date) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
         // The player record is a long list scrolled past, and is read at the fast pace too.
         let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
         let pace: TimeInterval = scrolling ? 0.5 : 2
-        let wait = pace - Date().timeIntervalSince(lastOCR)
-        // Stops of the War page are being read: the frames between them would only hold those up.
-        if Self.byStops, Date().timeIntervalSince(lastWarStop) < 10 { waiting = nil; return }
+        // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
+        // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
+        if Self.byStops, arrival < lastWarStop { waiting = nil; return }
+        let held = Self.byStops ? lastWarStop.addingTimeInterval(10).timeIntervalSinceNow : 0
+        let wait = max(pace - Date().timeIntervalSince(lastOCR), held)
         guard wait > 0 else { read(frame); return }
-        waiting = frame
+        waiting = (frame, arrival)
         guard !scheduled else { return }
         scheduled = true
         queue.asyncAfter(deadline: .now() + wait) { [weak self] in
             guard let self else { return }
             scheduled = false
-            if let frame = waiting { consider(frame) }
+            if let (frame, at) = waiting { consider(frame, at: at) }
         }
     }
 
@@ -712,7 +715,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     @discardableResult
     private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil,
                       stop: (found: [(box: CGRect, text: String)], seen: Date)? = nil) -> String? {
-        waiting = nil
+        // A kept stop is older than a frame that waits, which is still to be read.
+        if stop == nil { waiting = nil }
         lastOCR = Date()
 
         let started = Date()
@@ -774,7 +778,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
-        if assesses, tracker.doubtful, waiting == nil, let frame = sampleBuffer ?? (stop == nil ? nil : looks.sync { latest }) { consider(frame) }
+        if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
     }
 
