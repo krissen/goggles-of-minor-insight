@@ -546,7 +546,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
-        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return }
+        guard heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return }
         var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
         rows += frameLines(in: image).map(War.frameLine)
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
