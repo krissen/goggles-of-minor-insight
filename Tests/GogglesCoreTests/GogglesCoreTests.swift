@@ -526,6 +526,13 @@ final class AdornmentTests: XCTestCase {
         }
     }
 
+    /// From a screenshot of a hood: its two columns of stats were read as a line of the player record.
+    func testAnItemsStatColumnsAreNoLineOfTheRecord() {
+        let screen = PlayerScreen(rows: [(left: 0.05, right: 0.4, y: 0.5, text: "Def: 1 001 (-385)"),
+                                         (left: 0.6, right: 0.9, y: 0.5, text: "Dex: 40 (-100)")])
+        XCTAssertTrue(screen.stats.isEmpty)
+    }
+
     /// From a recording on 2026-12-28: godforged with six adornments. What they add, taken off, leaves the formula's
     /// numbers at (194 + 3) / 2 = 98.5, and the stats find that on their own.
     func testAnAdornedGodforgedItemAsItIsScrolled() throws {

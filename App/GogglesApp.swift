@@ -626,7 +626,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = Self.screen(found)
         if !screen.stats.isEmpty {
-            if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
             // The place is where the phone is now, which says nothing about where a screenshot was taken.
@@ -643,6 +642,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
+                // Only these count as a day read: other screens have two columns too.
+                if !recordDays.contains(day) { recordDays.append(day) }
                 lastRecord = Date()
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
             }
