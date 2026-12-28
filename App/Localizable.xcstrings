@@ -2810,16 +2810,6 @@
         }
       }
     },
-    "The export holds the record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken, krigen, namnmallen, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
-          }
-        }
-      }
-    },
     "The file could not be read." : {
       "localizations" : {
         "sv" : {
@@ -3746,6 +3736,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lägg till"
+          }
+        }
+      }
+    },
+    "The export holds the record, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten innehåller spelarstatistiken, krigen, önskelistorna, namnmallen, delarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+          }
+        }
+      }
+    },
+    "The sections turned on and off will be replaced by the file's." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valet av delar på och av ersätts med filens."
           }
         }
       }

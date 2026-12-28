@@ -70,6 +70,8 @@ struct Backup: Codable, Transferable {
     var calibrationTouches: [TouchModel.Touch]?
     var appearance: String?
     var clearsBeforeInsert: Bool?
+    /// Absent from a file written before the sections.
+    var choices: Choices?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
@@ -88,7 +90,8 @@ struct Backup: Codable, Transferable {
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
-            appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert)
+            appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
+            choices: Choices.current())
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -117,6 +120,7 @@ struct Backup: Codable, Transferable {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
         restoreWishlists()
+        choices?.restore()
         FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
@@ -167,6 +171,7 @@ struct Import {
         case .replaced: losses.append(String(localized: "The calibration on this phone will be replaced by the file's."))
         case nil: break
         }
+        if backup?.choices?.changesSections() == true { losses.append(String(localized: "The sections turned on and off will be replaced by the file's.")) }
         let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
         if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
         return losses
