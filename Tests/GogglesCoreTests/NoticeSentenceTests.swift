@@ -5,7 +5,7 @@ import XCTest
 final class NoticeSentenceTests: XCTestCase {
     private func lists(_ count: Int) -> [Wishlist] {
         // A name that ends with a stop, a stat wanted low and wanted adornments: every kind of line.
-        let names = ["Verse v.2.", "Low Test Def", "Slot Trial"]
+        let names = ["Verse v.2.", "Low Test Def ", "Slot Trial"]
         return (0..<count).map { at in
             var list = Wishlist(format: 1, name: names[at], entries: [])
             list.entries = [.init(slot: "weapon", item: "lute", name: "Lute", adornments: at == 0 ? [
@@ -50,6 +50,20 @@ final class NoticeSentenceTests: XCTestCase {
             }
         }
         XCTAssertEqual(forms, 48)
+    }
+
+    func testAListNameOfAHundredCharactersKeepsTheNoticeWithinTheBanner() {
+        let name = String(repeating: "Prov ", count: 20)
+        for count in [1, 3] {
+            for detail in ["", "The adornments were read. The stats give 243%, more than any item has, so it is adorned. A row may have been missed: scroll through them again, slowly."] {
+                var lists = lists(count)
+                lists[0].name = name
+                let told = lists.marked(.init(title: "Lute", detail: detail), item: "lute", mark: "🥳", wearing: wearing, qualities: true)
+                XCTAssertLessThanOrEqual(told.notice.detail.count, 220, told.notice.detail)
+                XCTAssertTrue(told.notice.detail.contains("Prov Prov"), told.notice.detail)
+                XCTAssertTrue(detail.isEmpty || told.notice.detail.contains(detail) && told.notice.detail.contains("…"), told.notice.detail)
+            }
+        }
     }
 
     /// `swift test` has no string catalog, so the Swedish of the parts is held against the English here.
