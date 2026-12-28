@@ -46,7 +46,7 @@ final class WishlistTests: XCTestCase {
         XCTAssertTrue(lists.matches(item: "moss-hat").isEmpty)
         // Under `swift test` there is no string catalog, and the English key is the text.
         XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "🥳"),
-                       .init(title: "🥳 170% Ash Wand", detail: "Wishlist: Ember build (#1), Tide build. Level 1"))
+                       .init(title: "🥳 170% Ash Wand", detail: "Wishlists: Ember build (#1), Tide build. Level 1"))
         XCTAssertEqual(lists.marked(notice, item: "ash-wand", mark: "").title, notice.title)
         XCTAssertEqual(lists.marked(notice, item: "moss-hat", mark: "🥳"), notice)
     }

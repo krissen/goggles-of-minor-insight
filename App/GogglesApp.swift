@@ -759,8 +759,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             return true
         }
         let (pairs, log) = file([(rows, Date())], seen: seen)
+        // Other pages have two "VS" too, the Gauntlet's for one: with no pair and no heading this is not the war page.
+        guard pairs > 0 || heading else { return false }
         // The top of the page may show no pair yet, and the reading has begun all the same.
-        guard pairs > 0 || heading, let entry = log.wars.last else { return true }
+        guard let entry = log.wars.last else { return true }
         lastRecord = Date()
         if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners)) { tell(notice) }
         return true

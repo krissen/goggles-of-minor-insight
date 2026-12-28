@@ -96,7 +96,8 @@ extension [Wishlist] {
         guard !found.isEmpty else { return notice }
         let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }.joined(separator: ", ")
         return Announcer.Notice(title: mark.isEmpty ? notice.title : "\(mark) \(notice.title)",
-                                detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")] + wants(item: item)
+                                detail: ([found.count > 1 ? String(localized: "Wishlists: \(names). \(notice.detail)")
+                                    : String(localized: "Wishlist: \(names). \(notice.detail)")] + wants(item: item)
                                     + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
     }
 }
