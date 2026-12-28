@@ -2570,6 +2570,16 @@
         }
       }
     },
+    "Share as a CSV" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela som CSV"
+          }
+        }
+      }
+    },
     "Share as a picture" : {
       "localizations" : {
         "sv" : {
@@ -2580,12 +2590,12 @@
         }
       }
     },
-    "Share as a table" : {
+    "Share the CSV as a file" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela som tabell"
+            "value" : "Dela CSV som fil"
           }
         }
       }
@@ -2606,16 +2616,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela Markdown-tabellen som fil"
-          }
-        }
-      }
-    },
-    "Share the table as a file" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dela tabellen som fil"
           }
         }
       }
@@ -2990,12 +2990,12 @@
         }
       }
     },
-    "Turn off to share as text that you can copy. When on, the table is shared as a file." : {
+    "Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå av för att dela som kopierbar text. Påslaget delas tabellen som fil."
+            "value" : "Slå på för att dela som fil; går inte kopiera direkt. Slå av för att dela som ren text."
           }
         }
       }

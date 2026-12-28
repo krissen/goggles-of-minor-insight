@@ -679,6 +679,8 @@ public struct WarLog: Equatable, Codable {
 
             /// Where the switch is stored.
             public var key: String { self == .csv ? "shareTableAsFile" : "shareMarkdownTableAsFile" }
+            /// Until the player chooses: as text the share sheet offers both Copy and Save to Files.
+            public var asFileByDefault: Bool { false }
         }
 
         /// A file, by the ending of its name and what it holds, or text, which the share sheet can copy.
