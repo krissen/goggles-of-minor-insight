@@ -87,6 +87,29 @@ def code(line):
     return re.sub(r'"(?:\\.|[^"\\])*"|//.*', lambda m: '""' if m[0][0] == '"' else "", line)
 
 
+def without_block_comments(source):
+    """The source with /* */ comments blanked, which Swift lets nest. Line breaks stay."""
+    depth, since, kept = 0, 0, []
+    for found in re.finditer(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*|\*/', source):
+        # Inside a comment a quote or // is only text, and must not swallow the */ that ends it.
+        token, start = found[0], found.start()
+        if depth and token not in ("/*", "*/"):
+            token = "*/" if "*/" in token else "/*" if "/*" in token else ""
+            start = found.start() + found[0].find(token)
+        if token == "/*":
+            if not depth:
+                kept.append(source[since:start])
+                since = start
+            depth += 1
+        elif token == "*/" and depth:
+            depth -= 1
+            if not depth:
+                kept.append(re.sub(r"[^\n]", " ", source[since : start + 2]))
+                since = start + 2
+    rest = source[since:]
+    return "".join(kept) + (re.sub(r"[^\n]", " ", rest) if depth else rest)
+
+
 def open_parentheses(text):
     return text.count("(") - text.count(")")
 
@@ -124,6 +147,7 @@ def blocks(text):
 
 def unlogged(source):
     """The lines of code, stripped, that hold a site with no log call where it needs one."""
+    source = without_block_comments(source)
     lines = source.splitlines()
     text = "\n".join(map(code, lines))
     spans = blocks(text)
@@ -228,6 +252,14 @@ def self_test():
         'struct A {\n    @AppStorage("k") private var on = ""\n    var body: some View {\n        TextField("t", text: $on)\n            .onChange(of: on.count) { note("length") }\n    }\n}': 1,
         # Reading a store is no action.
         "func f() {\n    let log = RankStore.load()\n}": 0,
+        # A block comment is no code: not a save, not a log line, also when nested or holding a quote or //.
+        'func f() {\n    /* WarStore.update { $0 = [] } */\n}': 0,
+        'func f() {\n    WarStore.update { $0 = [] }\n    /*\n    note("x")\n    */\n}': 1,
+        'func f() {\n    /* a /* b */ WarStore.update { $0 = [] } */\n}': 0,
+        'func f() {\n    /* see // there */\n    WarStore.update { $0 = [] }\n}': 1,
+        'func f() {\n    /* the 6" one */ WarStore.update { $0 = [] } // "\n}': 1,
+        # And the marks inside a string or a line comment open none.
+        'func f() {\n    let a = "/*"\n    // /*\n    WarStore.update { $0 = [] }\n}': 1,
     }
     for source, expected in cases.items():
         assert len(unlogged(source)) == expected, (source, unlogged(source))
