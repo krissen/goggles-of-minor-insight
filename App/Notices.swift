@@ -5,10 +5,18 @@ import UIKit
 /// The one notice the app shows about what an action led to. A new one takes the place of the one before.
 @MainActor final class Notices: ObservableObject {
     static let shared = Notices()
-    @Published var current: Notice?
+    @Published private(set) var queue = NoticeQueue()
+
+    /// Whether the player cannot see the notice: a sheet or a full-screen cover lies over it, or the app is not in front.
+    static var covered: Bool {
+        UIApplication.shared.applicationState != .active || UIApplication.shared.connectedScenes
+            .contains { ($0 as? UIWindowScene)?.keyWindow?.rootViewController?.presentedViewController != nil }
+    }
+
+    func close() { queue.close() }
 
     func show(_ notice: Notice) {
-        current = notice
+        queue.show(notice, covered: Self.covered)
         FrameSink.note("notice in the app: \(notice.failed ? "failure" : "success")")
         var said = AttributedString(notice.text)
         said.accessibilitySpeechAnnouncementPriority = .high
@@ -26,20 +34,25 @@ struct NoticeBar: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay(alignment: .top) {
-                if let notice = notices.current {
+                if let notice = notices.queue.current {
                     bar(notice)
                         .id(notice.id)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                         .task {
-                            guard let seconds = notice.lifetime(voiceOver: false) else { return }
-                            try? await Task.sleep(for: .seconds(seconds))
+                            guard var left = notice.lifetime(voiceOver: false) else { return }
+                            // Only the time it can be seen counts: under a sheet it waits for the sheet to close.
+                            while left > 0 {
+                                try? await Task.sleep(for: .seconds(0.5))
+                                if Task.isCancelled { return }
+                                if !Notices.covered { left -= 0.5 }
+                            }
                             // Asked as the time is up: VoiceOver may have been turned on meanwhile.
-                            if !Task.isCancelled, notice.lifetime(voiceOver: UIAccessibility.isVoiceOverRunning) != nil { notices.current = nil }
+                            if notice.lifetime(voiceOver: UIAccessibility.isVoiceOverRunning) != nil { notices.close() }
                         }
                 }
             }
-            .animation(.default, value: notices.current)
-            .sensoryFeedback(trigger: notices.current) { _, new in new.map { $0.failed ? .error : .success } }
+            .animation(.default, value: notices.queue.current)
+            .sensoryFeedback(trigger: notices.queue.current) { _, new in new.map { $0.failed ? .error : .success } }
             .alert(whole?.text ?? "", isPresented: Binding(get: { whole != nil }, set: { if !$0 { whole = nil } }), presenting: whole) { _ in
                 Button("OK") {}
             } message: { notice in
@@ -48,7 +61,7 @@ struct NoticeBar: ViewModifier {
     }
 
     private func close() {
-        notices.current = nil
+        notices.close()
         FrameSink.note("notice in the app closed")
     }
 
@@ -58,7 +71,7 @@ struct NoticeBar: ViewModifier {
                 if notice.detail != nil {
                     whole = notice
                     FrameSink.note("notice in the app: the whole text opened")
-                    notices.current = nil
+                    notices.close()
                 } else {
                     close()
                 }

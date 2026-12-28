@@ -70,6 +70,21 @@ enum FrameSink {
 
 enum StopSignal: String { case none, silent, sound, vibration }
 
+// An outcome that arrives under a sheet, which closes after longer than the notice lives.
+struct SheetPage: View {
+    let capture: Capture
+    @State private var up = true
+    var body: some View {
+        StartView(capture: capture).sheet(isPresented: $up) { DayQuestion { _ in } }
+            .task {
+                try? await Task.sleep(for: .seconds(1))
+                Notices.shared.show(Notice("Screenshots read", detail: "2"))
+                try? await Task.sleep(for: .seconds(6))
+                up = false
+            }
+    }
+}
+
 @main struct Preview: App {
     @StateObject private var capture = Capture()
     init() {
@@ -100,8 +115,7 @@ enum StopSignal: String { case none, silent, sound, vibration }
                 case "war": WarView(capture: capture)
                 // The notice over a page and over a sheet, to see where it shows.
                 case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice("Nothing was found in the screenshots.", failed: true)) }
-                case "sheet": StartView(capture: capture).sheet(isPresented: .constant(true)) { DayQuestion { _ in } }
-                    .onAppear { Notices.shared.show(Notice("Screenshots read", detail: "2")) }
+                case "sheet": SheetPage(capture: capture)
                 default: StartView(capture: capture)
                 }
             }
