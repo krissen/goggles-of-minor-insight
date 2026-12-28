@@ -32,6 +32,7 @@ struct GogglesApp: App {
         #endif
     }
     @StateObject private var capture = Capture()
+    @Environment(\.scenePhase) private var scenePhase
     @State private var open = Part.start
     // Named here so that the tabs follow the switches.
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
@@ -55,6 +56,8 @@ struct GogglesApp: App {
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            // On the way in or out, "inactive", it stays as it was.
+            .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
             .screenshotResult(capture)
             .modifier(NoticeBar())
             .themed()
@@ -237,6 +240,8 @@ final class Capture: NSObject, ObservableObject {
 
     private let picker = SCContentSharingPicker.shared
     private let sink = FrameSink()
+
+    func inFront(_ on: Bool) { sink.inFront(on) }
     private var stream: SCStream?
 
     func start() {
@@ -353,6 +358,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
     private var latest: CMSampleBuffer?
     private var delivered = 0
+    /// Whether the app itself is in front: its own pages show the headings and names the reading looks for.
+    private var front = false
     private var handed = false
     private var timer: DispatchSourceTimer?
     private var reader = StopReader()
@@ -465,9 +472,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
+    func inFront(_ on: Bool) {
+        looks.async { [self] in
+            front = on
+            if on { (latest, warSeen) = (nil, nil) }
+        }
+    }
+
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
         guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
         delivered += 1
+        guard !front else { return }
         latest = sampleBuffer
         // Only the newest frame is handed on, so that none pile up behind a reading.
         guard !handed else { return }
@@ -508,7 +523,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
                 warSeen = war ? Date() : nil
-                if war, !told { signalStop() }
+                // Read late, with a later stop already waiting, it is not told: the player has scrolled on.
+                if war, !told, reader.waiting == 1 { signalStop() }
                 let caught = reader.read(counted: war)
                 if reader.waiting == 0 {
                     releaseBackground()
