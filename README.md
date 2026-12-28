@@ -3,13 +3,13 @@
 [![License][license-shield]](LICENSE)
 [![BuyMeCoffee][buymecoffeebadge]][buymecoffee]
 
-This is a companion app for the GPS game Orna by Northern forge. Orna Goggles is in no way affiliated with Nothren forge. It is a fan project built to scratch my personal, highly subjective needs. See the [disclaimer](#disclaimer).
+This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Goggles is in no way affiliated with Northern Forge Studios. It is a fan project built to scratch my personal, highly subjective needs. See the [disclaimer](#disclaimer).
 
-The primary use was to scan in-game inventory items, to assess the items. Yes, there already was [THE BOT'S NAME], but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
+The primary use was to scan in-game inventory items, to assess the items. Yes, there already was Rawrbot, but it was such a chore to use and most often it couldn't successfully read adorned items. The app offers a keyboard, for ease of use.
 
-Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. [INSERT GIF HERE]
+Open an item in your inventory and a notification shows its quality, for example "188% Dokkalfar Sword". Open the rename dialog, switch to the Orna Goggles keyboard and one tap inserts that name. <!-- INSERT GIF HERE -->
 
-A secondary use, is to keep track of your stats. Have I progressed in competitive? In my region? How have I fared over time? The game only tells you your current level(s). Orna Goggles reads it, saves it, and shows a nice graph of how wisely you've spent your time. [INSERT IMAGE HERE, maybe two; one of the ranking graph. One of, idk, some other stats.]
+A secondary use is to keep track of your stats. Have I progressed in competitive? In my region? How have I fared over time? The game only tells you your current level(s). Orna Goggles reads it, saves it, and shows a nice graph of how wisely you've spent your time. <!-- INSERT IMAGE HERE, maybe two; one of the ranking graph. One of, idk, some other stats. -->
 
 ## Using it
 
@@ -19,9 +19,9 @@ A secondary use, is to keep track of your stats. Have I progressed in competitiv
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
 
-An adorned item needs one more step: *scroll down.* Slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. [INSERT GIF of scanning an adorned item]
+An adorned item needs one more step: *scroll down.* Slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. <!-- INSERT GIF of scanning an adorned item -->
 
-An item that has been assessed by the loupe shows its rating readily. In that case, the games uses that reading instead of calculating off of stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
+An item that has been assessed by the loupe shows its rating readily. In that case, the app uses that rating instead of calculating from the stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
 
 <!-- FROM HERE, MOVE TO DOCS -->
 
