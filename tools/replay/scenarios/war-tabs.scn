@@ -1,0 +1,82 @@
+# The chosen tab says which list a pair is in, on screens without a heading, and on those that follow without the
+# tabs. A screen long after, with nothing to tell its list by, asks for a slower scroll. Names are invented.
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.80 0.128 0.95 Ends: 20:00:00
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+button 0.28 0.300 0.31
+button 0.72 0.300 0.137
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Alder
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Birch
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Cedar
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Dahlia
+0.75 0.575 0.70 Level 250 Deity Ursa
+screen lower ocr=400
+0.50 0.350 0.65 VS
+0.25 0.350 0.90 Elm
+0.25 0.365 0.70 Level 250 Deity Ara
+0.75 0.350 0.90 Fir
+0.75 0.365 0.70 Level 250 Deity Ursa
+0.50 0.500 0.65 VS
+0.25 0.500 0.90 Gorse
+0.25 0.515 0.70 Level 250 Deity Ara
+0.75 0.500 0.90 Hazel
+0.75 0.515 0.70 Level 250 Deity Ursa
+screen defence ocr=400
+button 0.28 0.300 0.137
+button 0.72 0.300 0.31
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Iris
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Juniper
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Kale
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Larch
+0.75 0.575 0.70 Level 250 Deity Ursa
+screen defence-lower ocr=400
+0.50 0.350 0.65 VS
+0.25 0.350 0.90 Maple
+0.25 0.365 0.70 Level 250 Deity Ara
+0.75 0.350 0.90 Nettle
+0.75 0.365 0.70 Level 250 Deity Ursa
+0.50 0.500 0.65 VS
+0.25 0.500 0.90 Oak
+0.25 0.515 0.70 Level 250 Deity Ara
+0.75 0.500 0.90 Poplar
+0.75 0.515 0.70 Level 250 Deity Ursa
+screen lost ocr=400
+0.50 0.350 0.65 VS
+0.25 0.350 0.90 Quince
+0.25 0.365 0.70 Level 250 Deity Ara
+0.75 0.350 0.90 Rowan
+0.75 0.365 0.70 Level 250 Deity Ursa
+0.50 0.500 0.65 VS
+0.25 0.500 0.90 Sorrel
+0.25 0.515 0.70 Level 250 Deity Ara
+0.75 0.500 0.90 Thyme
+0.75 0.515 0.70 Level 250 Deity Ursa
+at 0.5 top
+at 3 lower
+at 5.5 defence
+at 8 defence-lower
+at 32 lost
+end 56
+once 0 3 log   war: 2 pairs placed by the tab
+expect 3 5.5 log   war: 2 pairs placed by the tab seen on the screen before
+expect 5.5 8 log   war: 2 pairs placed by the tab
+expect 8 12 log   war: 2 pairs placed by the tab seen on the screen before
+expect 32 36 log   war: 2 pairs left without a list
+once 0 end TOLD  Scroll both lists again: Pairs without a list: 2.

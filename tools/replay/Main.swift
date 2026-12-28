@@ -22,6 +22,8 @@ final class Screen: @unchecked Sendable {
     var rows: [Row] = []
     /// The frame lines of the War page, from the top: text recognition does not see them.
     var lines: [Double] = []
+    /// Filled rectangles under the rows, such as a tab's button: middle and lightness.
+    var buttons: [(x: Double, y: Double, light: Double)] = []
     var picture: URL?
     /// A picture of a whole page is taller than a screen.
     var height = size.height
@@ -87,6 +89,10 @@ final class Screen: @unchecked Sendable {
                     seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
                     image = grey(Double(seed % 40) / 255).cropped(to: CGRect(x: x, y: y, width: 201, height: 201).intersection(image.extent)).composited(over: image)
                 }
+            }
+            for button in buttons {
+                image = grey(button.light).cropped(to: CGRect(x: (button.x - 0.2) * size.width, y: (1 - button.y - 0.012) * size.height, width: 0.4 * size.width, height: 0.024 * size.height))
+                    .composited(over: image)
             }
             for row in rows {
                 let box = Self.box(row)
@@ -187,6 +193,7 @@ private struct Scenario {
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
             case "line": current!.lines.append(Double(word[1])!)
+            case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "expect", "never", "once":
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
                                String(line.split(separator: " ", maxSplits: 3)[3])))
