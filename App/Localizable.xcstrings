@@ -4020,16 +4020,6 @@
         }
       }
     },
-    "Scan again from the start" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skanna om från början"
-          }
-        }
-      }
-    },
     "Scan this war again from the start?" : {
       "localizations" : {
         "sv" : {
@@ -4166,6 +4156,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 adornment blev inte läst."
+          }
+        }
+      }
+    },
+    "Reset war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nollställ kriget"
           }
         }
       }
