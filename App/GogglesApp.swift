@@ -115,8 +115,10 @@ struct AssessView: View {
                 // The item last scanned shows what the template does to the player's own item; before that, an example.
                 LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
                                value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
-                if let scan = capture.lastScan, let wearing = scan.wearing {
-                    ForEach(Array(WishlistStore.load().adornmentLines(item: scan.item.id, wearing: wearing).enumerated()), id: \.offset) { _, line in
+                if let scan = capture.lastScan {
+                    let lists = WishlistStore.load()
+                    let lines = lists.wants(item: scan.item.id) + (scan.wearing.map { lists.adornmentLines(item: scan.item.id, wearing: $0) } ?? [])
+                    ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         Text(verbatim: line).lookFont(.footnote)
                     }
                 }
@@ -536,7 +538,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             var told = notice
             if let scan = reading.scan {
                 changed = notice.title
-                told = WishlistStore.load().marked(notice, item: scan.item.id,
+                let lists = WishlistStore.load()
+                let low = lists.wants(item: scan.item.id).count
+                if low > 0 { Self.note("wishlist notice, \(low) lists want a stat low") }
+                told = lists.marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
                                                    wearing: scan.wearing)
             }

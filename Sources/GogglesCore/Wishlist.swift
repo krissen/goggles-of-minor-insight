@@ -79,18 +79,22 @@ extension [Wishlist] {
         }
     }
 
+    /// What the lists an item is on look for, in plain words, where that is a stat wanted low: without it a
+    /// Broken piece called a find is not understood.
+    public func wants(item: String) -> [String] {
+        matches(item: item).compactMap { match in
+            match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "\(match.list.name) wants low \($0).") }
+        }
+    }
+
     /// The notice with the mark before its title and the lists named first in its text, where a banner shows them.
     /// An item on no list leaves the notice as it was, and an empty mark leaves the title.
     public func marked(_ notice: Announcer.Notice, item: String, mark: String, wearing: Adornments.Wearing? = nil) -> Announcer.Notice {
         let found = matches(item: item)
         guard !found.isEmpty else { return notice }
-        let names = found.map { match in
-            let low = match.list.rule(for: match.entries[0]).lowFirst.map { String(localized: "low \($0)") }
-            let about = [match.entries[0].rank.map { "#\($0)" }, low].compactMap { $0 }
-            return match.list.name + (about.isEmpty ? "" : " (\(about.joined(separator: ", ")))")
-        }.joined(separator: ", ")
+        let names = found.map { match in match.list.name + (match.entries[0].rank.map { " (#\($0))" } ?? "") }.joined(separator: ", ")
         return Announcer.Notice(title: mark.isEmpty ? notice.title : "\(mark) \(notice.title)",
-                                detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")]
+                                detail: ([String(localized: "Wishlist: \(names). \(notice.detail)")] + wants(item: item)
                                     + (wearing.map { adornmentLines(item: item, wearing: $0) } ?? [])).map { $0.trimmingCharacters(in: .whitespaces) }.joined(separator: " "))
     }
 }

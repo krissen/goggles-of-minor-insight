@@ -91,7 +91,7 @@ One file holds one list, written as JSON:
 
 Each adornment has a `name`. The rest is optional: `item` (the id in the catalog, absent when the list says it in other words), `count`, `quality` (the lowest wanted: `broken`, `poor`, `superior`, `famed`, `legendary` or `ornate`), `note`, and `shared`, which is `armor` when the adornment is meant for the armour as a whole. It then stands on every armour piece and counts once.
 
-A list can also say what "better" means for its build, with `statPriority` on the list or on a single entry, where the entry wins. It is a list of stats, the most wanted first: `attack`, `magic`, `defense`, `resistance`, `dexterity`, `ward`, `crit`, `hp`, `mana` or `foresight`. A stat the build wants as low as possible is written with `:low`, as in `defense:low` for a Blade of Finesse build, whose attack grows with little defence. When the first stat is wanted low, the notification says so.
+A list can also say what "better" means for its build, with `statPriority` on the list or on a single entry, where the entry wins. It is a list of stats, the most wanted first: `attack`, `magic`, `defense`, `resistance`, `dexterity`, `ward`, `crit`, `hp`, `mana` or `foresight`. A stat the build wants as low as possible is written with `:low`, as in `defense:low` for a Blade of Finesse build, whose attack grows with little defence. When the first stat is wanted low, the notification and the Assess tab say so.
 
 ```json
 {"format": 1, "name": "Example", "statPriority": ["defense:low", "attack"], "entries": [

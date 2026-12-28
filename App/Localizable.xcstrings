@@ -3110,12 +3110,12 @@
         }
       }
     },
-    "low %@" : {
+    "%@ wants low %@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "lågt %@"
+            "value" : "%1$@ vill ha lågt %2$@."
           }
         }
       }

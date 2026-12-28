@@ -136,6 +136,9 @@ final class WishlistTests: XCTestCase {
         new.statPriority = ["defense:low"]
         XCTAssertEqual(Wishlist.read(try JSONEncoder().encode(new)), new)
         let notice = Announcer.Notice(title: "Ash Wand", detail: "Level 1")
-        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").detail, "Wishlist: Ember build (#1, low defense). Level 1")
+        XCTAssertEqual([new].marked(notice, item: "ash-wand", mark: "").detail, "Wishlist: Ember build (#1). Level 1 Ember build wants low defense.")
+        XCTAssertEqual([new].wants(item: "ash-wand"), ["Ember build wants low defense."])
+        XCTAssertEqual([new].wants(item: "moss-hat"), [])
+        XCTAssertEqual([try list()].wants(item: "ash-wand"), [])
     }
 }
