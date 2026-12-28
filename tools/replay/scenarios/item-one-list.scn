@@ -1,0 +1,66 @@
+# A celestial weapon on one list is told with what the list wants on it, in whole lines, with no quality, and the scan is kept once per telling.
+# The lines are those of a screenshot of the item. The list name is invented.
+wishlist {"format": 1, "name": "Verse B", "entries": [{"slot": "weapon", "item": "celestial-lute", "name": "Celestial Lute", "adornments": [{"name": "Steady Hands of Selene", "item": "steady-hands-of-selene", "count": 2}, {"name": "Crimson Pinion", "item": "crimson-pinion", "count": 8}]}]}
+screen lute-top ocr=400
+0.50 0.014 0.90 Celestial Lute
+0.50 0.038 0.90 Inventory
+0.50 0.194 0.90 100% Celestial Lute
+0.50 0.213 0.90 Level 20
+0.50 0.467 0.90 STATS
+0.50 0.493 0.90 HP: 180 (+180) Att: 1 625 (+1 337) Mag: 1 625 (+1 337)
+0.50 0.519 0.90 Def: 210 (+210) Res: 210 (+210) Ward: 26% (+26)
+0.50 0.545 0.90 Crit: 1% (+1)
+0.50 0.597 0.90 ADORNMENTS
+0.50 0.631 0.90 Ornate Steady Hands of Selene
+0.50 0.689 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.716 0.90 Att: 169 Mag: 169
+0.50 0.760 0.90 Legendary Steady Hands of Selene
+0.50 0.817 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.845 0.90 Att: 142 Mag: 142
+screen lute-mid ocr=400
+0.50 0.014 0.90 Celestial Lute
+0.50 0.038 0.90 Inventory
+0.50 0.120 0.90 STATS
+0.50 0.146 0.90 HP: 180 (+180) Att: 1 625 (+1 337) Mag: 1 625 (+1 337)
+0.50 0.172 0.90 Def: 210 (+210) Res: 210 (+210) Ward: 26% (+26)
+0.50 0.198 0.90 Crit: 1% (+1)
+0.50 0.250 0.90 ADORNMENTS
+0.50 0.284 0.90 Ornate Steady Hands of Selene
+0.50 0.342 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.369 0.90 Att: 169 Mag: 169
+0.50 0.413 0.90 Legendary Steady Hands of Selene
+0.50 0.470 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.498 0.90 Att: 142 Mag: 142
+0.50 0.541 0.90 Legendary Steady Hands of Selene
+0.50 0.598 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.624 0.90 Att: 128 Mag: 128
+0.50 0.668 0.90 Ornate Arms of Selene
+0.50 0.779 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.805 0.90 Att: 46 Mag: 46 Crit: 1%
+0.50 0.850 0.90 Ornate Sturdy Feet of Prometheus
+0.50 0.931 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.961 0.90 Ward: 4%
+screen lute-low ocr=400
+0.50 0.014 0.90 Celestial Lute
+0.50 0.038 0.90 Inventory
+0.50 0.108 0.90 Legendary Steady Hands of Selene
+0.50 0.165 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.191 0.90 Att: 128 Mag: 128
+0.50 0.234 0.90 Ornate Arms of Selene
+0.50 0.345 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.371 0.90 Att: 46 Mag: 46 Crit: 1%
+0.50 0.416 0.90 Ornate Sturdy Feet of Prometheus
+0.50 0.498 0.90 A piece of a Titan themself. These pieces can be used
+0.50 0.527 0.90 Ward: 4%
+0.50 0.585 0.90 DETAILS
+0.50 0.614 0.90 Equip place Weapon
+0.50 0.716 0.90 Slots 5/5
+0.50 0.746 0.90 Max: 5
+at 0.5 lute-top
+at 4 lute-mid
+at 7 lute-low
+end 14
+expect 0 end TOLD  * Celestial Lute: Wishlist: Verse B. 0 of 8 Crimson Pinion, 8 missing. Steady Hands of Selene: Legendary 142%, 157%, Ornate 187%. Sturdy Feet of Prometheus: Ornate 151–200%. Arms of Selene: Ornate 181–184%. 2 of 2 Steady Hands of Selene.
+never 0 end quality of
+once 0 6 wishlist: scan kept on 1 lists
+once 6 end wishlist: scan kept on 1 lists
