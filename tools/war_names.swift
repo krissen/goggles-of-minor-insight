@@ -19,6 +19,10 @@
 // where names and classes stand on a card, and how many false pairs come of names taken out of Defense screens:
 //
 //   local/war_names --early [--list] local/war/ongoing local/war/paused
+//
+// With --screens it prints the pairs of each screen. Build it against two versions of War.swift and diff the outputs:
+//
+//   local/war_names --screens [--unknown] local/war/ongoing local/war/paused
 
 import Foundation
 import Vision
@@ -189,9 +193,24 @@ struct Slot: Hashable { var player: String; var list: War.List }
         }
     }
 
+    /// The pairs of each screen read alone, one line each, to hold two versions of the reading against each other.
+    /// With --unknown every class gets a word that no list of classes has.
+    static func screens(_ arguments: [String]) throws {
+        for folder in arguments where folder != "--unknown" {
+            for (at, screen) in try rows(in: folder).enumerated() {
+                let read = rows(screen).enumerated().map { index, row -> War.Row in
+                    guard arguments.contains("--unknown"), constellations.contains(where: { row.text.hasSuffix($0) }), !row.text.hasPrefix("Level") else { return row }
+                    return (row.x, row.y, row.light, "\(row.text) q\(index)")
+                }
+                for pair in War().pairs(on: read) { print("\(folder) \(at): \(pair.attacker) / \(pair.defender)") }
+            }
+        }
+    }
+
     static func main() throws {
         var arguments = Array(CommandLine.arguments.dropFirst())
         if arguments.first == "--early" { return try early(Array(arguments.dropFirst())) }
+        if arguments.first == "--screens" { return try screens(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
         guard let ours = saved.wars.last?.war.ours, let own = saved.rosters.first(where: { War.same($0.key, ours) })?.value else { return print("no roster for the own kingdom") }
