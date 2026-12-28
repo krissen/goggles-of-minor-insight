@@ -15,6 +15,7 @@ struct SettingsView: View {
     @AppStorage(Appearance.key) private var appearance = Appearance.game
     @AppStorage(FrameSink.stopsKey) private var byStops = true
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
+    @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
     @AppStorage(FrameSink.stopHoldKey) private var stopHold = StopDetector().hold
     @AppStorage(FrameSink.stopLimitKey) private var stopLimit = StopDetector().limit
 
@@ -78,6 +79,13 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
+                    Picker("Say nothing is new again after", selection: $warQuiet) {
+                        Text("Every look").tag(0.0)
+                        ForEach([900, 3600, 14400], id: \.self) {
+                            Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag(Double($0))
+                        }
+                    }
+                    .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
                 } header: {
                     Heading("Kingdom war")
                 } footer: {

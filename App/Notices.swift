@@ -1,6 +1,7 @@
 import GogglesCore
 import SwiftUI
 import UIKit
+import UserNotifications
 
 /// The one notice the app shows about what an action led to. A new one takes the place of the one before.
 @MainActor final class Notices: ObservableObject {
@@ -21,6 +22,30 @@ import UIKit
         var said = AttributedString(notice.text)
         said.accessibilitySpeechAnnouncementPriority = .high
         AccessibilityNotification.Announcement(said).post()
+    }
+}
+
+/// What a notification offers to do. Clearing a war opens the app, which asks before it is done.
+@MainActor final class NoticeActions: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
+    static let shared = NoticeActions()
+    nonisolated static let category = "war-read"
+    nonisolated static let warKey = "war"
+    nonisolated private static let readAgainAction = "read-again"
+    /// The war to ask about, until the Kingdom tab has taken it up.
+    @Published var readAgain: UUID?
+
+    func register() {
+        let center = UNUserNotificationCenter.current()
+        center.delegate = self
+        let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Read again from the start"), options: [.foreground, .destructive])
+        center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: [])])
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard response.actionIdentifier == Self.readAgainAction,
+              let war = (response.notification.request.content.userInfo[Self.warKey] as? String).flatMap(UUID.init) else { return }
+        FrameSink.note("war: read again asked from a notice")
+        await MainActor.run { readAgain = war }
     }
 }
 

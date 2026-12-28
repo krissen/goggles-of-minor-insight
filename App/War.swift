@@ -198,10 +198,11 @@ struct WarView: View {
             }
             if let entry {
                 Section {
-                    Button("Remove this war", role: .destructive) { asksRemoval = true }
+                    // A war that is read is only cleared to be read again; either way what was read of it goes.
+                    Button(entry.isRead ? "Read again from the start" : "Remove this war", role: .destructive) { asksRemoval = true }
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .confirmationDialog("Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
-                            Button("Remove", role: .destructive) {
+                        .confirmationDialog(entry.isRead ? "Read this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                            Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
                                 capture.wars = WarStore.update { $0.remove(entry.id) }
                                 FrameSink.note("war removed")
                                 chosen = nil
@@ -211,6 +212,13 @@ struct WarView: View {
                         }
                 }
             }
+        }
+        .onChange(of: NoticeActions.shared.readAgain, initial: true) { _, war in
+            guard let war else { return }
+            NoticeActions.shared.readAgain = nil
+            // The war may have been cleared since its notice was sent.
+            guard capture.wars.wars.contains(where: { $0.id == war }) else { return }
+            (chosen, asksRemoval) = (war, true)
         }
         .themedPage()
         // Scrolling the page puts the keyboard away; nothing else on the page does.

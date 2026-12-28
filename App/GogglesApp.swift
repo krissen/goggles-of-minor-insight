@@ -13,6 +13,7 @@ import Vision
 struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
+        NoticeActions.shared.register()
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
@@ -33,6 +34,7 @@ struct GogglesApp: App {
     }
     @StateObject private var capture = Capture()
     @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var actions = NoticeActions.shared
     @State private var open = Part.start
     // Named here so that the tabs follow the switches.
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
@@ -56,6 +58,7 @@ struct GogglesApp: App {
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
             .screenshotResult(capture)
@@ -348,6 +351,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
     static let stopsKey = "captureByStops"
     static let stopSignalKey = "stopSignal"
+    static let warQuietKey = "warQuiet"
+    /// A look at a war is over when no more of it has been read for this long: between two readings of one look
+    /// the phone's log showed at most 13 s with nothing waiting.
+    private static let lookOver: TimeInterval = 20
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
     static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) as? Bool ?? true }
@@ -405,6 +412,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
     private var warScreens: [War.Screen]?
     private var warTeller = WarTeller()
+    /// Touched only on `queue`: the number of the newest reading of a war that is read.
+    private var lookReading = 0
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -427,6 +436,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
+            lookReading += 1
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
         }
@@ -447,6 +457,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // After the kept frames that still wait.
         stops.async { [self] in
             queue.sync {
+                finishLook()
                 SharedStore.write(name: "", status: status)
                 FrameSink.note("capture ended")
             }
@@ -827,22 +838,49 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
-        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before) { tell(notice) }
+        if let notice = warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
+                                         seen: log.places(on: rows, notices: Self.banners)) { tell(notice, war: entry.id) }
+        if entry.isRead { awaitLookOver(of: entry.id) }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
         looks.async { [self] in warDone = done }
         return true
     }
 
-    private func tell(_ notice: WarNotice) {
+    private func awaitLookOver(of war: UUID) {
+        lookReading += 1
+        let reading = lookReading
+        queue.asyncAfter(deadline: .now() + Self.lookOver) { [weak self] in
+            guard let self, reading == lookReading else { return }
+            // Frames that wait to be read may be of the same look.
+            if looks.sync(execute: { reader.waiting }) > 0 { return awaitLookOver(of: war) }
+            finishLook(war)
+        }
+    }
+
+    private func finishLook(_ war: UUID? = nil) {
+        let quiet = UserDefaults.standard.object(forKey: Self.warQuietKey) as? Double ?? 3600
+        var notice: WarNotice?
+        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet) }
+        lookReading += 1
+        guard let notice else { return }
+        Self.note("war: a look at a war read before is over")
+        tell(notice, war: war ?? log.wars.last?.id)
+    }
+
+    private func tell(_ notice: WarNotice, war: UUID?) {
         let title, detail, logged: String
         switch notice {
-        case .known:
-            return Self.note("war: read before, nothing new")
-        case .changed(let duels):
-            logged = "that \(Int(duels)) duels have a new outcome"
+        case .known(let seen, let of):
+            logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen"
+            title = String(localized: "Kingdom war read")
+            detail = seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.")
+                : String(localized: "The war is already read. \(seen) of \(of) pairs seen, nothing new.")
+        case .changed(let duels, let seen, let of):
+            logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen"
             title = String(localized: "Kingdom war updated")
-            detail = duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome.")
+            detail = (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
+                + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : String(localized: "\(seen) of \(of) pairs seen."))
         case .begun:
             logged = "that the reading of the war has begun"
             title = String(localized: "Reading the kingdom war")
@@ -864,7 +902,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
         }
-        notify(title, detail: detail, id: "war", logged: logged)
+        // A war read before may be read anew, from the notice itself.
+        let again = switch notice {
+        case .known, .changed: war
+        default: UUID?.none
+        }
+        notify(title, detail: detail, id: "war", readAgain: again, logged: logged)
     }
 
     /// The frame lines of the page, which text recognition does not see.
@@ -1035,12 +1078,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan", logged: String) {
+    private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
         // The log shows that the player was told, in words of its own: a title can hold the template and a detail a list's name.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail
+        if let readAgain {
+            content.categoryIdentifier = NoticeActions.category
+            content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
+        }
         UNUserNotificationCenter.current().add(
             UNNotificationRequest(identifier: id, content: content, trigger: nil))
     }
