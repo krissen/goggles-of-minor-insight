@@ -41,7 +41,7 @@ public struct Announcer {
                 : range.count == 1 ? String(localized: "The quality is not certain (found \(found)).")
                 : String(localized: "No single quality fits (\(found)).")
             let level = String(scan.screen.level)
-            return Notice(title: new, detail: scan.item.celestial
+            let told = scan.item.celestial
                 ? String(localized: "Level \(level). Celestial weapons have no quality.")
                 : scan.result.exact
                 ? String(localized: "\(scan.screen.displayName), level \(level)")
@@ -49,14 +49,17 @@ public struct Announcer {
                         ? String(localized: ", from the game's rating. The stats give another quality.") : String(localized: ", from the game's rating"))
                 : slotsRead ? String(localized: "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly.")
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
-                : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS."))
+                : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
+            return Notice(title: new, detail: scan.dropped == nil ? told : told + " " + String(localized: "Assessed as \(scan.item.name)."))
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
         if reading.lost {
             (name, searching) = ("", false)
         } else if let screen = reading.screen, screen.displayName != lastUnknown {
             (name, searching, lastUnknown) = ("", false, screen.displayName)
-            return Notice(title: screen.displayName, detail: String(localized: "Not in the catalog, or no stat to assess"))
+            return Notice(title: screen.displayName, detail: screen.random
+                ? String(localized: "A randomly generated item cannot be assessed.")
+                : String(localized: "Not in the catalog, or no stat to assess"))
         }
         return nil
     }

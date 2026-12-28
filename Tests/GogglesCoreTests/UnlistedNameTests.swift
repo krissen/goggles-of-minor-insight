@@ -41,6 +41,16 @@ final class UnlistedNameTests: XCTestCase {
         check(adorned, adornments: read, fails: nil, "adorned with Slots read")
     }
 
+    /// The Loupe's rating still decides the quality, for a name that passes and for one that does not.
+    func testARatingStillCounts() {
+        let rated = { (stats: String) in "Demonforged Hellion Spikes | Inventory | Demonforged Hellion Spikes | Level 12 | Rating: 98.5 | STATS | \(stats) | DETAILS".components(separatedBy: " | ") }
+        XCTAssertEqual(Scan(lines: rated(bare), catalog: catalog)?.ratingAgrees, true)
+        let other = Scan(lines: rated(bare + " HP: 96"), catalog: catalog)
+        XCTAssertEqual(other?.result.quality, 195)
+        XCTAssertEqual(other?.item.name, "Hellion Spikes")
+        XCTAssertNil(other?.dropped)
+    }
+
     func testElementWordsAndListedNamesAreNotTouched() {
         XCTAssertNil(Scan.unlisted(screen: screen(bare, unknown: "Impious "), catalog: catalog))
         XCTAssertNil(Scan(screen: screen(bare, unknown: "Impious "), catalog: catalog)?.dropped)

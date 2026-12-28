@@ -16,6 +16,8 @@ public struct ItemScreen: Equatable {
     public let stats: [String: Int]
     /// The game's own rating out of 100, shown on an item that the Appraiser's Loupe has been used on.
     public let rating: Double?
+    /// The page says the item is randomly generated: it has no base to assess it against.
+    public internal(set) var random = false
 
     static let statKeys = [
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
@@ -135,6 +137,7 @@ public struct ItemScreen: Equatable {
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
+        random = between.joined(separator: " ").contains("randomly generated")
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.

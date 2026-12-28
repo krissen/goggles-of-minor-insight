@@ -37,4 +37,44 @@ final class PhoneItemTests: XCTestCase {
         let plain = try XCTUnwrap(Scan(lines: page.map { $0.replacingOccurrences(of: "Hellion ", with: "") }))
         XCTAssertEqual(scan.result, plain.result)
     }
+
+    /// Tick 440: a random shield, told as such and not as missing from the catalog.
+    func testARandomlyGeneratedItemIsToldAsSuch() {
+        let page = lines("Enchanted Heimdall's Shield | Inventory | ~ 38) | Enchanted Heimdall's Shield | × 10 | A piece of unknown origin. (This is a randomly generated | item) | STATS | HP: 0 (-210) Mana: 0 (-210) Att: 0 (-109) | Ward: 54% (-32) Foresight: 0 (-61) Crit: 0% (-2) | WATER | ABILITY | Bastion III | DETAILS")
+        var tracker = Tracker(), announcer = Announcer()
+        let notice = announcer.take(tracker.read(lines: page, whole: page), items: tracker.items, template: NameTemplate.standard)
+        XCTAssertEqual(notice?.detail, "A randomly generated item cannot be assessed.")
+        // The sentence gone from a later frame: still the same item, and nothing new to tell.
+        let scrolled = page.filter { !$0.hasPrefix("A piece") && $0 != "item)" }
+        let reading = tracker.read(lines: scrolled, whole: scrolled)
+        XCTAssertEqual(reading.screen?.random, true)
+        XCTAssertNil(announcer.take(reading, items: tracker.items, template: NameTemplate.standard))
+        XCTAssertEqual(tracker.items, 1)
+    }
+
+    /// Stats that fit a listed item under the name do not make a random item that item, nor does a listed name.
+    func testARandomItemNeverPassesByChance() {
+        let catalog = Catalog(items: [CatalogItem(id: "spikes", name: "Spikes", stats: ["attack": 280, "ward": 29], boss: 1)])
+        for name in ["Hellion Spikes", "Spikes"] {
+            let title = "Demonforged " + name
+            let page = lines("\(title) | Inventory | \(title) | Level 12 | STATS | Att: 1 379 Ward: 152% | DETAILS")
+            XCTAssertNotNil(Scan(lines: page, catalog: catalog), name)
+            var random = page
+            random.insert(contentsOf: ["(This is a randomly", "generated item)"], at: 4)
+            XCTAssertNil(Scan(lines: random, catalog: catalog), name)
+            XCTAssertNil(ItemScreen(lines: random).flatMap { Scan.unlisted(screen: $0, catalog: catalog) }, name)
+        }
+    }
+
+    /// The longest item name the catalog has, behind a word it does not, on a list: the notice keeps the line.
+    func testTheLongestNoticeKeepsWhatItWasAssessedAs() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let item = try XCTUnwrap(Catalog.bundled.items.filter { $0.stats.count >= 2 && $0.place?.contains("adornment") != true }.max { $0.name.count < $1.name.count })
+        let name = "Demonforged Hellion " + item.name
+        let detail = "\(name), level 13. Assessed as \(item.name)."
+        let list = Wishlist(format: 1, name: "Kingdom war set", entries: [.init(slot: "weapon", item: item.id, name: item.name, rank: 1)])
+        let told = [list].marked(.init(title: "195% " + item.name, detail: detail), item: item.id, mark: "*")
+        XCTAssertTrue(told.notice.detail.hasSuffix("Assessed as \(item.name)."), told.notice.detail)
+        XCTAssertLessThanOrEqual(told.notice.detail.count, 220, told.notice.detail)
+    }
 }

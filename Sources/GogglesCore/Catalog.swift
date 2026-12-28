@@ -109,7 +109,7 @@ public struct Scan: Equatable {
     /// it from being taken, the furthest that any way of reading it got. Nil for every other name.
     public static func unlisted(screen: ItemScreen, adornments: Adornments = .init(), catalog: Catalog = .bundled)
         -> (word: String, base: CatalogItem, failed: Character?)? {
-        guard let base = catalog.base(of: screen.name) else { return nil }
+        guard !screen.random, let base = catalog.base(of: screen.name) else { return nil }
         let sums = adornments.isEmpty ? [[:]] : [[:]] + adornments.totals()
         var best: (CatalogItem, Character)?
         for item in base.items {
@@ -152,8 +152,8 @@ public struct Scan: Equatable {
         var exact: [(CatalogItem, Assessment.Result)] = []
         var fallback: (CatalogItem, Assessment.Result)?
         var worn: [String: Int]?
-        let base = catalog.base(of: screen.name)
-        for item in base?.items ?? catalog.matches(name: screen.name) {
+        let base = screen.random ? nil : catalog.base(of: screen.name)
+        for item in screen.random ? [] : base?.items ?? catalog.matches(name: screen.name) {
             for bossScaling in Self.scalings(item) {
               for sum in sums {
                 if base != nil, Self.failure(screen, taking: sum, as: item, bossScaling: bossScaling) != nil { continue }
@@ -179,20 +179,15 @@ public struct Scan: Equatable {
               }
             }
         }
-        let found = exact.first ?? fallback
+        var found = exact.first ?? fallback
         var fromStats = found?.1
         if let first = found?.1, exact.contains(where: { $0.1 != first }) {
             let low = exact.map(\.1.range.lowerBound).min()!, high = exact.map(\.1.range.upperBound).max()!
             fromStats = .init(quality: first.quality, range: low...high, exact: false)
         }
         // A name that is not listed is taken for another only when the stats say so, with no doubt left.
-        if let base {
-            guard let found, let fromStats, fromStats.exact else { return nil }
-            self.init(item: found.0, screen: screen, result: fromStats)
-            wearing = adornments.wearing(sum: worn)
-            dropped = base.word
-            return
-        }
+        if base != nil, fromStats?.exact != true { (found, fromStats) = (nil, nil) }
+        let word = found == nil ? nil : base?.word
         // The game's rating is (quality + forge bonus) / 2, so it gives the quality outright, also for an item
         // the catalog does not have.
         let known = found?.0 ?? catalog.matches(name: screen.name).first
@@ -203,12 +198,12 @@ public struct Scan: Equatable {
             let item = known ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
             self.init(item: item, screen: screen, result: .init(quality: quality, range: quality...quality, exact: true),
                       ratingAgrees: fromStats.flatMap { $0.exact ? $0.range.contains(quality) : nil })
-            wearing = adornments.wearing(sum: worn)
+            (wearing, dropped) = (adornments.wearing(sum: worn), word)
             return
         }
         guard let item = found?.0, let fromStats else { return nil }
         self.init(item: item, screen: screen, result: fromStats)
-        wearing = adornments.wearing(sum: worn)
+        (wearing, dropped) = (adornments.wearing(sum: worn), word)
     }
 
     init(item: CatalogItem, screen: ItemScreen, result: Assessment.Result, ratingAgrees: Bool? = nil) {

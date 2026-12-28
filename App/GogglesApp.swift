@@ -829,6 +829,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let notice {
             var told = notice
             var logged = "of an item that is not in the catalog"
+            if let screen = reading?.screen, reading?.scan == nil, screen.random {
+                Self.note("randomly generated item, not assessed")
+                logged = "of a randomly generated item"
+            }
             if let screen = reading?.screen, reading?.scan == nil, let near = Scan.unlisted(screen: screen, adornments: tracker.adornments), let failed = near.failed {
                 Self.note("unlisted name not taken for \(near.base.name) without \(near.word): condition \(failed) failed")
             }
