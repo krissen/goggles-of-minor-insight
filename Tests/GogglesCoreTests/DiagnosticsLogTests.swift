@@ -27,6 +27,37 @@ final class DiagnosticsLogTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["banner.jpg", "frames.json"])
     }
 
+    private func folder(holding names: [String]) throws -> URL {
+        let folder = url.appendingPathExtension(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        for name in names { try Data(name.utf8).write(to: folder.appendingPathComponent(name)) }
+        return folder
+    }
+
+    /// The switches decide what is in the folder, and the zip takes what is there.
+    func testAShareHoldsWhatDiagnosticsSavedAndNothingElse() throws {
+        let others = ["banner.jpg", "wars.json", "wishlists.json", "calibration-touches.txt", "report.json"]
+        for held in [[], ["log.txt"], ["log.txt", "screen.txt"], ["log.txt", "screen.txt", "frame-0.jpg", "frame-4.jpg"], ["screen.txt"]] {
+            let folder = try folder(holding: held + others)
+            XCTAssertEqual(DiagnosticsLog.saved(in: folder).map(\.lastPathComponent), held.sorted())
+            let scratch = try self.folder(holding: [])
+            let staged = try DiagnosticsLog.stage(from: folder, into: scratch)
+            XCTAssertEqual(staged.files, held.count)
+            XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: staged.folder.path).sorted(), held.sorted())
+        }
+    }
+
+    func testTheZipIsNamedForWhatItIsAndWhen() throws {
+        let date = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 10, minute: 15, second: 7)))
+        XCTAssertEqual(DiagnosticsLog.archiveName(date), "orna-goggles-debug-log_261229_101507")
+        let staged = try DiagnosticsLog.stage(from: folder(holding: ["log.txt"]), into: folder(holding: []), date: date)
+        let zip = try DiagnosticsLog.zip(staged.folder)
+        XCTAssertEqual(zip.url.lastPathComponent, "orna-goggles-debug-log_261229_101507.zip")
+        XCTAssertGreaterThan(zip.bytes, 0)
+        XCTAssertEqual(try Data(contentsOf: zip.url).prefix(2), Data("PK".utf8))
+    }
+
     func testRemovingTheScreenTextLeavesTheLogAndCountsWhatWent() throws {
         let folder = url.appendingPathExtension("d")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

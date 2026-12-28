@@ -1189,7 +1189,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.
-    /// Pulled from the device with `devicectl device copy from`.
+    /// Shared from the Diagnostics page.
     private func diagnose(_ image: CIImage, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
@@ -1210,6 +1210,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private static let logLock = NSLock()
     private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    /// Whether there is anything to share.
+    static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }
+
+    /// Copies what diagnostics saved, while no line is being written.
+    static func stageDiagnostics(into scratch: URL) throws -> (folder: URL, files: Int) {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return try DiagnosticsLog.stage(from: folder, into: scratch)
+    }
 
     /// Writes no line: it would begin the log that was to be removed.
     static func removeDiagnostics() {

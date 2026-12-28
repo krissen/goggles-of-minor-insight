@@ -70,6 +70,9 @@ NOT_LOGGED = {
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
         '@AppStorage("chartRange") private var range = "1Y"': "what the chart shows",
     },
+    "App/ShareDebugLog.swift": {
+        "do { try FileManager.default.removeItem(at: scratch) } catch {": "only a failure to clear temporary files is worth a line, in the catch",
+    },
     "App/Settings.swift": {
         'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
     },
@@ -108,6 +111,10 @@ VALUES = {
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
+    "App/ShareDebugLog.swift": {
+        r'"share debug log: done, \(kind)"': "the identifier of the share sheet's activity",
+        r'"share debug log: cancelled, \(kind)"': "the identifier of the share sheet's activity",
+    },
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
         r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
