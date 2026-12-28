@@ -32,7 +32,9 @@ NOT_SHOWN = {
     # app: keys, identifiers, file names, formats, log lines, the game's words
     "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
-    "\\(Date().formatted(date: .omitted, time: .standard)) \\(BuildInfo.identity)\\n", "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "of an item that is not in the catalog",
+    "of \\(scan.item.name), quality \\(scan.result.range.lowerBound) to \\(scan.result.range.upperBound)%, level \\(scan.screen.level)\\(told == notice ? \"\" : \", on a wishlist\")",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",

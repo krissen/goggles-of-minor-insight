@@ -32,7 +32,7 @@ extension Wishlist: @retroactive Transferable {
     public static var transferRepresentation: some TransferRepresentation {
         // Called when the file is handed over: a share sheet that is closed leaves no line.
         DataRepresentation(exportedContentType: .json) { list in
-            FrameSink.note("wishlist share '\(list.name)'")
+            FrameSink.note("wishlist share")
             return try JSONEncoder().encode(list)
         }
             .suggestedFileName { $0.name.replacingOccurrences(of: "/", with: "-") + ".json" }
@@ -107,7 +107,7 @@ struct WishlistsPage: View {
         var added = false
         lists = WishlistStore.update { added = $0.add([list]) > 0 }
         messageFailed = false
-        FrameSink.note("wishlist import '\(list.name)', \(list.entries.count) entries: \(added ? "added" : "already there")")
+        FrameSink.note("wishlist import, \(list.entries.count) entries: \(added ? "added" : "already there")")
         message = added ? String(localized: "\(list.name) was added. Entries: \(list.entries.count).")
             : String(localized: "\(list.name) is already here. Nothing was added.")
     }
@@ -165,7 +165,7 @@ struct WishlistPage: View {
                     .confirmationDialog("Remove the list?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
                             WishlistStore.update { $0.removeAll { $0 == list } }
-                            FrameSink.note("wishlist remove '\(list.name)'")
+                            FrameSink.note("wishlist removed")
                             dismiss()
                         }
                     } message: {

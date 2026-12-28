@@ -544,13 +544,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         if let notice = announcer.take(reading, items: tracker.items, template: template) {
             var told = notice
+            var logged = "of an item that is not in the catalog"
             if let scan = reading.scan {
                 changed = notice.title
                 onScan?(scan)
                 told = WishlistStore.load().marked(notice, item: scan.item.id,
                                                    mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
+                logged = "of \(scan.item.name), quality \(scan.result.range.lowerBound) to \(scan.result.range.upperBound)%, level \(scan.screen.level)\(told == notice ? "" : ", on a wishlist")"
             }
-            notify(told.title, detail: told.detail)
+            notify(told.title, detail: told.detail, logged: logged)
         }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
@@ -740,9 +742,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan") {
-        // The log shows what the player was told, not only what was read.
-        Self.note("notice '\(item)': \(detail)")
+    private func notify(_ item: String, detail: String, id: String = "latest-scan", logged: String? = nil) {
+        // The log shows what the player was told, not only what was read. An item's notice gives its own words for it.
+        Self.note("notice \(logged ?? "'\(item)': \(detail)")")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail
