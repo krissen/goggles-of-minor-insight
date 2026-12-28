@@ -45,6 +45,10 @@ for path in CommandLine.arguments.dropFirst() where path != "--light" {
         for result in request.results ?? [] {
             guard let text = result.topCandidates(1).first?.string else { continue }
             print(String(format: "%.3f  %.2f  %.2f  %@", 1 - result.boundingBox.midY, result.boundingBox.midX, lightness(of: result.boundingBox, in: image), text))
+            // The app gives War the height of these two words' text, in a line of its own: see War.textHeight.
+            if text == "VS" || text == "REPLAY" {
+                print(String(format: "%.3f  %.2f  %.4f  ↕", 1 - result.boundingBox.midY, result.boundingBox.midX, result.boundingBox.height))
+            }
         }
         continue
     }
