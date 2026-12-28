@@ -827,16 +827,6 @@
         }
       }
     },
-    "A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett felstavat ord byts ut när du avslutar det med mellanslag eller punkt, enligt språket för bokstäverna ovan. Radera direkt efteråt så får du tillbaka ditt eget ord. Ord ur spelets föremålsnamn lämnas ifred. Ord med stor bokstav inne i en mening räknas som namn och lämnas ifred."
-          }
-        }
-      }
-    },
     "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again." : {
       "localizations" : {
         "sv" : {
@@ -3180,16 +3170,6 @@
         }
       }
     },
-    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above. Each time you type it again adds to what is known." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du skriver en kort text och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet ovan. Varje gång du skriver texten igen lär det sig mer."
-          }
-        }
-      }
-    },
     "Your lists" : {
       "localizations" : {
         "sv" : {
@@ -3546,6 +3526,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostiken är en logg över vad appen gör, i appens dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den nedanför eller raderar appen."
+          }
+        }
+      }
+    },
+    "Sound and feel" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ljud och känsla"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "A misspelt word is replaced when you end it with a space or a full stop, in the language of the keyboard letters. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett felstavat ord byts ut när du avslutar det med mellanslag eller punkt, enligt språket för tangentbordets bokstäver. Radera direkt efteråt så får du tillbaka ditt eget ord. Ord ur spelets föremålsnamn lämnas ifred. Ord med stor bokstav inne i en mening räknas som namn och lämnas ifred."
+          }
+        }
+      }
+    },
+    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance below. Each time you type it again adds to what is known." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du skriver en kort text, och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet nedanför. Varje gång du skriver den igen läggs det till det som är känt."
+          }
+        }
+      }
+    },
+    "Touch and aim" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träff och anslag"
           }
         }
       }
