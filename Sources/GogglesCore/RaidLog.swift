@@ -25,8 +25,8 @@ public struct RaidLog: Codable, Equatable {
         public var unit: Unit
         public var two: Bool
         public var byHand: Bool
-        /// The player's own part.
-        public var share: Int { two ? cost / 2 : cost }
+        /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
+        public var share: Decimal { two ? Decimal(cost) / 2 : Decimal(cost) }
 
         public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false) {
             (self.id, self.date, self.raid, self.cost, self.unit, self.two, self.byHand) = (id, date, raid, cost, unit, two, byHand)
@@ -45,7 +45,7 @@ public struct RaidLog: Codable, Equatable {
 
     public struct Passed: Equatable {
         public let allowance: Allowance
-        public let sum: Int
+        public let sum: Decimal
     }
 
     public var version = 1
@@ -90,7 +90,7 @@ public struct RaidLog: Codable, Equatable {
     }
 
     /// The player's own part of the period that holds `date`; weeks and months are the calendar's.
-    public func sum(_ period: Period, of date: Date, calendar: Calendar, unit: Unit = .orns) -> Int {
+    public func sum(_ period: Period, of date: Date, calendar: Calendar, unit: Unit = .orns) -> Decimal {
         guard let span = calendar.dateInterval(of: period.component, for: date) else { return 0 }
         return entries.filter { $0.unit == unit && $0.date >= span.start && $0.date < span.end && counts($0) }
             .reduce(0) { $0 + $1.share }
@@ -105,7 +105,7 @@ public struct RaidLog: Codable, Equatable {
               let start = calendar.dateInterval(of: allowance.period.component, for: entry.date)?.start,
               !noticed.contains(start) else { return nil }
         let sum = sum(allowance.period, of: entry.date, calendar: calendar)
-        guard sum > allowance.amount else { return nil }
+        guard sum > Decimal(allowance.amount) else { return nil }
         noticed.insert(start)
         return Passed(allowance: allowance, sum: sum)
     }

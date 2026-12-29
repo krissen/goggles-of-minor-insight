@@ -22,7 +22,7 @@ final class RaidLogTests: XCTestCase {
         return log
     }
 
-    private func sums(_ log: RaidLog, _ day: String) -> [Int] {
+    private func sums(_ log: RaidLog, _ day: String) -> [Decimal] {
         RaidLog.Period.allCases.map { log.sum($0, of: at(day), calendar: calendar) }
     }
 
@@ -49,6 +49,28 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(log.sum(.day, of: at("2026-12-29"), calendar: calendar, unit: .scrolls), 1)
         XCTAssertNil(log.mark(log.entries[0].id, two: false, calendar: calendar))
         XCTAssertEqual(sums(log, "2026-12-29"), [650, 650, 650])
+    }
+
+    func testHalvesSurviveTheSum() {
+        var log = log([entry("2026-12-29", cost: 651, two: true)])
+        for _ in 0..<2 {
+            var scroll = entry("2026-12-29", cost: 1, two: true)
+            scroll.unit = .scrolls
+            _ = log.add(scroll, calendar: calendar)
+        }
+        XCTAssertEqual(log.sum(.day, of: at("2026-12-29"), calendar: calendar, unit: .scrolls), 1)
+        XCTAssertEqual(sums(log, "2026-12-29")[0], Decimal(651) / 2)
+        _ = log.add(entry("2026-12-29", cost: 651, two: true), calendar: calendar)
+        XCTAssertEqual(sums(log, "2026-12-29")[0], 651)
+    }
+
+    func testAHalfPassesTheAllowance() {
+        var log = RaidLog()
+        log.allowance = .init(amount: 650, period: .day)
+        XCTAssertNil(log.add(entry("2026-12-29", cost: 1299, two: true), calendar: calendar))
+        XCTAssertNil(log.add(entry("2026-12-29", cost: 1, two: true), calendar: calendar))
+        XCTAssertEqual(sums(log, "2026-12-29")[0], 650)
+        XCTAssertEqual(log.add(entry("2026-12-29", cost: 1, two: true), calendar: calendar)?.sum, Decimal(1301) / 2)
     }
 
     func testAResetKeepsTheEntriesAndCountsFromThere() {
