@@ -12,10 +12,13 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: 1
-    TARGETED_DEVICE_FAMILY: "1"
 packages:
   GogglesCore:
     path: .
+# For the targets: XcodeGen gives an iOS target iPhone and iPad, which wins over the project's settings above.
+settingGroups:
+  iPhoneOnly:
+    TARGETED_DEVICE_FAMILY: "1"
 targets:
   Goggles:
     type: application
@@ -33,6 +36,7 @@ targets:
         outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BuildInfo.txt]
         basedOnDependencyAnalysis: false
     settings:
+      groups: [iPhoneOnly]
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles
         # The script reads the git directory, which in a worktree lies outside the project.
@@ -63,6 +67,7 @@ targets:
     # The extension does not link the package (and its catalog); it takes the files of rules it needs.
     sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
     settings:
+      groups: [iPhoneOnly]
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles.keyboard
     info:
