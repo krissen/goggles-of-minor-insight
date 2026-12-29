@@ -50,8 +50,8 @@ final class AnnouncerTests: XCTestCase {
         let table: [(screen: String, outcome: ItemOutcome, insert: String, title: String, notice: String)] = [
             (screen("Ornate Axe", "Att: 136"), .assessed, "170% Axe", "170% Axe", "Ornate Axe, level 1"),
             (screen("Star", "Att: 80"), .celestial, "Star", "Star", "Level 1. Celestial weapons have no quality."),
-            (screen("Axe", "Att: 90"), .scroll, "Axe", "Axe", "The quality is not certain (found 112%). If it is adorned, scroll slowly down to Slots under DETAILS."),
-            (screen("Axe", "Att: 90") + " | Slots 0/3 | Max: 3", .unexplained, "Axe", "Axe", "The quality is not certain (found 112%)."),
+            (screen("Ornate Axe", "Att: 90"), .scroll, "Axe", "Ornate Axe", "The quality is not certain (found 112%). If it is adorned, scroll slowly down to Slots under DETAILS."),
+            (screen("Ornate Axe", "Att: 90") + " | Slots 0/3 | Max: 3", .unexplained, "Axe", "Ornate Axe", "The quality is not certain (found 112%)."),
             (screen("Enchanted Shield", "Ward: 5", "random"), .random, "Enchanted Shield", "Enchanted Shield", "A randomly generated item cannot be assessed."),
             (screen("Broken Pike", "Att: 9"), .unlisted, "Pike", "Broken Pike", "Not in the catalog."),
             (screen("Broken Bag", "Att: 0 Mag: 0"), .unassessable, "Bag", "Broken Bag", "The catalog has no stats for this item."),

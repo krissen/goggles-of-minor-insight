@@ -7,6 +7,8 @@ public struct Announcer {
     public private(set) var name = ""
     /// What a tap on the keyboard inserts: the name, without the quality where that is not known.
     public private(set) var insert = ""
+    /// A notice's title: `insert` where the quality is known, else the name as the screen has it, quality word and all.
+    public private(set) var title = ""
     /// What became of the item last seen; nil before any.
     public private(set) var outcome: ItemOutcome?
     /// True while the item on screen has no exact quality, so that its rows are read more often.
@@ -39,6 +41,7 @@ public struct Announcer {
             // A template of nothing but the quality must still leave a name.
             if insert.isEmpty { insert = scan.item.name }
             outcome = scan.item.celestial ? .celestial : known ? .assessed : reading.slotsKnown ? .unexplained : .scroll
+            title = known ? insert : scan.screen.displayName
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
             // Another item with the same name is announced too: without that it looks unread.
@@ -69,7 +72,7 @@ public struct Announcer {
                 : reading.slotsKnown ? problem
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
                 : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
-            return Notice(title: insert, detail: scan.dropped == nil ? told
+            return Notice(title: title, detail: scan.dropped == nil ? told
                 // The line with the level comes without a stop.
                 : (told.hasSuffix(".") ? told : told + ".") + " " + String(localized: "Assessed as \(scan.item.name)."))
         }
@@ -86,7 +89,8 @@ public struct Announcer {
             default: reading.listed?.stats.isEmpty == true ? String(localized: "The catalog has no stats for this item.")
                 : String(localized: "No stat on the screen gives a quality.")
             }
-            return Notice(title: screen.displayName, detail: why)
+            title = screen.displayName
+            return Notice(title: title, detail: why)
         }
         return nil
     }
