@@ -1,0 +1,62 @@
+0.000	SUMMON A RAID
+1.008	SUMMON A RAID
+3.125	• 10 300 orns | START RAID | SUMMON A RAID
+3.142	Costs: % 10 300 orns | START RAID | SUMMON A RAID
+3.175	• 10 300 orns | START RAID | SUMMON A RAID
+3.192	Kingdom Raid | is from the | START RAID | % 10 300 orns | SUMMON A RAID
+3.208	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.292	Kingdom Raid | ARISEN MORRIGAN | Costs: 9 10 300 orns | START RAID
+3.325	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+4.075	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.377	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.443	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+7.460	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.493	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+7.510	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.527	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+7.543	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.593	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+7.643	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.810	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+7.827	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+7.910	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns
+7.927	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+8.177	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+8.377	START RAID | 10 300 orns
+8.827	START RAID | 10 300 orns
+8.860	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+9.043	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.060	Kingdom Raid | ARISEN MORRIGAN | Costs: 9 10 300 orns | START RAID
+9.110	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.360	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.427	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: 10 300 orns
+9.460	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.510	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: 10 300 orns
+9.543	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.560	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+9.577	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+9.610	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.627	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+9.660	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.693	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+9.777	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+9.860	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+10.110	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+10.343	Kingdom Raid | ARISEN MORRIGAN | Costs: 10 300 orns | START RAID
+10.360	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+10.610	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+10.860	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+10.927	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+11.893	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+13.127	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+13.377	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+13.560	HOLD TO BATTLE | Battle with Kingdom
+13.860	HOLD TO BATTLE | Battle with Kingdom
+13.943	Battle with Kingdom
+14.010	
+14.260	
+14.527	
+14.795	
+15.095	
+15.395	
+15.645	

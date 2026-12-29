@@ -1,0 +1,954 @@
+0.050	Kingdom Raid | DRACON (BERSERK) | % 650 orns | START RAID
+0.067	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+0.150	Kingdom Raid | DRACON (BERSERK) | & 650 orns | START RAID
+0.200	Kingdom Raid | DRACON (BERSERK) | 650 orns | START RAID
+0.250	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+0.283	Kingdom Raid | DRACON (BERSERK) | START RAID | › 650 orns
+0.300	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+0.317	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+0.333	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+0.350	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+0.400	Kingdom Raid | DRACON (BERSERK) | START RAID | › 650 orns
+0.417	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+0.550	Kingdom Raid | DRACON (BERSERK) | % 650 orns | START RAID
+1.033	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+1.050	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+1.067	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+1.383	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+1.400	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+1.450	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+1.500	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+1.517	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+1.550	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+2.000	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+2.483	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+2.750	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+2.833	Kingdom Raid | DRACON (BERSERK) | START RAID | Costs: & 650 orns
+2.850	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+2.967	Kingdom Raid | DRACON (BERSERK) | % 650 orns | START RAID
+2.983	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+3.450	Kingdom Raid | DRACON (BERSERK) | % 650 orns | START RAID
+3.467	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+3.817	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+3.850	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+3.867	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+3.933	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+3.950	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+4.300	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+4.768	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+4.918	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+4.952	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+4.968	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+4.985	Kingdom Raid | DRACON (BERSERK) | START RAID | • 050 orns
+5.002	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+5.202	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+5.235	Kingdom Raid | DRACON (BERSERK) | START RAID | 050 orns
+5.252	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+5.352	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+5.368	Kingdom Raid | DRACON (BERSERK) | START RAID | › 650 orns
+5.385	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+5.402	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+5.885	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+5.902	Kingdom Raid | DRACON (BERSERK) | START RAID | Costs: % 650 orns
+5.918	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+6.035	Kingdom Raid | DRACON (BERSERK) | START RAID | Costs: % 650 orns
+6.118	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+6.135	Kingdom Raid | DRACON (BERSERK) | START RAID | Costs: % 650 orns
+6.335	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+6.852	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+7.185	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+7.235	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+7.285	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+7.335	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+7.668	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+7.818	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+7.868	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+7.902	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+7.968	Kingdom Raid | DRACON (BERSERK) | & 650 orns | START RAID
+8.118	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+8.168	Kingdom Raid | DRACON (BERSERK) | & 650 orns | START RAID
+8.252	Kingdom Raid | DRACON (BERSERK) | START RAID | & 650 orns
+8.302	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+8.552	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+8.668	650 orns | START RAID
+9.018	650 orns | START RAID
+9.268	650 orns | START RAID
+9.518	650 orns | START RAID
+9.635	650 orns
+9.668	650 orns | START RAID
+9.685	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+9.935	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+10.185	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+10.252	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+10.268	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+10.285	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+10.302	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+10.568	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+10.602	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+10.618	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+11.202	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+11.602	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+11.685	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.585	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.652	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.668	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.685	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.718	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.752	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.768	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.802	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.902	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+12.935	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.052	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.068	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.085	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.135	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.152	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.168	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.185	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.318	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.368	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.418	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.485	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.502	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.518	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.535	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.552	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.568	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.585	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.602	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.635	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.652	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+13.852	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+14.102	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+14.587	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+15.070	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+15.620	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+15.670	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+15.837	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+15.853	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.320	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.403	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.420	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.437	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.453	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.470	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.487	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.520	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.653	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+16.670	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.003	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.370	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.403	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+17.970	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+18.453	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+18.937	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+19.120	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+19.420	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+19.903	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+20.537	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+20.587	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+20.870	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+21.353	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+21.837	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+22.553	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+22.603	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+22.803	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+22.903	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+22.987	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.037	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.287	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.570	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.587	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.670	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.687	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.703	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.720	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.770	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.787	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+23.837	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+24.087	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+24.203	HOLD TO BATTLE | Battle with Kingdom
+24.622	HOLD TO BATTLE | Battle with Kingdom
+24.688	Battle with Kingdom
+24.772	
+25.022	
+25.288	
+25.538	
+25.788	
+26.088	
+26.355	
+26.622	
+26.988	
+27.238	
+27.488	
+27.738	
+27.988	
+28.238	
+28.488	
+28.772	
+29.022	
+29.272	
+29.522	
+29.788	
+30.038	
+30.288	
+30.538	
+30.788	
+31.038	
+31.288	
+31.538	
+31.788	
+32.055	
+32.305	
+32.555	
+32.805	
+33.055	
+33.305	
+33.555	
+33.805	
+34.055	
+34.305	
+34.573	
+34.823	
+35.073	
+35.323	
+35.573	
+35.823	
+36.073	
+36.340	
+36.590	
+36.840	
+37.090	
+37.340	
+37.607	
+37.857	
+38.107	
+38.357	
+38.607	
+38.673	280 orns
+38.740	RAID COMPLETE!" | 280 orns
+38.757	RAID COMPLETE! | 280 orns
+38.773	RAID COMPLETE!
+38.857	RAID COMPLETE! | 280 orns
+38.957	RAID COMPLETE! | • 280 orns
+39.090	RAID COMPLETE! | * 280 orns
+39.140	RAID COMPLETE! | % 280 orns
+39.223	Kingdom Raid | DRACON | RAID COMPLETE! | % 280 orns
+39.257	Kingdom Raid | DRACON | Started: 2028-12-29 | RAID COMPLETE! | HOLD TO BATTLE | 5 280 orns
+39.273	Kingdom Raid | DRACON | Started: 2026-12-29 | RAID COMPLETE! | 5 280 orns
+39.290	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | RAID COMPLETE! | 280 orns
+39.307	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | RAID COMPLETE! | 2 27HOLD TO BATTLE | 280 orns
+39.323	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE
+39.340	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+39.390	Kingdom Raid | DRACON | Started: 202b-12-29 | HOLD TO BATTLE
+39.407	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+39.657	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+39.740	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.023	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.040	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.057	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.223	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.440	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.707	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.723	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.757	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.873	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.890	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+40.940	Kingdom Raid | DRACON | START RAID | % 650 orns
+41.190	Kingdom Raid | DRACON | START RAID | 650 orns
+41.673	Kingdom Raid | DRACON | START RAID | 650 orns
+42.157	Kingdom Raid | DRACON | START RAID | 650 orns
+42.173	Kingdom Raid | DRACON | START RAID | & 650 orns
+42.423	Kingdom Raid | DRACON | START RAID | & 650 orns
+42.523	Kingdom Raid | DRACON | START RAID | 650 orns
+42.807	Kingdom Raid | DRACON | START RAID | % 650 orns
+42.823	Kingdom Raid | DRACON | START RAID | 650 orns
+42.857	Kingdom Raid | DRACON | 650 orns | START RAID
+42.873	Kingdom Raid | DRACON | START RAID | 650 orns
+42.940	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.173	Kingdom Raid | DRACON | START RAID | 650 orns
+43.190	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.223	Kingdom Raid | DRACON | % 650 orns | START RAID
+43.240	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.290	Kingdom Raid | DRACON | % 650 orns | START RAID
+43.307	Kingdom Raid | DRACON | 650 orns | START RAID
+43.323	Kingdom Raid | DRACON | START RAID | 650 orns
+43.357	Kingdom Raid | DRACON | 650 orns | START RAID
+43.373	Kingdom Raid | DRACON | START RAID | 650 orns
+43.407	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.423	Kingdom Raid | DRACON | START RAID | 650 orns
+43.473	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.490	Kingdom Raid | DRACON | START RAID | 650 orns
+43.507	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.523	Kingdom Raid | DRACON | START RAID | 650 orns
+43.557	Kingdom Raid | DRACON | 650 orns | START RAID
+43.573	Kingdom Raid | DRACON | START RAID | 650 orns
+43.640	Kingdom Raid | DRACON | START RAID | & 650 orns
+43.657	Kingdom Raid | DRACON | START RAID | 650 orns
+43.673	Kingdom Raid | DRACON | START RAID | & 650 orns
+43.707	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.740	Kingdom Raid | DRACON | START RAID | 650 orns
+43.757	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.807	Kingdom Raid | DRACON | START RAID | 650 orns
+43.857	Kingdom Raid | DRACON | START RAID | % 650 orns
+43.873	Kingdom Raid | DRACON | START RAID | 650 orns
+44.107	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.157	Kingdom Raid | DRACON | START RAID | 650 orns
+44.258	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.275	Kingdom Raid | DRACON | START RAID | 650 orns
+44.325	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.342	Kingdom Raid | DRACON | START RAID | 650 orns
+44.392	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.408	Kingdom Raid | DRACON | START RAID | 650 orns
+44.458	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.475	Kingdom Raid | DRACON | START RAID | 650 orns
+44.525	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.542	Kingdom Raid | DRACON | START RAID | 650 orns
+44.592	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.642	Kingdom Raid | DRACON | START RAID | 650 orns
+44.725	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.775	Kingdom Raid | DRACON | START RAID | 650 orns
+44.792	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.825	Kingdom Raid | DRACON | START RAID | 650 orns
+44.875	Kingdom Raid | DRACON | 650 orns | START RAID
+44.892	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.908	Kingdom Raid | DRACON | 650 orns | START RAID
+44.925	Kingdom Raid | DRACON | START RAID | 650 orns
+44.942	Kingdom Raid | DRACON | 650 orns | START RAID
+44.958	Kingdom Raid | DRACON | START RAID | % 650 orns
+44.975	Kingdom Raid | DRACON | 650 orns | START RAID
+44.992	Kingdom Raid | DRACON | START RAID | 650 orns
+45.008	Kingdom Raid | DRACON | 650 orns | START RAID
+45.025	Kingdom Raid | DRACON | START RAID | 650 orns
+45.042	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.058	Kingdom Raid | DRACON | START RAID | 650 orns
+45.075	Kingdom Raid | DRACON | % 650 orns | START RAID
+45.092	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.125	Kingdom Raid | DRACON | START RAID | 650 orns
+45.275	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.308	Kingdom Raid | DRACON | START RAID | 650 orns
+45.325	Kingdom Raid | DRACON | % 650 orns | START RAID
+45.358	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+45.375	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.392	Kingdom Raid | DRACON | START RAID | & 650 orns
+45.425	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.442	Kingdom Raid | DRACON | START RAID | & 650 orns
+45.492	Kingdom Raid | DRACON | START RAID | % 650 orns
+45.508	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+45.575	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.025	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.058	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.508	Kingdom Raid | DRACON | START RAID | • 650 orns
+46.525	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.608	Kingdom Raid | DRACON | START RAID | • 650 orns
+46.625	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.658	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.708	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.725	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.775	Kingdom Raid | DRACON | START RAID | • 650 orns
+46.792	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.825	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.875	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.908	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.942	Kingdom Raid | DRACON | START RAID | % 650 orns
+46.958	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+46.992	Kingdom Raid | DRACON | START RAID | & 650 orns
+47.008	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+47.092	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.142	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.192	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+47.208	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.258	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.275	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.325	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+47.342	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.358	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.392	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.408	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.442	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+47.475	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.625	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.642	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.742	Kingdom Raid | DRACON | START RAID | & 650 orns
+47.808	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.825	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.908	Kingdom Raid | DRACON | START RAID | • 650 orns
+47.925	Kingdom Raid | DRACON | START RAID | % 650 orns
+47.992	Kingdom Raid | DRACON | START RAID | 650 orns
+48.008	Kingdom Raid | DRACON | START RAID | & 650 orns
+48.025	Kingdom Raid | DRACON | % 650 orns | START RAID
+48.058	Kingdom Raid | DRACON | START RAID | % 650 orns
+48.075	Kingdom Raid | DRACON | START RAID | 650 orns
+48.108	Kingdom Raid | DRACON | 650 orns | START RAID
+48.142	Kingdom Raid | DRACON | START RAID | 650 orns
+48.292	Kingdom Raid | DRACON | 650 orns | START RAID
+48.308	Kingdom Raid | DRACON | START RAID | 650 orns
+48.392	Kingdom Raid | DRACON | 650 orns | START RAID
+48.408	Kingdom Raid | DRACON | START RAID | 650 orns
+48.492	Kingdom Raid | DRACON | 650 orns | START RAID
+48.558	Kingdom Raid | DRACON | START RAID | 650 orns
+48.608	Kingdom Raid | DRACON | 650 orns | START RAID
+48.692	Kingdom Raid | DRACON | START RAID | 650 orns
+48.775	Kingdom Raid | DRACON | 650 orns | START RAID
+48.792	Kingdom Raid | DRACON | START RAID | 650 orns
+48.825	Kingdom Raid | DRACON | 650 orns | START RAID
+48.842	Kingdom Raid | DRACON | START RAID | 650 orns
+49.092	Kingdom Raid | DRACON | START RAID | 650 orns
+49.342	Kingdom Raid | DRACON | START RAID | 650 orns
+49.542	650 orns | START RAID
+49.825	650 orns | START RAID
+50.075	650 orns | START RAID
+50.325	650 orns | START RAID
+50.392	START RAID | 650 orns
+50.475	650 orns | START RAID
+50.675	START RAID | 650 orns
+50.725	Kingdom Raid | DRACON | START RAID | 650 orns
+50.742	Kingdom Raid | DRACON | 650 orns | START RAID
+50.758	Kingdom Raid | DRACON | % 650 orns | START RAID
+50.775	Kingdom Raid | DRACON | 650 orns | START RAID
+50.792	Kingdom Raid | DRACON | START RAID | 650 orns
+50.808	Kingdom Raid | DRACON | 650 orns | START RAID
+50.842	Kingdom Raid | DRACON | START RAID | 650 orns
+50.858	Kingdom Raid | DRACON | START RAID | › 650 orns
+50.875	Kingdom Raid | DRACON | START RAID | 650 orns
+50.908	Kingdom Raid | DRACON | % 650 orns | START RAID
+50.925	Kingdom Raid | DRACON | 650 orns | START RAID
+50.975	Kingdom Raid | DRACON | START RAID | % 650 orns
+51.192	Kingdom Raid | DRACON | 650 orns | START RAID
+51.242	Kingdom Raid | DRACON | START RAID | 650 orns
+51.275	Kingdom Raid | DRACON | START RAID | % 650 orns
+51.292	Kingdom Raid | DRACON | % 650 orns | START RAID
+51.308	Kingdom Raid | DRACON | START RAID | % 650 orns
+51.342	Kingdom Raid | DRACON | START RAID | & 650 orns
+51.775	Kingdom Raid | DRACON | START RAID | › 650 orns
+51.792	Kingdom Raid | DRACON | START RAID | & 650 orns
+51.825	Kingdom Raid | DRACON | START RAID | 650 orns
+52.308	Kingdom Raid | DRACON | START RAID | 650 orns
+52.792	Kingdom Raid | DRACON | START RAID | 650 orns
+52.992	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+53.242	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+54.108	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+54.258	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+54.527	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+55.210	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+55.460	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+55.710	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+56.177	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+56.210	Kingdom Raid | DRACON
+56.243	
+56.293	Kingdom Raid | DRACON
+56.327	
+56.343	Kingdom Raid | DRACON
+56.377	
+56.477	Kingdom Raid | DRACON
+56.560	
+56.610	Kingdom Raid | DRACON
+56.660	
+56.677	Kingdom Raid | DRACON
+57.143	Kingdom Raid | DRACON
+57.627	Kingdom Raid | DRACON
+59.460	Kingdom Raid | DRACON
+59.660	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+59.727	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+59.743	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+60.043	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+60.527	Kingdom Raid | DRACON | Started: 2026-12-29 | START LOBBY | Battle with Kingdom
+60.843	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.027	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.460	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.510	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.527	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.610	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.627	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.643	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.760	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.777	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+61.960	HOLD TO BATTLE | Battle with Kingdom
+62.227	HOLD TO BATTLE | Battle with Kingdom
+62.377	Battle with Kingdom
+62.460	
+62.710	
+62.960	
+63.227	
+63.477	
+63.727	
+63.977	
+64.228	
+64.478	
+64.728	
+64.978	
+65.228	
+65.478	
+65.728	
+65.978	
+66.228	
+66.478	
+66.728	
+66.978	
+67.228	
+67.478	
+67.728	
+67.978	
+68.228	
+68.478	
+68.745	
+68.995	
+69.245	
+69.528	
+69.778	
+70.028	
+70.278	
+70.528	
+70.778	
+71.028	
+71.278	
+71.528	
+71.778	
+72.028	
+72.278	
+72.528	
+72.778	
+73.028	
+73.295	
+73.545	
+73.795	
+74.045	
+74.297	
+74.547	
+74.797	
+75.047	
+75.297	
+75.547	
+75.797	
+76.047	
+76.297	
+76.547	
+76.797	
+77.047	
+77.297	
+77.547	
+77.797	
+78.047	
+78.230	317 orns
+78.263	FRAID COMPLETE! | 317 orns
+78.280	RAID COMPLETE!
+78.413	RAID COMPLETE! | & 317 orns
+78.430	RAID COMPLETE! | • 317 orns
+78.447	RAID COMPLETE! | % 317 orns
+78.480	RAID COMPLETE! | • 317 orns
+78.597	RAID COMPLETE! | * 317 orns
+78.613	RAID COMPLETE! | % 317 orns
+78.647	RAID COMPLETE! | * 317 orns
+78.663	RAID COMPLETE! | • 317 orns
+78.680	RAID COMPLETE! | * 317 orns
+78.697	RAID COMPLETE! | % 317 orns
+78.713	RAID COMPLETE! | • 317 orns
+78.780	Kingdom Raid | DRACON | Started: 2026-12-29 | RAID COMPLETE! | • 317 orns
+78.813	Kingdom Raid | DRACON | Started: 2026-12-29 | RAID COMPLETE! | HOLD TO BATTLE | 317 orns
+78.830	Kingdom Raid | DRACON | Started: 2026-12-29 | RAID COMPLETE! | 317 orns
+78.847	Kingdom Raid | DRACON | Difficulty: Easy Started: 2012b-12-29 | RAID COMPLETE! | 317 orns
+78.863	Kingdom Raid | DRACON | Started: 202b-12-29 | HOLD TO BATTLE
+78.880	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+79.030	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+79.063	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+79.080	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE
+79.097	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+79.163	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+79.513	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+79.847	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+80.130	Kingdom Raid | DRACON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+80.330	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+80.747	Kingdom Raid | DRACON | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+80.797	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+80.813	Kingdom Raid | DRACON | START RAID | 650 orns
+81.297	Kingdom Raid | DRACON | START RAID | 650 orns
+81.547	Kingdom Raid | DRACON | START RAID | 650 orns
+81.697	Kingdom Raid | DRACON | START RAID | & 650 orns
+81.730	Kingdom Raid | DRACON | START RAID | % 650 orns
+81.763	Kingdom Raid | DRACON | START RAID | 650 orns
+81.830	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+81.863	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+81.947	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+81.963	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+82.013	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+82.197	Kingdom Raid | DRACON | START RAID
+82.213	Kingdom Raid | DRACON | START RAID | % 650 orns
+82.263	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+82.547	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+82.597	Kingdom Raid | DRACON | START RAID | • 650 orns
+82.747	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+82.963	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+82.980	Kingdom Raid | DRACON | START RAID | • 650 orns
+82.997	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.013	Kingdom Raid | DRACON | START RAID | • 650 orns
+83.230	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.263	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+83.297	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.313	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+83.330	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.363	Kingdom Raid | DRACON | START RAID | • 650 orns
+83.380	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.713	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.730	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+83.747	Kingdom Raid | DRACON | START RAID | % 650 orns
+83.763	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+83.780	Kingdom Raid | DRACON | START RAID | • 650 orns
+83.797	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.813	Kingdom Raid | DRACON | START RAID | • 650 orns
+83.830	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.847	Kingdom Raid | DRACON | START RAID | • 650 orns
+83.897	Kingdom Raid | DRACON | START RAID | & 650 orns
+83.965	Kingdom Raid | DRACON | START RAID | • 650 orns
+84.015	Kingdom Raid | DRACON | START RAID | & 650 orns
+84.048	Kingdom Raid | DRACON | START RAID | • 650 orns
+84.065	Kingdom Raid | DRACON | START RAID | & 650 orns
+84.098	Kingdom Raid | DRACON | START RAID | • 650 orns
+84.115	Kingdom Raid | DRACON | START RAID | & 650 orns
+84.198	Kingdom Raid | DRACON | START RAID | % 650 orns
+84.248	Kingdom Raid | DRACON | START RAID | & 650 orns
+84.682	Kingdom Raid | DRACON | START RAID | % 650 orns
+84.732	Kingdom Raid | DRACON | START RAID | & 650 orns
+85.165	Kingdom Raid | DRACON | START RAID | % 650 orns
+85.198	Kingdom Raid | DRACON | START RAID | • 650 orns
+85.648	Kingdom Raid | DRACON | START RAID | % 650 orns
+85.665	Kingdom Raid | DRACON | START RAID | & 650 orns
+85.682	Kingdom Raid | DRACON | START RAID | % 650 orns
+85.715	Kingdom Raid | DRACON | START RAID | • 650 orns
+85.732	Kingdom Raid | DRACON | START RAID | % 650 orns
+85.748	Kingdom Raid | DRACON | START RAID | • 650 orns
+85.865	Kingdom Raid | DRACON | START RAID | % 650 orns
+85.882	Kingdom Raid | DRACON | START RAID | & 650 orns
+85.898	Kingdom Raid | DRACON | START RAID | • 650 orns
+85.932	Kingdom Raid | DRACON | START RAID | & 650 orns
+85.965	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.015	Kingdom Raid | DRACON | START RAID | & 650 orns
+86.098	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.198	Kingdom Raid | DRACON | START RAID | & 650 orns
+86.615	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.648	Kingdom Raid | DRACON | START RAID | & 650 orns
+86.698	Kingdom Raid | DRACON | START RAID | • 650 orns
+86.715	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+86.732	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.765	Kingdom Raid | DRACON | START RAID | & 650 orns
+86.782	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+86.798	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.848	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+86.865	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.915	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+86.932	Kingdom Raid | DRACON | START RAID | % 650 orns
+86.982	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+86.998	Kingdom Raid | DRACON | START RAID | % 650 orns
+87.032	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+87.082	Kingdom Raid | DRACON | START RAID | & 650 orns
+87.098	Kingdom Raid | DRACON | START RAID | % 650 orns
+87.515	Kingdom Raid | DRACON | START RAID | % 650 orns
+88.065	Kingdom Raid | DRACON | START RAID | • 650 orns
+88.082	Kingdom Raid | DRACON | START RAID | % 650 orns
+88.548	Kingdom Raid | DRACON | START RAID | % 650 orns
+88.798	Kingdom Raid | DRACON | START RAID | % 650 orns
+88.915	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+88.932	Kingdom Raid | DRACON | START RAID | % 650 orns
+88.948	Kingdom Raid | DRACON | START RAID | & 650 orns
+88.965	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+88.982	Kingdom Raid | DRACON | START RAID | % 650 orns
+89.232	Kingdom Raid | DRACON | START RAID | % 650 orns
+89.498	Kingdom Raid | DRACON | START RAID | % 650 orns
+89.765	START RAID | 650 orns
+89.782	650 orns | START RAID
+89.798	START RAID | 650 orns
+89.948	650 orns | START RAID
+89.965	START RAID | 650 orns
+89.998	650 orns | START RAID
+90.232	START RAID | 650 orns
+90.332	650 orns | START RAID
+90.582	650 orns | START RAID
+90.698	START RAID | 650 orns
+90.715	650 orns | START RAID
+90.782	Kingdom Raid | DRACON | START RAID | 650 orns
+90.915	Kingdom Raid | DRACON | 650 orns | START RAID
+90.965	Kingdom Raid | DRACON | START RAID | % 650 orns
+90.982	Kingdom Raid | DRACON | % 650 orns | START RAID
+91.015	Kingdom Raid | DRACON | START RAID | % 650 orns
+91.032	Kingdom Raid | DRACON | START RAID | 650 orns
+91.048	Kingdom Raid | DRACON | START RAID | › 650 orns
+91.082	Kingdom Raid | DRACON | 650 orns | START RAID
+91.132	Kingdom Raid | DRACON | START RAID | 650 orns
+91.148	Kingdom Raid | DRACON | START RAID | › 650 orns
+91.182	Kingdom Raid | DRACON | START RAID | 650 orns
+91.198	Kingdom Raid | DRACON | START RAID | › 650 orns
+91.215	Kingdom Raid | DRACON | START RAID | 650 orns
+91.232	Kingdom Raid | DRACON | START RAID | › 650 orns
+91.282	Kingdom Raid | DRACON | START RAID | 650 orns
+91.365	Kingdom Raid | DRACON | START RAID | › 650 orns
+91.382	Kingdom Raid | DRACON | START RAID | 650 orns
+91.515	Kingdom Raid | DRACON | START RAID | % 650 orns
+91.615	Kingdom Raid | DRACON | START RAID | 650 orns
+91.765	Kingdom Raid | DRACON | START RAID | % 650 orns
+91.782	Kingdom Raid | DRACON | START RAID | 650 orns
+92.415	Kingdom Raid | DRACON | START RAID | 650 orns
+92.432	Kingdom Raid | DRACON | START RAID | % 650 orns
+92.448	Kingdom Raid | DRACON | START RAID | 650 orns
+92.465	Kingdom Raid | DRACON | START RAID | % 650 orns
+92.482	Kingdom Raid | DRACON | START RAID | 650 orns
+92.515	Kingdom Raid | DRACON | START RAID | % 650 orns
+92.582	Kingdom Raid | DRACON | START RAID | 650 orns
+92.665	Kingdom Raid | DRACON | START RAID | % 650 orns
+92.682	Kingdom Raid | DRACON | START RAID | 650 orns
+92.732	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+92.898	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+93.867	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+94.117	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+94.367	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+94.483	HOLD TO BATTLE | Battle with Kingdom
+94.800	HOLD TO BATTLE | Battle with Kingdom
+94.867	Battle with Kingdom
+94.950	
+95.200	
+95.467	
+95.717	
+95.967	
+96.233	
+96.483	
+96.733	
+96.983	
+97.233	
+97.483	
+97.750	
+98.000	
+98.250	
+98.500	
+98.750	
+99.000	
+99.250	
+99.500	
+99.750	
+100.000	
+100.250	
+100.500	
+100.750	
+101.000	
+101.250	
+101.500	
+101.750	
+102.000	
+102.250	
+102.500	
+102.750	
+103.000	
+103.250	
+103.500	
+103.750	
+104.002	
+104.252	
+104.502	
+104.752	
+105.002	
+105.252	
+105.502	
+105.752	
+106.002	
+106.252	
+106.502	
+106.752	
+107.002	
+107.252	
+107.535	
+107.785	
+108.035	
+108.285	
+108.535	
+108.785	
+109.035	
+109.252	322 orns
+109.285	
+109.318	RAID COMPLETE!
+109.352	RAID COMPLETE! | 322 orns
+109.368	RAID COMPLETE!
+109.385	RAID COMPLETE! | 322 orns
+109.435	RAID COMPLETE!
+109.535	RAID COMPLETE! | 322 orns
+109.652	RAID COMPLETE! | • 322 orns
+109.768	RAID COMPLETE! | > 322 orns
+109.785	RAID COMPLETE! | • 322 orns
+109.802	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | RAID COMPLETE! | • 322 orns | Battle with Kingdom
+109.818	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | RAID COMPLETE! | 5 322 orns
+109.835	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | RAID COMPLETE! | 322 orns | Battle with Kingdom
+109.852	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | RAID COMPLETE! | HOLD TO BATTLE | 322 orns | Battle with Kingdom
+109.868	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | RAID COMPLETE! | HOLD TO BATTLE | 322 orns
+109.885	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+109.902	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+109.918	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+109.935	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+109.968	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+110.035	Kingdom Raid | DRACON (BERSERK) | HOLD TO BATTLE
+110.052	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE
+110.085	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+110.318	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+110.352	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+110.368	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+110.385	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+110.702	Kingdom Raid | DRACON (BERSERK) | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+111.252	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+111.735	Kingdom Raid | DRACON (BERSERK) | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+111.818	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+111.852	Kingdom Raid | DRACON (BERSERK) | Costs: % 650 orns | START RAID
+111.868	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+111.902	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+111.918	Kingdom Raid | DRACON (BERSERK) | START RAID | % 650 orns
+112.002	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+112.068	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+112.202	Kingdom Raid | DRACON (BERSERK) | START RAID | • 650 orns
+112.218	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+112.702	Kingdom Raid | DRACON (BERSERK) | START RAID | 650 orns
+112.735	START RAID | Costsier th 591orns
+112.752	START RAID
+112.785	
+113.035	
+113.335	
+113.587	
+114.153	
+114.437	START RAID | 650 orns
+114.453	START RAID | - 650 orns
+114.470	Costs: & 650 orns | START RAID
+114.487	Costs: % 650 orns | START RAID
+114.503	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+114.637	Kingdom Raid | FOMOR | START RAID | 650 orns
+114.653	Kingdom Raid | FOMOR | START RAID | • 650 orns
+114.720	Kingdom Raid | FOMOR | START RAID | 650 orns
+114.787	Kingdom Raid | FOMOR | START RAID | • 650 orns
+114.803	Kingdom Raid | FOMOR | START RAID | 650 orns
+114.820	Kingdom Raid | FOMOR | START RAID | › 650 orns
+114.920	Kingdom Raid | FOMOR | START RAID | % 650 orns
+115.120	Kingdom Raid | FOMOR | START RAID | › 650 orns
+115.137	Kingdom Raid | FOMOR | START RAID | % 650 orns
+115.153	Kingdom Raid | FOMOR | START RAID | › 650 orns
+115.253	Kingdom Raid | FOMOR | START RAID | % 650 orns
+115.320	Kingdom Raid | FOMOR | START RAID | 650 orns
+115.603	Kingdom Raid | FOMOR | START RAID | 650 orns
+116.087	Kingdom Raid | FOMOR | START RAID | 650 orns
+116.337	Kingdom Raid | FOMOR | START RAID | 650 orns
+116.587	Kingdom Raid | FOMOR | START RAID | 650 orns
+117.053	Kingdom Raid | FOMOR | START RAID | 650 orns
+117.387	Kingdom Raid | FOMOR | START RAID | 650 orns
+118.020	Kingdom Raid | FOMOR | START RAID | 650 orns
+118.503	Kingdom Raid | FOMOR | START RAID | 650 orns
+118.753	Kingdom Raid | FOMOR | START RAID | 650 orns
+119.270	Kingdom Raid | FOMOR | START RAID | 650 orns
+119.653	Kingdom Raid | FOMOR | START RAID | 650 orns
+119.887	Kingdom Raid | FOMOR | 650 orns | START RAID
+119.903	Kingdom Raid | FOMOR | START RAID | 650 orns
+120.153	Kingdom Raid | FOMOR | START RAID | 650 orns
+120.403	Kingdom Raid | FOMOR | START RAID | 650 orns
+120.653	650 orns | START RAID
+120.920	START RAID | 650 orns
+120.987	650 orns | START RAID
+121.103	START RAID | 650 orns
+121.120	650 orns | START RAID
+121.137	START RAID | 650 orns
+121.153	650 orns | START RAID
+121.237	START RAID | 650 orns
+121.253	650 orns | START RAID
+121.403	START RAID | 650 orns
+121.420	650 orns | START RAID
+121.587	START RAID | 650 orns
+121.637	650 orns | START RAID
+121.670	START RAID | 650 orns
+121.703	650 orns | START RAID
+121.737	START RAID | 650 orns
+121.770	Kingdom Raid | FOMOR | START RAID | 650 orns
+121.887	Kingdom Raid | FOMOR | START RAID | % 650 orns
+121.903	Kingdom Raid | FOMOR | START RAID | 650 orns
+121.920	Kingdom Raid | FOMOR | START RAID | % 650 orns
+121.937	Kingdom Raid | FOMOR | START RAID | 650 orns
+122.087	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.237	Kingdom Raid | FOMOR | START RAID | 650 orns
+122.270	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.287	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.303	Kingdom Raid | FOMOR | START RAID | 650 orns
+122.353	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.453	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.487	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.503	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.537	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.637	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.670	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.703	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.720	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.753	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.770	Kingdom Raid | FOMOR | START RAID | % 650 orns
+122.853	Kingdom Raid | FOMOR | START RAID | › 650 orns
+122.870	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.137	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.337	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.370	Kingdom Raid | FOMOR | START RAID | 650 orns
+123.537	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.553	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.570	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.587	Kingdom Raid | FOMOR | START RAID | 650 orns
+123.620	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.637	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.655	Kingdom Raid | FOMOR | START RAID | 650 orns
+123.672	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.688	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.705	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.722	Kingdom Raid | FOMOR | START RAID | 650 orns
+123.738	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.755	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.772	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.788	Kingdom Raid | FOMOR | START RAID | 650 orns
+123.805	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.822	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.838	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.888	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.922	Kingdom Raid | FOMOR | START RAID | % 650 orns
+123.938	Kingdom Raid | FOMOR | START RAID | › 650 orns
+123.988	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.305	Kingdom Raid | FOMOR | START RAID | › 650 orns
+124.338	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.505	Kingdom Raid | FOMOR | START RAID | › 650 orns
+124.522	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.538	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.555	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.572	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.588	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.605	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.622	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.638	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.655	Kingdom Raid | FOMOR | START RAID | › 650 orns
+124.672	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.688	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.705	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.722	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.738	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.755	Kingdom Raid | FOMOR | START RAID | 650 orns
+124.772	Kingdom Raid | FOMOR | START RAID | % 650 orns
+124.788	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+125.272	Kingdom Raid | FOMOR | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+125.655	Kingdom Raid | FOMOR | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+125.755	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+125.838	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | Battle with Kingdom
+125.855	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+125.905	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | Battle with Kingdom
+125.922	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+126.072	Kingdom Raid | FOMOR | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+126.088	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+126.155	HOLD TO BATTLE | Battle with Kingdom
+126.455	HOLD TO BATTLE | Battle with Kingdom
+126.538	Battle with Kingdom
+126.605	
+126.855	
+127.138	
+127.388	
+127.672	
+127.922	
+128.172	
+128.422	
+128.672	
+128.922	
+129.172	
+129.422	
+129.672	
+129.922	
+130.188	
+130.388	
