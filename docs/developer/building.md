@@ -230,6 +230,33 @@ This needs a paid Apple Developer membership. Internal testing is for your own d
 
 6. When the validation passes, choose Distribute App, then TestFlight Internal Only.
 
+### Upload from the command line
+
+This takes the place of steps 4 to 6, without the validation in the Organizer as a separate step. It needs an App Store Connect API key. These commands expect it in 1Password, as a document (the `.p8` file) with the key ID and the issuer ID as fields on the same item, and they need the 1Password command line tool, `op`.
+
+Replace `VAULT`, `ITEM`, `KEY_ID_FIELD` and `ISSUER_ID_FIELD` with your own names, and then run the block as a whole. It keeps the key in a temporary folder and removes the folder when it ends, also when the upload fails. You should see `EXPORT SUCCEEDED`.
+
+```sh
+(
+  set -e
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  op document get ITEM --vault VAULT --out-file "$tmp/key.p8" >/dev/null
+  key_id=$(op read "op://VAULT/ITEM/KEY_ID_FIELD")
+  issuer_id=$(op read "op://VAULT/ITEM/ISSUER_ID_FIELD")
+  plutil -create xml1 "$tmp/export.plist"
+  plutil -insert method -string app-store-connect "$tmp/export.plist"
+  plutil -insert destination -string upload "$tmp/export.plist"
+  plutil -insert testFlightInternalTestingOnly -bool true "$tmp/export.plist"
+  plutil -insert manageAppVersionAndBuildNumber -bool false "$tmp/export.plist"
+  xcodebuild -exportArchive -archivePath build/Goggles.xcarchive -exportPath build/export \
+    -exportOptionsPlist "$tmp/export.plist" -allowProvisioningUpdates \
+    -authenticationKeyPath "$tmp/key.p8" -authenticationKeyID "$key_id" -authenticationKeyIssuerID "$issuer_id"
+)
+```
+
+The app record in App Store Connect has to exist before the upload. The build number stays the number of commits, so a second upload needs a new commit.
+
 ## If it goes wrong
 
 - The app says `No item catalog in this build`. Go through [Get the item data](#get-the-item-data) again, then generate the project and run it again.
