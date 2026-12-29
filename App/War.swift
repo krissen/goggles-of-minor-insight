@@ -177,7 +177,25 @@ struct WarView: View {
                         }
                         .pickerStyle(.segmented)
                     }
-                    ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element, correct: correct) }
+                    ForEach(lines.filter { $0.list == list }, id: \.self) { line in
+                        WarRow(line: line, correct: correct)
+                            .swipeActions(edge: .trailing) {
+                                Button("Remove", role: .destructive) {
+                                    capture.wars = WarStore.update { $0.removePair(line, in: entry.id) }
+                                    FrameSink.note("war: a pair removed by swipe")
+                                }
+                            }
+                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                if line.list == nil {
+                                    ForEach([War.List.attack, .defence], id: \.self) { to in
+                                        Button(LocalizedStringKey(Self.title(to))) {
+                                            capture.wars = WarStore.update { $0.movePair(line, to: to, in: entry.id) }
+                                            FrameSink.note("war: a pair moved to \(to == .attack ? "Attack" : "Defense")")
+                                        }
+                                    }
+                                }
+                            }
+                    }
                 } header: {
                     Heading(LocalizedStringKey(Self.title(list)))
                 }
@@ -190,7 +208,7 @@ struct WarView: View {
                     shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
                 } footer: {
-                    Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
+                    Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it.")
                         .footerFont()
                 }
             } else {

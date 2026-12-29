@@ -32,6 +32,9 @@ public struct War: Equatable, Codable {
     /// The lines of one screen, and the moment it was shown when that is known.
     public typealias Screen = (rows: [Row], taken: Date?)
 
+    /// The pairs the player has removed, which no later reading brings back. Nil where none are.
+    var removed: [Battle]?
+
     /// The two kingdoms as the top of the page names them: the player's own on the left.
     public var ours, theirs: String?
     /// The word the page gives a finished war: VICTORY, DEFEAT or DRAW.
@@ -371,6 +374,11 @@ public struct War: Equatable, Codable {
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
             pairs.append(battle)
         }
+        // A removed pair is not taken again. The list's end that stood under it stands under the one above.
+        pairs = pairs.reduce(into: []) { kept, pair in
+            if !(removed ?? []).contains(where: { Self.same($0.attacker, pair.attacker) && Self.same($0.defender, pair.defender) }) { kept.append(pair) }
+            else if pair.bottom == true, !kept.isEmpty { kept[kept.count - 1].bottom = true }
+        }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
         let listed = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
@@ -419,6 +427,27 @@ public struct War: Equatable, Codable {
         settle()
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
+        removed = removed?.map { pair in
+            var pair = pair
+            (pair.attacker, pair.defender) = (spell(pair.attacker), spell(pair.defender))
+            return pair
+        }
+    }
+
+    /// Takes a pair out of the war for good.
+    mutating func remove(_ line: Line) {
+        guard let at = lines.firstIndex(of: line) else { return }
+        // Kept as they are: another pair may have its list from a player of this one.
+        for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
+        let pair = battles.remove(at: at)
+        removed = (removed ?? []) + [pair]
+        // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
+        if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
+    }
+
+    /// Puts a pair in the list the player names.
+    mutating func move(_ line: Line, to list: List) {
+        if let at = lines.firstIndex(of: line) { battles[at].list = list }
     }
 
     /// Stores the list of each pair that its heading tells as the kingdoms are named now. Called before their
@@ -556,7 +585,7 @@ public struct War: Equatable, Codable {
     }
 
     /// A pair as the player's kingdom sees it.
-    public struct Line: Equatable {
+    public struct Line: Hashable {
         public var list: List?
         public var own, foe: String
         /// True when the player's kingdom won the battle, false when it lost, nil when nobody has fought it.
@@ -879,6 +908,14 @@ public struct WarLog: Equatable, Codable {
     }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
+
+    public mutating func removePair(_ line: War.Line, in id: UUID) {
+        if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.remove(line) }
+    }
+
+    public mutating func movePair(_ line: War.Line, to list: War.List, in id: UUID) {
+        if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.move(line, to: list) }
+    }
 
     /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
     public mutating func merge(_ other: WarLog) {

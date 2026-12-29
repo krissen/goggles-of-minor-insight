@@ -857,12 +857,12 @@
         }
       }
     },
-    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again." : {
+    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett par läses när båda namnen syns. Öppna både Attack och Defense i spelet och bläddra till slutet av varje lista. Tryck på ett namn som lästs fel för att rätta det: appen sparar din stavning och använder den när namnet läses igen."
+            "value" : "Ett par läses när båda namnen syns. Öppna både Attack och Defense i spelet och bläddra till slutet av varje lista. Tryck på ett namn som lästs fel för att rätta det: appen sparar din stavning och använder den när namnet läses igen. Svep ett par åt vänster för att ta bort det; svep ett par utan lista åt höger för att flytta det."
           }
         }
       }

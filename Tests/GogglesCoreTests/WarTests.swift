@@ -510,6 +510,35 @@ final class WarTests: XCTestCase {
          (0.20, 0.60, 0.9, left), (0.80, 0.60, 0.9, right), (0.20, 0.62, 0.9, "Level 250 Deity Ursa"), (0.80, 0.62, 0.9, "Level 250 Deity Ursa")]
     }
 
+    /// A swipe left takes a pair out of the war, and no later reading brings it back until the war is reset.
+    func testARemovedPairStaysRemovedUntilTheWarIsReset() throws {
+        var log = WarLog()
+        func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") }
+        read(list("NORTHREACH", "Ash", "Birch"))
+        read(list("NORTHREACH", "Cedar", "Dogwood"))
+        let id = log.wars[0].id
+        log.removePair(log.wars[0].war.lines[0], in: id)
+        read(list("NORTHREACH", "Ash", "Birch"))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Cedar"])
+        XCTAssertEqual(try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log)), log)
+        log.remove(id)
+        read(list("NORTHREACH", "Ash", "Birch"))
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Ash"])
+    }
+
+    /// A swipe right puts a pair without a list in one, and then none is asked about.
+    func testAPairWithoutAListIsMovedAndNoLongerAskedAbout() {
+        var (log, teller) = (WarLog(), WarTeller())
+        // Without the list's heading under the tabs.
+        let rows = list("NORTHREACH", "Ash", "Birch").filter { $0.y != 0.55 }
+        log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+        XCTAssertEqual(log.wars[0].war.unplaced, 1)
+        _ = teller.notice(for: log.wars[0], end: nil, before: [])
+        log.movePair(log.wars[0].war.lines[0], to: .defence, in: log.wars[0].id)
+        XCTAssertEqual(log.wars[0].war.lines, [War.Line(list: .defence, own: "Birch", foe: "Ash", won: nil, fought: false)])
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 1), quiet: 60))
+    }
+
     func testTheNameSeenMostOftenInBothListsIsKept() {
         var (log, notes) = (WarLog(), [String]())
         func read(_ rows: [War.Row]) { log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01") { if !placing($0) { notes.append($0) } } }
