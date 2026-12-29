@@ -123,6 +123,24 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 - The Attack and Defense lists look alike and are told apart by their heading. Lines above the tabs are compared only with each other.
 - A recording made in HDR converts to half the light, which a fixed factor measured on one phone corrects.
 
+## Kingdom raid count
+
+We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
+
+The rule rests on eleven starts in eight recordings and three holds that were let go:
+
+- The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
+- A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
+- Only text counts. Colour fails, since a berserk raid's button is red.
+- Names are compared without "(BERSERK)", which can differ between the two pages.
+- The cost is the grouped digits that most reads give, since the coin can read as a digit.
+- Reading the list of raids forgets the cost page. A scrolled list cannot be recognised.
+- The started page can last only 1.4 s, so the app must read faster while a start is awaited.
+- A lobby counts nothing. The game does not show whether two players share the cost.
+- In every recorded start the top of the page vanished for about a second. Starts without that are reported but not recorded, so nothing rests on it.
+
+The rule is `RaidReader` in `Sources/GogglesCore`.
+
 ## Look of the game
 
 The colours follow the game's player record, and headings are set in Cinzel Decorative Bold, which matches the game's, with text in Merriweather Sans Light, which is close to it. Both have the SIL Open Font Licence and are bundled with the app.

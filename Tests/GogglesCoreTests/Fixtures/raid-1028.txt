@@ -1,0 +1,42 @@
+0.000	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+0.050	Kingdom Raid | ARISEN MORRIGAN | START RAID | Costs: % 10 300 orns
+0.067	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+0.317	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+0.450	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns
+0.467	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+0.733	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+0.917	START RAID | 10 300 orns
+1.300	START RAID | 10 300 orns
+1.550	START RAID | 10 300 orns
+1.667	10 300 orns | START RAID
+1.750	START RAID | 10 300 orns
+1.817	10 300 orns | START RAID
+1.833	START RAID | 10 300 orns
+2.000	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+2.250	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+2.317	Kingdom Raid | ARISEN MORRIGAN | Costs: 9 10 300 orns | START RAID
+2.333	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+2.350	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+2.950	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+3.000	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.017	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+3.200	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.217	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+3.250	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.267	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+3.433	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.700	Kingdom Raid | ARISEN MORRIGAN | Costs: & 10 300 orns | START RAID
+3.733	Kingdom Raid | ARISEN MORRIGAN | Costs: % 10 300 orns | START RAID
+3.900	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+6.135	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+6.385	Kingdom Raid | ARISEN MORRIGAN | Difficulty: Brutal Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+6.652	HOLD TO BATTLE | Battle with Kingdom
+7.018	HOLD TO BATTLE | Battle with Kingdom
+7.235	Battle with Kingdom
+7.302	
+7.552	
+7.802	
+8.052	
+8.302	
+8.568	
+8.718	

@@ -1,0 +1,132 @@
+import XCTest
+@testable import GogglesCore
+
+final class RaidLogTests: XCTestCase {
+    private var calendar: Calendar = {
+        var calendar = Calendar(identifier: .iso8601)
+        calendar.timeZone = TimeZone(identifier: "Europe/Stockholm")!
+        return calendar
+    }()
+
+    private func at(_ day: String, _ time: String = "12:00") -> Date {
+        try! Date("\(day)T\(time):00+01:00", strategy: .iso8601)
+    }
+
+    private func entry(_ day: String, _ time: String = "12:00", cost: Int = 650, two: Bool = false) -> RaidLog.Entry {
+        .init(date: at(day, time), raid: "DRACON", cost: cost, two: two)
+    }
+
+    private func log(_ entries: [RaidLog.Entry]) -> RaidLog {
+        var log = RaidLog()
+        for entry in entries { _ = log.add(entry, calendar: calendar) }
+        return log
+    }
+
+    private func sums(_ log: RaidLog, _ day: String) -> [Decimal] {
+        RaidLog.Period.allCases.map { log.sum($0, of: at(day), calendar: calendar) }
+    }
+
+    func testSumsByDayWeekAndMonth() {
+        // 2026-11-30 is a Monday: the month ends that day, the week goes on into December.
+        let log = log([
+            entry("2026-11-29", "23:59", cost: 1), entry("2026-11-30", "00:00", cost: 10), entry("2026-11-30", "23:59", cost: 100),
+            entry("2026-12-01", "00:00", cost: 1000),
+        ])
+        XCTAssertEqual(sums(log, "2026-11-29"), [1, 1, 111])
+        XCTAssertEqual(sums(log, "2026-11-30"), [110, 1110, 111])
+        XCTAssertEqual(sums(log, "2026-12-01"), [1000, 1110, 1000])
+        var sunday = calendar
+        sunday.firstWeekday = 1
+        XCTAssertEqual(log.sum(.week, of: at("2026-11-29"), calendar: sunday), 1111)
+    }
+
+    func testARaidByTwoCountsHalfAndScrollsApart() {
+        var log = log([entry("2026-12-29", two: true)])
+        var scroll = entry("2026-12-29", cost: 1)
+        scroll.unit = .scrolls
+        XCTAssertNil(log.add(scroll, calendar: calendar))
+        XCTAssertEqual(sums(log, "2026-12-29"), [325, 325, 325])
+        XCTAssertEqual(log.sum(.day, of: at("2026-12-29"), calendar: calendar, unit: .scrolls), 1)
+        XCTAssertNil(log.mark(log.entries[0].id, two: false, calendar: calendar))
+        XCTAssertEqual(sums(log, "2026-12-29"), [650, 650, 650])
+    }
+
+    func testHalvesSurviveTheSum() {
+        var log = log([entry("2026-12-29", cost: 651, two: true)])
+        for _ in 0..<2 {
+            var scroll = entry("2026-12-29", cost: 1, two: true)
+            scroll.unit = .scrolls
+            _ = log.add(scroll, calendar: calendar)
+        }
+        XCTAssertEqual(log.sum(.day, of: at("2026-12-29"), calendar: calendar, unit: .scrolls), 1)
+        XCTAssertEqual(sums(log, "2026-12-29")[0], Decimal(651) / 2)
+        _ = log.add(entry("2026-12-29", cost: 651, two: true), calendar: calendar)
+        XCTAssertEqual(sums(log, "2026-12-29")[0], 651)
+    }
+
+    func testAHalfPassesTheAllowance() {
+        var log = RaidLog()
+        log.allowance = .init(amount: 650, period: .day)
+        XCTAssertNil(log.add(entry("2026-12-29", cost: 1299, two: true), calendar: calendar))
+        XCTAssertNil(log.add(entry("2026-12-29", cost: 1, two: true), calendar: calendar))
+        XCTAssertEqual(sums(log, "2026-12-29")[0], 650)
+        XCTAssertEqual(log.add(entry("2026-12-29", cost: 1, two: true), calendar: calendar)?.sum, Decimal(1301) / 2)
+    }
+
+    func testAResetKeepsTheEntriesAndCountsFromThere() {
+        var log = log([entry("2026-12-29", "10:00")])
+        log.reset(at: at("2026-12-29", "11:00"))
+        XCTAssertEqual(sums(log, "2026-12-29"), [0, 0, 0])
+        _ = log.add(entry("2026-12-29", "12:00"), calendar: calendar)
+        XCTAssertEqual(sums(log, "2026-12-29"), [650, 650, 650])
+        XCTAssertEqual(log.entries.count, 2)
+    }
+
+    func testTellsOfAPassedAllowanceOnceAPeriod() {
+        var log = RaidLog()
+        log.allowance = .init(amount: 1300, period: .day)
+        let added = ["10:00", "11:00", "12:00", "13:00"].map { log.add(entry("2026-12-29", $0), calendar: calendar)?.sum }
+        // Reaching the allowance is not passing it.
+        XCTAssertEqual(added, [nil, nil, 1950, nil])
+        XCTAssertNil(log.mark(log.entries[0].id, two: true, calendar: calendar))
+        XCTAssertNil(log.mark(log.entries[0].id, two: false, calendar: calendar))
+        XCTAssertEqual(log.add(entry("2026-12-30", cost: 2000), calendar: calendar)?.sum, 2000)
+        log.allowance = .init(amount: 100, period: .week)
+        XCTAssertEqual(log.add(entry("2026-12-30"), calendar: calendar)?.sum, 5250)
+    }
+
+    func testMarkingSoloCanPassTheAllowance() {
+        var log = RaidLog()
+        log.allowance = .init(amount: 600, period: .month)
+        XCTAssertNil(log.add(entry("2026-12-29", two: true), calendar: calendar))
+        XCTAssertEqual(log.mark(log.entries[0].id, two: false, calendar: calendar)?.sum, 650)
+    }
+
+    func testSurvivesCoding() throws {
+        var log = log([entry("2026-12-29", two: true)])
+        log.allowance = .init(amount: 100, period: .day)
+        _ = log.add(entry("2026-12-29"), calendar: calendar)
+        log.reset(at: at("2026-12-28"))
+        XCTAssertEqual(try JSONDecoder().decode(RaidLog.self, from: JSONEncoder().encode(log)), log)
+    }
+
+    func testAnImportAddsWhatIsNotThere() {
+        var mine = log([entry("2026-12-29")])
+        var theirs = mine
+        _ = theirs.add(entry("2026-12-28"), calendar: calendar)
+        theirs.reset(at: at("2026-12-01"))
+        theirs.allowance = .init(amount: 100, period: .day)
+        XCTAssertEqual(mine.merge(theirs), 1)
+        XCTAssertEqual(mine.merge(theirs), 0)
+        XCTAssertEqual(mine.entries.map(\.date), [at("2026-12-28"), at("2026-12-29")])
+        XCTAssertEqual([mine.resetAt, at("2026-12-01")], [at("2026-12-01"), at("2026-12-01")])
+        XCTAssertEqual(mine.allowance, theirs.allowance)
+    }
+
+    func testLinesLeaveOutATypedName() {
+        let typed = RaidLog.Entry(date: at("2026-12-29"), raid: "Alder's raid", cost: 650, byHand: true)
+        XCTAssertEqual(RaidLog.addedLine(typed), "raid: added by hand, 650 orns")
+        XCTAssertEqual(RaidReader.Event.notCounted(raid: "DRACON", .otherName("FOMOR")).line,
+                       "raid: DRACON not counted: the cost page was of FOMOR")
+    }
+}

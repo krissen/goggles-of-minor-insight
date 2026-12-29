@@ -1,0 +1,129 @@
+0.000	KINGDOM RAIDS
+1.017	KINGDOM RAIDS
+2.150	START RAID
+2.183	KINGDOM RAIDS | Costs ROST 300 orns | START RAID
+2.200	Costs: Re 1300 orns | START RAID
+2.217	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+2.250	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+2.350	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+2.417	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+3.150	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+3.967	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+4.233	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+4.450	Kingdom Raid | SCRUUG | START RAID | Costs: 1 300 orns
+4.483	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+4.517	Kingdom Raid | SCRUUG | Costs: 1 300 orns
+4.533	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+4.783	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.035	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.202	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+5.218	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.285	Kingdom Raid | SCRUUG | Costs: 1 300 orns
+5.302	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.335	Kingdom Raid | SCRUUG | START RAID | Costs: 1 300 orns
+5.368	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.618	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.635	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+5.718	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+5.735	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+5.768	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+6.168	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+6.418	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+6.685	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+6.935	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+6.952	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+7.052	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+7.302	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+7.552	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+7.618	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+7.702	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+8.168	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+8.418	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+8.735	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+8.785	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.852	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.102	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.152	Kingdom Raid | SCRUUG | START RAID | Costs: 1 300 orns
+9.168	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.202	Kingdom Raid | SCRUUG | Costs: 1 300 orns
+9.218	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.235	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.352	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.452	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.468	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.485	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.668	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.718	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.852	Kingdom Raid | SCRUUG | Costs: 1 300 orns
+9.868	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+9.902	Kingdom Raid | SCRUUG | START RAID | Costs: 1 300 orns
+9.935	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+10.185	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+10.218	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.318	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+10.585	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+10.852	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.102	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.152	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+11.218	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.468	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.502	Kingdom Raid | SCRUUG | START RAID | Costs: 1 300 orns
+11.518	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.568	Kingdom Raid | SCRUUG | Costs: 1 300 orns
+11.585	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+11.835	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+12.018	START RAID | • 1 300 orns
+12.052	START RAID | 1 300 orns
+12.102	START RAID | • 1 300 orns
+12.135	START RAID | 1 300 orns
+12.152	START RAID | • 1 300 orns
+12.185	START RAID | 1 300 orns
+12.218	START RAID | • 1 300 orns
+12.235	START RAID | 1 300 orns
+12.568	START RAID | • 1 300 orns
+12.602	START RAID | 1 300 orns
+12.618	START RAID | • 1 300 orns
+12.635	START RAID | 1 300 orns
+12.885	START RAID | 1 300 orns
+13.018	START RAID | • 1 300 orns
+13.068	START RAID | + 1 300 orns
+13.102	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+13.152	Kingdom Raid | SCRUUG | Costs: 9 1 300 orns | START RAID
+13.252	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+13.268	Kingdom Raid | SCRUUG | Costs: 9 1 300 orns | START RAID
+14.102	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+15.303	Kingdom Raid | SCRUUG | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+15.353	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.737	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.953	Kingdom Raid | SCRUUG | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+17.970	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+18.053	Kingdom Raid | SCRUUG | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+18.070	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+18.137	Kingdom Raid | SCRUUG | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+18.170	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+18.253	HOLD TO BATTLE | Battle with Kingdom
+18.553	HOLD TO BATTLE | Battle with Kingdom
+18.787	Battle with Kingdom
+18.870	
+19.120	
+19.403	
+19.653	
+19.953	
+20.253	
+20.553	
+20.803	
+21.053	
+21.303	
+21.553	
+21.803	
+22.053	
+22.353	
+22.603	
+22.853	
+23.103	
+23.353	
+23.603	
+23.853	
+24.103	
+24.353	
+24.520	

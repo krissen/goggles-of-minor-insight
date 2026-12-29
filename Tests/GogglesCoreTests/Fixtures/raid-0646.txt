@@ -1,0 +1,46 @@
+0.000	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+1.125	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 5 300 orns
+1.925	Kingdom Raid | ARISFALER ESTERUUG | Costs: & 5300 orns | START RAID
+1.942	START RAID | Costs: • 5300 orns
+1.958	5 300 orns | START RAID
+1.975	
+3.242	START RAID | Costs: • 5 300 orns
+3.258	Kingdom Raid | ARISFALER ESTERUUG | Costs: & 5300 orns | START RAID
+3.275	Kingdom Raid | ARUSFNERON SCRUUG | Costs: $ 5300 orns | START RAID
+3.292	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: • 5 300 orns
+3.308	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+4.208	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+5.677	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+5.927	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+6.177	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+6.227	Kingdom Raid | ARISEN EBON SCRUUG | Costs: % 5 300 orns
+6.243	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+6.493	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+6.660	START RAID | $ 5 300 orns
+7.127	START RAID | $ 5 300 orns
+7.277	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 6 5 300 orns
+7.293	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+7.327	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 6 5 300 orns
+7.427	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+7.460	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 6 5 300 orns
+7.510	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+7.527	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 6 5 300 orns
+7.560	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+7.810	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+8.060	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: % 5 300 orns
+8.327	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 5 300 orns
+9.193	Kingdom Raid | ARISEN EBON SCRUUG | START RAID | Costs: 5 300 orns
+9.477	Kingdom Raid | ARISEN EBON SCRUUG | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+12.077	Kingdom Raid | ARISEN EBON SCRUUG | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+12.327	Kingdom Raid | ARISEN EBON SCRUUG | Difficulty: Brutal Started: 2026-12-28 | HOLD TO BATTLE | Battle with Kingdom
+12.593	HOLD TO BATTLE | Battle with Kingdom
+12.977	HOLD TO BATTLE | Battle with Kingdom
+13.060	Battle with Kingdom
+13.127	
+13.377	
+13.660	
+13.910	
+14.210	
+14.510	
+14.812	
+15.012	
