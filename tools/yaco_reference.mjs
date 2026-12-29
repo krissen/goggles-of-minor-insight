@@ -18,14 +18,16 @@ import { dirname } from 'node:path'
 import { stripTypeScriptTypes } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
-const [source, output = 'Tests/GogglesCoreTests/Fixtures/yaco_reference.json'] = process.argv.slice(2)
+const [source, asked = 'Tests/GogglesCoreTests/Fixtures/yaco_reference.json'] = process.argv.slice(2)
 if (!source) {
   console.error('usage: yaco_reference.mjs <assess.ts> [output.json]')
   process.exit(2)
 }
 
+let output
 try {
-  execFileSync(fileURLToPath(new URL('guard_write.sh', import.meta.url)), [output], { stdio: 'inherit' })
+  const guard = fileURLToPath(new URL('guard_write.sh', import.meta.url))
+  output = execFileSync(guard, [asked], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).replace(/\n$/, '')
 } catch {
   process.exit(1)
 }

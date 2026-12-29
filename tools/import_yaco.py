@@ -101,7 +101,9 @@ def main() -> None:
     parser.add_argument("--report", action="store_true", help="print what is left out and why, and write no catalog")
     parser.add_argument("--dropped", type=Path, help="write the left-out items, with the reason for each, to this file, and write no catalog")
     args = parser.parse_args()
-    guard_write.check(args.dropped, None if args.report or args.dropped else args.output)
+    output = None if args.report or args.dropped else args.output
+    args.dropped, output = guard_write.check(args.dropped, output)
+    args.output = output or args.output
     dropped = []
     catalog = build(args.directory, dropped)
     if args.report or args.dropped:

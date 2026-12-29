@@ -1,5 +1,6 @@
 #!/bin/sh
-# Every tool that writes asks this first: tools/guard_write.sh PATH...
+# Every tool that writes asks this first and writes to what it answers: tools/guard_write.sh PATH...
+# Prints each path made absolute, one a line, so that a later cd cannot make the written path another than the checked one.
 # Fails when a path is, or lies under, a link into the main checkout, as tools/new_worktree.sh makes them,
 # so that a run in a worktree cannot change the shared files by accident.
 set -eu
@@ -24,9 +25,10 @@ refuse() {
 # main checkout and end outside it. Refused: a link that lives outside the main checkout and whose target goes into it.
 for path; do
     case $path in
-        /*) rest=${path#/} ;;
-        *) rest=${PWD#/}/$path ;;
+        /*) full=$path ;;
+        *) full=$PWD/$path ;;
     esac
+    rest=${full#/}
     at='' hops=0 tail=-1 # tail: how much of rest is left when such a link's target is used up; -1 outside one
     while [ -n "$rest" ]; do
         [ "${#rest}" -gt "$tail" ] || tail=-1
@@ -54,4 +56,7 @@ for path; do
         [ "$tail" -lt 0 ] || ! in_main "$at" || refuse "$path"
         rest=$after
     done
+    set -- "$@" "$full"
+    shift
 done
+printf '%s\n' "$@"

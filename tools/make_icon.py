@@ -109,11 +109,13 @@ def png(path):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "App/Assets.xcassets/AppIcon.appiconset/icon.png"
-    guard_write.check(out)
+    out, = guard_write.check(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     for suffix, back in BACKS.items():
         BACK = back
-        png(out.with_name(out.stem + suffix + out.suffix))
-        print(out.with_name(out.stem + suffix + out.suffix))
+        icon, = guard_write.check(out.with_name(out.stem + suffix + out.suffix))
+        png(icon)
+        print(icon)
         if len(sys.argv) == 1:  # the same picture for use inside the app, which cannot show its own icon
-            png(root / "App/Assets.xcassets/Logo.imageset" / ("logo" + suffix + ".png"))
+            logo, = guard_write.check(root / "App/Assets.xcassets/Logo.imageset" / ("logo" + suffix + ".png"))
+            png(logo)

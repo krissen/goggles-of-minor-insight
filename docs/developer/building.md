@@ -92,7 +92,7 @@ The item data is not kept in the repository, so you download it yourself.
    curl -f -o local/yaco/boss.json https://yaco-extra.fqegg.top/boss_scaling.BOSS_HASH.json
    ```
 
-9. Build the catalog. You should see a number of items and `written to Sources/GogglesCore/Resources/items.json`.
+9. Build the catalog. You should see a number of items, `written to` and the path of `items.json`.
 
    ```sh
    tools/import_yaco.py local/yaco

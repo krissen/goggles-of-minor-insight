@@ -7,7 +7,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
-"$root/tools/guard_write.sh" "$out"
+out=$("$root/tools/guard_write.sh" "$out")
 work=$(mktemp -d)
 device=""
 trap 'rm -rf "$work"; [ -z "$device" ] || xcrun simctl delete "$device"' EXIT
@@ -128,7 +128,8 @@ for look in game system; do
     for page in assess wishlists wishlist record war settings keyboard calibration diagnostics template day; do
         xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
         sleep 3
-        xcrun simctl io "$device" screenshot "$out/$look-$page.png" >/dev/null 2>&1
+        shot=$("$root/tools/guard_write.sh" "$out/$look-$page.png")
+        xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
     done
 done
 echo "$out"

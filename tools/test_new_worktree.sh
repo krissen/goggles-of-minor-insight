@@ -112,6 +112,8 @@ run two --branch other
 # Every writer, in a worktree with links (refuses, main unchanged) and in the main checkout (writes as before).
 tools=$(dirname "$script")
 cp -R "$tools" "$main/tools"
+cp -R "$tools/../App" "$tools/../Shared" "$tools/../Keyboard" "$main/"
+cp "$tools"/../Sources/GogglesCore/Typing.swift "$tools"/../Sources/GogglesCore/TouchModel.swift Sources/GogglesCore/
 rm -rf "$main/tools/__pycache__"
 mkdir -p local/builds local/wishlists local/yaco-1 Tests/GogglesCoreTests/Fixtures
 echo ts >local/assess.ts
@@ -131,7 +133,7 @@ with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("xl/_rels/workbook.xml.rels", f'<Relationships><Relationship Id="a" Type="{rel}/worksheet" Target="worksheets/s.xml"/></Relationships>')
     z.writestr("xl/worksheets/s.xml", f'<worksheet {ns}><sheetData/></worksheet>')
 PY
-git add tools && git commit -qm "chore(test): tools"
+git add tools App Shared Keyboard Sources && git commit -qm "chore(test): tools"
 run writers --branch writers
 [ "$code" = 0 ] || fail "worktree for the writers"
 work=$main-worktrees/writers
@@ -160,7 +162,7 @@ refuses swift tools/stitch_war.swift local/war local/war/stitched
 refuses sh -c 'cd local/war && ../../tools/guard_write.sh new.txt'
 refuses "$main/tools/guard_write.sh" local/war/new.txt
 [ ! -e "$work/local/own" ] || fail "something was written before the refusal"
-(cd "$work" && tools/guard_write.sh local/own/new.txt build/x "$tmp/elsewhere") || fail "the worktree's own paths are refused"
+(cd "$work" && tools/guard_write.sh local/own/new.txt build/x "$tmp/elsewhere" >/dev/null) || fail "the worktree's own paths are refused"
 
 # An entry of the main checkout that is itself a link to elsewhere: a write through it is still a write to it.
 mkdir "$tmp/shared"
@@ -171,7 +173,52 @@ refuses tools/build_info.sh local/screens-x/result.txt
 [ ! -e "$tmp/shared/result.txt" ] || fail "written through the main checkout's link"
 ln -s local/screens-x "$work/hop"
 refuses tools/guard_write.sh hop/result.txt
-(cd "$main" && tools/guard_write.sh local/screens-x/result.txt) || fail "the main checkout's own link is refused there"
+(cd "$main" && tools/guard_write.sh local/screens-x/result.txt >/dev/null) || fail "the main checkout's own link is refused there"
+
+# The path that was checked is the path that is written: every writer called from a subfolder, on a relative path.
+from_tools() { (cd "$work/tools" && "$@"); }
+refuses from_tools python3 -I import_yaco.py ../local/yaco-1 -o ../local/war/items.json
+refuses from_tools python3 -I import_yaco.py ../local/yaco-1 --dropped ../local/war/dropped.json
+refuses from_tools python3 -I wishlist_draft.py ../local/catalog.json ../local/builds/a.xlsx --sheet S -o ../local/wishlists
+refuses from_tools python3 -I make_icon.py ../local/war/icon.png
+refuses from_tools ./yaco_reference.mjs ../local/assess.ts ../local/war/table.json
+refuses from_tools ./fetch_build_sheets.sh
+refuses from_tools ./preview_pages.sh ../local/war/preview
+refuses from_tools ./icon_probe.sh device team ../local/war/shot.png
+refuses from_tools ./build_info.sh ../local/war/build.txt
+refuses from_tools swift stitch_war.swift ../local/war ../local/war/stitched
+
+# A file that a writer names itself, inside an own folder, but that is a link into the main checkout.
+mkdir -p "$work/local/own"
+ln -s "$main/local/war/light.txt" "$work/local/own/icon-dark.png"
+refuses python3 -I tools/make_icon.py local/own/icon.png
+rm -r "$work/local/own"
+
+# Phone, simulator and Xcode as stand-ins: icon_probe and preview_pages run whole, and write where the caller meant.
+for name in xcodegen sleep; do printf '#!/bin/sh\n' >"$tmp/stubs-$name"; done
+mkdir "$tmp/stubs"
+mv "$tmp/stubs-xcodegen" "$tmp/stubs/xcodegen"
+mv "$tmp/stubs-sleep" "$tmp/stubs/sleep"
+printf '#!/bin/sh\necho "** BUILD SUCCEEDED **"\n' >"$tmp/stubs/xcodebuild"
+cat >"$tmp/stubs/xcrun" <<'STUB'
+#!/bin/sh
+echo "App installed com.apple.CoreSimulator.SimRuntime.iOS-1"
+file=''
+while [ $# -gt 0 ]; do
+    case $1 in
+        --destination) file=$2 ;;
+        screenshot) case ${2:-} in *.png) file=$2 ;; esac ;;
+    esac
+    shift
+done
+[ -z "$file" ] || { mkdir -p "$(dirname "$file")" && echo picture >"$file"; }
+STUB
+chmod +x "$tmp/stubs/"*
+(cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./icon_probe.sh device team local/war/shot.png >/dev/null 2>&1) || fail "icon_probe with stand-ins"
+[ "$(snapshot)" = "$before" ] || fail "icon_probe wrote into the main checkout"
+[ -s "$work/tools/local/war/shot.png" ] || fail "icon_probe did not write where the caller meant"
+(cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./preview_pages.sh local/war/preview >/dev/null 2>&1) || fail "preview_pages with stand-ins"
+[ "$(snapshot)" = "$before" ] && [ -s "$work/tools/local/war/preview/game-war.png" ] || fail "preview_pages did not write where the caller meant"
 
 works() {
     code=0
@@ -188,7 +235,7 @@ mkdir "$tmp/bin"
 printf '#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\necho sheet >"$2"\n' >"$tmp/bin/curl"
 chmod +x "$tmp/bin/curl"
 works env PATH="$tmp/bin:$PATH" tools/fetch_build_sheets.sh
-[ -s local/builds/sheets/deity.xlsx ] && [ -s local/war/icon.png ] && [ -s local/wishlists/overview.md ] || fail "a main run wrote nothing"
+[ -s local/builds/sheets/deity.xlsx ] && [ -s local/builds/sheets/celestial-augments.xlsx ] && [ -s local/war/icon.png ] && [ -s local/wishlists/overview.md ] || fail "a main run wrote nothing"
 # These need a phone, a simulator, a recording or third-party source: the guard alone, on what they would write.
 works tools/guard_write.sh Tests/GogglesCoreTests/Fixtures/yaco_reference.json local/war/preview local/war/shot.png local/war/stitched
 
