@@ -96,13 +96,18 @@ struct WarView: View {
 
     /// The picture of a war, and a file of it to share: shared as a bare picture it has no name, and is saved under a hidden one.
     @MainActor private func picture(_ entry: WarLog.Entry) -> (image: Image, file: URL) {
-        let renderer = ImageRenderer(content: WarCard(entry: entry))
-        renderer.scale = 3
-        let image = renderer.uiImage ?? UIImage()
-        let file = Self.shared(entry, ".png")
-        try? image.pngData()?.write(to: file, options: .atomic)
-        return (Image(uiImage: image), file)
+        // Asked for each time the page is drawn, during a capture too: rendering and writing it anew each time took
+        // half the main thread's time on this page (CPU report of 2026-12-28).
+        Self.drawn.value(for: entry) {
+            let renderer = ImageRenderer(content: WarCard(entry: entry))
+            renderer.scale = 3
+            let image = renderer.uiImage ?? UIImage()
+            let file = Self.shared(entry, ".png")
+            try? image.pngData()?.write(to: file, options: .atomic)
+            return (Image(uiImage: image), file)
+        }
     }
+    @MainActor private static var drawn = Last<WarLog.Entry, (image: Image, file: URL)>()
 
     /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
