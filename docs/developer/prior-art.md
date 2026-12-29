@@ -140,6 +140,14 @@ It lacks word suggestions, swipe typing, an emoji layer and a landscape layout. 
 
 We therefore take the nearest key, use no letter probabilities and let the player calibrate an offset for each key by typing a known text, or set a fixed lift. Touches far from their key's median are left out.
 
+### An empty keyboard after a screenshot
+
+On iOS 27.3 the keyboard's area can stay empty when the field is tapped after a screenshot, and be whole again after the next one. The system's own keyboard does not do it. Testers of another keyboard, [EFKey](https://feedback.efkey.app/r/B1554), report the same on iOS 27.3, one of them also [with SwiftKey](https://feedback.efkey.app/r/B1193), and its developer's answer is that a keyboard cannot fix it. We found no published workaround and nothing in Apple's release notes up to the iOS 27.4 beta.
+
+Our logs and the system's show the keyboard's process alive and its view whole and in a window. At the tap after the screenshot the host releases the controller it still holds and asks for no new one. That this is why the area is empty is an inference from two occurrences.
+
+The one thing tried is a switch under Diagnostics, off by default: the keyboard closes itself with [`dismissKeyboard()`](https://developer.apple.com/documentation/uikit/uiinputviewcontroller/dismisskeyboard()) when its host comes back and it was not told it went away, so that the next tap asks for a new one. Whether it helps is not known. Closing the keyboard and tapping the field again brings it back.
+
 ## Player record
 
 The app pairs each value with the label on the same line, because taking the numbers in reading order, as an earlier Scriptable shortcut did, shifts the values when one is misread. It can import that shortcut's file. The leaderboard lists other players and is not read.
