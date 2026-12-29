@@ -91,6 +91,7 @@ VALUES = {
     "App/GogglesApp.swift": {
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
+        r'"notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, which the player asked to have logged while diagnostics are saved",
         r'"unlisted name not taken for \(near.base.name) without \(near.word): condition \(failed) failed"': "the catalog's name of an item, the game's word before it and a letter a to d",
         r'"unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"': "the catalog's name of an item and the game's word before it",
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
@@ -105,7 +106,8 @@ VALUES = {
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
     "App/War.swift": {"line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts"},
-    "App/Notices.swift": {r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
+    "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
+                          r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
@@ -335,6 +337,38 @@ def unlogged(source):
     return found
 
 
+# A notice's words are logged where it is handed over: who sends it, and what that function's line must take in.
+SENT = [
+    (re.compile(r"\bUNNotificationRequest\("), (r"\(content.title)", r"\(content.body")),
+    (re.compile(r"\bqueue\.show\("), (r"\(notice.text)", r"\((notice.detail")),
+]
+
+
+def unsent(source):
+    """The places that send a notice whose function or closure does not log the words sent."""
+    source = without_block_comments(source)
+    lines = source.splitlines()
+    text = "\n".join(map(code, lines))
+    spans = blocks(text)
+    starts = [0]
+    for line in text.split("\n"):
+        starts.append(starts[-1] + len(line) + 1)
+    found = []
+    for number, line in enumerate(lines):
+        for site, words in SENT:
+            at = site.search(code(line))
+            if not at:
+                continue
+            at = starts[number] + at.start()
+            around = [span for span in spans if span[0] < at <= span[1]]
+            first = text.count("\n", 0, max(around)[0]) if around else number
+            last = text.count("\n", 0, max(around)[1]) if around else number
+            logs = [other for other in lines[first : last + 1] if re.match(r"\s*(FrameSink\.)?note\(", other)]
+            if not any(all(word in other for word in words) for other in logs):
+                found.append(line.strip())
+    return found
+
+
 def names(what):
     return [what] if isinstance(what, str) else what
 
@@ -349,6 +383,9 @@ def check(root):
         excused = listed + Counter(NOT_LOGGED.get(name, {}).keys())
         new += [f"{name}: no log line: {line}" for line in (Counter(found) - excused).elements()]
         stale += [f"{name}: stale in KNOWN_GAPS: {known[line]}: {line}" for line in listed - Counter(found)]
+    for path in sorted(root.glob("App/*.swift")):
+        name = path.relative_to(root).as_posix()
+        new += [f"{name}: notice sent without its text logged: {line}" for line in unsent(path.read_text(encoding="utf-8"))]
     for path in sorted([*root.glob("App/*.swift"), *root.glob("Sources/**/*.swift")]):
         name = path.relative_to(root).as_posix()
         found = set(values(path.read_text(encoding="utf-8")))
@@ -438,7 +475,12 @@ def self_test():
         assert len(values(source)) == 1, (source, values(source))
     for source in accepted:
         assert not values(source), (source, values(source))
-    print(f"{len(cases) + len(refused) + len(accepted)} cases pass")
+    sent = 'func send() {\n    note("sent \\(content.title) | \\(content.body)")\n    add(UNNotificationRequest(content))\n}'
+    bare = 'func f() {\n    note("notice of a scan")\n    add(UNNotificationRequest(content))\n}'
+    half = 'func f() {\n    note("sent \\(content.title)")\n    add(UNNotificationRequest(content))\n}'
+    shown = 'func show() {\n    queue.show(notice, covered: c)\n    note("in the app")\n}'
+    assert [len(unsent(source)) for source in (sent, bare, half, shown)] == [0, 1, 1, 1]
+    print(f"{len(cases) + len(refused) + len(accepted) + 4} cases pass")
     return 0
 
 

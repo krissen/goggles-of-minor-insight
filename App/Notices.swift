@@ -18,7 +18,7 @@ import UserNotifications
 
     func show(_ notice: Notice) {
         queue.show(notice, covered: Self.covered)
-        FrameSink.note("notice in the app: \(notice.failed ? "failure" : "success")")
+        FrameSink.note("notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))")
         var said = AttributedString(notice.text)
         said.accessibilitySpeechAnnouncementPriority = .high
         AccessibilityNotification.Announcement(said).post()

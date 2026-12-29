@@ -29,8 +29,7 @@ struct GogglesApp: App {
         if CommandLine.arguments.contains("-testNotification") {
             let content = UNMutableNotificationContent()
             content.title = "Icon test"
-            UNUserNotificationCenter.current().add(UNNotificationRequest(
-                identifier: "icon-test", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false)))
+            FrameSink.send(content, id: "icon-test", trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false))
         }
         #endif
     }
@@ -671,7 +670,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.sound = way == .sound ? .default : nil
             let sound = way == .sound
             // The same identifier for every stop: one banner is replaced and none pile up.
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "stop", content: content, trigger: nil)) { error in
+            Self.send(content, id: "stop") { error in
                 if let error {
                     FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
                 } else {
@@ -1255,7 +1254,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
     private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
-        // The log shows that the player was told, in words of its own: a title can hold the template and a detail a list's name.
+        // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
         content.title = item
@@ -1264,7 +1263,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.categoryIdentifier = NoticeActions.category
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
         }
-        UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        Self.send(content, id: id) { error in
+            if let error { Self.note("notice refused: \(FrameSink.code(error))") }
+        }
+    }
+
+    /// Every notice goes to the system here, and its words go to the log as they are sent: without them nobody can
+    /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
+    static func send(_ content: UNMutableNotificationContent, id: String, trigger: UNNotificationTrigger? = nil,
+                     done: (@Sendable (Error?) -> Void)? = nil) {
+        note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: done)
     }
 }

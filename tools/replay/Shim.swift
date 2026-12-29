@@ -72,6 +72,7 @@ final class UNMutableNotificationContent {
 }
 /// The action a notice about a read war carries. A build without it asks for neither.
 enum NoticeActions { static let category = "war", warKey = "war" }
+class UNNotificationTrigger {}
 struct UNNotificationRequest {
     let identifier: String
     let content: UNMutableNotificationContent
