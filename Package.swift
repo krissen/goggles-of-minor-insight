@@ -7,7 +7,9 @@ let package = Package(
     platforms: [.iOS(.v17), .macOS(.v13)],
     products: [.library(name: "GogglesCore", targets: ["GogglesCore"])],
     targets: [
-        .target(name: "GogglesCore", resources: [.process("Resources")]),
+        // Optimised in debug builds too, which are what goes on the phone: unoptimised, the war page's pixel loops take
+        // over a second a reading there. The flag is allowed because the package is used by its path only.
+        .target(name: "GogglesCore", resources: [.process("Resources")], swiftSettings: [.unsafeFlags(["-O"])]),
         .testTarget(name: "GogglesCoreTests", dependencies: ["GogglesCore"], resources: [.process("Fixtures")]),
     ]
 )
