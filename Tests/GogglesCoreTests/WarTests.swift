@@ -551,6 +551,24 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Ash"])
     }
 
+    /// A reset leaves the war where it was, empty, so that no older one takes its place, and the next screens fill it.
+    func testAResetWarIsKeptEmptyAndReadAgain() {
+        var log = WarLog()
+        func read(_ rows: [War.Row], at time: TimeInterval) { log.read(rows, at: Date(timeIntervalSince1970: time), day: "2026-01-01") }
+        read(list("NORTHREACH", "Ash", "Birch"), at: 0)
+        read(list("NORTHREACH", "Cedar", "Dogwood"), at: 1)
+        let id = log.wars[0].id
+        log.removePair(log.wars[0].war.lines[0], in: id)
+        XCTAssertEqual(log.reset(id), 1)
+        XCTAssertEqual(log.wars.map(\.id), [id])
+        XCTAssertEqual(log.wars[0].war.lines, [])
+        XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
+        XCTAssertFalse(log.wars[0].isRead)
+        read(list("NORTHREACH", "Ash", "Birch"), at: 2)
+        XCTAssertEqual(log.wars.map(\.id), [id])
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Ash"])
+    }
+
     /// A swipe right puts a pair without a list in one, and then none is asked about.
     func testAPairWithoutAListIsMovedAndNoLongerAskedAbout() {
         var (log, teller) = (WarLog(), WarTeller())

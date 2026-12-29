@@ -910,6 +910,17 @@ public struct WarLog: Equatable, Codable {
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
 
+    /// Empties a war to be read again and says how many pairs it had. Who it is between, and when, stays: the next
+    /// screens of it go here, and no older war takes its place on the page.
+    @discardableResult public mutating func reset(_ id: UUID) -> Int {
+        guard let at = wars.firstIndex(where: { $0.id == id }) else { return 0 }
+        let old = wars[at].war
+        var war = War()
+        (war.ours, war.theirs) = (old.ours, old.theirs)
+        (wars[at].war, wars[at].done, wars[at].toldNothing, wars[at].tab, wars[at].tabAt) = (war, nil, nil, nil, nil)
+        return old.battles.count
+    }
+
     public mutating func removePair(_ line: War.Line, in id: UUID) {
         if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.remove(line) }
     }

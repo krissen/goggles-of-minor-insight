@@ -4639,6 +4639,76 @@
           }
         }
       }
+    },
+    "Kept wars" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade krig"
+          }
+        }
+      }
+    },
+    "Removed: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttaget: %@."
+          }
+        }
+      }
+    },
+    "Shown now: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visas nu: %@."
+          }
+        }
+      }
+    },
+    "No war is kept." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget krig är sparat."
+          }
+        }
+      }
+    },
+    "No pairs of this war are read. Scroll Attack and Defense in the game to their ends." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga par i det här kriget är lästa. Bläddra igenom Attack och Defense i spelet till slutet."
+          }
+        }
+      }
+    },
+    "The war is emptied." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är tömt."
+          }
+        }
+      }
+    },
+    "Scroll Attack and Defense in the game to read it again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Attack och Defense i spelet för att läsa det igen."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

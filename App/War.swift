@@ -146,6 +146,16 @@ struct WarView: View {
         return FileManager.default.temporaryDirectory.appendingPathComponent(name + type)
     }
 
+    /// Empties the war and keeps it on the page, so that it is seen to be empty.
+    private func reset(_ war: UUID) {
+        var pairs = 0
+        capture.wars = WarStore.update { pairs = $0.reset(war) }
+        chosen = war
+        FrameSink.note("war reset, \(Int(pairs)) pairs cleared")
+        Notices.shared.show(Notice(String(localized: "The war is emptied."),
+                                   detail: String(localized: "Scroll Attack and Defense in the game to read it again.")))
+    }
+
     var body: some View {
         let entry = capture.wars.wars.first { $0.id == chosen } ?? capture.wars.wars.last
         List {
@@ -162,54 +172,62 @@ struct WarView: View {
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
                     LabeledContent("Read", value: entry.when())
-                    LabeledContent("Result", value: Self.standing(entry.war))
-                    ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
+                    if !lines.isEmpty {
+                        LabeledContent("Result", value: Self.standing(entry.war))
+                        ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
+                    }
                 } header: {
                     Heading("War")
-                }
-                // One list at a time, as in the game: both under each other is a long page.
-                let lists = Self.lists.filter { list in lines.contains { $0.list == list } }
-                let list = lists.contains(shown) ? shown : lists.first ?? nil
-                Section {
-                    if lists.count > 1 {
-                        Picker("List", selection: Binding(get: { list }, set: { shown = $0 })) {
-                            ForEach(lists, id: \.self) { Text(LocalizedStringKey(Self.title($0))).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
+                } footer: {
+                    if lines.isEmpty {
+                        Text("No pairs of this war are read. Scroll Attack and Defense in the game to their ends.").footerFont()
                     }
-                    ForEach(lines.filter { $0.list == list }, id: \.self) { line in
-                        WarRow(line: line, correct: correct)
-                            .swipeActions(edge: .trailing) {
-                                Button("Remove", role: .destructive) {
-                                    capture.wars = WarStore.update { $0.removePair(line, in: entry.id) }
-                                    FrameSink.note("war: a pair removed by swipe")
-                                }
+                }
+                if !lines.isEmpty {
+                    // One list at a time, as in the game: both under each other is a long page.
+                    let lists = Self.lists.filter { list in lines.contains { $0.list == list } }
+                    let list = lists.contains(shown) ? shown : lists.first ?? nil
+                    Section {
+                        if lists.count > 1 {
+                            Picker("List", selection: Binding(get: { list }, set: { shown = $0 })) {
+                                ForEach(lists, id: \.self) { Text(LocalizedStringKey(Self.title($0))).tag($0) }
                             }
-                            .swipeActions(edge: .leading, allowsFullSwipe: false) {
-                                if line.list == nil {
-                                    ForEach([War.List.attack, .defence], id: \.self) { to in
-                                        Button(LocalizedStringKey(Self.title(to))) {
-                                            capture.wars = WarStore.update { $0.movePair(line, to: to, in: entry.id) }
-                                            FrameSink.note("war: a pair moved to \(to == .attack ? "Attack" : "Defense")")
+                            .pickerStyle(.segmented)
+                        }
+                        ForEach(lines.filter { $0.list == list }, id: \.self) { line in
+                            WarRow(line: line, correct: correct)
+                                .swipeActions(edge: .trailing) {
+                                    Button("Remove", role: .destructive) {
+                                        capture.wars = WarStore.update { $0.removePair(line, in: entry.id) }
+                                        FrameSink.note("war: a pair removed by swipe")
+                                    }
+                                }
+                                .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                    if line.list == nil {
+                                        ForEach([War.List.attack, .defence], id: \.self) { to in
+                                            Button(LocalizedStringKey(Self.title(to))) {
+                                                capture.wars = WarStore.update { $0.movePair(line, to: to, in: entry.id) }
+                                                FrameSink.note("war: a pair moved to \(to == .attack ? "Attack" : "Defense")")
+                                            }
                                         }
                                     }
                                 }
-                            }
+                        }
+                    } header: {
+                        Heading(LocalizedStringKey(Self.title(list)))
                     }
-                } header: {
-                    Heading(LocalizedStringKey(Self.title(list)))
-                }
-                Section {
-                    let picture = picture(entry)
-                    Button { Self.share(picture, as: "war picture") } label: { Text("Share as a picture").frame(maxWidth: .infinity) }
-                        .prominentButton().controlSize(.large).buttonRow(look)
-                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                    shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                } footer: {
-                    Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it.")
-                        .footerFont()
+                    Section {
+                        let picture = picture(entry)
+                        Button { Self.share(picture, as: "war picture") } label: { Text("Share as a picture").frame(maxWidth: .infinity) }
+                            .prominentButton().controlSize(.large).buttonRow(look)
+                        shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
+                            .secondaryButton().controlSize(.large).buttonRow(look)
+                        shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
+                            .secondaryButton().controlSize(.large).buttonRow(look)
+                    } footer: {
+                        Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it.")
+                            .footerFont()
+                    }
                 }
             } else {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
@@ -239,6 +257,7 @@ struct WarView: View {
                     DestructiveButton(entry.isRead ? "Reset war" : "Remove this war") { asksRemoval = true }
                         .confirmationDialog(entry.isRead ? "Scan this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
                             Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
+                                if entry.isRead { return reset(entry.id) }
                                 capture.wars = WarStore.update { $0.remove(entry.id) }
                                 FrameSink.note("war removed")
                                 chosen = nil
