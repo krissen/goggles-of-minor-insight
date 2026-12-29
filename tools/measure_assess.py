@@ -3,7 +3,9 @@
 
 Usage: python3 -I tools/measure_assess.py SOURCE...
 
-A SOURCE is a file or folder. Folders are searched for: diagnostics logs and screen.txt (lines with a reading), the ocr.txt that tools/ocr.swift printed, replay scenarios (*.scn), test files (*.swift, their recorded screens) and images, which are read with tools/ocr.swift once each. The frames of one log, scenario or test function go through the app's Tracker in order. Needs the item catalog. Everything is written under local/assess/, which git ignores.
+A SOURCE is a file or folder. Folders are searched for: diagnostics logs and screen.txt (the lines of a tick, one reading each), the ocr.txt that tools/ocr.swift printed, replay scenarios (*.scn), test files (*.swift, their screens) and images, which are read with tools/ocr.swift once each. The frames of one log, scenario or test function go through the app's Tracker in order.
+
+Test files and scenarios hold invented screens beside recorded ones, and a scenario's screens are read in the order they are defined, not the order they are shown. They are therefore measured apart, under "test fixtures", and counted in none of the figures of the game's readings. Needs the item catalog. Everything is written under local/assess/, which git ignores.
 
 Output (also local/assess/result.txt), from tools/measure_assess.swift:
   scaling     per variant, how many items come out with one quality, and every item whose answer differs from today's. "rating" is the game's own appraisal and the only independent answer. As read, a rated screen takes its answer from the rating, so only the "rating hidden" run tests the stats against it. One row is one item (name, level and stats).
@@ -21,6 +23,7 @@ import guard_write  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "local/assess"
+GAME, FIXTURES = "the game's readings", "test fixtures (recorded and invented screens, not told apart; in no figure of the game's readings)"
 STRING = r'"(?:[^"\\\n]|\\.)*"'
 ARRAY = re.compile(rf"\[\s*{STRING}(?:\s*,\s*{STRING})*\s*,?\s*\]")
 
@@ -31,7 +34,8 @@ def unquote(literal):
 
 def from_log(text):
     for line in text.splitlines():
-        found = re.search(r"\]: |ms: |^all: ", line)
+        # A reading is a tick's line: a log also quotes the app's own notices, which no screen showed.
+        found = re.search(r"^[\d:]+ tick \d+ .*?(?:\]|ms): |^all: ", line)
         if found:
             yield line[found.end():]
 
@@ -61,13 +65,15 @@ def from_scenario(text):
 
 
 def from_tests(text):
-    """One group for each test function: its arrays of lines and its lines("a | b") strings, in order."""
-    for body in re.split(r"(?m)^\s*(?:private )?func ", text)[1:]:
-        found = [(m.start(), " | ".join(map(unquote, re.findall(STRING, m[0])))) for m in ARRAY.finditer(body)]
+    """One group for each test function, and one for what a class declares before its first: the arrays of lines and
+    the lines("a | b") strings, in order. An array of such strings is a list of frames, each read for itself."""
+    for body in re.split(r"(?m)^\s*(?:private )?func |^(?:final )?class ", text)[1:]:
+        arrays = [(m.start(), [unquote(s) for s in re.findall(STRING, m[0])]) for m in ARRAY.finditer(body)]
+        found = [(at, " | ".join(lines)) for at, lines in arrays if not any(" | " in line for line in lines)]
         found += [(m.start(), unquote(m[1])) for m in re.finditer(rf"({STRING})", body) if " | " in m[1]]
         frames = [frame for _, frame in sorted(found) if "STATS" in frame or "Slots " in frame or "ADORN" in frame]
         if frames:
-            yield body.split("(")[0], frames
+            yield re.match(r"\w*", body)[0], frames
 
 
 def collect(paths, cache):
@@ -96,26 +102,46 @@ def collect(paths, cache):
             yield f"{f.parent.name}/{f.name}", list(from_ocr(text) if re.search(r"(?m)^band: ", text) else from_log(text))
 
 
+def self_check():
+    """Run every time: no frame may be made that was not in the source, and a fixture is never a reading of the game."""
+    swift = 'final class T {\n func testA() {\n  for f in ["STATS | Att: 1", "ADORNMENTS | x"] {}\n  g(["STATS", "Att: 2"])\n }\n}\n'
+    frames = [f for _, group in from_tests(swift) for f in group]
+    assert frames == ["STATS | Att: 1", "ADORNMENTS | x", "STATS | Att: 2"], f"self-check, test file: {frames}"
+    log = '1:02:03 notice sent [latest-scan]: X | y\n1:02:04 tick 1 frame 1 ocr 9 ms: STATS | Att: 1'
+    assert list(from_log(log)) == ["STATS | Att: 1"], f"self-check, log: {list(from_log(log))}"
+    assert [column(s) for s in ("test a", "scenario b", "image c", "diag/log.txt")] == [FIXTURES, FIXTURES, GAME, GAME]
+
+
+def column(source):
+    return FIXTURES if source.startswith(("test ", "scenario ")) else GAME
+
+
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    cache, listed, binary, out = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "measure", "result.txt")))
+    self_check()
+    cache, listed, apart, binary, out = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "fixtures.txt", "measure", "result.txt")))
     catalog = ROOT / "Sources/GogglesCore/Resources/items.json"
     if not catalog.is_file():
         sys.exit(f"missing {catalog}; run tools/new_worktree.sh {ROOT.name} --relink")
     OUT.mkdir(parents=True, exist_ok=True)
-    frames, counts = [], {}
+    columns = {GAME: (listed, [], {}), FIXTURES: (apart, [], {})}
     for source, lines in collect(sys.argv[1:], cache):
         if not lines:
             continue
         kind = source.split(" ")[0] if source.split(" ")[0] in ("image", "test", "scenario") else "log or recording"
+        _, frames, counts = columns[column(source)]
         counts[kind] = counts.get(kind, 0) + len(lines)
         frames += [f"=== {source}", *lines]
-    listed.write_text("\n".join(frames) + "\n")
     subprocess.run(["swiftc", "-O", "-parse-as-library", "-o", str(binary), str(ROOT / "tools/measure_assess.swift"),
                     *map(str, sorted((ROOT / "Sources/GogglesCore").glob("*.swift")))], check=True)
-    run = subprocess.run([str(binary), str(catalog), str(listed)], capture_output=True, text=True, check=True)
-    result = "frames read: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + "\n" + run.stdout
+    result = ""
+    for name, (path, frames, counts) in columns.items():
+        if not frames:
+            continue
+        path.write_text("\n".join(frames) + "\n")
+        run = subprocess.run([str(binary), str(catalog), str(path)], capture_output=True, text=True, check=True)
+        result += f"# {name}\nframes read: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + "\n" + run.stdout + "\n"
     out.write_text(result)
     print(result)
 
