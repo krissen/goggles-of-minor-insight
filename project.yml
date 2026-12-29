@@ -34,7 +34,7 @@ targets:
         basedOnDependencyAnalysis: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles
         # The script reads the git directory, which in a worktree lies outside the project.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -55,7 +55,7 @@ targets:
     entitlements:
       path: App/Goggles.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
+        com.apple.security.application-groups: [group.io.github.krissen.goggles]
   GogglesKeyboard:
     type: app-extension
     platform: iOS
@@ -63,7 +63,7 @@ targets:
     sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles.keyboard
     info:
       path: Keyboard/Info.plist
       properties:
@@ -82,4 +82,4 @@ targets:
     entitlements:
       path: Keyboard/GogglesKeyboard.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
+        com.apple.security.application-groups: [group.io.github.krissen.goggles]

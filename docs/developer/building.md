@@ -154,6 +154,8 @@ The identifiers in the project belong to the developer's team, so change them to
    grep -n com.example.yourname project.yml Shared/SharedStore.swift
    ```
 
+A build with other identifiers is another app to the phone, installed beside the one that is there and starting with no data. To keep your data, choose Export all data in the old app, then Import data in the new one, as described in [Moving your data](../user/moving-your-data.md). Allow what the new app asks for, add its keyboard under Settings › General › Keyboard › Keyboards, and delete the old app once you have checked the new one. Deleting it removes its data.
+
 ## Generate the project and sign it
 
 1. Generate the Xcode project. You should see `Created project at` and a path.
