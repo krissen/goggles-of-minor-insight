@@ -171,6 +171,13 @@ ln -s "$main/local/screens-x" "$work/local/screens-x"
 before=$(snapshot)
 refuses tools/build_info.sh local/screens-x/result.txt
 [ ! -e "$tmp/shared/result.txt" ] || fail "written through the main checkout's link"
+mkdir "$main/local/assess"
+ln -s "$main/local/assess" "$work/local/assess"
+before=$(snapshot)
+refuses python3 -I tools/measure_assess.py local/war
+rm "$work/local/assess"
+rmdir "$main/local/assess"
+before=$(snapshot)
 ln -s local/screens-x "$work/hop"
 refuses tools/guard_write.sh hop/result.txt
 (cd "$main" && tools/guard_write.sh local/screens-x/result.txt >/dev/null) || fail "the main checkout's own link is refused there"
