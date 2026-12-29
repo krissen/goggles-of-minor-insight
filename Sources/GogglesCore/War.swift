@@ -1008,23 +1008,33 @@ public struct WarTeller {
 
     /// Ends the look: a change is always told, and that there is nothing new at most once in `quiet` seconds.
     /// The look that made the war read has told that already.
-    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval) -> WarNotice? {
+    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
         defer { (look, loose) = (nil, nil) }
         // One notice for a look: a new outcome comes first, then pairs without a list, which stay and are asked for
         // after the next look, and then what the look saw of a war read before.
+        // Nothing can change in a war that is read and whose result the page gives, so nothing more is asked of it.
+        func over(_ entry: WarLog.Entry) -> Bool { entry.isRead && entry.war.outcome != nil }
         if look?.changed.isEmpty != false, let loose, let entry = log.wars.first(where: { $0.id == loose }), entry.war.unplaced > 0 {
-            let lists = entry.war.lines.map(\.list)
-            let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
-            return .unplaced(entry.war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
+            if !over(entry) {
+                let lists = entry.war.lines.map(\.list)
+                let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
+                return .unplaced(entry.war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
+            }
+            note("no notice of pairs without a list: the war is read and the page gives its result")
         }
         guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
         let battles = log.wars[at].war.battles
         let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
         let war = log.wars[at].war
         let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
-        let left: War.List? = seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
+        let done = over(log.wars[at])
+        let left: War.List? = !done && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
         if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
         if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
+        if done, seen < of {
+            note("no notice of a war seen in part: the war is read and the page gives its result")
+            return nil
+        }
         // Only a look at the whole war uses up the quiet time.
         if seen >= of { log.wars[at].toldNothing = now }
         return .known(seen: seen, of: of, open: open, left: left)
