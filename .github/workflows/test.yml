@@ -15,9 +15,13 @@ concurrency:
 
 jobs:
   swift-test:
-    runs-on: macos-15
+    # The image and the Xcode that the app is built with: an older Swift refuses code in tools/ that this one takes.
+    runs-on: xcode-27
     timeout-minutes: 15
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app
     steps:
+      - run: swift --version
       - uses: actions/checkout@v4
       # The item catalog and the recordings are not in the repository, so the tests that need them
       # are skipped here. The tests in OwnCatalogTests.swift run the same paths on invented items.
