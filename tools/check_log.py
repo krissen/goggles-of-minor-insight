@@ -95,6 +95,8 @@ VALUES = {
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
         r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
         r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
+        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
         "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "TextReading.setup()": "Vision's settings and the kinds of processor",

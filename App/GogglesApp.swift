@@ -427,6 +427,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Touched only on `queue`.
     private var reading: (record: ReadingRecord, recognised: Date)?
     private var parts: [(name: String, seconds: Double)] = []
+    private var slowReadings = SlowReadings()
     private var readingTimes = ReadingTimes()
     private var readings = 0
     private var lastReadingEnded: Date?
@@ -481,7 +482,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lookReading += 1
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
-            (readingTimes, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), 0, nil, Date())
+            (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
             Self.note(TextReading.setup())
             Self.note(TextReading.modelCache())
             readOnceForNothing()
@@ -508,6 +509,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             queue.sync {
                 finishLook()
                 finishRecordLook()
+                if let open = slowReadings.open(at: Date()) { FrameSink.note("readings still slow at the end, for \(Int(open.seconds)) s, \(Int(open.slow)) slow readings") }
                 for line in readingTimes.lines { FrameSink.note(line) }
                 readingTimes = ReadingTimes()
                 SharedStore.write(name: "", status: status)
@@ -974,6 +976,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         readingTimes.add(record)
         if record.totalMs > 1000 || record.error != nil || record.kind == "warm-up" || UserDefaults.standard.bool(forKey: TextReading.everyKey) {
             Self.note(record.line)
+        }
+        if record.kind == "stop" || record.kind == "live" {
+            let change = slowReadings.take(record, at: Date())
+            if change == .slow {
+                Self.note("readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)")
+            } else if case let .back(seconds, slow) = change {
+                Self.note("readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)")
+            }
         }
         // Where a long one could be a model compiled anew.
         if record.totalMs > 3000 { Self.note(TextReading.modelCache()) }
