@@ -11,6 +11,7 @@ import csv
 import re
 import sys
 
+sys.dont_write_bytecode = True
 from raid_rules import changed
 
 KEPT = re.compile(r"START RAID|\d ?orns|Started:|HOLD TO BATTLE|KINGDOM RAIDS|SUMMON A RAID|LOBBY|RAID COMPLETE|Battle with Kingdom")
