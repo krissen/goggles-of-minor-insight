@@ -409,8 +409,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var announcer = Announcer()
-    /// The outcome last written to the log.
-    private var barOutcome: ItemOutcome?
+    /// The outcome last written to the log. The core's type: the app compiles the keyboard's copy of the file too.
+    private var barOutcome: GogglesCore.ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
     private var waiting: (CMSampleBuffer, Date)?
