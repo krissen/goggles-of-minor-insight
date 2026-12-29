@@ -4,9 +4,11 @@
 # Usage: tools/fetch_build_sheets.sh
 set -eu
 out="$(dirname "$0")/../local/builds/sheets"
+out=$("$(dirname "$0")/guard_write.sh" "$out")
 mkdir -p "$out"
 while read -r name id; do
-    curl -fsSL -o "$out/$name.xlsx" "https://docs.google.com/spreadsheets/d/$id/export?format=xlsx" && echo "$name: $(wc -c < "$out/$name.xlsx") bytes" || echo "$name: not fetched"
+    file=$("$(dirname "$0")/guard_write.sh" "$out/$name.xlsx")
+    curl -fsSL -o "$file" "https://docs.google.com/spreadsheets/d/$id/export?format=xlsx" && echo "$name: $(wc -c < "$file") bytes" || echo "$name: not fetched"
 done <<LIST
 deity 1dNVWNztmjKzch-B40lv8Xcvj8vrCd5r0Nv9PRMDC5m8
 heretic 1unU5LcivK_lO-y5xB8U6rWd2JxbuS99zdKEYNQLp7Us
