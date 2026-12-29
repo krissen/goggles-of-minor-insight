@@ -4,12 +4,16 @@
 The frames, what was read from them and the output stay under local/replay/rec/, which git ignores: recordings
 show other players' names. A second run recognizes nothing again. See docs/developer/replay.md.
 """
-import argparse, pathlib, subprocess, sys
+import argparse
+import pathlib
+import subprocess
+import sys
 
 here = pathlib.Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
 sys.path.append(str(here.parent))  # -I leaves it out
-import guard_write  # noqa: E402
-rec, = guard_write.check(here.parent.parent / "local/replay/rec")
+import guard_write
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fps", type=int, default=10, help="frames a second, the rate the app looks for stops at")
 parser.add_argument("--ocr", type=int, default=400, help="milliseconds a reading takes on the phone")
@@ -20,6 +24,7 @@ parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=(
                     help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
 parser.add_argument("recordings", nargs="+", type=pathlib.Path)
 args = parser.parse_args()
+rec, = guard_write.check(here.parent.parent / "local/replay/rec")
 failed = False
 for recording in args.recordings:
     name = f"{recording.stem}-{args.fps}fps"
@@ -43,7 +48,7 @@ for recording in args.recordings:
         at += stop - start + 30
     scenario.write_text("\n".join(lines + [f"end {at:.0f}", ""]))
     command = [sys.executable, str(here / "run.py")] + (["--source", args.source] if args.source else []) + [str(scenario)]
-    run = subprocess.run(command, capture_output=True, text=True)
+    run = subprocess.run(command, capture_output=True, text=True, check=False)
     out = rec / f"{name}-{args.ocr}ms.out"
     out.write_text(run.stdout + run.stderr)
     failed |= run.returncode != 0

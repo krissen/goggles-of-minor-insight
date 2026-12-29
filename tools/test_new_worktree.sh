@@ -1,5 +1,7 @@
 #!/bin/sh
 # tools/new_worktree.sh against a throwaway repository: tools/test_new_worktree.sh
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -eu
 script=$(cd "$(dirname "$0")" && pwd)/new_worktree.sh
 tmp=$(cd "$(mktemp -d)" && pwd -P)
@@ -157,6 +159,7 @@ refuses tools/fetch_build_sheets.sh
 refuses tools/preview_pages.sh local/war/preview
 refuses tools/icon_probe.sh device team local/war/shot.png
 refuses tools/build_info.sh local/war/build.txt
+refuses python3 -I tools/raid_fixtures.py local/war local/war/0634.tsv
 refuses swift tools/stitch_war.swift local/war local/war/stitched
 # A path through a link from a folder inside it, and the main checkout's own tool run on a worktree's path.
 refuses sh -c 'cd local/war && ../../tools/guard_write.sh new.txt'
@@ -171,6 +174,13 @@ ln -s "$main/local/screens-x" "$work/local/screens-x"
 before=$(snapshot)
 refuses tools/build_info.sh local/screens-x/result.txt
 [ ! -e "$tmp/shared/result.txt" ] || fail "written through the main checkout's link"
+mkdir "$main/local/assess"
+ln -s "$main/local/assess" "$work/local/assess"
+before=$(snapshot)
+refuses python3 -I tools/measure_assess.py local/war
+rm "$work/local/assess"
+rmdir "$main/local/assess"
+before=$(snapshot)
 ln -s local/screens-x "$work/hop"
 refuses tools/guard_write.sh hop/result.txt
 (cd "$main" && tools/guard_write.sh local/screens-x/result.txt >/dev/null) || fail "the main checkout's own link is refused there"

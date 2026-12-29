@@ -97,6 +97,14 @@ func guarded(_ path: String) throws -> URL {
     if check.terminationStatus != 0 { exit(1) }
     return URL(fileURLWithPath: String(decoding: printed.dropLast(), as: UTF8.self))
 }
+// -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+    let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+    print("usage: swift tools/measure_frames.swift light PICTURE|FILE@SECONDS... | shift FILE SECONDS SECONDS... | series FILE FPS [FOLDER] | button FILE FPS")
+    if !help { print("unknown argument \(flag)") }
+    exit(help ? 0 : 2)
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "light" where arguments.count > 1:

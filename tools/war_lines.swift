@@ -30,6 +30,13 @@ import Vision
     static func main() {
         setvbuf(stdout, nil, _IOLBF, 0)
         let files = FileManager.default
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: war_lines FOLDER|PICTURE...   (built as the head of tools/war_lines.swift says)")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         for argument in CommandLine.arguments.dropFirst() {
             // Each argument is replayed as one capture, so that the notices it would give are said as well.
             var (log, teller) = (WarLog(), WarTeller())
@@ -40,7 +47,7 @@ import Vision
                 request.recognitionLevel = .accurate
                 do { try VNImageRequestHandler(ciImage: image).perform([request]) } catch { print("\(path): text not read: \(error)"); continue }
                 let extent = image.extent
-                let rows: [War.Row] = (request.results ?? []).compactMap { result in
+                let rows: [War.Row] = (request.results ?? []).compactMap { result -> War.Row? in
                     guard let text = result.topCandidates(1).first?.string else { return nil }
                     let box = result.boundingBox
                     let rect = CGRect(x: box.minX * extent.width, y: box.minY * extent.height, width: box.width * extent.width, height: box.height * extent.height).integral.intersection(extent)

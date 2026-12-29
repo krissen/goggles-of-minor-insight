@@ -8,19 +8,31 @@ Usage: python3 -I -B tools/measure_specialization.py SPECIALIZATION STAT DRAFTS_
 DRAFTS_DIR is what wishlist_draft.py wrote from FILE.xlsx. Lists named after it are measured as a group of their own.
 Run it from the repository root.
 """
-import json, glob, pathlib, re, sys, collections, statistics
+import collections
+import glob
+import json
+import pathlib
+import re
+import statistics
+import sys
+
+sys.dont_write_bytecode = True
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+import usage
+
+usage.check(__doc__)
 import xlsx_dump
+from build_grid_match import adornment_cells, slot_cells
 from wishlist_draft import builds
-from build_grid_match import slot_cells, adornment_cells, rows_of
+
 if len(sys.argv) < 5:
     sys.exit(__doc__)
 SPEC, STAT, DRAFTS, FILE, *NAMED = sys.argv[1:]
-items = {i['id']: i for i in json.load(open('Sources/GogglesCore/Resources/items.json'))['items']}
+items = {i['id']: i for i in json.loads(pathlib.Path('Sources/GogglesCore/Resources/items.json').read_text())['items']}
 by_place = collections.defaultdict(list)
 for i in items.values():
     by_place[i.get('place')].append(i['stats'].get(STAT, 0))
-drafts = {p.rsplit('/', 1)[1][:-5]: json.load(open(p)) for p in glob.glob(DRAFTS + '/*.json')}
+drafts = {p.rsplit('/', 1)[1][:-5]: json.loads(pathlib.Path(p).read_text()) for p in glob.glob(DRAFTS + '/*.json')}
 states = {n for n, d in drafts.items() if SPEC.lower() in (d['name'] + d['purpose']).lower()}
 groups = {'state it': states, 'others': set(drafts) - states}
 if NAMED:
@@ -31,7 +43,7 @@ def rank(item):
     values, mine = by_place[item.get('place')], item['stats'].get(STAT, 0)
     return (sum(v < mine for v in values) + sum(v == mine for v in values) / 2) / len(values)
 
-WORDS = re.compile(r'broken|\bpoor\b|low[- ]?quality|quality|low def|less def|no def|minimal def', re.I)
+WORDS = re.compile(r'broken|\bpoor\b|low[- ]?quality|quality|low def|less def|no def|minimal def', re.IGNORECASE)
 sheets = {s['name']: s for s in xlsx_dump.read(pathlib.Path(FILE))}
 stem = pathlib.Path(FILE).stem
 drafts = {n: d for n, d in drafts.items() if n.startswith(stem + '-')}

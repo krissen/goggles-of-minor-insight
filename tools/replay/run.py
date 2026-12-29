@@ -4,7 +4,12 @@
 Without scenarios, those in tools/replay/scenarios. --source takes the app and GogglesCore of another checkout,
 such as an export of an earlier commit. See docs/developer/replay.md.
 """
-import argparse, os, pathlib, subprocess, sys, tempfile
+import argparse
+import os
+import pathlib
+import subprocess
+import sys
+import tempfile
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parent.parent
@@ -41,11 +46,13 @@ line = "private static func log(_ line: String, to file: String) {\n"
 sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Replay.out("log   " + line.drop { $0 != " " }.dropFirst().trimmingCharacters(in: .newlines)) }\n')
 # A build that does not know whether the app is in front cannot be told, and reads on.
 front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("front: this build has no notion of it")'
-sink += "\nextension FrameSink {\n    func harnessFront(_ on: Bool) { %s }\n}\n" % front
+sink += f"\nextension FrameSink {{\n    func harnessFront(_ on: Bool) {{ {front} }}\n}}\n"
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\n\n" + sink
 
+sys.dont_write_bytecode = True
 sys.path.append(str(root / "tools"))  # -I leaves it out
-import guard_write  # noqa: E402
+import guard_write
+
 package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
 (package / "Sources").mkdir(parents=True, exist_ok=True)
 files = {
@@ -64,14 +71,14 @@ for name, text in files.items():
     if not path.exists() or path.read_text() != text:  # unchanged files are not built again
         path.write_text(text)
 
-build = subprocess.run(["swift", "build", "--package-path", str(package)], capture_output=True, text=True)
+build = subprocess.run(["swift", "build", "--package-path", str(package)], capture_output=True, text=True, check=False)
 if build.returncode:
     sys.exit("\n".join(l for l in (build.stdout + build.stderr).splitlines() if "error" in l) or build.stdout)
 failed = []
 for scenario in args.scenarios or every:
     print(f"== {scenario.name}", flush=True)
     with tempfile.TemporaryDirectory() as home:
-        run = subprocess.run([str(package / ".build/debug/Replay"), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600)
+        run = subprocess.run([str(package / ".build/debug/Replay"), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600, check=False)
     if run.returncode:
         failed.append(scenario.name)
 print(f"replay: {'failed: ' + ', '.join(failed) if failed else 'all passed'}")

@@ -6,7 +6,16 @@ lines (what a top fifth and a top third of a frame held in the middle of tools/m
 many screens of the kind still show a word that tells it, and how many screens of other kinds show that word there.
 The lines have no places, so a number of lines stands in for a share of the height.
 """
-import re, sys, collections
+import collections
+import pathlib
+import re
+import sys
+
+sys.dont_write_bytecode = True
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves it out
+import usage
+
+usage.check(__doc__)
 
 PARTS = (("fifth, 9 lines", 9), ("third, 14 lines", 14), ("whole", None))
 WORDS = {"war": lambda l: "KINGDOM WAR" in l or "VS" in l,
@@ -24,8 +33,8 @@ def kind(outcome, lines):
 
 screens = {}
 for name in sys.argv[1:]:
-    for text in open(name, encoding="utf-8", errors="replace"):
-        match = re.match(r".*? ms \[(.*?)\]: (.*)", text.rstrip("\n"))
+    for text in pathlib.Path(name).read_text(encoding="utf-8", errors="replace").split("\n"):
+        match = re.match(r".*? ms \[(.*?)\]: (.*)", text)
         if match:
             screens[text] = (match[1], [x.lstrip("~") for x in match[2].split(" | ")])
 if not screens:

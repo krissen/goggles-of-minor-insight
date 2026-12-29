@@ -12,6 +12,14 @@ import CoreImage
 import Foundation
 import Vision
 
+// -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+    let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+    print("usage: swift tools/measure_top.swift KIND=IMAGE...")
+    if !help { print("unknown argument \(flag)") }
+    exit(help ? 0 : 2)
+}
+
 let parts: [(name: String, share: Double)] = [("whole", 1), ("third", 1.0 / 3), ("fifth", 0.2)]
 let levels: [(name: String, level: VNRequestTextRecognitionLevel)] = [("accurate", .accurate), ("fast", .fast)]
 

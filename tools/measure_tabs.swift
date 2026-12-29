@@ -14,6 +14,13 @@ private struct Read: Codable { let box: [Double]; let string: String }
 
 @main enum MeasureTabs {
     static func main() throws {
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: measure_tabs FOLDER...")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         let context = CIContext()
         for folder in CommandLine.arguments.dropFirst().map({ URL(fileURLWithPath: $0) }) {
             var screens = 0, counts = [0, 0, 0], told: [Double] = [], others: [Double] = []

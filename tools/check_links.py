@@ -12,18 +12,22 @@ import re
 import subprocess
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-LINK = re.compile(r"\]\(\s*<?([^)\s>]+)|^\[[^\]]+\]:\s*(\S+)", re.M)
+LINK = re.compile(r"\]\(\s*<?([^)\s>]+)|^\[[^\]]+\]:\s*(\S+)", re.MULTILINE)
 
 
 def prose(text):
     """The text without fenced code, inline code and comments, where a link is not a link."""
-    return re.sub(r"<!--.*?-->|^ *```.*?^ *```|`[^`\n]*`", "", text, flags=re.M | re.S)
+    return re.sub(r"<!--.*?-->|^ *```.*?^ *```|`[^`\n]*`", "", text, flags=re.MULTILINE | re.DOTALL)
 
 
 def anchors(text):
     """The anchors GitHub makes of the headings."""
-    headings = re.findall(r"^#+ +(.*?) *$", re.sub(r"^ *```.*?^ *```", "", text, flags=re.M | re.S), re.M)
+    headings = re.findall(r"^#+ +(.*?) *$", re.sub(r"^ *```.*?^ *```", "", text, flags=re.MULTILINE | re.DOTALL), re.MULTILINE)
     return {re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings}
 
 
@@ -39,6 +43,7 @@ def broken(file, text):
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--self-test")
     if "--self-test" in sys.argv:
         here = ROOT / "README.md"
         assert list(broken(here, "[a](nowhere.md) [b](#no-such-heading)\n[c]: gone/x")) == ["nowhere.md", "#no-such-heading", "gone/x"]

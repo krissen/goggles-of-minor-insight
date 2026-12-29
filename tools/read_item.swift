@@ -14,6 +14,13 @@ extension Bundle { static var module: Bundle { Bundle(path: "Sources/GogglesCore
 
 @main struct ReadItem {
     static func main() throws {
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--whole"].contains($0) }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: read_item [--whole] FRAME.TXT...")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         var paths = Array(CommandLine.arguments.dropFirst())
         let whole = paths.first == "--whole"
         if whole { paths.removeFirst() }

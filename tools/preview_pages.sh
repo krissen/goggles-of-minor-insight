@@ -19,6 +19,13 @@
 # tools/preview_pages.sh --self-test-gates tries the lock, the swap limit and both load limits without a simulator; --self-test
 # does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
+for argument; do
+    case $argument in
+        -h | --help) /usr/bin/sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        --wait | --self-test | --self-test-gates) ;;
+        -*) echo "unknown argument $argument" >&2; /usr/bin/sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+    esac
+done
 # A folder that may not be written is refused before the lock is waited for.
 asked=${1:-}
 [ "$asked" != --wait ] || asked=${3:-}

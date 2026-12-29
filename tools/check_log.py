@@ -31,6 +31,10 @@ import re
 import sys
 from collections import Counter
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 SITE = re.compile(
@@ -109,7 +113,6 @@ VALUES = {
         "TextReading.setup()": "Vision's settings and the kinds of processor",
         "TextReading.modelCache()": "a cache directory's name and count of entries",
         "$0": "a line of the war reading, checked where it is written, in Sources",
-        "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
     "App/War.swift": {
@@ -504,6 +507,7 @@ def self_test():
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--self-test")
     args = [a for a in sys.argv[1:] if a != "--self-test"]
     # A path as argument checks another tree, such as a merge not yet made.
     sys.exit(self_test() if "--self-test" in sys.argv else check(pathlib.Path(args[0]) if args else ROOT))

@@ -23,10 +23,20 @@ from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import guard_write  # noqa: E402
-import xlsx_dump  # noqa: E402
-from build_grid_match import adornment_cells, adornments, catalog_name, entries, flat, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
-
+import guard_write
+import xlsx_dump
+from build_grid_match import (
+    adornment_cells,
+    adornments,
+    catalog_name,
+    entries,
+    is_adornment,
+    label_of,
+    norm,
+    read_short_forms,
+    rows_of,
+    slot_cells,
+)
 
 # What a specialization makes a build after, by the game's own text for it, in the form of a wishlist's statPriority.
 # Blade of Finesse: "Your attack grows when equipped with less defence."
@@ -79,7 +89,8 @@ def in_catalog(found, adornment_ids, short_forms):
     return {**found, "name": adornment_ids[key]["name"], "item": adornment_ids[key]["id"]} if key else found
 
 
-def drafts(sheet, items, source, short_forms={}):
+def drafts(sheet, items, source, short_forms=None):
+    short_forms = short_forms or {}
     by_name = {}
     for item in items:
         by_name.setdefault(norm(item["name"]), []).append(item)

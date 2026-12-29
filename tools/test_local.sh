@@ -3,6 +3,8 @@
 # swift test alone would skip those tests in silence, and ends with what was skipped and why.
 # Usage: tools/test_local.sh [arguments to swift test]
 set -eu
+# Every other argument is swift test's, which refuses what it does not know.
+case ${1:-} in -h | --help) /usr/bin/sed -n '/^# shellcheck/d; 2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 0 ;; esac
 cd "$(dirname "$0")/.."
 for file in Sources/GogglesCore/Resources/items.json Tests/GogglesCoreTests/Fixtures/yaco_reference.json; do
     [ -f "$file" ] || {

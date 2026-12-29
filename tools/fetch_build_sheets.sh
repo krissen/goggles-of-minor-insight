@@ -2,6 +2,8 @@
 # Downloads the community's build spreadsheets, listed on issue #25, as xlsx into local/builds/sheets.
 # The files are other people's work and stay out of the repository; what the app may use from them is asked of their authors first.
 # Usage: tools/fetch_build_sheets.sh
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -eu
 out="$(dirname "$0")/../local/builds/sheets"
 out=$("$(dirname "$0")/guard_write.sh" "$out")

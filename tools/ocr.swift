@@ -19,6 +19,14 @@
 import AppKit
 import Vision
 
+// -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--light", "--boxes"].contains($0) }) {
+    let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+    print("usage: swift tools/ocr.swift [--light | --boxes] IMAGE...")
+    if !help { print("unknown argument \(flag)") }
+    exit(help ? 0 : 2)
+}
+
 let light = CommandLine.arguments.dropFirst().first == "--light"
 let boxes = CommandLine.arguments.dropFirst().first == "--boxes"
 

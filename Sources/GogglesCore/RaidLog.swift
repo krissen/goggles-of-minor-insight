@@ -1,0 +1,144 @@
+import Foundation
+
+/// What the player's kingdom raids have cost: an entry a raid, sums by day, week and month, and an allowance
+/// that is noticed when a period's sum goes past it.
+public struct RaidLog: Codable, Equatable {
+    public enum Unit: String, Codable { case orns, scrolls }
+    public enum Period: String, Codable, CaseIterable {
+        case day, week, month
+
+        fileprivate var component: Calendar.Component {
+            switch self {
+            case .day: .day
+            case .week: .weekOfYear
+            case .month: .month
+            }
+        }
+    }
+
+    public struct Entry: Codable, Equatable, Identifiable {
+        public var id: UUID
+        public var date: Date
+        public var raid: String
+        /// What the whole raid cost, also when two share it.
+        public var cost: Int
+        public var unit: Unit
+        public var two: Bool
+        public var byHand: Bool
+        /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
+        public var share: Decimal { two ? Decimal(cost) / 2 : Decimal(cost) }
+
+        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false) {
+            (self.id, self.date, self.raid, self.cost, self.unit, self.two, self.byHand) = (id, date, raid, cost, unit, two, byHand)
+        }
+    }
+
+    /// Orns a period may take before the player is told.
+    public struct Allowance: Codable, Equatable {
+        public var amount: Int
+        public var period: Period
+
+        public init(amount: Int, period: Period) {
+            (self.amount, self.period) = (amount, period)
+        }
+    }
+
+    public struct Passed: Equatable {
+        public let allowance: Allowance
+        public let sum: Decimal
+    }
+
+    public var version = 1
+    public private(set) var entries: [Entry] = []
+    /// Sums count the entries after this. None is deleted by a reset.
+    public private(set) var resetAt: Date?
+    public var allowance: Allowance? {
+        didSet { if allowance != oldValue { noticed = [] } }
+    }
+    /// The starts of the periods the player has been told about.
+    private var noticed: Set<Date> = []
+
+    public init() {}
+
+    /// Not nil when this entry takes its period's sum past the allowance, once a period.
+    public mutating func add(_ entry: Entry, calendar: Calendar) -> Passed? {
+        entries.append(entry)
+        return passed(by: entry, calendar: calendar)
+    }
+
+    /// Marks a raid as shared by two or not. Taking the mark off can take the sum past the allowance.
+    public mutating func mark(_ id: UUID, two: Bool, calendar: Calendar) -> Passed? {
+        guard let i = entries.firstIndex(where: { $0.id == id }) else { return nil }
+        entries[i].two = two
+        return passed(by: entries[i], calendar: calendar)
+    }
+
+    public mutating func reset(at time: Date) {
+        resetAt = time
+    }
+
+    /// Takes in an exported log: the raids not already here, its allowance when it has one, and the later reset.
+    /// Returns how many raids were added.
+    public mutating func merge(_ other: RaidLog) -> Int {
+        let known = Set(entries.map(\.id))
+        let new = other.entries.filter { !known.contains($0.id) }
+        entries = (entries + new).sorted { $0.date < $1.date }
+        if let theirs = other.allowance { allowance = theirs }
+        resetAt = [resetAt, other.resetAt].compactMap { $0 }.max()
+        noticed.formUnion(other.noticed)
+        return new.count
+    }
+
+    /// The player's own part of the period that holds `date`; weeks and months are the calendar's.
+    public func sum(_ period: Period, of date: Date, calendar: Calendar, unit: Unit = .orns) -> Decimal {
+        guard let span = calendar.dateInterval(of: period.component, for: date) else { return 0 }
+        return entries.filter { $0.unit == unit && $0.date >= span.start && $0.date < span.end && counts($0) }
+            .reduce(0) { $0 + $1.share }
+    }
+
+    private func counts(_ entry: Entry) -> Bool {
+        resetAt.map { entry.date > $0 } ?? true
+    }
+
+    private mutating func passed(by entry: Entry, calendar: Calendar) -> Passed? {
+        guard let allowance, entry.unit == .orns, counts(entry),
+              let start = calendar.dateInterval(of: allowance.period.component, for: entry.date)?.start,
+              !noticed.contains(start) else { return nil }
+        let sum = sum(allowance.period, of: entry.date, calendar: calendar)
+        guard sum > Decimal(allowance.amount) else { return nil }
+        noticed.insert(start)
+        return Passed(allowance: allowance, sum: sum)
+    }
+}
+
+/// The diagnostics log's lines about raids. Raid names are the game's; a name typed by hand is left out, since
+/// anything can be typed there.
+extension RaidReader.Event {
+    public var line: String {
+        switch self {
+        case .costPage(let raid, let cost): "raid: cost page of \(raid), \(cost) orns"
+        case .startedPage(let raid): "raid: started page of \(raid)"
+        case .started(let start): "raid: counted \(start.raid), \(start.cost) orns\(start.berserk ? ", berserk" : "")"
+        case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
+        case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
+        case .notCounted(let raid, .limitPassed):
+            "raid: \(raid) not counted: more than \(Int(RaidReader.limit)) s since its cost page was read"
+        }
+    }
+}
+
+extension RaidLog {
+    public static func addedLine(_ entry: Entry) -> String {
+        "raid: added by hand, \(entry.cost) \(entry.unit.rawValue)\(entry.two ? ", by two" : "")"
+    }
+
+    public static func markedLine(_ entry: Entry) -> String {
+        "raid: marked \(entry.two ? "by two" : "solo"), \(entry.cost) \(entry.unit.rawValue)"
+    }
+
+    public static let resetLine = "raid: the count was reset"
+
+    public static func passedLine(_ passed: Passed) -> String {
+        "raid: the allowance of \(passed.allowance.amount) orns a \(passed.allowance.period.rawValue) is passed, at \(passed.sum)"
+    }
+}

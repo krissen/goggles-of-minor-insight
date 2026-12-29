@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// What the game's Kingdom War page shows, put together from one or more screens of it.

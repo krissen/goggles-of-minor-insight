@@ -18,9 +18,17 @@ import { dirname } from 'node:path'
 import { stripTypeScriptTypes } from 'node:module'
 import { fileURLToPath } from 'node:url'
 
+const usage = 'usage: yaco_reference.mjs <assess.ts> [output.json]'
+const flag = process.argv.slice(2).find((argument) => argument.startsWith('-'))
+if (flag) {
+  const asksForHelp = process.argv.includes('-h') || process.argv.includes('--help')
+  console[asksForHelp ? 'log' : 'error'](usage)
+  process.exit(asksForHelp ? 0 : 2)
+}
+
 const [source, asked = 'Tests/GogglesCoreTests/Fixtures/yaco_reference.json'] = process.argv.slice(2)
 if (!source) {
-  console.error('usage: yaco_reference.mjs <assess.ts> [output.json]')
+  console.error(usage)
   process.exit(2)
 }
 

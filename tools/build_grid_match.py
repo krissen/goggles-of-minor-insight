@@ -23,7 +23,7 @@ from collections import Counter, defaultdict
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import xlsx_dump  # noqa: E402
+import xlsx_dump
 
 # The label of a slot row, and the slot's name in the item catalog.
 SLOTS = {"weapon": "weapon", "offhand": "off_hand", "off-hand": "off_hand", "head": "head", "headpiece": "head", "armor": "torso",
@@ -44,7 +44,7 @@ def entries(value):
         part = part.strip()
         if whole := re.fullmatch(r"\(([^()]*)\)", part):
             part = whole[1]
-        both = re.fullmatch(r"\(arisen\)\s*(.+)", part, re.I)
+        both = re.fullmatch(r"\(arisen\)\s*(.+)", part, re.IGNORECASE)
         out += [(p, n) for p in ((both[1], "Arisen " + both[1]) if both else (part,)) if (n := norm(p))]
     return out
 
@@ -102,7 +102,7 @@ def adornment_cells(sheet):
 
 
 # A slot named in a cell, "Offhand: ...". It holds for all that follows it, until another is named.
-SLOT_PREFIX = re.compile(r"\b(off-?hand|weapon|head|armor|legs)\s*:", re.I)
+SLOT_PREFIX = re.compile(r"\b(off-?hand|weapon|head|armor|legs)\s*:", re.IGNORECASE)
 
 
 def adornments(value):
@@ -125,11 +125,11 @@ def adornments_of(value):
     others under "or". Count and quality are the choice's, whichever of them they are written at.
     """
     # A bracket is read as "or ...", and what it joins with "+" is one choice, not two adornments.
-    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.I)
+    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASEGNORECASE)
     # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
     value = re.sub(r"(^|[,\n+]\s*)((?:\d+x\s+)?[A-Za-z']+)/(?=[A-Za-z']+\s*(?:$|[,\n+]))", r"\1\2 ", value)
     # "ashen/crimson pinions" is Ashen Pinions or Crimson Pinions.
-    value = re.sub(r"\b(ashen)/(?=[A-Za-z']+ ([A-Za-z']+))", r"\1 \2/", value, flags=re.I)
+    value = re.sub(r"\b(ashen)/(?=[A-Za-z']+ ([A-Za-z']+))", r"\1 \2/", value, flags=re.IGNORECASE)
     out, either = [], False
     for at, part in enumerate(re.split(r"(,|\n|/|\s\+\s(?!stats\b)|\s(?=\d+x\s)|\bthen\b|\bor\b)", value)):
         if at % 2:  # a separator
@@ -138,11 +138,11 @@ def adornments_of(value):
         part = " ".join(part.replace(chr(0), " + ").split()).strip(" .")
         found = {}
         note = None
-        if count := re.match(r"(\d+)(\s*-\s*\d+)?\s*(?:x\+?\s*|\s+)", part, re.I):
+        if count := re.match(r"(\d+)(\s*-\s*\d+)?\s*(?:x\+?\s*|\s+)", part, re.IGNORECASE):
             found["count"], part = int(count[1]), part[count.end():]
             if count[2]:
                 note = f"{count[1]}-{count[2].strip(' -')}"
-        if quality := re.match(rf"(?:full\s+)?({'|'.join(QUALITIES)})\+?\s+", part, re.I):
+        if quality := re.match(rf"(?:full\s+)?({'|'.join(QUALITIES)})\+?\s+", part, re.IGNORECASE):
             found["quality"], part = quality[1].lower(), part[quality.end():]
         if not norm(part):
             continue

@@ -1,0 +1,56 @@
+0.000	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.133	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.183	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.283	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.350	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.483	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.550	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.617	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.683	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.750	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.817	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+0.883	Kingdom Raid | SCRUUG | Costs: 1 300 orns | START RAID
+0.950	START RAID
+0.967	KINGDOM RAIDS | START RAID
+1.000	KINGDOM RAIDS
+1.967	KINGDOM RAIDS | 5 2 300 orns | START RAID
+1.983	START RAID | 5 2 300 orns
+2.000	KINGDOM RAIDS | START RAID | 2 300 orns
+2.017	START RAID | • 2 300 orns
+2.033	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: $ 2 300 orns
+2.050	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+2.950	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+3.300	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+3.533	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+3.550	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+3.717	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+3.733	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+3.750	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+3.767	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+4.017	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+4.100	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+4.117	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+4.317	Costs: 9 2 300 orns | START RAID
+4.567	Costs: 9 2 300 orns | START RAID
+4.883	Costs: 9 2 300 orns | START RAID
+5.135	Costs: 9 2 300 orns | START RAID
+5.385	Costs: 9 2 300 orns | START RAID
+5.418	Costs: % 2 300 orns | START RAID
+5.435	Costs: 9 2 300 orns | START RAID
+5.452	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+5.552	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+5.568	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+5.585	Kingdom Raid | YOUNG APOLLYON | Costs: & 2 300 orns | START RAID
+5.602	Kingdom Raid | YOUNG APOLLYON | START RAID | Costs: & 2 300 orns
+7.385	Kingdom Raid | YOUNG APOLLYON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+10.418	Kingdom Raid | YOUNG APOLLYON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+10.668	Kingdom Raid | YOUNG APOLLYON | Started: 2026-12-29 | HOLD TO BATTLE | Battle with Kingdom
+10.935	HOLD TO BATTLE | Battle with Kingdom
+11.285	HOLD TO BATTLE | Battle with Kingdom
+11.368	Battle with Kingdom
+11.435	
+11.685	
+11.935	
+12.202	
+12.502	
+12.752	

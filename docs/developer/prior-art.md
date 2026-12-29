@@ -34,6 +34,14 @@ Where we differ:
 - Fight Tracker marks disagreeing stats as possibly adorned. The app takes the adornments off instead. It collects the distinct adornment rows while the screen is scrolled, without counting them, since identical rows cannot be told apart between frames. It accepts a quality only when every way of filling the slots with those rows that leaves explainable stats gives the same one.
 - Every frame must show a row already seen or the ADORNMENTS header, or the quality stays "?" until the rows are scrolled through again. A row skipped within a run of identical rows, or one that cannot be read, goes unnoticed.
 
+## Orna Fight Tracker's assessor
+
+The assessor of Orna Fight Tracker (`ItemAssessor.kt`) differs from ours in three rules, each tried on our stored readings of the game: 111 items, 108 of them in the catalog. The screens in test files and replay scenarios are measured apart, since some of them are invented. We take ideas from it and copy no code.
+
+- Scaling. For a boss item it tries both scalings and keeps the one that explains more stats; for another item it turns to boss scaling when normal scaling gives nothing. We follow the catalog and try both only when the catalog does not know. Trying both for every item gives one quality for 102 items against our 103, and turning to the other scaling only on failure gives the same 103. With the ratings hidden, the stats alone give the rating's quality for all 11 rated items that get one answer, each way.
+- Quality words. Its bands are Broken 70–89, Poor 90–100, Superior 101–120, Famed 121–140, Legendary 141–170 and Ornate 171–200. We keep ours, where Ornate starts at 170, because the stats of one Ornate item give exactly 170. That rests on our formula and not on a loupe rating, and the other boundaries have no case on our screens.
+- Numbers. It drops a comma or full stop inside a number and reads "2.052" as 2052. We take that, and count an apostrophe and a no-break space too, before exactly three digits, in stat lines and in the player record. Without the rule "1,654" reads as 1 with no sign of error, and "1.654" as nothing. Our screens have ordinary spaces only, so the rule changes no reading of them.
+
 ## Item data
 
 - YACO serves static files. `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`.
@@ -154,6 +162,24 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 - Frames are joined by the text lines that both hold, so a stretch scrolled past is noticed and not guessed. The pixels only correct the distance, and the seam goes where the frames differ least, as in seamshot.
 - The Attack and Defense lists look alike and are told apart by their heading. Lines above the tabs are compared only with each other.
 - A recording made in HDR converts to half the light, which a fixed factor measured on one phone corrects.
+
+## Kingdom raid count
+
+We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
+
+The rule rests on eleven starts in eight recordings and three holds that were let go:
+
+- The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
+- A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
+- Only text counts. Colour fails, since a berserk raid's button is red.
+- Names are compared without "(BERSERK)", which can differ between the two pages.
+- The cost is the grouped digits that most reads give, since the coin can read as a digit.
+- Reading the list of raids forgets the cost page. A scrolled list cannot be recognised.
+- The started page can last only 1.4 s, so the app must read faster while a start is awaited.
+- A lobby counts nothing. The game does not show whether two players share the cost.
+- In every recorded start the top of the page vanished for about a second. Starts without that are reported but not recorded, so nothing rests on it.
+
+The rule is `RaidReader` in `Sources/GogglesCore`.
 
 ## Look of the game
 

@@ -29,7 +29,7 @@ while [ $# -gt 0 ]; do
         --branch) [ $# -ge 2 ] || die "--branch needs a name"; branch=$2; shift ;;
         --base) [ $# -ge 2 ] || die "--base needs a ref"; base=$2; shift ;;
         --relink) relink=1 ;;
-        -*) die "unknown option $1" ;;
+        -*) echo "new_worktree: unknown option $1" >&2; usage >&2; exit 2 ;;
         *) [ -z "$slug" ] || die "one slug only"; slug=$1 ;;
     esac
     shift

@@ -337,6 +337,13 @@ func guarded(_ path: String) throws -> URL {
     }
 
     static func main() throws {
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown"].contains($0) }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units ... | --reshape FACTOR FOLDER...")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         var arguments = Array(CommandLine.arguments.dropFirst())
         if arguments.first == "--early" { return try early(Array(arguments.dropFirst())) }
         if arguments.first == "--screens" { return try screens(Array(arguments.dropFirst())) }

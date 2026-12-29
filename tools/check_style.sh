@@ -2,6 +2,8 @@
 # Fails when two sections of Settings are headed for the same thing, or a page styles a button itself. The roles
 # in docs/developer/style.md are modifiers in App/Theme.swift,
 # so that a page cannot drift from them. Run from the repository root: tools/check_style.sh
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 found=$(grep -n "\.buttonStyle(" App/*.swift | grep -v "^App/Theme.swift")
 # A red button that asks before it acts is a page's own action, not one of a dialog or a menu.
 rows=$(grep -nE 'role: \.destructive\) \{ asks[A-Za-z]* = true' App/*.swift)
