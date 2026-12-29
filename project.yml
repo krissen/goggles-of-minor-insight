@@ -48,6 +48,7 @@ targets:
         UILaunchScreen: {}
         UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]
         UIBackgroundModes: [screen-capture]
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSPhotoLibraryAddUsageDescription: Saves the picture of a war to your photos when you choose Save Image.
         NSLocationDefaultAccuracyReduced: true
