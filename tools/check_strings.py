@@ -71,6 +71,7 @@ NOT_SHOWN = {
     "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
     "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
     # keyboard log: its place, the words for the bar's kinds and where the keys are
+    ' hidden', 'window \\(view.window.map { "\\(type(of: $0))" } ?? "none"), chain \\(chain.joined(separator: " < ")), ', 'layer \\(Int(view.layer.bounds.width))x\\(Int(view.layer.bounds.height)), presentation layer \\(view.layer.presentation() != nil), ', 'in the window at \\(Int(frame.minX)),\\(Int(frame.minY)) \\(Int(frame.width))x\\(Int(frame.height)), ', 'picture of the keys \\(picture.map { "\\(Int($0.width))x\\(Int($0.height))" } ?? "none")',
     "io.github.krissen.ornagoggles.keyboard", ".appex", "keyboard-log.txt", "Library/", "no folder", "\\(Date().formatted(.iso8601)) \\(ProcessInfo.processInfo.processIdentifier) \\(line)\\n", "the log is not written: \\(failure, privacy: .public)", "a name", "random item", "nothing seen",
     "view \\(Int(view.bounds.width))x\\(Int(view.bounds.height)), in a window \\(view.window != nil), hidden \\(view.isHidden), ",
     "keys in the view \\(stack.superview === view), stack \\(Int(stack.frame.width))x\\(Int(stack.frame.height)), keys \\(stack.frames().count)",

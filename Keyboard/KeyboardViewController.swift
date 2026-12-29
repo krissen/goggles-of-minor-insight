@@ -34,6 +34,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Tells the controllers of one process apart in the log.
     private static var made = 0
     private var number = 0
+    /// The controllers of the process not yet let go: an empty keyboard has come after one that was never hidden.
+    private static let alive = NSHashTable<KeyboardViewController>.weakObjects()
     private var timer: Timer?
     private var insert = UIButton()
     private weak var clear: UIButton?
@@ -293,7 +295,36 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidLoad()
         Self.made += 1
         number = Self.made
-        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess)")
+        let others = Self.alive.allObjects.map(\.number).sorted()
+        Self.alive.add(self)
+        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1)")
+        if !others.isEmpty { KeyboardLog.note("keyboard \(number) starts while \(others) live") }
+        for name: Notification.Name in [.NSExtensionHostWillResignActive, .NSExtensionHostDidBecomeActive,
+                                        .NSExtensionHostDidEnterBackground, .NSExtensionHostWillEnterForeground] {
+            NotificationCenter.default.addObserver(self, selector: #selector(hostChanged), name: name, object: nil)
+        }
+    }
+
+    deinit { KeyboardLog.note("keyboard \(number) deinit") }
+
+    @objc private func hostChanged(_ notification: Notification) {
+        KeyboardLog.note("keyboard \(number) \(notification.name.rawValue), \(state), \(drawing)")
+    }
+
+    /// What can keep keys that are all there from being seen: the views up to the window, the layer and the place on screen.
+    private var drawing: String {
+        var chain: [String] = []
+        var next: UIView? = view
+        while let one = next {
+            chain.append("\(type(of: one)) \(one.alpha)" + (one.isHidden ? " hidden" : ""))
+            next = one.superview
+        }
+        let frame = view.convert(view.bounds, to: nil)
+        let picture = stack.snapshotView(afterScreenUpdates: false)?.bounds.size
+        return "window \(view.window.map { "\(type(of: $0))" } ?? "none"), chain \(chain.joined(separator: " < ")), "
+            + "layer \(Int(view.layer.bounds.width))x\(Int(view.layer.bounds.height)), presentation layer \(view.layer.presentation() != nil), "
+            + "in the window at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height)), "
+            + "picture of the keys \(picture.map { "\(Int($0.width))x\(Int($0.height))" } ?? "none")"
     }
 
     /// Where the keys are, for the log: a keyboard that came up empty shows here which part is missing.
@@ -359,8 +390,17 @@ final class KeyboardViewController: UIInputViewController {
         // Once more when the showing is over: the view can get its size late.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
             guard let self else { return }
-            KeyboardLog.note("keyboard \(number) a second on, \(state)")
+            KeyboardLog.note("keyboard \(number) a second on, \(state), \(drawing)")
+            // The screen may show an earlier one's keys, or nothing of them: each says where it stands.
+            for other in Self.alive.allObjects where other !== self {
+                KeyboardLog.note("keyboard \(other.number) live beside \(number), \(other.state), \(other.drawing)")
+            }
         }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        KeyboardLog.note("keyboard \(number) will hide, \(state), \(drawing)")
     }
 
     override func viewDidDisappear(_ animated: Bool) {
