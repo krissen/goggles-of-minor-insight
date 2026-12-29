@@ -88,10 +88,16 @@ struct SettingsView: View {
                         }
                     }
                     .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have.")
+                        .lookFont(.footnote).foregroundStyle(.secondary)
+                    Toggle("Share the CSV as a file", isOn: $tableAsFile)
+                        .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
+                    Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
+                        .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
                 } header: {
                     Heading("Kingdom war")
                 } footer: {
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have.").footerFont()
+                    Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
                 }
             }
             Section {
@@ -112,16 +118,6 @@ struct SettingsView: View {
                 Heading("Player record")
             } footer: {
                 Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
-            }
-            Section {
-                Toggle("Share the CSV as a file", isOn: $tableAsFile)
-                    .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
-                Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
-                    .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
-            } header: {
-                Heading("War")
-            } footer: {
-                Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
@@ -205,8 +201,18 @@ struct DiagnosticsPage: View {
                     }
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
             } footer: {
-                Text("Diagnostics is a log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
+                Text("Diagnostics is the debug log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
                     .footerFont()
+            }
+            Section {
+                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
+                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            FrameSink.removeDiagnostics()
+                            removed = true
+                        }
+                    }
+                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
             }
             Section {
                 Toggle("Time every reading", isOn: $timeEvery)
@@ -223,20 +229,14 @@ struct DiagnosticsPage: View {
                 Text("For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare.").footerFont()
             }
             Section {
-                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
-                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
-                        Button("Remove", role: .destructive) {
-                            FrameSink.removeDiagnostics()
-                            removed = true
-                        }
-                    }
-                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
-            }
-            Section {
                 LabeledContent("Status", value: capture.status)
                 LabeledContent("Notifications", value: capture.notifications)
                 LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
                 LabeledContent("Last item", value: capture.lastItem)
+                VStack(alignment: .leading) {
+                    Text("Text last read")
+                    Text(capture.seen).font(.footnote.monospaced())
+                }
             } header: {
                 Heading("Now")
             }
@@ -244,11 +244,6 @@ struct DiagnosticsPage: View {
                 Text(verbatim: BuildInfo.identity).font(.footnote.monospaced()).textSelection(.enabled)
             } header: {
                 Heading("Build")
-            }
-            Section {
-                Text(capture.seen).font(.footnote.monospaced())
-            } header: {
-                Heading("Text last read")
             }
         }
         // The title is inside the terminal, so that it is drawn as the rest of it.
