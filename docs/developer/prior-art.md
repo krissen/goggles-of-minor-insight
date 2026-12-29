@@ -123,10 +123,13 @@ The community wiki says that a [kingdom summons a raid by spending kingdom orns]
 
 In recordings of seven starts of four raids, measured with `tools/measure_raid.swift`:
 
-- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber in a little over a second and drains back, and 1.3 to 2.1 seconds after that the page says "Started: <date>" and the button reads HOLD TO BATTLE. That button was red for the raids of Brutal difficulty and green for those of Easy, so its colour marks nothing. The cost line is then gone.
+- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber in a little over a second and drains back, and 1.3 to 2.1 seconds after that the page says "Started: <date>" and the button reads HOLD TO BATTLE. That button was red for the raids of Brutal difficulty and for berserk raids and green for the other Easy ones, so its colour marks nothing. The cost line is then gone.
 - A hold let go early fills the button, up to nearly all of it, and drains. Nothing else changes, and no "Started:" follows.
 - In all seven starts, the top of the page vanished at once while the button was full, and was back 0.5 to 1.1 seconds later. The player has also seen starts without this glitch, none of them recorded, so nothing may rest on it.
 - The mark of a start is therefore that second page for a raid whose first page was just seen. The word "Started:" was read in every frame of it. It was in view for as little as 1.6 seconds before the player held the button for battle, which a reading every two seconds can miss, so the app has to read faster while a raid's cost page awaits its start. The list of raids shows raids already started, which open to the same page, so a cost page is forgotten when the list is read.
+- A later recording with four more starts showed that berserk, chosen under Raid options, costs the same, and that "(BERSERK)" in the name can differ between the cost page and the started page, so names are compared without it. A scrolled list of raids shows no heading to know it by.
+- A lobby, which gathers up to four for a fight, belongs to a raid already started and says nothing of who paid. It counts nothing.
+- A rule that starts from the amber of the held button missed the berserk start, where the button is red, so the rule reads text only.
 - The coin before the cost is sometimes read as a digit 9, so the cost is taken as the group of digits in thousands before "orns".
 - The screen does not turn darker at a start. It is darkest during the glitch and on the way into the fight, and brighter in the list of raids and in the fight.
 
