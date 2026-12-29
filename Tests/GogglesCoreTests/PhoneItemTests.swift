@@ -55,6 +55,19 @@ final class PhoneItemTests: XCTestCase {
         XCTAssertEqual(tracker.items, 1)
     }
 
+    /// Tick 269 of 2026-12-29: the loupe's "39.5" read as "39 5", which gave 78 % against the game's own 79 %.
+    /// Tick 256: the loupe on an item whose stats fit 92 to 94 %, where the rating settles it.
+    func testALoupeRatingSettlesTheQualityWithOrWithoutItsPoint() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let robe = lines("Broken Arisen Robe | Inventory | Broken Arisen Robe | 79% Arisen Robe | Rating: 39 5/100 | * 10 | Robe worn by acolytes of Mammon, the demon of hubris. | STATS | HP: o (-59) Mana: 19 (-58) Att: 0 (-23) Mag: 0 (-23) | Def: 51 (-386) Res: 239 (-198) Ward: 3% (-1) | DETAILS | Equip place Torso")
+        let armor = lines("Poor Hobgoblin Armor | Inventory | Poor Hobgoblin Armor | 92% Hobgoblin Armor | Rating: 46.5/100 | Light armour of a hobgoblin. | STATS | HP: 0 (-59) | Mana: 0 (-77) Att: o (-23) Mag: 0 (-23) | Def: 34 (-403) Res: 0 (-437) | Dex: 2 (+2) | Ward: 0% (- 4) | DETAILS | Equip place Torso")
+        for (page, quality) in [(robe, 79), (armor, 93)] {
+            let scan = try XCTUnwrap(Scan(lines: page))
+            XCTAssertEqual(scan.result.quality, quality)
+            XCTAssertEqual(scan.ratingAgrees, true)
+        }
+    }
+
     /// Stats that fit a listed item under the name do not make a random item that item, nor does a listed name.
     func testARandomItemNeverPassesByChance() {
         let catalog = Catalog(items: [CatalogItem(id: "spikes", name: "Spikes", stats: ["attack": 280, "ward": 29], boss: 1)])
