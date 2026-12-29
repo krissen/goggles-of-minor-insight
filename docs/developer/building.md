@@ -200,6 +200,34 @@ The Diagnostics page behind the gear shows which build you run: the version, the
 
 Do not hand out builds. The catalog that a build bundles is third-party data.
 
+## TestFlight
+
+This needs a paid Apple Developer membership. Internal testing is for your own devices. It is not a way to hand out builds: the catalog that a build bundles is third-party data.
+
+1. Start from `dev` or `main` with nothing uncommitted. The build number is the number of commits, which does not compare between other branches.
+
+2. Generate the project:
+
+   ```sh
+   xcodegen generate
+   ```
+
+3. Make a Release archive. Replace `YOUR_TEAM_ID` with your team ID. You should see `ARCHIVE SUCCEEDED`, and the archive is in `build/Goggles.xcarchive`.
+
+   ```sh
+   xcodebuild -scheme Goggles -destination 'generic/platform=iOS' -archivePath build/Goggles.xcarchive -allowProvisioningUpdates DEVELOPMENT_TEAM=YOUR_TEAM_ID CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" archive
+   ```
+
+4. Open the archive in Xcode's Organizer:
+
+   ```sh
+   open build/Goggles.xcarchive
+   ```
+
+5. Choose Validate App. The first time, App Store Connect needs an app record for the bundle identifier.
+
+6. When the validation passes, choose Distribute App, then TestFlight Internal Only.
+
 ## If it goes wrong
 
 - The app says `No item catalog in this build`. Go through [Get the item data](#get-the-item-data) again, then generate the project and run it again.
