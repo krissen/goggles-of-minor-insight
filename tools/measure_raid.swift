@@ -2,7 +2,10 @@
 // app could take as the mark of a start.
 //
 //   swiftc -O tools/measure_raid.swift -parse-as-library -o local/raid-measure/measure_raid
-//   local/raid-measure/measure_raid local/raid/recording.mp4 > local/raid-measure/recording.tsv
+//   local/raid-measure/measure_raid local/raid/recording.mp4 [recording.grey] > local/raid-measure/recording.tsv
+//
+// With a second argument the shrunk grey looks behind "differ" are written there, one after another in the order of
+// the rows, 150 by 227 bytes each, for tools/raid_rules.py.
 //
 // A header row and then one row per frame of the recording, separated by tabs:
 //   t       the frame's time in seconds
@@ -65,9 +68,18 @@ import Vision
 
     static func main() async throws {
         setvbuf(stdout, nil, _IOLBF, 0)
-        guard CommandLine.arguments.count == 2 else {
-            print("usage: measure_raid recording > rows.tsv")
+        guard (2...3).contains(CommandLine.arguments.count) else {
+            print("usage: measure_raid recording [greys] > rows.tsv")
             exit(64)
+        }
+        var greys: FileHandle?
+        if CommandLine.arguments.count == 3 {
+            guard FileManager.default.createFile(atPath: CommandLine.arguments[2], contents: nil),
+                  let handle = FileHandle(forWritingAtPath: CommandLine.arguments[2]) else {
+                print("\(CommandLine.arguments[2]): cannot be written")
+                exit(1)
+            }
+            greys = handle
         }
         let asset = AVURLAsset(url: URL(fileURLWithPath: CommandLine.arguments[1]))
         let generator = AVAssetImageGenerator(asset: asset)
@@ -81,6 +93,7 @@ import Vision
         for time in try await times(asset) {
             let image = CIImage(cgImage: try await generator.image(at: time).image)
             let grey = small(image)
+            try greys?.write(contentsOf: grey)
             let light = Double(grey.reduce(0) { $0 + Int($1) }) / Double(grey.count) / 255
             let differ = last.map { difference($0.grey, grey) } ?? 1
             var stop = false
