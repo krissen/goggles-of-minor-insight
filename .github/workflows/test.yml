@@ -30,3 +30,5 @@ jobs:
       - run: python3 -I tools/check_log.py
       # The version is pinned: a newer ruff brings new default rules, and they are taken in on purpose.
       - run: pipx run ruff==0.17.8 check tools
+      # Every tool answers --help and refuses an unknown option without writing anything.
+      - run: tools/test_help.sh
