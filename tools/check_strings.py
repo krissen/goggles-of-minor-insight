@@ -52,6 +52,8 @@ NOT_SHOWN = {
     "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
     # the trial reading at capture start, and the kinds of reading in the log
     "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
+    # the system's reports and the shared log: words for the log
+    "none", "crash", "hang", "processor time", "disk writes", "slow launch", "memory", "another kind", ".keyboard", "keyboard", "app",
     # the reading's record: settings keys and words for the log
     "active", "inactive", "background", "firstStart \\(BuildInfo.identity)", "warm-up", "record", "item", "other",
     "timeEveryReading", "readOnCPU", "readAtUserPriority", "readPixelBuffer", "CIImage", "cpu", "pixel buffer",

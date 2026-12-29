@@ -37,6 +37,7 @@ For players:
 - [The keyboard](docs/user/keyboard.md)
 - [Language and appearance](docs/user/language-and-appearance.md)
 - [Moving your data](docs/user/moving-your-data.md)
+- [Recording a fault for a report](docs/user/reporting-a-fault.md)
 
 For developers:
 
@@ -55,7 +56,7 @@ The player record and the banner are files in the app. The place of a measuremen
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 
-Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes a log of what it and its keyboard do, and of every notice as it was worded, which can name items, your lists and other players. A second switch adds all text the app reads from the screen, whichever app is showing, together with the five latest frames. The log goes on until you remove it in the app or delete the app. The files cannot be opened on the phone; copy them to a Mac with `xcrun devicectl device copy from`.
+Save diagnostics is a switch behind the gear in the app and is off by default. While it is on, the app writes a log of what it and its keyboard do, and of every notice as it was worded, which can name items, your lists and other players. A second switch adds all text the app reads from the screen, whichever app is showing, together with the five latest frames. The log goes on until you remove it in the app or delete the app. The Diagnostics page shares them as one zip and removes them; see [recording a fault for a report](docs/user/reporting-a-fault.md).
 
 The app reads the screen and types a name when you tap a key. It does not play the game for you.
 

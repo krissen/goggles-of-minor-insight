@@ -1,6 +1,46 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd, med systemets rapporter om appens krascher och hängningar. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
+          }
+        }
+      }
+    },
+    "Share the debug log" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela felsökningsloggen"
+          }
+        }
+      }
+    },
+    "The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen rensas inte. Den kan innehålla namn, chatt och notiser från din skärm. Läs igenom den innan du skickar den, särskilt till en publik plats."
+          }
+        }
+      }
+    },
+    "Nothing is saved to share. Turn on Save diagnostics first." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns inget sparat att dela. Slå först på Spara diagnostik."
+          }
+        }
+      }
+    },
     "" : {
       "shouldTranslate" : false
     },
@@ -3476,16 +3516,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Skärmens text och bildrutorna är borttagna."
-          }
-        }
-      }
-    },
-    "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den nedanför eller raderar appen."
           }
         }
       }

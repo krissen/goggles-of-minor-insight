@@ -11,19 +11,77 @@ public enum DiagnosticsLog {
     /// The text of the screen as it was read, in a file of its own so that it can be removed by itself.
     public static let screenFile = "screen.txt"
 
-    /// Removes the log, the text of the screen and the frames that diagnostics saved in the folder, and nothing else there.
+    /// How many of the system's reports of crashes and hangs are kept; the oldest go first.
+    public static let reportsKept = 20
+
+    private static func isFrame(_ name: String) -> Bool { name.wholeMatch(of: #/frame-\d\.jpg/#) != nil }
+    private static func isReport(_ name: String) -> Bool { name.wholeMatch(of: #/report-\d{8}-\d{6}-[0-9A-F]{8}\.json/#) != nil }
+
+    private static func files(in folder: URL) -> [URL] {
+        ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? [])
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
+
+    /// Everything that diagnostics has saved in the folder: what a shared zip holds.
+    public static func saved(in folder: URL) -> [URL] {
+        files(in: folder).filter {
+            let name = $0.lastPathComponent
+            return name == file || name == screenFile || isFrame(name) || isReport(name)
+        }
+    }
+
+    /// Writes a report as a file of its own, when diagnostics are on, and says how many old ones went to make room.
+    /// Nil when nothing was written.
+    public static func keep(report: Data, in folder: URL, enabled: Bool, date: Date = Date(), cap: Int = reportsKept) -> Int? {
+        guard enabled else { return nil }
+        let name = "report-\(stamp(date, "yyyyMMdd-HHmmss"))-\(UUID().uuidString.prefix(8)).json"
+        guard (try? report.write(to: folder.appendingPathComponent(name), options: .atomic)) != nil else { return nil }
+        let reports = files(in: folder).filter { isReport($0.lastPathComponent) }
+        return reports.dropLast(cap).count { (try? FileManager.default.removeItem(at: $0)) != nil }
+    }
+
+    /// The name of a shared zip, without its ending: what it is and when it was made.
+    public static func archiveName(_ date: Date) -> String { "orna-goggles-debug-log_\(stamp(date, "yyMMdd_HHmmss"))" }
+
+    private static func stamp(_ date: Date, _ format: String) -> String {
+        let formatter = DateFormatter()
+        (formatter.locale, formatter.dateFormat) = (Locale(identifier: "en_US_POSIX"), format)
+        return formatter.string(from: date)
+    }
+
+    /// Copies the saved files to a folder of the archive's name in `scratch`, which must be a folder of this call's own.
+    public static func stage(from folder: URL, into scratch: URL, date: Date = Date()) throws -> (folder: URL, files: Int) {
+        let staged = scratch.appendingPathComponent(archiveName(date), isDirectory: true)
+        try FileManager.default.createDirectory(at: staged, withIntermediateDirectories: true)
+        let files = saved(in: folder)
+        for url in files { try FileManager.default.copyItem(at: url, to: staged.appendingPathComponent(url.lastPathComponent)) }
+        return (staged, files.count)
+    }
+
+    /// Makes a zip of the folder beside it. The system zips a folder that is read for uploading.
+    public static func zip(_ folder: URL) throws -> (url: URL, bytes: Int) {
+        let archive = folder.appendingPathExtension("zip")
+        var coordinated: NSError?
+        var copied: Error?
+        NSFileCoordinator().coordinate(readingItemAt: folder, options: .forUploading, error: &coordinated) { zipped in
+            // The system's zip is gone when this closure returns.
+            do { try FileManager.default.copyItem(at: zipped, to: archive) } catch { copied = error }
+        }
+        if let error = coordinated ?? copied { throw error }
+        return (archive, try archive.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0)
+    }
+
+    /// Removes everything that diagnostics saved in the folder, and nothing else there.
     public static func remove(in folder: URL) {
-        removeScreenText(in: folder)
-        try? FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+        for url in saved(in: folder) { try? FileManager.default.removeItem(at: url) }
     }
 
     /// Removes the text of the screen and the frames, and says how many lines and frames went.
     @discardableResult
     public static func removeScreenText(in folder: URL) -> (lines: Int, frames: Int) {
-        let files = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         var (lines, frames) = (0, 0)
-        for url in files {
-            let frame = url.lastPathComponent.wholeMatch(of: #/frame-\d\.jpg/#) != nil
+        for url in files(in: folder) {
+            let frame = isFrame(url.lastPathComponent)
             guard frame || url.lastPathComponent == screenFile else { continue }
             let held = frame ? 0 : (try? Data(contentsOf: url))?.count { $0 == UInt8(ascii: "\n") } ?? 0
             guard (try? FileManager.default.removeItem(at: url)) != nil else { continue }

@@ -14,6 +14,7 @@ struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
         NoticeActions.shared.register()
+        SystemReports.start()
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
@@ -1214,7 +1215,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.
-    /// Pulled from the device with `devicectl device copy from`.
+    /// Shared from the Diagnostics page.
     private func diagnose(_ image: CIImage, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
@@ -1235,6 +1236,23 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private static let logLock = NSLock()
     private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    /// Whether there is anything to share.
+    static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }
+
+    /// Copies what diagnostics saved, while no line is being written.
+    static func stageDiagnostics(into scratch: URL) throws -> (folder: URL, files: Int) {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return try DiagnosticsLog.stage(from: folder, into: scratch)
+    }
+
+    /// Keeps one of the system's reports, and says how many old ones went; nil when diagnostics are off.
+    static func keepReport(_ report: Data) -> Int? {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return DiagnosticsLog.keep(report: report, in: folder, enabled: UserDefaults.standard.bool(forKey: diagnosticsKey))
+    }
 
     /// Writes no line: it would begin the log that was to be removed.
     static func removeDiagnostics() {

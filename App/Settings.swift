@@ -186,6 +186,8 @@ struct DiagnosticsPage: View {
     @State private var asksRemoval = false
     @State private var removed = false
     @State private var removedScreenText = false
+    @State private var hasSaved = false
+    @State private var zipping = false
 
     var body: some View {
         ThemedForm {
@@ -195,28 +197,40 @@ struct DiagnosticsPage: View {
                     .onChange(of: saveDiagnostics) {
                         SharedStore.diagnostics = saveDiagnostics
                         FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true)
+                        hasSaved = FrameSink.hasSavedDiagnostics
                     }
                 Toggle("Also save the text of the screen", isOn: $saveScreenText)
                     .disabled(!saveDiagnostics)
                     .onChange(of: saveScreenText) {
                         removedScreenText = !saveScreenText
                         if saveScreenText { FrameSink.note("save screen text on") } else { FrameSink.removeScreenText() }
+                        hasSaved = FrameSink.hasSavedDiagnostics
                     }
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
-            } footer: {
-                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
-                    .footerFont()
-            }
-            Section {
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
                             FrameSink.removeDiagnostics()
                             SharedStore.removeKeyboardLog()
                             removed = true
+                            hasSaved = FrameSink.hasSavedDiagnostics
                         }
                     }
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
+                Button("Share the debug log") {
+                    FrameSink.note("share debug log: tapped")
+                    zipping = true
+                    Task {
+                        await ShareDebugLog.run()
+                        zipping = false
+                    }
+                }
+                .disabled(!hasSaved || zipping)
+                Text("The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
+                if !hasSaved { Text("Nothing is saved to share. Turn on Save diagnostics first.").lookFont(.footnote) }
+            } footer: {
+                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
+                    .footerFont()
             }
             Section {
                 Toggle("Time every reading", isOn: $timeEvery)
@@ -250,6 +264,7 @@ struct DiagnosticsPage: View {
                 Heading("Build")
             }
         }
+        .onAppear { hasSaved = FrameSink.hasSavedDiagnostics }
         // The title is inside the terminal, so that it is drawn as the rest of it.
         .themedTitle("Diagnostics")
         .terminalPage()
