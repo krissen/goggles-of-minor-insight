@@ -3,7 +3,8 @@ import XCTest
 
 final class RaidReaderTests: XCTestCase {
     private typealias Row = (t: Double, lines: [String])
-    private typealias Start = (t: Double, raid: String, cost: Int)
+    /// `seen`: the shorter of the cost page's and the started page's time on the screen, which a slower pace can miss.
+    private typealias Start = (t: Double, raid: String, cost: Int, seen: Double)
 
     private static func cost(_ raid: String, _ orns: String = "650 orns") -> [String] {
         ["Kingdom Raid", raid, "Costs: % \(orns)", "START RAID"]
@@ -57,56 +58,56 @@ final class RaidReaderTests: XCTestCase {
         events.compactMap { if case .started(let start) = $0 { start } else { nil } }
     }
 
-    /// Kind, screens, the starts in them, and how many are counted at every row, every 0.5 s and every 2 s:
-    /// the fewest and the most over twenty phases of the first read. Every 2 s misses starts, since a started
-    /// page can be gone before the next read: hence the fast pace while `awaitsStart`.
-    private func matrix() throws -> [(String, [Row], [Start], [ClosedRange<Int>])] {
-        let one = [1...1, 1...1, 1...1], none = [0...0, 0...0, 0...0]
+    /// Kind, screens and the starts in them.
+    private func matrix() throws -> [(String, [Row], [Start])] {
         let t = Self.timeline, started = Self.started
         func cost(_ raid: String, _ orns: String = "650 orns") -> [String] { Self.cost(raid, orns) }
-        func made(_ kind: String, _ screens: [(Double, [String])], _ starts: [Start], _ cells: [ClosedRange<Int>]) -> (String, [Row], [Start], [ClosedRange<Int>]) {
-            (kind, t(screens), starts, cells)
+        func made(_ kind: String, _ screens: [(Double, [String])], _ starts: [Start]) -> (String, [Row], [Start]) {
+            (kind, t(screens), starts)
         }
-        func seen(_ name: String, _ starts: [Start], _ cells: [ClosedRange<Int>]) throws -> (String, [Row], [Start], [ClosedRange<Int>]) {
-            (name, try Self.recording(name), starts, cells)
-        }
-        return [
-            made("plain", [(4, cost("FOMOR", "650 orns")), (4, started("FOMOR"))], [(4, "FOMOR", 650)], one),
-            made("berserk in the cost page's title only", [(4, cost("DRACON (BERSERK)")), (4, started("DRACON"))], [(4, "DRACON", 650)], one),
-            made("berserk in the started page's title only", [(4, cost("DRACON")), (4, started("DRACON (BERSERK)"))], [(4, "DRACON", 650)], one),
+        return try [
+            made("plain", [(4, cost("FOMOR", "650 orns")), (4, started("FOMOR"))], [(4, "FOMOR", 650, 4)]),
+            made("berserk in the cost page's title only", [(4, cost("DRACON (BERSERK)")), (4, started("DRACON"))], [(4, "DRACON", 650, 4)]),
+            made("berserk in the started page's title only", [(4, cost("DRACON")), (4, started("DRACON (BERSERK)"))], [(4, "DRACON", 650, 4)]),
             made("three of one name in a row",
                  [(4, cost("DRACON")), (4, started("DRACON")), (4, Self.complete), (4, cost("DRACON")), (4, started("DRACON")),
                   (4, cost("DRACON")), (4, started("DRACON"))],
-                 [(4, "DRACON", 650), (16, "DRACON", 650), (24, "DRACON", 650)], [3...3, 3...3, 3...3]),
+                 [(4, "DRACON", 650, 4), (16, "DRACON", 650, 4), (24, "DRACON", 650, 4)]),
             made("aborted holds, then a start",
-                 [(4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, started("SCRUUG"))], [(16, "SCRUUG", 650)], one),
-            made("aborted hold alone", [(4, cost("SCRUUG")), (4, Self.list)], [], none),
+                 [(4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, cost("SCRUUG")), (4, started("SCRUUG"))], [(16, "SCRUUG", 650, 4)]),
+            made("aborted hold alone", [(4, cost("SCRUUG")), (4, Self.list)], []),
             made("cancelled lobby", [(4, cost("DRACON")), (4, started("DRACON")), (4, Self.lobby), (4, started("DRACON"))],
-                 [(4, "DRACON", 650)], one),
+                 [(4, "DRACON", 650, 4)]),
             made("the started page back after the raid", [(4, cost("DRACON")), (4, started("DRACON")), (20, Self.complete), (4, started("DRACON"))],
-                 [(4, "DRACON", 650)], one),
-            made("a scrolled list, then another raid", [(4, cost("DRACON")), (4, Self.scrolled), (4, started("FOMOR"))], [], none),
-            made("a scrolled list, the same raid later", [(4, cost("DRACON")), (12, Self.scrolled), (4, started("DRACON"))], [], none),
-            made("another member's raid from the list", [(4, cost("DRACON")), (3, Self.list), (3, started("DRACON"))], [], none),
-            made("another member's raid a minute later", [(4, cost("DRACON")), (60, []), (4, started("DRACON"))], [], none),
+                 [(4, "DRACON", 650, 4)]),
+            made("a scrolled list, then another raid", [(4, cost("DRACON")), (4, Self.scrolled), (4, started("FOMOR"))], []),
+            made("a scrolled list, the same raid later", [(4, cost("DRACON")), (12, Self.scrolled), (4, started("DRACON"))], []),
+            made("another member's raid from the list", [(4, cost("DRACON")), (3, Self.list), (3, started("DRACON"))], []),
+            made("another member's raid a minute later", [(4, cost("DRACON")), (60, []), (4, started("DRACON"))], []),
             made("the coin read as a digit",
-                 [(2, cost("FOMOR", "9 650 orns")), (6, cost("FOMOR")), (4, started("FOMOR"))], [(8, "FOMOR", 650)], one),
-            made("050 for 650", [(1, cost("FOMOR", "050 orns")), (6, cost("FOMOR")), (4, started("FOMOR"))], [(7, "FOMOR", 650)], one),
-            try seen("0634", [(5.77, "ARISEN MORRIGAN", 10300)], one),
-            try seen("0640", [(10.93, "ARISEN MORRIGAN", 10300)], one),
-            try seen("0646", [(9.48, "ARISEN EBON SCRUUG", 5300)], one),
-            try seen("1028", [(3.9, "ARISEN MORRIGAN", 10300)], [1...1, 1...1, 0...1]),
-            try seen("1043", [(15.3, "SCRUUG", 1300)], one),
-            try seen("1044", [(4.83, "SCRUUG", 1300)], [1...1, 1...1, 0...1]),
-            try seen("1045", [(7.38, "YOUNG APOLLYON", 2300)], one),
-            try seen("1122", [(11.6, "DRACON", 650), (52.99, "DRACON", 650), (92.73, "DRACON", 650), (124.79, "FOMOR", 650)],
-                     [4...4, 4...4, 2...4]),
-        ]
+                 [(2, cost("FOMOR", "9 650 orns")), (6, cost("FOMOR")), (4, started("FOMOR"))], [(8, "FOMOR", 650, 4)]),
+            made("050 for 650", [(1, cost("FOMOR", "050 orns")), (6, cost("FOMOR")), (4, started("FOMOR"))], [(7, "FOMOR", 650, 4)]),
+        ] + Self.truth().map { name, starts in (name, try Self.recording(name), starts) }
+    }
+
+    /// The recordings' starts as annotated beside them, not as any rule finds them.
+    private static func truth() throws -> [(String, [Start])] {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "raid-truth", withExtension: "tsv"))
+        var starts: [String: [Start]] = [:]
+        for line in try String(contentsOf: url, encoding: .utf8).split(separator: "\n") where !line.hasPrefix("#") {
+            let field = line.split(separator: "\t").map(String.init)
+            guard field[1] == "start" else { continue }
+            let (page, gone, readable) = (try XCTUnwrap(Double(field[3])), try XCTUnwrap(Double(field[4])), try XCTUnwrap(Double(field[5])))
+            starts[field[0], default: []].append((page, field[7], try XCTUnwrap(Int(field[6])), min(readable, gone - page)))
+        }
+        XCTAssertEqual(starts.values.joined().count, 11)
+        return starts.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 
     func testCountsEachStartAndNothingElse() throws {
-        for (kind, rows, expected, cells) in try matrix() {
-            for (pace, cell) in zip([0, 0.5, 2.0], cells) {
+        for (kind, rows, expected) in try matrix() {
+            // Every row, every 0.5 s and every 2 s, over twenty phases of the first read.
+            for pace in [0, 0.5, 2.0] {
                 var counts: [Int] = [], false_: [RaidReader.Start] = []
                 for phase in 0..<(pace == 0 ? 1 : 20) {
                     let reads = pace == 0 ? rows : Self.paced(rows, pace, phase: pace * Double(phase) / 20)
@@ -120,7 +121,9 @@ final class RaidReaderTests: XCTestCase {
                     counts.append(found.count)
                 }
                 XCTAssertEqual(false_, [], "false counts: \(kind) at \(pace) s")
-                XCTAssertEqual(counts.min()!...counts.max()!, cell, "\(kind) at \(pace) s")
+                // A start whose pages both stood as long as the pace must be counted; a shorter one may be missed.
+                XCTAssertGreaterThanOrEqual(counts.min()!, expected.filter { $0.seen >= pace }.count, "\(kind) at \(pace) s")
+                XCTAssertLessThanOrEqual(counts.max()!, expected.count, "\(kind) at \(pace) s")
             }
         }
     }
