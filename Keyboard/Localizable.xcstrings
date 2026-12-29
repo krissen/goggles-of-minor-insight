@@ -51,6 +51,16 @@
         }
       }
     },
+    "Log not written:" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loggen skrivs inte:"
+          }
+        }
+      }
+    },
     "No item seen yet" : {
       "localizations" : {
         "sv" : {

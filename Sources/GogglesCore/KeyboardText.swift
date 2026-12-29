@@ -22,3 +22,31 @@ public enum KeyboardBar: Equatable {
         self = name.map { !$0.isEmpty } == true ? .name(name!) : status?.hasPrefix(Self.randomMark) == true ? .random : .nothing
     }
 }
+
+/// Where the keyboard's log is written. It holds nothing typed and no name.
+public enum KeyboardLogFile {
+    public static let name = "keyboard-log.txt"
+
+    /// Under Library: a Mac can fetch nothing at the shared folder's root.
+    public static func shared(_ container: URL) -> URL { container.appending(path: "Library/" + name) }
+
+    /// The log is on unless the app's switch is read as off: the keyboard may not be able to read it.
+    public static func wanted(stored: String?) -> Bool { stored != "off" }
+
+    /// Adds the text to the first file that takes it. Nil when one did, or else why the last one did not.
+    public static func append(_ text: String, to files: [URL]) -> String? {
+        var failure = "no folder"
+        for file in files {
+            var kept = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            // The newer half stays when the file has grown enough.
+            if kept.utf8.count > 100_000 { kept = String(kept.suffix(50_000)) }
+            do {
+                try (kept + text).write(to: file, atomically: true, encoding: .utf8)
+                return nil
+            } catch {
+                failure = "\((error as NSError).domain) \((error as NSError).code)"
+            }
+        }
+        return failure
+    }
+}

@@ -14,23 +14,19 @@ private enum KeyboardLog {
     private static let logger = Logger(subsystem: "io.github.krissen.ornagoggles.keyboard", category: "keyboard")
     /// The copy of the keys inside the app, for calibration, writes nothing.
     private static let on = Bundle.main.bundlePath.hasSuffix(".appex")
-    private static var folders: [URL] {
-        [FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup),
-         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first].compactMap { $0 }
+    /// Why the last line was not written, for the bar; nil when it was.
+    private(set) static var failure: String?
+    private static var files: [URL] {
+        [FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup).map(KeyboardLogFile.shared),
+         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appending(path: KeyboardLogFile.name)].compactMap { $0 }
     }
 
     static func note(_ line: String) {
-        guard on, SharedStore.diagnostics else { return }
+        guard on, SharedStore.diagnostics else { return failure = nil }
         logger.notice("\(line, privacy: .public)")
         let text = "\(Date().formatted(.iso8601)) \(ProcessInfo.processInfo.processIdentifier) \(line)\n"
-        for folder in folders {
-            let file = folder.appendingPathComponent(SharedStore.keyboardLog)
-            var kept = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
-            // The newer half stays when the file has grown enough.
-            if kept.utf8.count > 100_000 { kept = String(kept.suffix(50_000)) }
-            if (try? (kept + text).write(to: file, atomically: true, encoding: .utf8)) != nil { return }
-        }
-        logger.error("no folder took the line")
+        failure = KeyboardLogFile.append(text, to: files)
+        if let failure { logger.error("the log is not written: \(failure, privacy: .public)") }
     }
 }
 
@@ -577,7 +573,7 @@ final class KeyboardViewController: UIInputViewController {
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
         let bar = KeyboardBar(name: latest?.name, status: latest?.status)
-        let (name, kind): (String, String) = switch bar {
+        var (name, kind): (String, String) = switch bar {
         case let .name(name): (name, "a name")
         case .random: (keyboardText("A randomly generated item cannot be assessed."), "random item")
         case .nothing: (keyboardText("No item seen yet"), "nothing seen")
@@ -586,9 +582,14 @@ final class KeyboardViewController: UIInputViewController {
             barShown = kind
             KeyboardLog.note("keyboard \(number) bar shows \(kind)")
         }
+        // Only where no name stands to be tapped, and only with diagnostics on: the phone then shows it without a cable.
+        var small = bar == .random
+        if let failure = KeyboardLog.failure, kind != "a name" {
+            (name, small) = (keyboardText("Log not written:") + " " + failure, true)
+        }
         guard insert.configuration?.title != name else { return }
         // The sentence is longer than a name usually is, and the bar is one line.
-        insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: bar == .random ? 13 : 16); return text }
+        insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: small ? 13 : 16); return text }
         insert.configuration?.title = name
         insert.accessibilityLabel = name
     }

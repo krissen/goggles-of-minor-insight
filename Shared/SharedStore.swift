@@ -14,14 +14,15 @@ enum SharedStore {
     }
     /// The app's "Save diagnostics" switch, which the keyboard's log follows.
     static var diagnostics: Bool {
-        get { setting("diagnostics") == "on" }
+        get { KeyboardLogFile.wanted(stored: setting("diagnostics")) }
         set { set(newValue ? "on" : "off", for: "diagnostics") }
     }
-    static let keyboardLog = "keyboard-log.txt"
-    /// Only the one in the shared container: the app cannot reach the extension's own Documents.
+    /// Only those in the shared container, the second where builds before 2026-12-29 wrote it: the app cannot reach
+    /// the extension's own Documents.
     static func removeKeyboardLog() {
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
-            .map { try? FileManager.default.removeItem(at: $0.appendingPathComponent(keyboardLog)) }
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup).map { group in
+            for file in [KeyboardLogFile.shared(group), group.appendingPathComponent(KeyboardLogFile.name)] { try? FileManager.default.removeItem(at: file) }
+        }
     }
     /// The language the app runs in, written by the app; the keyboard's texts follow it.
     static var language: String? {
