@@ -13,6 +13,7 @@ what is on the screen when it does, as the app's reader does; "stops" reads what
 feat/capture-stops keeps, looking every 0.1 s. Each pace is tried at many phases of its first read.
 """
 import csv
+import pathlib
 import re
 import sys
 
@@ -110,6 +111,34 @@ def stops(rows, greys, phase, cache):
     return reads
 
 
+TRUTH = pathlib.Path(__file__).resolve().parent.parent / "Tests/GogglesCoreTests/Fixtures/raid-truth.tsv"
+
+
+def truth():
+    """The starts of each recording as annotated, never as a rule under test finds them: (page, raid, hold, gone)."""
+    lines = [line for line in TRUTH.read_text().splitlines() if not line.startswith("#")]
+    starts = {}
+    for row in csv.DictReader(lines, delimiter="\t"):
+        of = starts.setdefault(row["recording"], [])
+        if row["kind"] == "start":
+            hold = None if row["hold"] == "-" else float(row["hold"])
+            of.append((float(row["page"]), row["raid"], hold, float(row["gone"])))
+    return starts
+
+
+def score(counted, starts):
+    """(the starts found, each with its interval; false counts) of what a rule counted in one recording."""
+    found, false = {}, 0
+    for t, raid, interval in counted:
+        # The latest start of that raid before the count, and each start once.
+        at = max((i for i, (page, other, *_) in enumerate(starts) if other == raid and page <= t + 0.05), default=None)
+        if at is None or at in found:
+            false += 1
+        else:
+            found[at] = interval
+    return found, false
+
+
 def load(path):
     with open(path, newline="") as f:
         rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
@@ -138,24 +167,29 @@ def self_test():
     print("case\t" + "\t".join(LIMIT))
     for name, reads in cases.items():
         print(name.strip() + "\t" + "\t".join("counts" if apply(rule, reads) else "-" for rule in LIMIT))
+    # A start that R3 cannot see, its button never amber, is a start all the same.
+    starts = [(5, "A", None, 9)]
+    assert score(apply("R3", [cost(0), started(5)]), starts) == ({}, 0)
+    assert score(apply("R2", [cost(0), started(5)]), starts) == ({0: 5}, 0)
+    assert score([(5, "A", 1), (6, "A", 2), (7, "B", 1)], starts) == ({0: 1}, 2)
+    assert sum(map(len, truth().values())) == 11
 
 
 def main(paths):
     recordings = {p.rsplit("/", 1)[-1].removesuffix(".tsv"): load(p) for p in paths}
-    print("intervals at every frame, seconds")
+    known = truth()
+    spans = {name: known[name] for name in recordings}
+    total = sum(map(len, spans.values()))
+    print("intervals at every frame, seconds (- where the rule does not count the start)")
     print("recording\tR2 last cost to started\tR3 first amber to started\tstarted page in view")
-    spans, total = {}, 0
     for name, (rows, _) in recordings.items():
         reads = [parse(r) for r in rows]
-        r2, r3 = apply("R2", reads, float("inf")), apply("R3", reads, float("inf"))
-        views = []
-        for t0, _, _ in r2:
-            gone = next((t for t, kind, *_ in reads if t > t0 and kind != "started"), reads[-1][0])
-            views.append(gone - t0)
-        # The starts of the recording: when each was read, the raid's name and when the amber of its hold began.
-        spans[name] = [(t, raid, t - interval) for t, raid, interval in r3]
-        total += len(spans[name])
-        print(f"{name}\t{', '.join(f'{x[2]:.2f}' for x in r2)}\t{', '.join(f'{x[2]:.2f}' for x in r3)}\t{', '.join(f'{v:.2f}' for v in views)}")
+        columns = []
+        for rule in ("R2", "R3"):
+            found, _ = score(apply(rule, reads, float("inf")), spans[name])
+            columns.append(", ".join(f"{found[i]:.2f}" if i in found else "-" for i in range(len(spans[name]))))
+        columns.append(", ".join(f"{gone - page:.2f}" for page, _, _, gone in spans[name]))
+        print("\t".join([name, *columns]))
     paces = {"every": None, "2 s": 2.0, "stops": "stops", "0.5 s": 0.5, "2 s, reading takes 2.5 s": 2.5}
     print(f"\n{total} starts in {len(recordings)} recordings, {PHASES} phases: worst / median; false counts in all phases together")
     print("pace\trule\tcounted\tfalse\tlongest interval\tstarts whose amber was read (worst / median)")
@@ -170,22 +204,16 @@ def main(paths):
             sampled[name] = [[parse(r) for r in (stops(rows, greys, span * k / PHASES, caches[name]) if pace == "stops"
                                                  else paced(rows, pace, span * k / PHASES))] for k in range(PHASES)]
         phases = range(len(next(iter(sampled.values()))))
-        ambers = sorted(sum(any(a and onset - 0.05 <= t <= t0 for t, _, _, a in sampled[n][k]) for n in recordings for t0, _, onset in spans[n]) for k in phases)
+        ambers = sorted(sum(hold is not None and any(a and hold - 0.05 <= t <= page for t, _, _, a in sampled[n][k])
+                            for n in recordings for page, _, hold, _ in spans[n]) for k in phases)
         for rule in LIMIT:
             totals, false, longest = [], 0, 0.0
             for k in phases:
                 right = 0
                 for name in recordings:
-                    found = set()
-                    for t, raid, interval in apply(rule, sampled[name][k]):
-                        # The latest start of that raid before the count, and each start once.
-                        at = max((i for i, (t0, other, _) in enumerate(spans[name]) if other == raid and t0 <= t + 0.05), default=None)
-                        if at is None or at in found:
-                            false += 1
-                        else:
-                            found.add(at)
-                            longest = max(longest, interval)
-                    right += len(found)
+                    found, wrong = score(apply(rule, sampled[name][k]), spans[name])
+                    right, false = right + len(found), false + wrong
+                    longest = max([longest, *found.values()])
                 totals.append(right)
             totals.sort()
             seen = f"{ambers[0]} / {ambers[len(ambers) // 2]}" if rule == "R3" else "-"
