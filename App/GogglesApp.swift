@@ -836,6 +836,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let band = Adornments.readable(width: image.extent.width, height: image.extent.height)
         let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))) : nil
         if reading?.scan != nil { lastSeen = Date() }
+        if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         // The slot count ends a scroll through the adornments: what is missing is told then, also when the
         // item's quality was known before and there is nothing else new.
