@@ -2,7 +2,7 @@
 """Play scenarios to the app's FrameSink on this Mac: tools/replay/run.py [--source DIR] [SCENARIO ...]
 
 Without scenarios, those in tools/replay/scenarios. --source takes the app and GogglesCore of another checkout,
-such as an export of an earlier commit. See docs/replay.md.
+such as an export of an earlier commit. See docs/developer/replay.md.
 """
 import argparse, os, pathlib, subprocess, sys, tempfile
 

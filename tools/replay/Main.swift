@@ -1,5 +1,5 @@
 // Plays a scenario to FrameSink in real time and prints what the player would have been told, what the
-// diagnostics log got and what was saved. The scenario format is in docs/replay.md.
+// diagnostics log got and what was saved. The scenario format is in docs/developer/replay.md.
 
 import CoreImage
 import CoreMedia
