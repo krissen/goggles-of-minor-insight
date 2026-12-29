@@ -6,8 +6,8 @@ Usage: python3 -I tools/measure_assess.py SOURCE...
 A SOURCE is a file or folder. Folders are searched for: diagnostics logs and screen.txt (lines with a reading), the ocr.txt that tools/ocr.swift printed, replay scenarios (*.scn), test files (*.swift, their recorded screens) and images, which are read with tools/ocr.swift once each. The frames of one log, scenario or test function go through the app's Tracker in order. Needs the item catalog. Everything is written under local/assess/, which git ignores.
 
 Output (also local/assess/result.txt), from tools/measure_assess.swift:
-  scaling     per variant, how many items come out with one quality, and every item whose answer differs from today's. "rating" is the game's own appraisal and the only independent answer; the "rating hidden" run tests the stats against it.
-  bands       items with a quality word: the quality the stats or the rating give, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's.
+  scaling     per variant, how many items come out with one quality, and every item whose answer differs from today's. "rating" is the game's own appraisal and the only independent answer. As read, a rated screen takes its answer from the rating, so only the "rating hidden" run tests the stats against it. One row is one item (name, level and stats).
+  bands       items with a quality word, and plain ones at level 10 or below: the quality the rating gives, or else the stats, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's. What cannot be compared is listed with the reason.
   separators  what the parser reads for each number form, as built and with the separators taken out by the tool's own pattern, and the forms found in the sources. A parser that reads separators itself gives the same in both columns, and a row that differs is then a fault.
 """
 import pathlib

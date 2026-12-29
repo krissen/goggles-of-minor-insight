@@ -50,15 +50,73 @@ func said(_ scan: Scan?) -> String {
 /// The same item read twice, in one source or in several, is one row.
 func identity(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) \(s.screen.stats.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))\(s.screen.rating.map { " rating \($0)" } ?? "")" }
 
-func truth(_ s: Seen, _ catalog: Catalog) -> Int? {
+/// The quality the game's rating gives, whatever our bands say: what the bands are tested against.
+func rated(_ s: Seen, _ catalog: Catalog) -> Int? {
     let celestial = catalog.matches(name: s.screen.name).first?.celestial ?? (s.screen.level > 13)
-    // As the app: a rating that gives a quality outside the class the game shows is a misread.
     return s.screen.rating.map { Int(($0 * 2).rounded()) - Assessment.forgeBonus(level: s.screen.level, celestial: celestial) }
-        .flatMap { s.screen.qualityClass.contains($0) ? $0 : nil }
 }
 
-/// An item's screen without its rating, to find the same item in a run that hid the ratings.
-func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.screen.level) \(s.screen.stats.sorted { $0.key < $1.key })" }
+/// The rating as the app takes it, for the runs that measure what the app would answer: one that gives a quality
+/// outside the class the game shows is a misread there. What this leaves out is listed in the output.
+func truth(_ s: Seen, _ catalog: Catalog) -> Int? {
+    rated(s, catalog).flatMap { s.screen.qualityClass.contains($0) ? $0 : nil }
+}
+
+/// A heading with the number of entries, and every entry: nothing is left out without a word.
+func list(_ heading: String, _ entries: Set<String>) {
+    print("\(heading): \(entries.count)")
+    for entry in entries.sorted() { print("  \(entry)") }
+}
+
+/// The band table, and the items that could not be compared with a band, each with the reason.
+func bandTable(_ seen: [String: Seen], _ catalog: Catalog) -> (rows: [String], left: Set<String>) {
+    let theirs = ["broken": 70...89, "poor": 90...100, "superior": 101...120, "famed": 121...140, "legendary": 141...170, "ornate": 171...200]
+    var rows: [String: String] = [:], left: [String: String] = [:], compared = Set<String>()
+    for (_, s) in seen.sorted(by: { $0.key < $1.key }) {
+        // A plain name at level 10 or below is a band of ours too (100). The forge words name a level, not a band.
+        guard let word = s.screen.qualityWord ?? (s.screen.level <= 10 ? "plain" : nil),
+              word == "plain" || theirs[word] != nil else { continue }
+        // Before the app narrows to the band: every item of the name and every scaling it allows.
+        let matches = catalog.matches(name: s.screen.name)
+        let own = !s.worn && s.adornments.isEmpty && s.screen.levelCertain
+        var spans: [ClosedRange<Int>] = []
+        for item in own ? matches : [] {
+            for boss in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
+                if let r = Assessment.quality(stats: s.screen.stats, baseStats: item.stats, level: s.screen.level, bossScaling: boss, celestial: item.celestial), r.exact {
+                    spans.append(r.range)
+                }
+            }
+        }
+        let stats = spans.isEmpty ? nil : spans.map(\.lowerBound).min()!...spans.map(\.upperBound).max()!
+        // The forge bonus in a rating depends on the level, so an uncertain level leaves the rating unusable too.
+        let rating = s.screen.levelCertain ? rated(s, catalog) : nil
+        let span = rating.map { $0...$0 } ?? stats.flatMap { $0.lowerBound <= ItemScreen.qualityCap ? $0 : nil }
+        let item = "\(s.screen.displayName) L\(s.screen.level)"
+        guard let span else {
+            let why = !s.screen.levelCertain ? "level uncertain" : s.worn || !s.adornments.isEmpty ? "adorned" : matches.isEmpty ? "not in the catalog"
+                : stats == nil ? "stats give no one quality" : "stats above the cap"
+            left[identity(s)] = "\(item) | \(why)\(s.screen.rating.map { " | rating \($0)" } ?? "") | \(s.source)"
+            continue
+        }
+        compared.insert(identity(s))
+        func place(_ band: ClosedRange<Int>) -> String { band.contains(span.lowerBound) && band.contains(span.upperBound) ? "in" : band.overlaps(span) ? "partly" : "OUT" }
+        let other = rating.flatMap { quality in stats.flatMap { $0.contains(quality) ? nil : " | stats say \($0.lowerBound)-\($0.upperBound)" } } ?? ""
+        let row = "\(word) | \(span.lowerBound)-\(span.upperBound) (\(rating != nil ? "rating" : "stats")) | \(place(s.screen.qualityClass)) | \(theirs[word].map(place) ?? "-") | \(item)\(other)"
+        rows[row] = rows[row] ?? s.source
+    }
+    return (rows.map { "\($0.key) | \($0.value)" }.sorted(), Set(left.filter { !compared.contains($0.key) }.values))
+}
+
+/// Run every time: a rating outside our band must reach the table. The case is invented.
+func selfCheck(_ catalog: Catalog) {
+    let frame = "Legendary Test Charm | Inventory | Legendary Test Charm | Rating: 85.0/100 | STATS | DETAILS"
+    let rows = bandTable(run([("self-check", [frame])], catalog, hideRating: false), catalog).rows
+    precondition(rows == ["legendary | 170-170 (rating) | OUT | in | Legendary Test Charm L1 | self-check"], "self-check: \(rows)")
+}
+
+/// The item without its rating and its source: a rating read on any look at it is the item's, and a run that
+/// hid the ratings finds it too. The Tracker's count shifts when ratings are hidden and cannot be used for this.
+func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) \(s.screen.stats.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))" }
 
 @main struct MeasureAssess {
     static func main() throws {
@@ -70,6 +128,7 @@ func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.scr
             if line.hasPrefix("=== ") { sources.append((String(line.dropFirst(4)), [])) } else { sources[sources.count - 1].1.append(String(line)) }
         }
         let today = try catalog(items) { $0 }, both = try catalog(items) { _ in 0 }, other = try catalog(items) { -$0 }
+        selfCheck(today)
         for hidden in [false, true] { scaling(sources, today: today, both: both, other: other, hidden: hidden) }
         bands(run(sources, today, hideRating: false), today)
         separators(sources)
@@ -78,16 +137,29 @@ func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.scr
     static func scaling(_ sources: [(String, [String])], today: Catalog, both: Catalog, other: Catalog, hidden: Bool) {
         let now = run(sources, today, hideRating: hidden), b = run(sources, both, hideRating: hidden), o = run(sources, other, hideRating: hidden)
         let shown = hidden ? run(sources, today, hideRating: false) : now
-        var ratings: [String: Int] = [:]
-        for s in shown.values { if let quality = truth(s, today) { ratings[unrated(s)] = quality } }
+        var ratings: [String: Int] = [:], rejected = Set<String>(), differing = Set<String>()
+        // In the order of the keys, here and below: a dictionary's own order differs from run to run.
+        for (_, s) in shown.sorted(by: { $0.key < $1.key }) {
+            if let quality = truth(s, today) {
+                if let other = ratings[unrated(s)], other != quality { differing.insert("\(unrated(s)) | \(other) and \(quality)") }
+                ratings[unrated(s)] = quality
+            } else if let quality = rated(s, today) {
+                rejected.insert("\(s.screen.displayName) L\(s.screen.level) | rating gives \(quality) | \(s.source)")
+            }
+        }
         var rows: [String: (now: Seen, both: Scan?, fallback: Scan?, truth: Int?)] = [:]
-        for (key, s) in now {
+        var replaced = Set<String>()
+        for (key, s) in now.sorted(by: { $0.key < $1.key }) {
             let answer = ratings[unrated(s)]
             if hidden, answer == nil { continue }
             let fallback = s.scan?.result.exact == true ? s.scan : (o[key]?.scan?.result.exact == true ? o[key]?.scan : s.scan)
             // The fullest look at an item wins: the one with an answer.
-            if let old = rows[identity(s)], old.now.scan?.result.exact == true { continue }
-            rows[identity(s)] = (s, b[key]?.scan, fallback, answer)
+            if let old = rows[unrated(s)] {
+                let kept = old.now.scan?.result.exact == true
+                if said(old.now.scan) != said(s.scan) { replaced.insert("\(unrated(s)) | kept \(said(kept ? old.now.scan : s.scan)), left out \(said(kept ? s.scan : old.now.scan)) | \(s.source)") }
+                if kept { continue }
+            }
+            rows[unrated(s)] = (s, b[key]?.scan, fallback, answer)
         }
         let known = rows.values.filter { today.matches(name: $0.now.screen.name).isEmpty == false }
         print("\n## scaling, rating \(hidden ? "hidden (rated items only)" : "as read")")
@@ -102,6 +174,10 @@ func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.scr
         for (key, r) in rows.sorted(by: { $0.key < $1.key }) where hidden && r.now.scan?.result.exact == true && !r.now.scan!.result.range.contains(r.truth!) {
             print("  stats and rating part: \(key) | stats \(said(r.now.scan)) | rating \(r.truth!)\(r.now.worn ? " | adornment worn" : "") | \(r.now.source)")
         }
+        list("rated items whose rating the app's band rejects, so it is no answer here", rejected)
+        list("rated items not in the catalog, not counted above", Set(rows.values.filter { $0.truth != nil && today.matches(name: $0.now.screen.name).isEmpty }.map { "\($0.now.screen.displayName) | \($0.now.source)" }))
+        list("readings of one item with another answer, one kept", replaced)
+        list("items whose readings have ratings that differ, one kept", differing)
         print("changed (item | today | both always | fallback | rating's quality | source)")
         for (key, r) in rows.sorted(by: { $0.key < $1.key }) where said(r.now.scan) != said(r.both) || said(r.now.scan) != said(r.fallback) {
             let boss = today.matches(name: r.now.screen.name).first.map { "boss \($0.boss)" } ?? "not in catalog"
@@ -110,31 +186,10 @@ func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.scr
     }
 
     static func bands(_ seen: [String: Seen], _ catalog: Catalog) {
-        let theirs = ["broken": 70...89, "poor": 90...100, "superior": 101...120, "famed": 121...140, "legendary": 141...170, "ornate": 171...200]
-        var rows: [String: String] = [:]
-        for s in seen.values {
-            guard let word = s.screen.qualityWord, let their = theirs[word] else { continue }
-            let ours = s.screen.qualityClass
-            // Before the app narrows to the band: every item of the name and every scaling it allows.
-            var spans: [ClosedRange<Int>] = []
-            if !s.worn && s.adornments.isEmpty && s.screen.levelCertain {
-                for item in catalog.matches(name: s.screen.name) {
-                    for boss in item.celestial ? [false] : item.boss == 0 ? [false, true] : [item.boss > 0] {
-                        if let r = Assessment.quality(stats: s.screen.stats, baseStats: item.stats, level: s.screen.level, bossScaling: boss, celestial: item.celestial), r.exact {
-                            spans.append(r.range)
-                        }
-                    }
-                }
-            }
-            let rated = truth(s, catalog)
-            let span = rated.map { $0...$0 } ?? (spans.isEmpty ? nil : spans.map(\.lowerBound).min()!...spans.map(\.upperBound).max()!)
-            // Above the cap the stats are an adorned or invented item's and say nothing about a band.
-            guard let span, span.lowerBound <= ItemScreen.qualityCap else { continue }
-            func place(_ band: ClosedRange<Int>) -> String { band.contains(span.lowerBound) && band.contains(span.upperBound) ? "in" : band.overlaps(span) ? "partly" : "OUT" }
-            rows[identity(s)] = "\(word) | \(span.lowerBound)-\(span.upperBound) (\(rated != nil ? "rating" : "stats")) | \(place(ours)) | \(place(their)) | \(s.screen.displayName) L\(s.screen.level) | \(s.source)"
-        }
+        let table = bandTable(seen, catalog)
         print("\n## bands (word | quality | our band | theirs | item | source)")
-        for row in rows.values.sorted() { print(row) }
+        for row in table.rows { print(row) }
+        list("\nnot compared with a band (item | why | source)", table.left)
     }
 
     static func separators(_ sources: [(String, [String])]) {
@@ -166,6 +221,6 @@ func unrated(_ s: Seen) -> String { "\(s.source) \(s.screen.displayName) \(s.scr
         print("\nin the sources, distinct stat or rating lines: " + (found.isEmpty ? "none with a separator" : found.map { "\($0.key) \($0.value.count)" }.sorted().joined(separator: ", ")))
         for (name, lines) in found where name != "space" { for line in lines.sorted() { print("  \(name): \(line)") } }
         print("lines the rule reads differently: \(differ.count)")
-        for line in differ.sorted().prefix(40) { print("  \(line)") }
+        for line in differ.sorted() { print("  \(line)") }
     }
 }
