@@ -18,13 +18,14 @@ usage="usage: tools/post_merge_cleanup.sh <PR> [--channel <id> ...]"
 pr='' channels=''
 while [ $# -gt 0 ]; do
     case $1 in
+        -h | --help) echo "$usage"; exit 0 ;;
         --channel)
             [ $# -ge 2 ] || die "$usage"
             [[ $2 =~ ^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+$ ]] || die "not a channel id: $2"
             channels="$channels $2"
             shift
             ;;
-        -*) die "unknown option $1; $usage" ;;
+        -*) echo "post_merge_cleanup: unknown option $1; $usage" >&2; exit 2 ;;
         *) [ -z "$pr" ] || die "$usage"; pr=$1 ;;
     esac
     shift

@@ -2,6 +2,8 @@
 # tools/post_merge_cleanup.sh and tools/cleanup_sweep.sh against a throwaway repository, with a fake gh, coms, lsof and ps: tools/test_cleanup.sh
 # The checks are quoted for eval, which shellcheck cannot see into.
 # shellcheck disable=SC2016,SC2034
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -u
 tools=$(cd "$(dirname "$0")" && pwd)
 tmp=$(cd "$(mktemp -d)" && pwd -P)
@@ -66,7 +68,7 @@ setup() {
     git init -q -b dev "$main"
     cd "$main" || exit 1
     mkdir tools
-    cp "$tools/post_merge_cleanup.sh" "$tools/cleanup_sweep.sh" tools/
+    cp "$tools/post_merge_cleanup.sh" "$tools/cleanup_sweep.sh" "$tools/usage.sh" tools/
     printf 'local/\nbuild/\n' >.gitignore
     git add -A && git commit -qm "chore(test): start"
     git remote add origin "$tmp/origin.git"

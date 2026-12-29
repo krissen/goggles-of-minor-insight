@@ -1,5 +1,7 @@
 #!/bin/sh
 # Writes which build this is to the file given: tools/build_info.sh OUTPUT. The app's build runs it (project.yml).
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=$("$root/tools/guard_write.sh" "$1") || exit 1
 identity=unknown

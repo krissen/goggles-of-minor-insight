@@ -1,5 +1,7 @@
 #!/bin/sh
 # tools/new_worktree.sh against a throwaway repository: tools/test_new_worktree.sh
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -eu
 script=$(cd "$(dirname "$0")" && pwd)/new_worktree.sh
 tmp=$(cd "$(mktemp -d)" && pwd -P)

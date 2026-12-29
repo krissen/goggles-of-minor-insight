@@ -2,6 +2,8 @@
 # Builds the app, installs it on the phone, has it post a test notification and saves a screenshot of the banner.
 # Shows whether the notification carries the app's icon. The phone must be unlocked.
 # Usage: tools/icon_probe.sh <device id> <team id> <screenshot.png>
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -e
 device=$1; team=$2; out=$3
 out=$("$(dirname "$0")/guard_write.sh" "$out")
