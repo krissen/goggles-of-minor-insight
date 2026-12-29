@@ -2520,6 +2520,16 @@
         }
       }
     },
+    "Scroll slowly down to Slots under DETAILS." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra långsamt ned till Slots under DETAILS."
+          }
+        }
+      }
+    },
     "Settings" : {
       "localizations" : {
         "sv" : {

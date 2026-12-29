@@ -11,6 +11,8 @@ public struct Announcer {
     public private(set) var random = false
     private var lastUnknown = ""
     private var lastHeld = 0
+    /// The last notice asked for the scroll to Slots and said nothing else of the stats.
+    private var asked = false
 
     public init() {}
 
@@ -33,7 +35,8 @@ public struct Announcer {
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
             // Another item with the same name is announced too: without that it looks unread.
-            guard new != name || items != lastHeld || (slotsRead && open) else { return nil }
+            // So does a Slots with nothing filled, after the scroll was all that was asked for.
+            guard new != name || items != lastHeld || (open && (slotsRead || asked && reading.slotsKnown)) else { return nil }
             (name, lastHeld) = (new, items)
             // A rejected reading can hold one value, and one above the cap says more than that nothing fits.
             let range = scan.result.range
@@ -46,6 +49,8 @@ public struct Announcer {
                 : range.count == 1 ? String(localized: "The quality is not certain (found \(found)).")
                 : String(localized: "No single quality fits (\(found)).")
             let level = String(scan.screen.level)
+            // Before Slots is read, the stats of an adorned item say nothing of its quality, and neither does a number below zero.
+            asked = open && !reading.slotsKnown && (range.lowerBound < 0 || reading.adorned)
             let told = scan.item.celestial
                 ? String(localized: "Level \(level). Celestial weapons have no quality.")
                 : scan.result.exact
@@ -53,6 +58,8 @@ public struct Announcer {
                     + (scan.screen.rating == nil ? "" : scan.ratingAgrees == false
                         ? String(localized: ", from the game's rating. The stats give another quality.") : String(localized: ", from the game's rating"))
                 : slotsRead ? String(localized: "The adornments were read. \(problem) A row may have been missed: scroll through them again, slowly.")
+                : asked ? String(localized: "Scroll slowly down to Slots under DETAILS.")
+                : reading.slotsKnown ? problem
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
                 : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
             return Notice(title: new, detail: scan.dropped == nil ? told

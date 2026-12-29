@@ -4,6 +4,8 @@
 public struct Tracker {
     public private(set) var held: ItemScreen?
     public private(set) var adornments = Adornments()
+    /// Whether a frame of the held item has had the ADORNMENTS header, which can show before any row is whole.
+    private var header = false
     /// True once the slot count is read and a single quality fits: later rows can only come from elsewhere.
     private var settled = false
     /// A reading of the held item's screen that differs from it in one value, seen once.
@@ -25,6 +27,10 @@ public struct Tracker {
         public let slotsRead: Bool
         /// True when another item's stats are on screen and the item itself could not be read.
         public var lost = false
+        /// The number of filled slots has been read for the held item, also when it is none.
+        public var slotsKnown = false
+        /// The held item's page has shown adornments.
+        public var adorned = false
     }
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
@@ -42,6 +48,7 @@ public struct Tracker {
             } else {
                 held = screen
                 (adornments, before) = (Adornments(), Adornments())
+                header = false
                 (settled, doubted) = (false, nil)
                 items += 1
             }
@@ -60,12 +67,18 @@ public struct Tracker {
            statless || (shown ?? [:]).filter({ held.stats[$0.key] != nil && held.stats[$0.key] != $0.value }).count > 1 {
             self.held = nil
             adornments = Adornments()
+            header = false
             return Reading(screen: nil, scan: nil, slotsRead: false, lost: true)
         }
         // The rename dialog covers parts of rows, and half a row would count as a kind of its own.
-        if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole, header: lines.contains { $0.hasPrefix("ADORN") }) }
+        if held != nil, !settled, !ItemScreen.isRenaming(lines) {
+            let shows = lines.contains { $0.hasPrefix("ADORN") }
+            header = header || shows
+            adornments.add(lines: whole, header: shows)
+        }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
-        return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false)
+        return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false,
+                       slotsKnown: adornments.used != nil, adorned: header || !adornments.kinds.isEmpty)
     }
 }

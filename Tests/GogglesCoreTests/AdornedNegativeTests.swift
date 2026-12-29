@@ -35,6 +35,33 @@ final class AdornedNegativeTests: XCTestCase {
         for notice in told { XCTAssertFalse(notice.detail.contains("-2"), notice.detail) }
     }
 
+    /// Its page as it was first read, 23:49:00 the same day, with the ADORNMENTS header just coming into view:
+    /// below zero only because the adornments are not yet taken off, so only the scroll is asked for.
+    func testBeforeSlotsAnAdornedItemIsOnlyAskedForTheScroll() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        let first = "~23:491 | ~1 → 40 | Demonforged Realm Katar | Inventory | Demonforged Realm Katar | Level 12 | Locked | * 10 | A strange side-arm once carried by Apollyon until pilfered | by Morrigan. It doesn't offer much in terms of power, but | its indentations are well suited for adornment. | This item will not protect you from status effects caused by your | follower or some equipment. | STATS | HP: 0 (-210) | Mag: - 62 (-171) | Dex: 116 (+32) | Mana: o (-210) Att: -74 (-183) | Def: -125 (-255) Res: -125 (-255) | Ward: 5% (-81) Foresight: o (-61) | Crit: 17% (+15) | ABILITY | Counterattack | Grants a chance to return a portion of an opponent's | attack back at them. Counterattacks are favourable to | win in PvP draws. | ~ADORNMENTS | ~AS | ~Rinion | ~A feather pulled from | ~ins of a fallen Phoenix. | ~Att: -40 Mag: -40 Der: -40 Res: -40 Dex: 12"
+        XCTAssertEqual(read([first]).1.map(\.detail), ["Scroll slowly down to Slots under DETAILS."])
+        // The same page with stats above the cap: nothing is said of a quality there either.
+        let above = "Thing | Inventory | Thing | STATS | Att: 500 | ADORNMENTS"
+        XCTAssertEqual(tell(above), ["Scroll slowly down to Slots under DETAILS."])
+    }
+
+    /// An item with no slot filled, below zero all the same: asked for the scroll, then told the outcome.
+    func testSlotsWithNothingInThemEndTheScroll() {
+        XCTAssertEqual(tell("Thing | Inventory | Thing | STATS | Att: -74", "Thing | DETAILS | Slots 0/6"),
+                       ["Scroll slowly down to Slots under DETAILS.",
+                        "The stats give no quality an item can have."])
+    }
+
+    private func tell(_ pages: String...) -> [String] {
+        let catalog = Catalog(items: [CatalogItem(id: "x", name: "Thing", stats: ["attack": 100], boss: -1)])
+        var tracker = Tracker(), announcer = Announcer()
+        return pages.compactMap {
+            let lines = $0.components(separatedBy: " | ")
+            return announcer.take(tracker.read(lines: lines, whole: lines, catalog: catalog), items: tracker.items, template: NameTemplate.standard)?.detail
+        }
+    }
+
     /// Every stat the catalog has below zero: an adornment that takes, leaves and gives, on an item whose own stat
     /// leaves the sum below, at and above zero. A sum of zero is read as shown, and as left off the page.
     func testEveryAdornmentSignOnEverySum() {
@@ -74,7 +101,8 @@ final class AdornedNegativeTests: XCTestCase {
             XCTAssertEqual(notice?.title, "?% Thing")
             XCTAssertNotNil(notice)
             let detail = notice?.detail ?? ""
-            XCTAssertTrue(detail.contains("The stats give no quality an item can have.") && !detail.contains("74"), detail)
+            // Before Slots is read only the scroll is asked for; the sentence comes with the outcome.
+            XCTAssertTrue(detail.contains(slots.isEmpty ? "Scroll slowly down to Slots" : "The stats give no quality an item can have.") && !detail.contains("74"), detail)
             // The longest of these sentences fits the banner, also behind a list's name of any length.
             let list = Wishlist(format: 1, name: String(repeating: "Kingdom war set ", count: 12), entries: [.init(slot: "weapon", item: "x", name: "Thing", rank: 1)])
             let told = [list].marked(notice!, item: "x", mark: "*").notice.detail
