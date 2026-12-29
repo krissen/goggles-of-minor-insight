@@ -292,7 +292,9 @@ private struct Scenario {
         }
         var failed = 0
         for check in scenario.checks {
-            let seen = lock.withLock { said.count { $0.at >= check.from && $0.at <= check.to && $0.line.contains(check.part) } }
+            // The log repeats every notice's words; only a check that names that line counts it.
+            let logs = check.part.contains("notice sent")
+            let seen = lock.withLock { said.count { $0.at >= check.from && $0.at <= check.to && $0.line.contains(check.part) && (logs || !$0.line.contains("notice sent [")) } }
             if check.count.map({ seen != $0 }) ?? (seen == 0) {
                 failed += 1
                 print("FAIL  \(check.count.map { $0 == 0 ? "never" : "once" } ?? "expected") \(check.from)-\(check.to) s, seen \(seen): \(check.part)")
