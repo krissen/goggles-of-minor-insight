@@ -7,7 +7,7 @@ import sys
 def check(*paths):
     """The paths to write to, in the order given; None stays None."""
     script = pathlib.Path(__file__).resolve().with_name("guard_write.sh")
-    run = subprocess.run(["sh", str(script), *(str(p) for p in paths if p)], stdout=subprocess.PIPE, text=True)
+    run = subprocess.run(["sh", str(script), *(str(p) for p in paths if p)], stdout=subprocess.PIPE, text=True, check=False)
     if run.returncode:
         sys.exit(1)
     written = iter(run.stdout.splitlines())
