@@ -34,6 +34,14 @@ Where we differ:
 - Fight Tracker marks disagreeing stats as possibly adorned. The app takes the adornments off instead. It collects the distinct adornment rows while the screen is scrolled, without counting them, since identical rows cannot be told apart between frames. It accepts a quality only when every way of filling the slots with those rows that leaves explainable stats gives the same one.
 - Every frame must show a row already seen or the ADORNMENTS header, or the quality stays "?" until the rows are scrolled through again. A row skipped within a run of identical rows, or one that cannot be read, goes unnoticed.
 
+## Orna Fight Tracker's assessor
+
+The assessor of Orna Fight Tracker (`ItemAssessor.kt`) differs from ours in three rules, each tried on our stored item screens: 152 item readings, 139 of them in the catalogue. We take ideas from it and copy no code.
+
+- Scaling. It does not stop at the catalogue's scaling: for a boss item it tries both and keeps the one that explains more stats, and for another item it turns to boss scaling when normal scaling gives nothing. We follow the catalogue and try both only when the catalogue does not know. Trying both for every item gives one quality for 122 items against our 123, turning to the other scaling only on failure gives the same 123, and all 21 rated items hold their rating each way.
+- Quality words. Its bands are Broken 70–89, Poor 90–100, Superior 101–120, Famed 121–140, Legendary 141–170 and Ornate 171–200. We keep ours, where Ornate starts at 170, because the stats of one Ornate item give exactly 170. That rests on our formula and not on a loupe rating, and the other boundaries have no case on our screens.
+- Numbers. It drops a comma or full stop inside a number and reads "2.052" as 2052. We take that, and count an apostrophe and a no-break space too, before exactly three digits, in stat lines and in the player record. Without the rule "1,654" reads as 1 with no sign of error, and "1.654" as nothing. Our screens have ordinary spaces only, so the rule changes no reading of them.
+
 ## Item data
 
 - YACO serves static files. `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`.
