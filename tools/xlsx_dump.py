@@ -14,8 +14,8 @@ import io
 import posixpath
 import re
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 
 MAX_PART = 100_000_000  # the files are downloads: refuse a part that unpacks larger than this
 R_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"

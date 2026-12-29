@@ -21,7 +21,17 @@ sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the s
 sys.dont_write_bytecode = True
 import guard_write  # noqa: E402
 import xlsx_dump  # noqa: E402
-from build_grid_match import adornment_cells, adornments, catalog_name, entries, is_adornment, label_of, norm, rows_of, slot_cells  # noqa: E402
+from build_grid_match import (  # noqa: E402
+    adornment_cells,
+    adornments,
+    catalog_name,
+    entries,
+    is_adornment,
+    label_of,
+    norm,
+    rows_of,
+    slot_cells,
+)
 
 
 def builds(sheet):
