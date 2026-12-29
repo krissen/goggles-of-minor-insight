@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Cuts test fixtures for the raid reader from the rows of tools/measure_raid.swift.
+
+    tools/raid_fixtures.py OUT_DIR local/raid-measure/0634.tsv ...
+
+One file a recording, raid-NAME.txt: a time in seconds and the lines of the screen from then on. Only lines the game
+itself writes are kept (headings, raid names, buttons, costs), so no player or kingdom name can reach a fixture. A
+row is written when those lines change, and every 0.25 s while the picture moves.
+"""
+import csv
+import re
+import sys
+
+from raid_rules import changed
+
+KEPT = re.compile(r"START RAID|\d ?orns|Started:|HOLD TO BATTLE|KINGDOM RAIDS|SUMMON A RAID|LOBBY|RAID COMPLETE|Battle with Kingdom")
+
+
+def kept(text):
+    lines = text.split(" | ")
+    out = []
+    for i, line in enumerate(lines):
+        if line == "Kingdom Raid" and i + 1 < len(lines):
+            out += [line, lines[i + 1]]
+        elif KEPT.search(line):
+            out.append(line)
+    return " | ".join(out)
+
+
+def main(out, paths):
+    for path in paths:
+        with open(path, newline="") as f:
+            rows = list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
+        written, last, at, previous = [], None, 0.0, rows[0]
+        for row in rows:
+            t, text = float(row["t"]), kept(row["text"])
+            if text != last or (changed(previous, row) and t - at >= 0.25) or row is rows[-1]:
+                written.append(f"{t:.3f}\t{text}\n")
+                last, at = text, t
+            previous = row
+        name = path.rsplit("/", 1)[-1].removesuffix(".tsv")
+        with open(f"{out}/raid-{name}.txt", "w") as f:
+            f.writelines(written)
+        print(f"raid-{name}.txt: {len(written)} rows of {len(rows)}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    main(sys.argv[1], sys.argv[2:])
