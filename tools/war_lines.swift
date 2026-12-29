@@ -29,6 +29,13 @@ import Vision
     static func main() {
         setvbuf(stdout, nil, _IOLBF, 0)
         let files = FileManager.default
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: war_lines FOLDER|PICTURE...   (built as the head of tools/war_lines.swift says)")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         for argument in CommandLine.arguments.dropFirst() {
             // Each argument is replayed as one capture, so that the notices it would give are said as well.
             var (log, teller) = (WarLog(), WarTeller())

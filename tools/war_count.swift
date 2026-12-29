@@ -11,6 +11,13 @@ import Foundation
 @main
 struct WarCount {
     static func main() throws {
+        // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: war_count WAR.txt...   (built as the head of tools/war_count.swift says)")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         for path in CommandLine.arguments.dropFirst() {
             var war = War(), rows: [War.Row] = []
             for line in (try String(contentsOfFile: path, encoding: .utf8) + "\n== end").split(separator: "\n") {

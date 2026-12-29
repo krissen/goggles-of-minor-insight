@@ -53,6 +53,14 @@ func page(_ recording: String, at seconds: Double) async throws -> CGImage {
     return image.cropping(to: CGRect(x: 0, y: Int(height * 0.09), width: image.width, height: Int(height * 0.785)))!
 }
 
+// -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+    let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+    print("usage: swift tools/measure_frames.swift light PICTURE|FILE@SECONDS... | shift FILE SECONDS SECONDS...")
+    if !help { print("unknown argument \(flag)") }
+    exit(help ? 0 : 2)
+}
+
 let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "light" where arguments.count > 1:
