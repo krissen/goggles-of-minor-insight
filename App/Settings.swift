@@ -57,7 +57,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Player record")
             } footer: {
-                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
+                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
             }
             Section {
                 Toggle("Share the CSV as a file", isOn: $tableAsFile)
