@@ -1,5 +1,5 @@
-# A look at a war read before that both brings a new outcome and leaves pairs without a list tells the outcome; the
-# pairs are not asked for after the next look of this finished war. Names are invented.
+# A look at a war that is going on, read before, that both brings a new outcome and leaves pairs without a list tells the outcome; the
+# pairs are asked for after the next look, and never two notices for one. Names are invented.
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -8,7 +8,6 @@ screen top ocr=400
 0.78 0.281 0.98 9
 0.10 0.337 0.67 Level 592
 0.90 0.337 0.68 Level 593
-0.50 0.424 1.00 DEFEAT
 0.28 0.584 0.99 Attack
 0.72 0.584 0.99 Defense
 0.22 0.641 0.95 NORTHREACH
@@ -93,7 +92,5 @@ end 96
 once 0 20 pairs in each list.
 once 26 66 TOLD  Kingdom war updated
 never 26 66 Pairs without a list
-# The war is read by then and the page gives its result, so nothing more is asked of it.
-once 66 end no notice of pairs without a list
-never 66 end TOLD  Scroll both lists again
+once 66 end TOLD  Scroll both lists again: Pairs without a list: 2.
 never 66 end TOLD  Kingdom war
