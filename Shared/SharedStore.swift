@@ -12,6 +12,17 @@ enum SharedStore {
         get { setting("haptics") == "on" }
         set { set(newValue ? "on" : "off", for: "haptics") }
     }
+    /// The app's "Save diagnostics" switch, which the keyboard's log follows.
+    static var diagnostics: Bool {
+        get { setting("diagnostics") == "on" }
+        set { set(newValue ? "on" : "off", for: "diagnostics") }
+    }
+    static let keyboardLog = "keyboard-log.txt"
+    /// Only the one in the shared container: the app cannot reach the extension's own Documents.
+    static func removeKeyboardLog() {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)
+            .map { try? FileManager.default.removeItem(at: $0.appendingPathComponent(keyboardLog)) }
+    }
     /// The language the app runs in, written by the app; the keyboard's texts follow it.
     static var language: String? {
         get { setting("language") }

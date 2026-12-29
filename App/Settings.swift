@@ -192,7 +192,10 @@ struct DiagnosticsPage: View {
             Section {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
                     // The line that says the switch went off is written although it is off.
-                    .onChange(of: saveDiagnostics) { FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true) }
+                    .onChange(of: saveDiagnostics) {
+                        SharedStore.diagnostics = saveDiagnostics
+                        FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true)
+                    }
                 Toggle("Also save the text of the screen", isOn: $saveScreenText)
                     .disabled(!saveDiagnostics)
                     .onChange(of: saveScreenText) {
@@ -201,7 +204,7 @@ struct DiagnosticsPage: View {
                     }
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
             } footer: {
-                Text("Diagnostics is the debug log of what the app does, in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
+                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it below or delete the app.")
                     .footerFont()
             }
             Section {
@@ -209,6 +212,7 @@ struct DiagnosticsPage: View {
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
                         Button("Remove", role: .destructive) {
                             FrameSink.removeDiagnostics()
+                            SharedStore.removeKeyboardLog()
                             removed = true
                         }
                     }

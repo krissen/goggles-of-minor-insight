@@ -16,6 +16,7 @@ struct GogglesApp: App {
         NoticeActions.shared.register()
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
+        SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
         Self.shareLanguage()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })

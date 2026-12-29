@@ -72,6 +72,7 @@ NOT_LOGGED = {
     },
     "App/Settings.swift": {
         'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+        "SharedStore.removeKeyboardLog()": "removes the keyboard's log with the app's own",
     },
     "App/War.swift": {
         "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by the tap gesture on it",

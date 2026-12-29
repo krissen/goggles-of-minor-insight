@@ -20,11 +20,11 @@ private enum KeyboardLog {
     }
 
     static func note(_ line: String) {
-        guard on else { return }
+        guard on, SharedStore.diagnostics else { return }
         logger.notice("\(line, privacy: .public)")
         let text = "\(Date().formatted(.iso8601)) \(ProcessInfo.processInfo.processIdentifier) \(line)\n"
         for folder in folders {
-            let file = folder.appendingPathComponent("keyboard-log.txt")
+            let file = folder.appendingPathComponent(SharedStore.keyboardLog)
             var kept = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
             // The newer half stays when the file has grown enough.
             if kept.utf8.count > 100_000 { kept = String(kept.suffix(50_000)) }
