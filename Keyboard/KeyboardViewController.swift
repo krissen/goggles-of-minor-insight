@@ -40,6 +40,8 @@ final class KeyboardViewController: UIInputViewController {
     private var timer: Timer?
     private var insert = UIButton()
     private weak var clear: UIButton?
+    /// The field left of the name key that says what became of the item.
+    private weak var icon: UIImageView?
     private var shift = UIButton()
     private var letterKeys: [(key: UIButton, letter: Character)] = []
     private let haptic = UIImpactFeedbackGenerator(style: .light)
@@ -119,8 +121,17 @@ final class KeyboardViewController: UIInputViewController {
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
         let clear = button(keyboardText("Clear"), acting: true) { [weak self] in self?.clearField() }
         clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
-        let top = UIStackView(arrangedSubviews: [clear, insert])
+        // VoiceOver says the outcome with the name (see `refresh`), so the picture itself is not read.
+        let icon = UIImageView()
+        icon.contentMode = .center
+        icon.tintColor = .label
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17)
+        icon.widthAnchor.constraint(equalToConstant: 30).isActive = true
+        // In the order of `KeyboardBar.Part`.
+        let top = UIStackView(arrangedSubviews: [clear, icon, insert])
         self.clear = clear
+        self.icon = icon
+        stack.inert = icon
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
@@ -622,8 +633,6 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func refresh() {
-        // The name key empties the field itself when the player has asked for that, so Clear gives its room to the name.
-        clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
         let bar = KeyboardBar(name: latest?.name, status: latest?.status)
@@ -634,20 +643,23 @@ final class KeyboardViewController: UIInputViewController {
         }
         if barShown != kind {
             barShown = kind
-            KeyboardLog.note("keyboard \(number) bar shows \(kind)")
+            KeyboardLog.note("keyboard \(number) bar shows \(kind), icon \(bar.outcome?.symbol ?? "none")")
         }
         // Only where no name stands to be tapped, and only with diagnostics on: the phone then shows it without a cable.
         var small = false
         if case .item = bar {} else if let failure = KeyboardLog.failure {
             (name, small, outcome) = (keyboardText("Log not written:") + " " + failure, true, nil)
         }
+        // The name key empties the field itself when the player has asked for that, so Clear gives its room to the name.
+        let parts = KeyboardBar.parts(clearsBeforeInsert: SharedStore.clearsBeforeInsert, outcome: outcome)
+        clear?.isHidden = !parts.contains(.clear)
+        icon?.isHidden = !parts.contains(.icon)
         let spoken = outcome.map { bar == .unread ? name : keyboardText($0.spoken) + ", " + name } ?? name
         guard insert.configuration?.title != name || insert.accessibilityLabel != spoken else { return }
         // The sentence is longer than a name usually is, and the bar is one line.
         insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: small ? 13 : 16); return text }
         insert.configuration?.title = name
-        insert.configuration?.image = outcome.flatMap { UIImage(systemName: $0.symbol) }
-        insert.configuration?.imagePadding = 8
+        icon?.image = outcome.flatMap { UIImage(systemName: $0.symbol) }
         insert.accessibilityLabel = spoken
     }
 
@@ -707,6 +719,8 @@ final class KeyStack: UIStackView {
     /// Where the player's touches land on each key, by the key's identifier, from the calibration; it replaces `lift`.
     var offsets: [String: CGPoint] = [:]
     var landed: (CGPoint) -> Void = { _ in }
+    /// A part that is no key and takes no touch: the nearest key would else act, and Clear empties the field.
+    weak var inert: UIView?
 
     /// The keys now showing, by identifier.
     func frames() -> [String: CGRect] {
@@ -780,6 +794,7 @@ final class KeyStack: UIStackView {
                 if fromLayer.remove(other) != nil, owner[other]?.tag == Self.typing { back = true }
                 release(other, sending: .touchUpInside)
             }
+            if let inert, !inert.isHidden, inert.bounds.contains(touch.location(in: inert)) { continue }
             landed(touch.location(in: self))
             if let key = key(at: touch.location(in: self)) {
                 if key.tag == Self.layer { fromLayer.insert(touch) }

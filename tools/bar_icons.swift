@@ -20,7 +20,7 @@ import AppKit
         // Names as the phone showed them, one for each of the icons that were hard to tell from the name.
         let names: [(String, ItemOutcome)] = [("190% Arisen Qatvanga", .assessed), ("Celestial Lute", .celestial),
                                               ("Enchanted Heimdall's Shield", .random), ("Broken Bag of Tricks", .unassessable)]
-        let variants = ["today: icon beside the name", "a: a field of its own, a line between, outside the key",
+        let variants = ["today: a field of its own, outside the key", "a: a field of its own, a line between, outside the key",
                         "b: a field of its own, a badge", "c: icon at the key's left edge, name centred"]
         let others = ["minus", "circle.slash", "nosign", "circle.dashed"]
         // A phone's width in points for each look, light and dark.
@@ -62,11 +62,10 @@ import AppKit
                         var field = NSRect(x: left + 80, y: y, width: width - 84, height: 38)
                         switch number {
                         case 0:
+                            // As built: a field 30 wide and 6 from the key.
+                            icon(outcome.symbol, centre: NSPoint(x: field.minX + 15, y: field.midY), ink)
+                            field = NSRect(x: field.minX + 36, y: y, width: field.width - 36, height: 38)
                             box(field, key)
-                            let long = (name as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: 16)]).width
-                            icon(outcome.symbol, centre: NSPoint(x: field.midX - long / 2 - 8, y: field.midY), ink)
-                            text(name, at: .zero, size: 16, ink, centredIn: field.offsetBy(dx: 12, dy: 0))
-                            continue
                         case 1:
                             icon(outcome.symbol, centre: NSPoint(x: field.minX + 15, y: field.midY), ink)
                             faint.setFill()
@@ -86,7 +85,7 @@ import AppKit
                     }
                 }
                 var y = block * Double(variants.count) + 8
-                text("for \"nothing to assess\": " + others.joined(separator: ", "), at: NSPoint(x: left + 8, y: y), size: 13, faint)
+                text("nothing to assess: " + others.joined(separator: ", "), at: NSPoint(x: left + 8, y: y), size: 13, faint)
                 for (number, symbol) in others.enumerated() { icon(symbol, centre: NSPoint(x: left + 30 + Double(number) * 60, y: y + 40), ink) }
                 y += 70
                 for outcome in ItemOutcome.allCases {

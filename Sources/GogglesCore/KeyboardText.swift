@@ -56,6 +56,23 @@ public enum KeyboardBar: Equatable {
         let outcome = status.flatMap { ItemOutcome(rawValue: String($0.prefix { $0 != "," })) }
         self = if let name, !name.isEmpty { .item(name, outcome) } else if outcome == .unread { .unread } else { .nothing }
     }
+
+    /// The outcome the bar has an icon for.
+    public var outcome: ItemOutcome? {
+        switch self {
+        case let .item(_, outcome): outcome
+        case .unread: .unread
+        case .nothing: nil
+        }
+    }
+
+    /// The bar from the left. The icon has a field of its own, so that it is not read as part of the name.
+    public enum Part: CaseIterable { case clear, icon, name }
+
+    /// Which parts stand in the bar: no Clear where the name key empties the field itself, no icon without an outcome.
+    public static func parts(clearsBeforeInsert: Bool, outcome: ItemOutcome?) -> [Part] {
+        Part.allCases.filter { ($0 != .clear || !clearsBeforeInsert) && ($0 != .icon || outcome != nil) }
+    }
 }
 
 /// A probe against a keyboard area that stays empty after a screenshot: close the keyboard when its host comes back

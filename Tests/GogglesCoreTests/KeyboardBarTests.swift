@@ -14,6 +14,24 @@ final class KeyboardBarTests: XCTestCase {
         XCTAssertEqual(Set(ItemOutcome.allCases.map(\.spoken)).count, ItemOutcome.allCases.count)
     }
 
+    func testTheIconHasAFieldOfItsOwnBetweenClearAndTheName() {
+        XCTAssertEqual(KeyboardBar.parts(clearsBeforeInsert: false, outcome: .assessed), [.clear, .icon, .name])
+        XCTAssertEqual(KeyboardBar.parts(clearsBeforeInsert: true, outcome: .assessed), [.icon, .name])
+        XCTAssertEqual(KeyboardBar.parts(clearsBeforeInsert: false, outcome: nil), [.clear, .name])
+        XCTAssertEqual(KeyboardBar.parts(clearsBeforeInsert: true, outcome: nil), [.name])
+    }
+
+    func testEveryOutcomeHasItsIconInTheBar() {
+        let icons: [ItemOutcome: String] = [.assessed: "checkmark", .celestial: "star", .scroll: "arrow.down", .unexplained: "questionmark",
+                                            .random: "die.face.5", .unlisted: "book.closed", .unassessable: "minus", .unread: "eye.slash"]
+        for outcome in ItemOutcome.allCases {
+            let bar = KeyboardBar(name: outcome == .unread ? "" : "Thing", status: outcome.rawValue + ", frame 3")
+            XCTAssertEqual(bar.outcome?.symbol, icons[outcome], outcome.rawValue)
+        }
+        XCTAssertNil(KeyboardBar(name: nil, status: nil).outcome)
+        XCTAssertNil(KeyboardBar(name: "Thing", status: "frame 3").outcome)
+    }
+
     func testTheProbeClosesOnlyAKeyboardThatWasUpAllAlong() {
         func returns(_ events: (inout DismissProbe) -> Void, on: Bool = true, inWindow: Bool = true) -> String? {
             var probe = DismissProbe()
