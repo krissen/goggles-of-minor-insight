@@ -155,4 +155,10 @@ final class RaidReaderTests: XCTestCase {
         _ = reader.read(Self.started("DRACON"), at: at(3))
         XCTAssertFalse(reader.awaitsStart(at: at(3)))
     }
+
+    /// A kept stop is read late: a started page seen before the cost page is another raid's.
+    func testAStartedPageOlderThanTheCostPageIsNotCounted() {
+        let events = Self.events([(5, Self.cost("DRACON")), (3, Self.started("DRACON")), (7, Self.started("FOMOR")), (8, Self.started("DRACON"))])
+        XCTAssertEqual(Self.starts(events).map(\.time), [Date(timeIntervalSince1970: 8)])
+    }
 }

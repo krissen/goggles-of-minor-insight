@@ -62,6 +62,8 @@ public struct RaidReader {
         var events: [Event] = new ? [.startedPage(raid: raid)] : []
         guard let cost = pending else { return new ? events + [.notCounted(raid: raid, .noCostPage)] : events }
         guard Self.same(cost.raid, raid) else { return new ? events + [.notCounted(raid: raid, .otherName(cost.raid))] : events }
+        // A kept stop can be read late, and show what was on the screen before the cost page.
+        guard time >= cost.seen else { return events }
         if time.timeIntervalSince(cost.seen) <= Self.limit {
             events.append(.started(Start(raid: cost.raid, cost: Self.most(cost.costs), time: time, berserk: cost.berserk || berserk)))
         } else {
