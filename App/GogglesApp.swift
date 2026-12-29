@@ -363,6 +363,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
     static let stopsKey = "captureByStops"
     static let stopSignalKey = "stopSignal"
+    /// How long a notice of the war waits for a newer one.
+    private static let warSettles = 2.0
     static let warQuietKey = "warQuiet"
     /// A look at a war is over when no more of it has been read for this long: between two readings of one look
     /// the phone's log showed at most 13 s with nothing waiting.
@@ -1319,7 +1321,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.categoryIdentifier = NoticeActions.category
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
         }
-        Self.send(content, id: id) { error in
+        // Frames that waited are read within a second or two, and each may call for a notice of the war: the system
+        // replaces a waiting one by its identifier, so only the last is shown.
+        let trigger = id == "war" ? UNTimeIntervalNotificationTrigger(timeInterval: Self.warSettles, repeats: false) : nil
+        if trigger != nil { Self.note("notice held, a newer one of the war takes its place") }
+        Self.send(content, id: id, trigger: trigger) { error in
             if let error { Self.note("notice refused: \(FrameSink.code(error))") }
         }
     }

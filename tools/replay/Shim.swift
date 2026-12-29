@@ -73,6 +73,10 @@ final class UNMutableNotificationContent {
 /// The action a notice about a read war carries. A build without it asks for neither.
 enum NoticeActions { static let category = "war", warKey = "war" }
 class UNNotificationTrigger {}
+final class UNTimeIntervalNotificationTrigger: UNNotificationTrigger {
+    let timeInterval: Double
+    init(timeInterval: Double, repeats: Bool) { self.timeInterval = timeInterval }
+}
 struct UNNotificationRequest {
     let identifier: String
     let content: UNMutableNotificationContent
@@ -85,8 +89,22 @@ struct UNNotificationSettings {
 final class UNUserNotificationCenter {
     private static let shared = UNUserNotificationCenter()
     static func current() -> UNUserNotificationCenter { shared }
+    /// As the system does it: a request that waits is replaced by a later one with its identifier.
+    private var waiting: [String: DispatchWorkItem] = [:]
+    private let lock = NSLock()
+    /// The longest the app asks a notice to wait in a run.
+    static let longestWait = 2.5
     func add(_ request: UNNotificationRequest, withCompletionHandler done: ((Error?) -> Void)? = nil) {
-        Replay.out("TOLD  \(request.content.title): \(request.content.body)")
+        let show = DispatchWorkItem { Replay.out("TOLD  \(request.content.title): \(request.content.body)") }
+        lock.withLock {
+            waiting.removeValue(forKey: request.identifier)?.cancel()
+            if let trigger = request.trigger as? UNTimeIntervalNotificationTrigger {
+                waiting[request.identifier] = show
+                DispatchQueue.global().asyncAfter(deadline: .now() + trigger.timeInterval, execute: show)
+            } else {
+                show.perform()
+            }
+        }
         done?(nil)
     }
     func getNotificationSettings(_ done: (UNNotificationSettings) -> Void) { done(UNNotificationSettings()) }

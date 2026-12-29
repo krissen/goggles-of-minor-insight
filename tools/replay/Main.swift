@@ -290,6 +290,8 @@ private struct Scenario {
             guard Date() < limit else { fatalError("the capture did not end within 120 s") }
             Thread.sleep(forTimeInterval: 0.2)
         }
+        // A notice may still wait to be shown.
+        Thread.sleep(forTimeInterval: UNUserNotificationCenter.longestWait)
         var failed = 0
         for check in scenario.checks {
             // The log repeats every notice's words; only a check that names that line counts it.
