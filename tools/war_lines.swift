@@ -46,7 +46,7 @@ import Vision
                 request.recognitionLevel = .accurate
                 do { try VNImageRequestHandler(ciImage: image).perform([request]) } catch { print("\(path): text not read: \(error)"); continue }
                 let extent = image.extent
-                let rows: [War.Row] = (request.results ?? []).compactMap { result in
+                let rows: [War.Row] = (request.results ?? []).compactMap { result -> War.Row? in
                     guard let text = result.topCandidates(1).first?.string else { return nil }
                     let box = result.boundingBox
                     let rect = CGRect(x: box.minX * extent.width, y: box.minY * extent.height, width: box.width * extent.width, height: box.height * extent.height).integral.intersection(extent)
