@@ -154,7 +154,7 @@ The identifiers in the project belong to the developer's team, so change them to
    grep -n com.example.yourname project.yml Shared/SharedStore.swift
    ```
 
-A build with other identifiers is another app to the phone, installed beside the one that is there and starting with no data. To keep your data, choose Export all data in the old app, then Import data in the new one, as described in [Moving your data](../user/moving-your-data.md). Allow what the new app asks for, add its keyboard under Settings › General › Keyboard › Keyboards, and delete the old app once you have checked the new one. Deleting it removes its data.
+To the phone, a build with other identifiers is a different app. It is installed beside the existing one and starts with no data. To keep your data, choose Export all data in the old app, then Import data in the new one, as described in [Moving your data](../user/moving-your-data.md). Allow what the new app asks for, add its keyboard under Settings › General › Keyboard › Keyboards, and delete the old app once you have checked the new one. Deleting it removes its data.
 
 ## Generate the project and sign it
 
@@ -204,7 +204,7 @@ Do not hand out builds. The catalog that a build bundles is third-party data.
 
 This needs a paid Apple Developer membership. Internal testing is for your own devices. It is not a way to hand out builds: the catalog that a build bundles is third-party data.
 
-1. Start from `dev` or `main` with nothing uncommitted. The build number is the number of commits, which does not compare between other branches.
+1. Start from `dev` or `main` with nothing uncommitted. The build number is the number of commits on the branch, so numbers from other branches cannot be compared with it.
 
 2. Generate the project:
 
@@ -220,21 +220,17 @@ This needs a paid Apple Developer membership. Internal testing is for your own d
 
    If signing fails because a profile does not match the `com.apple.security.application-groups` entitlement, the App Group is not registered for your team. Open the project in Xcode, pick your team under Signing & Capabilities for both targets, and check that the App Group is listed and ticked. Then run the command again.
 
-4. Open the archive in Xcode's Organizer:
+4. In Finder, double-click `build/Goggles.xcarchive`. It opens in Xcode's Organizer. Do not open it from a shell if Xcode is not running, see the last point under "If it goes wrong".
 
-   ```sh
-   open build/Goggles.xcarchive
-   ```
-
-5. Choose Validate App. The first time, App Store Connect needs an app record for the bundle identifier.
+5. Choose Validate App. The first time, App Store Connect needs an app record for the bundle identifier, and Xcode offers to create it.
 
 6. When the validation passes, choose Distribute App, then TestFlight Internal Only.
 
 ### Upload from the command line
 
-This takes the place of steps 4 to 6, without the validation in the Organizer as a separate step. It needs an App Store Connect API key. These commands expect it in 1Password, as a document (the `.p8` file) with the key ID and the issuer ID as fields on the same item, and they need the 1Password command line tool, `op`.
+This replaces steps 4 to 6. There is no separate validation step as in the Organizer. It needs an App Store Connect API key. These commands expect it in 1Password, as a document (the `.p8` file) with the key ID and the issuer ID as fields on the same item, and they need the 1Password command line tool, `op`.
 
-Replace `VAULT`, `ITEM`, `KEY_ID_FIELD` and `ISSUER_ID_FIELD` with your own names, and then run the block as a whole. It keeps the key in a temporary folder and removes the folder when it ends, also when the upload fails. You should see `EXPORT SUCCEEDED`.
+Replace `VAULT`, `ITEM`, `KEY_ID_FIELD` and `ISSUER_ID_FIELD` with your own names, and then run the block as a whole. It keeps the key in a temporary folder and removes the folder when it ends, even if the upload fails. You should see `EXPORT SUCCEEDED`.
 
 ```sh
 (
@@ -263,7 +259,7 @@ The app record in App Store Connect has to exist before the upload. The build nu
 - Xcode has lost your team. You have run `xcodegen generate`, so pick the team again.
 - The build fails for the simulator. Screen capture does not build there, so use a phone.
 - The app does not find your items. The game has to be set to English.
-- Distributing an archive from Xcode's Organizer fails at the IPA step with `Copy failed`, and the log says `rsync: --extended-attributes: unknown option`. Xcode was started from a shell and has taken the shell's `PATH`, so it runs the `rsync` from Homebrew instead of the one in macOS. Quit Xcode and start it from the Dock or Finder, or with `open -a Xcode --env PATH=/usr/bin:/bin:/usr/sbin:/sbin`.
+- Validating or distributing an archive from Xcode's Organizer fails at the IPA step with `Copy failed`, and the log says `rsync: --extended-attributes: unknown option`. Xcode was started from a shell and has taken the shell's `PATH`, so it runs the `rsync` from Homebrew instead of the one in macOS. Quit Xcode and start it from the Dock or Finder, or with `open -a Xcode --env PATH=/usr/bin:/bin:/usr/sbin:/sbin`.
 
 ## Data
 
