@@ -263,6 +263,7 @@ The app record in App Store Connect has to exist before the upload. The build nu
 - Xcode has lost your team. You have run `xcodegen generate`, so pick the team again.
 - The build fails for the simulator. Screen capture does not build there, so use a phone.
 - The app does not find your items. The game has to be set to English.
+- Distributing an archive from Xcode's Organizer fails at the IPA step with `Copy failed`, and the log says `rsync: --extended-attributes: unknown option`. Xcode was started from a shell and has taken the shell's `PATH`, so it runs the `rsync` from Homebrew instead of the one in macOS. Quit Xcode and start it from the Dock or Finder, or with `open -a Xcode --env PATH=/usr/bin:/bin:/usr/sbin:/sbin`.
 
 ## Data
 
