@@ -47,14 +47,14 @@ final class AnnouncerTests: XCTestCase {
         func screen(_ name: String, _ stats: String, _ more: String = "DETAILS") -> String {
             "\(name) | Inventory | \(name) | \(more == "random" ? "(This is a randomly generated item) | " : "")STATS | \(stats) | DETAILS"
         }
-        let table: [(screen: String, outcome: ItemOutcome, insert: String, notice: String)] = [
-            (screen("Ornate Axe", "Att: 136"), .assessed, "170% Axe", "Ornate Axe, level 1"),
-            (screen("Star", "Att: 80"), .celestial, "Star", "Level 1. Celestial weapons have no quality."),
-            (screen("Axe", "Att: 90"), .scroll, "Axe", "The quality is not certain (found 112%). If it is adorned, scroll slowly down to Slots under DETAILS."),
-            (screen("Axe", "Att: 90") + " | Slots 0/3 | Max: 3", .unexplained, "Axe", "The quality is not certain (found 112%)."),
-            (screen("Enchanted Shield", "Ward: 5", "random"), .random, "Enchanted Shield", "A randomly generated item cannot be assessed."),
-            (screen("Broken Pike", "Att: 9"), .unlisted, "Pike", "Not in the catalog."),
-            (screen("Broken Bag", "Att: 0 Mag: 0"), .unassessable, "Bag", "The catalog has no stats for this item."),
+        let table: [(screen: String, outcome: ItemOutcome, insert: String, title: String, notice: String)] = [
+            (screen("Ornate Axe", "Att: 136"), .assessed, "170% Axe", "170% Axe", "Ornate Axe, level 1"),
+            (screen("Star", "Att: 80"), .celestial, "Star", "Star", "Level 1. Celestial weapons have no quality."),
+            (screen("Axe", "Att: 90"), .scroll, "Axe", "Axe", "The quality is not certain (found 112%). If it is adorned, scroll slowly down to Slots under DETAILS."),
+            (screen("Axe", "Att: 90") + " | Slots 0/3 | Max: 3", .unexplained, "Axe", "Axe", "The quality is not certain (found 112%)."),
+            (screen("Enchanted Shield", "Ward: 5", "random"), .random, "Enchanted Shield", "Enchanted Shield", "A randomly generated item cannot be assessed."),
+            (screen("Broken Pike", "Att: 9"), .unlisted, "Pike", "Broken Pike", "Not in the catalog."),
+            (screen("Broken Bag", "Att: 0 Mag: 0"), .unassessable, "Bag", "Broken Bag", "The catalog has no stats for this item."),
         ]
         for row in table {
             var (tracker, announcer) = (Tracker(), Announcer())
@@ -63,7 +63,7 @@ final class AnnouncerTests: XCTestCase {
             XCTAssertEqual(announcer.outcome, row.outcome, row.screen)
             XCTAssertEqual(announcer.insert, row.insert, row.screen)
             XCTAssertEqual(notice?.detail, row.notice, row.screen)
-            XCTAssertEqual(notice?.title, row.insert, row.screen)
+            XCTAssertEqual(notice?.title, row.title, row.screen)
         }
         XCTAssertEqual(Set(table.map(\.outcome)).union([.unread]), Set(ItemOutcome.allCases))
     }

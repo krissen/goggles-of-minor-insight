@@ -86,7 +86,7 @@ public struct Announcer {
             default: reading.listed?.stats.isEmpty == true ? String(localized: "The catalog has no stats for this item.")
                 : String(localized: "No stat on the screen gives a quality.")
             }
-            return Notice(title: insert, detail: why)
+            return Notice(title: screen.displayName, detail: why)
         }
         return nil
     }
