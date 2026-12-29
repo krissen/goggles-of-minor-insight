@@ -108,6 +108,7 @@ VALUES = {
         r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
         r'''"no number read for '\(label)'"''': "a label of the player record, the game's own words",
         r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
+        r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
         r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",
         "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
