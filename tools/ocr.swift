@@ -10,11 +10,17 @@
 // game's War page tells the loser of a battle: the name is dimmed.
 //
 //   swift tools/ocr.swift --light local/war/*.jpg
+//
+// With --boxes first, each row gives the left and right edge of the line (0 to 1), which is how the Player
+// Record's labels are told from its values.
+//
+//   swift tools/ocr.swift --boxes local/rank/frames-clean/*.png
 
 import AppKit
 import Vision
 
 let light = CommandLine.arguments.dropFirst().first == "--light"
+let boxes = CommandLine.arguments.dropFirst().first == "--boxes"
 
 /// How light the text in a box is: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
 func lightness(of box: CGRect, in image: CGImage) -> Double {
@@ -29,7 +35,7 @@ func lightness(of box: CGRect, in image: CGImage) -> Double {
     return Double(top.reduce(0) { $0 + Int($1) }) / Double(top.count) / 255
 }
 
-for path in CommandLine.arguments.dropFirst() where path != "--light" {
+for path in CommandLine.arguments.dropFirst() where !path.hasPrefix("--") {
     guard let image = NSImage(contentsOfFile: path)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
         print("\(path): not an image")
         continue
@@ -45,6 +51,13 @@ for path in CommandLine.arguments.dropFirst() where path != "--light" {
         for result in request.results ?? [] {
             guard let text = result.topCandidates(1).first?.string else { continue }
             print(String(format: "%.3f  %.2f  %.2f  %@", 1 - result.boundingBox.midY, result.boundingBox.midX, lightness(of: result.boundingBox, in: image), text))
+        }
+        continue
+    }
+    if boxes {
+        for result in request.results ?? [] {
+            guard let text = result.topCandidates(1).first?.string else { continue }
+            print(String(format: "%.3f  %.3f  %.3f  %@", 1 - result.boundingBox.midY, result.boundingBox.minX, result.boundingBox.maxX, text))
         }
         continue
     }

@@ -10,6 +10,8 @@ public struct PlayerScreen: Equatable {
     /// The section headings in view. Without one the lines could be from any screen.
     public var sections: Set<String> = []
     public var headed: Bool { !sections.isEmpty }
+    /// The labels of the rows left out because no number could be read at their right.
+    public var unread: [String] = []
 
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
@@ -26,8 +28,6 @@ public struct PlayerScreen: Equatable {
             var words = value.text.split(separator: " ")
             if words.count > 1, words.last!.count < 3, words[words.count - 2].last?.isNumber == true { words.removeLast() }
             let text = words.joined(separator: " ")
-            // A row half hidden at the edge of the list is read as nonsense, "Rank 1.I.".
-            guard RankLog.number(text) != nil || player?.contains(value.y) == true else { continue }
             // A label starts at the left edge. What the close button cuts a heading into does not, and an icon
             // read as letters is shorter than the label beside it.
             let label = rows.filter { $0.left < 0.15 && $0.right < 0.6 && abs($0.y - value.y) < 0.012 }
@@ -35,6 +35,11 @@ public struct PlayerScreen: Equatable {
             // While the record slides in or out, the screen behind it shows through. Its labels are in capitals
             // (ATTACK, DEFENSE), which no label of the record is.
             if let label, label.count > 2, label != label.uppercased() {
+                // A row half hidden at the edge of the list is read as nonsense, "Rank 1.I.".
+                guard RankLog.number(text) != nil || player?.contains(value.y) == true else {
+                    unread.append(label)
+                    continue
+                }
                 stats[label] = text
                 under[label] = tops.last { $0.y < value.y }?.text
             }
@@ -78,7 +83,9 @@ public struct RankLog: Equatable, Codable {
     }
 
     static func number(_ text: String) -> Int? {
-        let groups = text.drop { !$0.isNumber }.split(separator: " ")
+        // A comma, full stop and the like before exactly three digits stands between thousands as a space does.
+        let spaced = text.replacingOccurrences(of: #"(?<=\d)[\#(ItemScreen.separators)](?=\d{3}(?!\d))"#, with: " ", options: .regularExpression)
+        let groups = spaced.drop { !$0.isNumber }.split(separator: " ")
         guard let first = groups.first else { return nil }
         var digits = String(first)
         for group in groups.dropFirst() {
@@ -94,6 +101,13 @@ public struct RankLog: Equatable, Codable {
 
     public private(set) var measurements: [Measurement] = []
     public init() {}
+
+    /// The labels the log keeps a number for whose row on this screen has none that can be read. Only those:
+    /// a label the log knows is the game's, so it can be written to the diagnostics log.
+    public func unread(_ screen: PlayerScreen) -> [String] {
+        let known = Set([Self.global, Self.regional, Self.competitive] + measurements.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
+        return screen.unread.filter(known.contains).sorted()
+    }
 
     /// Takes what one screen showed. The boards change once a day, so the day has one measurement, which grows
     /// as the player scrolls. A screen without a heading counts only when it continues what the day already has,

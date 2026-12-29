@@ -6,6 +6,7 @@ public struct Tracker {
     public private(set) var adornments = Adornments()
     /// True once the slot count is read and a single quality fits: later rows can only come from elsewhere.
     private var settled = false
+    private var separatorTold = false
     /// A reading of the held item's screen that differs from it in one value, seen once.
     private var doubted: ItemScreen?
     /// A reading differed from the held item in one value and awaits a second look.
@@ -25,6 +26,8 @@ public struct Tracker {
         public let slotsRead: Bool
         /// True when another item's stats are on screen and the item itself could not be read.
         public var lost = false
+        /// Set once for each item, when its numbers were read with another thousands separator than a space.
+        public var separator: Character?
     }
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
@@ -40,7 +43,7 @@ public struct Tracker {
             } else {
                 held = screen
                 (adornments, before) = (Adornments(), Adornments())
-                (settled, doubted) = (false, nil)
+                (settled, doubted, separatorTold) = (false, nil, false)
                 items += 1
             }
         } else if screen != nil, !settled, adornments.used != nil || adornments.gap {
@@ -64,6 +67,9 @@ public struct Tracker {
         if held != nil, !settled, !ItemScreen.isRenaming(lines) { adornments.add(lines: whole, header: lines.contains { $0.hasPrefix("ADORN") }) }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
-        return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false)
+        let separator = held == nil || separatorTold ? nil : ItemScreen.separator(in: lines)
+        separatorTold = separatorTold || separator != nil
+        return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false,
+                       separator: separator)
     }
 }
