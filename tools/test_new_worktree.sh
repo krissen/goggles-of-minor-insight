@@ -162,6 +162,17 @@ refuses "$main/tools/guard_write.sh" local/war/new.txt
 [ ! -e "$work/local/own" ] || fail "something was written before the refusal"
 (cd "$work" && tools/guard_write.sh local/own/new.txt build/x "$tmp/elsewhere") || fail "the worktree's own paths are refused"
 
+# An entry of the main checkout that is itself a link to elsewhere: a write through it is still a write to it.
+mkdir "$tmp/shared"
+ln -s "$tmp/shared" "$main/local/screens-x"
+ln -s "$main/local/screens-x" "$work/local/screens-x"
+before=$(snapshot)
+refuses tools/build_info.sh local/screens-x/result.txt
+[ ! -e "$tmp/shared/result.txt" ] || fail "written through the main checkout's link"
+ln -s local/screens-x "$work/hop"
+refuses tools/guard_write.sh hop/result.txt
+(cd "$main" && tools/guard_write.sh local/screens-x/result.txt) || fail "the main checkout's own link is refused there"
+
 works() {
     code=0
     out=$(cd "$main" && "$@" 2>&1) || code=$?
