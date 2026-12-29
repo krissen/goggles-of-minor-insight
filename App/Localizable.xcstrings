@@ -917,16 +917,6 @@
         }
       }
     },
-    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning var telefonen var när avläsningen startade, på ungefär en kilometer när, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
-          }
-        }
-      }
-    },
     "A slash" : {
       "localizations" : {
         "sv" : {
@@ -4546,6 +4536,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "För provkörningar. Spara diagnostik måste vara på. En avläsning som tar över en sekund skrivs alltid i loggen; det första reglaget skriver alla. De tre andra ändrar hur texten läses, för att jämföra."
+          }
+        }
+      }
+    },
+    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
           }
         }
       }

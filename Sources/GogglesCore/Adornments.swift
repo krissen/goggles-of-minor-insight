@@ -206,7 +206,7 @@ public struct Adornments: Equatable {
             guard let whole = Range(match.range, in: line), let label = Range(match.range(at: 1), in: line),
                   let number = Range(match.range(at: 2), in: line), let key = ItemScreen.statKeys[String(line[label])]
             else { return nil }
-            let value = Int(line[number].replacingOccurrences(of: " ", with: "")) ?? 0
+            let value = ItemScreen.statNumber(line[number])
             // A number this long is a misread, and would overflow when multiplied by the slots.
             guard abs(value) < 100_000 else { return nil }
             stats[key] = value

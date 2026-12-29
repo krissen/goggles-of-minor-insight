@@ -23,6 +23,7 @@ from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
+import guard_write  # noqa: E402
 import xlsx_dump  # noqa: E402
 from build_grid_match import adornment_cells, adornments, catalog_name, entries, flat, is_adornment, label_of, norm, read_short_forms, rows_of, slot_cells  # noqa: E402
 
@@ -232,6 +233,7 @@ def main():
         return self_test()
     if not (a.file and a.sheet and a.output):
         ap.error("give the catalog, the xlsx, --sheet and -o")
+    a.output, a.overview = guard_write.check(a.output, a.overview)
     with open(a.catalog, encoding="utf-8") as f:
         items = json.load(f)["items"]
     sheets = {s["name"]: s for s in xlsx_dump.read(a.file)}
@@ -243,7 +245,7 @@ def main():
         sheet = sheets[name]
         slug = re.sub(r"[^a-z0-9]+", "-", f"{a.file.stem}-{name}".lower()).strip("-")
         for number, draft in enumerate(drafts(sheet, items, f"{a.file.name}, sheet {name}", read_short_forms(a.short_forms) if a.short_forms else {}), 1):
-            path = a.output / f"{slug}-{number}.json"
+            path, = guard_write.check(a.output / f"{slug}-{number}.json")
             text = json.dumps(draft, ensure_ascii=False, indent=2) + "\n"
             if not a.force and path.exists() and path.read_text(encoding="utf-8") != text:
                 sys.exit(f"{path} has changed; give --force to write over it")

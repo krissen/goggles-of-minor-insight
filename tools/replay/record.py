@@ -7,7 +7,9 @@ show other players' names. A second run recognizes nothing again. See docs/devel
 import argparse, pathlib, subprocess, sys
 
 here = pathlib.Path(__file__).resolve().parent
-rec = here.parent.parent / "local/replay/rec"
+sys.path.append(str(here.parent))  # -I leaves it out
+import guard_write  # noqa: E402
+rec, = guard_write.check(here.parent.parent / "local/replay/rec")
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fps", type=int, default=10, help="frames a second, the rate the app looks for stops at")
 parser.add_argument("--ocr", type=int, default=400, help="milliseconds a reading takes on the phone")

@@ -215,7 +215,19 @@ guard arguments.count == 2, !thin || fps != nil else {
     print("usage: swift tools/stitch_war.swift [--item] [--fps 10 [--thin]] [--frames] <recording or folder of frames> <folder for the pictures>")
     exit(2)
 }
-let source = URL(fileURLWithPath: arguments[0]), target = URL(fileURLWithPath: arguments[1])
+/// The path to write to, as tools/guard_write.sh answers it; the run ends if it refuses.
+func guarded(_ path: String) throws -> URL {
+    let check = Process(), answer = Pipe()
+    check.executableURL = URL(fileURLWithPath: "/bin/sh")
+    check.arguments = [URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("guard_write.sh").path, path]
+    check.standardOutput = answer
+    try check.run()
+    let printed = answer.fileHandleForReading.readDataToEndOfFile()
+    check.waitUntilExit()
+    if check.terminationStatus != 0 { exit(1) }
+    return URL(fileURLWithPath: String(decoding: printed.dropLast(), as: UTF8.self))
+}
+let source = URL(fileURLWithPath: arguments[0]), target = try guarded(arguments[1])
 var frames: [Frame] = []
 let picture: (Double) async throws -> CGImage?
 
@@ -427,7 +439,7 @@ for list in lists {
               let part = image.cropping(to: CGRect(x: 0, y: strip.from - frames[strip.at].place!, width: image.width, height: until - strip.from)) else { continue }
         context.draw(part, in: CGRect(x: 0, y: start + total - until, width: part.width, height: part.height))
     }
-    let file = target.appendingPathComponent("\(list).png")
+    let file = try guarded(target.appendingPathComponent("\(list).png").path)
     guard let whole = context.makeImage(), let data = NSBitmapImageRep(cgImage: whole).representation(using: .png, properties: [:]) else { continue }
     try data.write(to: file)
     print("\(list): \(first.width) x \(total), \(strips.count) strips from " + strips.map { String(format: "%.2f", frames[$0.at].time) }.joined(separator: " ")

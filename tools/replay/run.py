@@ -20,6 +20,10 @@ if args.list:
         print(f"{scenario.stem:32}{scenario.read_text().splitlines()[0].lstrip('# ')}")
     sys.exit()
 
+catalog = "Sources/GogglesCore/Resources/items.json"
+if not (source / catalog).is_file():  # the run would go on, with no item read
+    sys.exit(f"replay: missing {source / catalog}; run tools/new_worktree.sh {source.name} --relink, or copy the file there")
+
 
 def change(text, old, new):
     if text.count(old) != 1:
@@ -40,7 +44,9 @@ front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("fr
 sink += "\nextension FrameSink {\n    func harnessFront(_ on: Bool) { %s }\n}\n" % front
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\n\n" + sink
 
-package = root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}")
+sys.path.append(str(root / "tools"))  # -I leaves it out
+import guard_write  # noqa: E402
+package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
 (package / "Sources").mkdir(parents=True, exist_ok=True)
 files = {
     "Package.swift": f"""// swift-tools-version: 5.9

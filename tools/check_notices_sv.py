@@ -7,7 +7,9 @@ that each is made of whole sentences and fits a banner: python3 -I tools/check_n
 import pathlib, subprocess, sys
 
 root = pathlib.Path(__file__).resolve().parent.parent
-package = root / "local/notices-sv"
+sys.path.append(str(root / "tools"))  # -I leaves it out
+import guard_write  # noqa: E402
+package, = guard_write.check(root / "local/notices-sv")
 (package / "Sources").mkdir(parents=True, exist_ok=True)
 (package / "Package.swift").write_text(f"""// swift-tools-version: 5.9
 import PackageDescription

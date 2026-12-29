@@ -6,7 +6,7 @@
 set -eu
 [ $# -gt 0 ] || { echo "usage: $0 FOLDER_OR_FILE..." >&2; exit 2; }
 root=$(cd "$(dirname "$0")/.." && pwd)
-out=$root/local/assess
+out=$("$root/tools/guard_write.sh" "$root/local/assess")
 mkdir -p "$out"
 touch "$out/ocr.txt"
 find "$@" -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) | while IFS= read -r image; do

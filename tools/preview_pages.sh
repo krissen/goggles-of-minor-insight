@@ -19,6 +19,10 @@
 # tools/preview_pages.sh --self-test-gates tries the lock, the swap limit and both load limits without a simulator; --self-test
 # does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
+# A folder that may not be written is refused before the lock is waited for.
+asked=${1:-}
+[ "$asked" != --wait ] || asked=${3:-}
+case $asked in --*) ;; *) "$(dirname "$0")/guard_write.sh" "${asked:-$(cd "$(dirname "$0")/.." && pwd)/build/preview}" >/dev/null ;; esac
 lock=/tmp/goggles-preview.lock
 load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
 above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
@@ -112,6 +116,7 @@ fi
 [ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=180 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
+out=$("$root/tools/guard_write.sh" "$out")
 remove_devices() {
     devices | while read -r id; do
         xcrun simctl shutdown "$id" 2>/dev/null || true
@@ -365,7 +370,8 @@ for language in ${APP_LANGUAGE:-en}; do
             step "page $language $look $page"
             xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
             sleep 3
-            xcrun simctl io "$device" screenshot "$out/$look-$page${APP_LANGUAGE:+-$language}.png" >/dev/null 2>&1
+            shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
+            xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
         done
     done
 done

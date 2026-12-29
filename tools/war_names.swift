@@ -39,6 +39,19 @@ struct Seen: Codable { var x, y: Double; var text: String; var confidence: Float
 /// A player's name in one list, in one folder.
 struct Slot: Hashable { var player: String; var list: War.List }
 
+/// The path to write to, as tools/guard_write.sh answers it; the run ends if it refuses.
+func guarded(_ path: String) throws -> URL {
+    let check = Process(), answer = Pipe()
+    check.executableURL = URL(fileURLWithPath: "/bin/sh")
+    check.arguments = [URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("guard_write.sh").path, path]
+    check.standardOutput = answer
+    try check.run()
+    let printed = answer.fileHandleForReading.readDataToEndOfFile()
+    check.waitUntilExit()
+    if check.terminationStatus != 0 { exit(1) }
+    return URL(fileURLWithPath: String(decoding: printed.dropLast(), as: UTF8.self))
+}
+
 @main struct WarNames {
     static func rows(in folder: String) throws -> [[Seen]] {
         let cache = URL(fileURLWithPath: folder + ".rows.json")
@@ -52,7 +65,7 @@ struct Slot: Hashable { var player: String; var list: War.List }
                 result.topCandidates(1).first.map { Seen(x: result.boundingBox.midX, y: 1 - result.boundingBox.midY, text: $0.string, confidence: $0.confidence, height: result.boundingBox.height) }
             }
         }
-        try JSONEncoder().encode(screens).write(to: cache)
+        try JSONEncoder().encode(screens).write(to: guarded(cache.path))
         return screens
     }
 
@@ -238,7 +251,7 @@ struct Slot: Hashable { var player: String; var list: War.List }
     /// of the bottom eighth, which War cuts off by their place, are painted over first.
     static func reshape(_ folder: String, by factor: Double) throws {
         let out = "\(folder)_s\(Int(factor * 100))"
-        try FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: guarded(out), withIntermediateDirectories: true)
         for name in try FileManager.default.contentsOfDirectory(atPath: folder) where name.hasSuffix(".jpg") || name.hasSuffix(".png") {
             guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: "\(folder)/\(name)") as CFURL, nil),
                   let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { continue }

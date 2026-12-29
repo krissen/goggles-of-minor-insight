@@ -63,14 +63,15 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
     func refresh() {
         guard UserDefaults.standard.bool(forKey: Self.key) else { return last = nil }
         manager.delegate = self
-        manager.desiredAccuracy = kCLLocationAccuracyKilometer
+        // Approximate is enough for a square of ten degrees, also where precise access was granted before.
+        manager.desiredAccuracy = kCLLocationAccuracyReduced
         manager.requestWhenInUseAuthorization()
         manager.requestLocation()
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         last = locations.last?.coordinate
-        FrameSink.note("place found")
+        FrameSink.note("place found, \(manager.accuracyAuthorization == .fullAccuracy ? "precise" : "approximate") location allowed")
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         FrameSink.note("place not found: \((error as NSError).domain) \((error as NSError).code)")

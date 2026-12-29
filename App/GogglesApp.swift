@@ -892,6 +892,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if counted { Self.note("wishlist: a copy counted as seen") }
             if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
         }
+        if let separator = reading?.separator { Self.note("thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'") }
         if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
@@ -1132,6 +1133,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = Self.screen(found)
+        if !screen.unread.isEmpty {
+            for label in RankStore.load().unread(screen) { Self.note("no number read for '\(label)'") }
+        }
         if !screen.stats.isEmpty {
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.

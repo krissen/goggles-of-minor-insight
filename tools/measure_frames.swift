@@ -85,6 +85,18 @@ func page(_ recording: String, at seconds: Double) async throws -> CGImage {
     return image.cropping(to: CGRect(x: 0, y: Int(height * 0.09), width: image.width, height: Int(height * 0.785)))!
 }
 
+/// The path to write to, as tools/guard_write.sh answers it; the run ends if it refuses.
+func guarded(_ path: String) throws -> URL {
+    let check = Process(), answer = Pipe()
+    check.executableURL = URL(fileURLWithPath: "/bin/sh")
+    check.arguments = [URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("guard_write.sh").path, path]
+    check.standardOutput = answer
+    try check.run()
+    let printed = answer.fileHandleForReading.readDataToEndOfFile()
+    check.waitUntilExit()
+    if check.terminationStatus != 0 { exit(1) }
+    return URL(fileURLWithPath: String(decoding: printed.dropLast(), as: UTF8.self))
+}
 let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "light" where arguments.count > 1:
@@ -136,7 +148,7 @@ case "button" where arguments.count > 2:
         print(String(format: "%.2f %@ %.3f %.2f %.2f %.2f %@", seconds, button.text.contains("START") ? "start" : "battle", 1 - box.midY, shares.green, shares.orange, shares.red, flags))
     }
 case "series" where arguments.count > 2:
-    let recording = arguments[1], fps = Double(arguments[2]) ?? 4, folder = arguments.count > 3 ? URL(fileURLWithPath: arguments[3]) : nil
+    let recording = arguments[1], fps = Double(arguments[2]) ?? 4, folder = arguments.count > 3 ? try guarded(arguments[3]) : nil
     if let folder { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
     let generator = AVAssetImageGenerator(asset: AVURLAsset(url: URL(fileURLWithPath: recording)))
     generator.requestedTimeToleranceBefore = .zero
