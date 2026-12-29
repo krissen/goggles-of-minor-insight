@@ -12,7 +12,7 @@ enum ShareDebugLog {
         let zip: URL
         do {
             zip = try await Task.detached {
-                let staged = try FrameSink.stageDiagnostics(into: scratch)
+                let staged = try FrameSink.stageDiagnostics(into: scratch, also: SharedStore.keyboardLogShared.map { [$0] } ?? [])
                 let zip = try DiagnosticsLog.zip(staged.folder)
                 FrameSink.note("share debug log: zip built, \(Int(staged.files)) files, \(Int(zip.bytes)) bytes")
                 return zip.url

@@ -1241,10 +1241,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }
 
     /// Copies what diagnostics saved, while no line is being written.
-    static func stageDiagnostics(into scratch: URL) throws -> (folder: URL, files: Int) {
+    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) {
         logLock.lock()
         defer { logLock.unlock() }
-        return try DiagnosticsLog.stage(from: folder, into: scratch)
+        return try DiagnosticsLog.stage(from: folder, into: scratch, also: also)
     }
 
     /// Keeps one of the system's reports, and says how many old ones went; nil when diagnostics are off.

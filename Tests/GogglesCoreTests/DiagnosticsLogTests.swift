@@ -51,6 +51,15 @@ final class DiagnosticsLogTests: XCTestCase {
         }
     }
 
+    /// The keyboard writes its log in the shared folder, outside the app's own.
+    func testALogFromElsewhereGoesAlongWhereThereIsOne() throws {
+        let other = try folder(holding: ["keyboard-log.txt"])
+        let files = [other.appendingPathComponent("keyboard-log.txt"), other.appendingPathComponent("none.txt")]
+        let staged = try DiagnosticsLog.stage(from: folder(holding: ["log.txt"]), into: folder(holding: []), also: files)
+        XCTAssertEqual(staged.files, 2)
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: staged.folder.path).sorted(), ["keyboard-log.txt", "log.txt"])
+    }
+
     func testTheZipIsNamedForWhatItIsAndWhen() throws {
         let date = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 10, minute: 15, second: 7)))
         XCTAssertEqual(DiagnosticsLog.archiveName(date), "orna-goggles-debug-log_261229_101507")

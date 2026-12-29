@@ -50,10 +50,11 @@ public enum DiagnosticsLog {
     }
 
     /// Copies the saved files to a folder of the archive's name in `scratch`, which must be a folder of this call's own.
-    public static func stage(from folder: URL, into scratch: URL, date: Date = Date()) throws -> (folder: URL, files: Int) {
+    /// `also` are files kept elsewhere that go along where they exist.
+    public static func stage(from folder: URL, into scratch: URL, also: [URL] = [], date: Date = Date()) throws -> (folder: URL, files: Int) {
         let staged = scratch.appendingPathComponent(archiveName(date), isDirectory: true)
         try FileManager.default.createDirectory(at: staged, withIntermediateDirectories: true)
-        let files = saved(in: folder)
+        let files = saved(in: folder) + also.filter { FileManager.default.fileExists(atPath: $0.path) }
         for url in files { try FileManager.default.copyItem(at: url, to: staged.appendingPathComponent(url.lastPathComponent)) }
         return (staged, files.count)
     }

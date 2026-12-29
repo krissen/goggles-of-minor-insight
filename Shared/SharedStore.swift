@@ -17,6 +17,10 @@ enum SharedStore {
         get { KeyboardLogFile.wanted(stored: setting("diagnostics")) }
         set { set(newValue ? "on" : "off", for: "diagnostics") }
     }
+    /// The keyboard's log in the shared container, where it writes with Full Access.
+    static var keyboardLogShared: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup).map(KeyboardLogFile.shared)
+    }
     /// Only those in the shared container, the second where builds before 2026-12-29 wrote it: the app cannot reach
     /// the extension's own Documents.
     static func removeKeyboardLog() {
