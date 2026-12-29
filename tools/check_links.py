@@ -12,6 +12,10 @@ import re
 import subprocess
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LINK = re.compile(r"\]\(\s*<?([^)\s>]+)|^\[[^\]]+\]:\s*(\S+)", re.MULTILINE)
 
@@ -39,6 +43,7 @@ def broken(file, text):
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--self-test")
     if "--self-test" in sys.argv:
         here = ROOT / "README.md"
         assert list(broken(here, "[a](nowhere.md) [b](#no-such-heading)\n[c]: gone/x")) == ["nowhere.md", "#no-such-heading", "gone/x"]

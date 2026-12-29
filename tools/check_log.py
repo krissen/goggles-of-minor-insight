@@ -22,6 +22,10 @@ import re
 import sys
 from collections import Counter
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 SITE = re.compile(
@@ -237,6 +241,7 @@ def self_test():
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--self-test")
     args = [a for a in sys.argv[1:] if a != "--self-test"]
     # A path as argument checks another tree, such as a merge not yet made.
     sys.exit(self_test() if "--self-test" in sys.argv else check(pathlib.Path(args[0]) if args else ROOT))
