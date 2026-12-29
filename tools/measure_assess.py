@@ -8,12 +8,16 @@ A SOURCE is a file or folder. Folders are searched for: diagnostics logs and scr
 Output (also local/assess/result.txt), from tools/measure_assess.swift:
   scaling     per variant, how many items come out with one quality, and every item whose answer differs from today's. "rating" is the game's own appraisal and the only independent answer; the "rating hidden" run tests the stats against it.
   bands       items with a quality word: the quality the stats or the rating give, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's.
-  separators  what the parser reads for each number form today and with the proposed rule, and the forms found in the sources.
+  separators  what the parser reads for each number form, as built and with the separators taken out by the tool's own pattern, and the forms found in the sources. A parser that reads separators itself gives the same in both columns, and a row that differs is then a fault.
 """
 import pathlib
 import re
 import subprocess
 import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import guard_write  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "local/assess"
@@ -66,12 +70,11 @@ def from_tests(text):
             yield body.split("(")[0], frames
 
 
-def collect(paths):
+def collect(paths, cache):
     files = []
     for path in map(pathlib.Path, paths):
         files += sorted(p for p in path.rglob("*") if p.is_file()) if path.is_dir() else [path]
     images = [str(f.resolve()) for f in files if f.suffix.lower() in (".jpg", ".jpeg", ".png")]
-    cache = OUT / "ocr.txt"
     done = cache.read_text() if cache.exists() else ""
     new = [i for i in images if f"== {i}\n" not in done]
     for image in new:  # one at a time, so that each block has its file's name
@@ -96,23 +99,24 @@ def collect(paths):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
+    cache, listed, binary, out = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "measure", "result.txt")))
     catalog = ROOT / "Sources/GogglesCore/Resources/items.json"
     if not catalog.is_file():
         sys.exit(f"missing {catalog}; run tools/new_worktree.sh {ROOT.name} --relink")
     OUT.mkdir(parents=True, exist_ok=True)
     frames, counts = [], {}
-    for source, lines in collect(sys.argv[1:]):
+    for source, lines in collect(sys.argv[1:], cache):
         if not lines:
             continue
         kind = source.split(" ")[0] if source.split(" ")[0] in ("image", "test", "scenario") else "log or recording"
         counts[kind] = counts.get(kind, 0) + len(lines)
         frames += [f"=== {source}", *lines]
-    (OUT / "frames.txt").write_text("\n".join(frames) + "\n")
-    subprocess.run(["swiftc", "-O", "-parse-as-library", "-o", str(OUT / "measure"), str(ROOT / "tools/measure_assess.swift"),
+    listed.write_text("\n".join(frames) + "\n")
+    subprocess.run(["swiftc", "-O", "-parse-as-library", "-o", str(binary), str(ROOT / "tools/measure_assess.swift"),
                     *map(str, sorted((ROOT / "Sources/GogglesCore").glob("*.swift")))], check=True)
-    run = subprocess.run([str(OUT / "measure"), str(catalog), str(OUT / "frames.txt")], capture_output=True, text=True, check=True)
+    run = subprocess.run([str(binary), str(catalog), str(listed)], capture_output=True, text=True, check=True)
     result = "frames read: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + "\n" + run.stdout
-    (OUT / "result.txt").write_text(result)
+    out.write_text(result)
     print(result)
 
 
