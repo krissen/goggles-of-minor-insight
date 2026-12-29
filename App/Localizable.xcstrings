@@ -4720,12 +4720,12 @@
         }
       }
     },
-    "A try at the empty keyboard after a screenshot. The keyboard then also closes after any other trip out of the game and back." : {
+    "On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett försök mot det tomma tangentbordet efter en skärmbild. Tangentbordet stängs då också efter varje annan tur ut ur spelet och tillbaka."
+            "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
           }
         }
       }

@@ -213,7 +213,7 @@ struct DiagnosticsPage: View {
                         SharedStore.closesOnReturn = closesOnReturn
                         FrameSink.note("setting close the keyboard on return: \(closesOnReturn ? "on" : "off")")
                     }
-                Text("A try at the empty keyboard after a screenshot. The keyboard then also closes after any other trip out of the game and back.").lookFont(.footnote)
+                Text("On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
