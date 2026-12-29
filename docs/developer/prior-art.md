@@ -125,22 +125,21 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 
 ## Kingdom raid count
 
-We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot), a Discord bot with no licence stated and no change since 2021, plans how a kingdom splits its orns between raids. That is a budget and not a count. The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker/releases) up to 3.3 name proofs and keys, not raids. We therefore build our own. The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
+We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
 
-The rule rests on eleven starts in eight recordings, and on three holds that were let go. They were measured with `tools/measure_raid.swift`.
+The rule rests on eleven starts in eight recordings and three holds that were let go:
 
-- The raid's cost page is headed "Kingdom Raid". It gives the name, the cost before "orns" and a START RAID button that is held.
-- After a start the same raid's page says "Started:" and its button reads HOLD TO BATTLE. A start is counted when that page is read within 10 s of the cost page. A hold let go early leads to no such page.
-- Starts without the glitch that hides the top of the page are reported but not recorded, so nothing rests on the glitch.
-- The rule reads text and not colour. The button of a berserk raid is red before and after the start, so a rule that starts from the amber of the hold misses it.
-- "(BERSERK)" can stand in the name on one of the two pages and not on the other, so names are compared without it.
-- The coin before the cost is sometimes read as a digit. The cost is the grouped digits before "orns" that most reads give.
-- The list of raids opens raids that others have started, so a cost page is forgotten when the list is read. A scrolled list shows no heading to know it by, so the rule cannot rely on this.
-- The started page can be in view for as little as 1.4 s. A reading every 2 s can miss it, so the app has to read faster while a cost page awaits its start.
-- A lobby gathers players for the fight of a raid that is already started. It counts nothing.
-- The game does not show whether two players share the cost.
+- The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
+- A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
+- Only text counts. Colour fails, since a berserk raid's button is red.
+- Names are compared without "(BERSERK)", which can differ between the two pages.
+- The cost is the grouped digits that most reads give, since the coin can read as a digit.
+- Reading the list of raids forgets the cost page. A scrolled list cannot be recognised.
+- The started page can last only 1.4 s, so the app must read faster while a start is awaited.
+- A lobby counts nothing. The game does not show whether two players share the cost.
+- Starts without the glitch at the top of the page are reported but not recorded, so nothing rests on it.
 
-The rule is `RaidReader` in `Sources/GogglesCore` and the sums are `RaidLog`.
+The rule is `RaidReader` in `Sources/GogglesCore`.
 
 ## Look of the game
 
