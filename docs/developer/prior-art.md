@@ -135,6 +135,8 @@ In recordings of seven starts of four raids, measured with `tools/measure_raid.s
 
 A button on the notice can say that two made the raid. A [notification action](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) is declared in a category at launch, and tapping it wakes the app in the background to handle it.
 
+The rule is `RaidReader` in `Sources/GogglesCore` and the sums are `RaidLog`; the app does not feed them yet.
+
 ## Look of the game
 
 The colours follow the game's player record, and headings are set in Cinzel Decorative Bold, which matches the game's, with text in Merriweather Sans Light, which is close to it. Both have the SIL Open Font Licence and are bundled with the app.
