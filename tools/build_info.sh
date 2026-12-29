@@ -1,6 +1,7 @@
 #!/bin/sh
 # Writes which build this is to the file given: tools/build_info.sh OUTPUT. The app's build runs it (project.yml).
 root=$(cd "$(dirname "$0")/.." && pwd)
+"$root/tools/guard_write.sh" "$1" || exit 1
 identity=unknown
 # Only a repository of our own: git would otherwise answer for one that the folder happens to lie in.
 if [ -e "$root/.git" ] && described=$(git -C "$root" describe --tags --always --dirty 2>/dev/null); then

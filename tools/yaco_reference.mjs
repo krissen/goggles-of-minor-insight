@@ -13,13 +13,21 @@
 // YACO's getItemQuality has no celestial case, so celestial rows carry -1 as recoveredQuality.
 
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
 import { dirname } from 'node:path'
 import { stripTypeScriptTypes } from 'node:module'
+import { fileURLToPath } from 'node:url'
 
 const [source, output = 'Tests/GogglesCoreTests/Fixtures/yaco_reference.json'] = process.argv.slice(2)
 if (!source) {
   console.error('usage: yaco_reference.mjs <assess.ts> [output.json]')
   process.exit(2)
+}
+
+try {
+  execFileSync(fileURLToPath(new URL('guard_write.sh', import.meta.url)), [output], { stdio: 'inherit' })
+} catch {
+  process.exit(1)
 }
 
 // Only the pure functions are needed; the rest of the file depends on the web app.

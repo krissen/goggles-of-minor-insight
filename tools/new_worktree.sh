@@ -11,7 +11,7 @@
 #   local/assess.ts, local/yaco*                    what the two files above are built from
 #   local/diag-*, recording-*, screens-*, stills, war, rank, raid   the player's captures, read by tests and tools
 #   local/builds, local/wishlists                   fetched sheets and the player's lists
-# A link is the file itself: what a tool writes through it changes the main checkout's copy.
+# The tools that write these files run in the main checkout and stop elsewhere (tools/guard_write.sh).
 #
 # Not linked, each worktree its own: .build, build/, the generated Xcode project, and the rest of local/
 # (local/replay, local/stitch, logs and scratch), which runs write and would overwrite for one another.

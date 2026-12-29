@@ -16,6 +16,10 @@ import sys
 import zlib
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import guard_write  # noqa: E402
+
 GRID, SIZE = 32, 1024
 BACKS = {"": (226, 220, 200), "-dark": (18, 22, 17)}  # parchment for the light appearance, near black for the dark
 BACK, OUTLINE = BACKS[""], (12, 12, 10)
@@ -105,6 +109,7 @@ def png(path):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parent.parent
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / "App/Assets.xcassets/AppIcon.appiconset/icon.png"
+    guard_write.check(out)
     out.parent.mkdir(parents=True, exist_ok=True)
     for suffix, back in BACKS.items():
         BACK = back

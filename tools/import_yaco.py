@@ -23,6 +23,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import guard_write  # noqa: E402
+
 ASSESS_STATS = ("hp", "mana", "attack", "magic", "defense", "resistance", "dexterity", "ward", "crit", "foresight")
 EQUIPMENT_PLACES = ("weapon", "off_hand", "head", "torso", "legs", "accessory")
 
@@ -97,6 +101,7 @@ def main() -> None:
     parser.add_argument("--report", action="store_true", help="print what is left out and why, and write no catalog")
     parser.add_argument("--dropped", type=Path, help="write the left-out items, with the reason for each, to this file, and write no catalog")
     args = parser.parse_args()
+    guard_write.check(args.dropped, None if args.report or args.dropped else args.output)
     dropped = []
     catalog = build(args.directory, dropped)
     if args.report or args.dropped:

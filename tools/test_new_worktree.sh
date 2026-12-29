@@ -73,4 +73,76 @@ git -C "$main" branch other
 run two --branch other
 [ "$code" = 0 ] && [ "$(git -C "$main-worktrees/two" branch --show-current)" = other ] || fail "existing branch"
 
+# Every writer, in a worktree with links (refuses, main unchanged) and in the main checkout (writes as before).
+tools=$(dirname "$script")
+cp -R "$tools" "$main/tools"
+rm -rf "$main/tools/__pycache__"
+mkdir -p local/builds local/wishlists local/yaco-1 Tests/GogglesCoreTests/Fixtures
+echo ts >local/assess.ts
+echo table >Tests/GogglesCoreTests/Fixtures/yaco_reference.json
+echo '{"last_updated": "x"}' >local/yaco-1/manifest.json
+cp local/yaco-1/manifest.json local/yaco-1/extra.json
+echo '{"entries": []}' >local/yaco-1/codex.0.json
+cp local/yaco-1/codex.0.json local/yaco-1/en.0.json
+echo '{}' >local/yaco-1/boss.json
+echo '{"items": []}' >local/catalog.json
+python3 -I - local/builds/a.xlsx <<'PY'
+import sys, zipfile
+ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    z.writestr("xl/workbook.xml", f'<workbook {ns} xmlns:r="{rel}"><sheets><sheet name="S" sheetId="1" r:id="a"/></sheets></workbook>')
+    z.writestr("xl/_rels/workbook.xml.rels", f'<Relationships><Relationship Id="a" Type="{rel}/worksheet" Target="worksheets/s.xml"/></Relationships>')
+    z.writestr("xl/worksheets/s.xml", f'<worksheet {ns}><sheetData/></worksheet>')
+PY
+git add tools && git commit -qm "chore(test): tools"
+run writers --branch writers
+[ "$code" = 0 ] || fail "worktree for the writers"
+work=$main-worktrees/writers
+snapshot() { (cd "$main" && find local Sources Tests -type f | sort | tr '\n' '\0' | xargs -0 shasum); }
+before=$(snapshot)
+
+refuses() {
+    code=0
+    out=$(cd "$work" && "$@" 2>&1) || code=$?
+    [ "$code" != 0 ] || fail "did not refuse: $*"
+    case $out in *"run this in $main"*) ;; *) fail "another error than the guard's: $*" ;; esac
+    [ "$(snapshot)" = "$before" ] || fail "the main checkout changed: $*"
+}
+refuses python3 -I tools/import_yaco.py local/yaco-1
+refuses python3 -I tools/import_yaco.py local/yaco-1 --dropped local/war/dropped.json
+refuses python3 -I tools/wishlist_draft.py local/catalog.json local/builds/a.xlsx --sheet S -o local/wishlists
+refuses python3 -I tools/wishlist_draft.py local/catalog.json local/builds/a.xlsx --sheet S -o local/own --overview local/wishlists/overview.md
+refuses python3 -I tools/make_icon.py local/war/icon.png
+refuses tools/yaco_reference.mjs local/assess.ts
+refuses tools/fetch_build_sheets.sh
+refuses tools/preview_pages.sh local/war/preview
+refuses tools/icon_probe.sh device team local/war/shot.png
+refuses tools/build_info.sh local/war/build.txt
+refuses swift tools/stitch_war.swift local/war local/war/stitched
+# A path through a link from a folder inside it, and the main checkout's own tool run on a worktree's path.
+refuses sh -c 'cd local/war && ../../tools/guard_write.sh new.txt'
+refuses "$main/tools/guard_write.sh" local/war/new.txt
+[ ! -e "$work/local/own" ] || fail "something was written before the refusal"
+(cd "$work" && tools/guard_write.sh local/own/new.txt build/x "$tmp/elsewhere") || fail "the worktree's own paths are refused"
+
+works() {
+    code=0
+    out=$(cd "$main" && "$@" 2>&1) || code=$?
+    [ "$code" = 0 ] || fail "failed in the main checkout: $*"
+}
+works python3 -I tools/import_yaco.py local/yaco-1
+works python3 -I tools/import_yaco.py local/yaco-1 --dropped local/war/dropped.json
+works python3 -I tools/wishlist_draft.py local/catalog.json local/builds/a.xlsx --sheet S -o local/wishlists --overview local/wishlists/overview.md
+works python3 -I tools/make_icon.py local/war/icon.png
+works tools/build_info.sh local/war/build.txt
+mkdir "$tmp/bin"
+# shellcheck disable=SC2016  # the stand-in expands them, not this script
+printf '#!/bin/sh\nwhile [ "$1" != -o ]; do shift; done\necho sheet >"$2"\n' >"$tmp/bin/curl"
+chmod +x "$tmp/bin/curl"
+works env PATH="$tmp/bin:$PATH" tools/fetch_build_sheets.sh
+[ -s local/builds/sheets/deity.xlsx ] && [ -s local/war/icon.png ] && [ -s local/wishlists/overview.md ] || fail "a main run wrote nothing"
+# These need a phone, a simulator, a recording or third-party source: the guard alone, on what they would write.
+works tools/guard_write.sh Tests/GogglesCoreTests/Fixtures/yaco_reference.json local/war/preview local/war/shot.png local/war/stitched
+
 echo "new_worktree: all tests passed"

@@ -158,6 +158,10 @@ guard arguments.count == 2, !thin || fps != nil else {
     exit(2)
 }
 let source = URL(fileURLWithPath: arguments[0]), target = URL(fileURLWithPath: arguments[1])
+let guardWrite = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("guard_write.sh")
+let check = try Process.run(URL(fileURLWithPath: "/bin/sh"), arguments: [guardWrite.path, arguments[1]])
+check.waitUntilExit()
+if check.terminationStatus != 0 { exit(1) }
 var frames: [Frame] = []
 let picture: (Double) async throws -> CGImage?
 

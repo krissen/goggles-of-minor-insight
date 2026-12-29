@@ -7,6 +7,7 @@
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
+"$root/tools/guard_write.sh" "$out"
 work=$(mktemp -d)
 device=""
 trap 'rm -rf "$work"; [ -z "$device" ] || xcrun simctl delete "$device"' EXIT

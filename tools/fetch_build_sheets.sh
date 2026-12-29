@@ -4,6 +4,7 @@
 # Usage: tools/fetch_build_sheets.sh
 set -eu
 out="$(dirname "$0")/../local/builds/sheets"
+"$(dirname "$0")/guard_write.sh" "$out"
 mkdir -p "$out"
 while read -r name id; do
     curl -fsSL -o "$out/$name.xlsx" "https://docs.google.com/spreadsheets/d/$id/export?format=xlsx" && echo "$name: $(wc -c < "$out/$name.xlsx") bytes" || echo "$name: not fetched"
