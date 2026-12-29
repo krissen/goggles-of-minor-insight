@@ -1,0 +1,63 @@
+# Pages flicked past faster than they are read, then an item page that stands: the item is told first, and no
+# stops are said to be missed of a war that was never open. Names are invented.
+screen p0 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.30 1.00 Entry number 0
+screen p1 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.34 1.00 Entry number 1
+screen p2 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.38 1.00 Entry number 2
+screen p3 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.42 1.00 Entry number 3
+screen p4 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.46 1.00 Entry number 4
+screen p5 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.50 1.00 Entry number 5
+screen p6 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.54 1.00 Entry number 6
+screen p7 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.58 1.00 Entry number 7
+screen p8 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.62 1.00 Entry number 8
+screen p9 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.66 1.00 Entry number 9
+screen p10 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.70 1.00 Entry number 10
+screen p11 ocr=3000
+0.50 0.100 1.00 Codex
+0.50 0.74 1.00 Entry number 11
+screen item ocr=300
+0.50 0.100 1.00 Ornate Stone Pendant
+0.50 0.150 1.00 Inventory
+0.50 0.200 1.00 Ornate Stone Pendant
+0.50 0.250 1.00 Locked
+0.50 0.300 1.00 Rating: 93.5/100
+0.50 0.400 1.00 STATS
+0.50 0.700 1.00 DETAILS
+0.50 0.750 1.00 Equip place Accessory
+at 0.5 p0
+at 1.1 p1
+at 1.7 p2
+at 2.3 p3
+at 2.9 p4
+at 3.5 p5
+at 4.1 p6
+at 4.7 p7
+at 5.3 p8
+at 5.9 p9
+at 6.5 p10
+at 7.1 p11
+at 7.7 item
+end 45
+expect 7.7 13 TOLD  187% Stone Pendant
+never 0 end TOLD  Some stops were missed

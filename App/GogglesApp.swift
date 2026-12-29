@@ -393,6 +393,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warSeen: Date?
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
     private var warDone = false
+    /// The war is read and over, or every duel has its outcome: a kept frame of it can add nothing. Set on `looks`.
+    private var warClosed = false
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -459,7 +461,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen, warDone) = (nil, nil, false)
+            (latest, warSeen, warDone, warClosed) = (nil, nil, false, false)
             (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
@@ -591,26 +593,38 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
         if told { signalStop() }
         stops.async { [self] in
+            // The newest frame is read all the same: it says whether this is still the war that is closed.
+            if looks.sync(execute: { warClosed && reader.waiting > 1 }) {
+                FrameSink.note("stop dropped: the war is read, and nothing in it can change")
+                return looks.async { [self] in stopDone(counted: false) }
+            }
             let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
                 warSeen = war ? Date() : nil
                 // Read late, with a later stop already waiting, it is not told: the player has scrolled on.
                 if war, !told, reader.waiting == 1 { signalStop() }
-                let caught = reader.read(counted: war)
-                if reader.waiting == 0 {
-                    releaseBackground()
-                    if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are read") }
-                    leftAtEnd = 0
-                }
-                guard let caught else { return }
-                FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
-                if caught.missed > 0 {
-                    notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
-                           logged: "that \(Int(caught.missed)) stops were missed")
-                } else {
-                    notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
-                }
+                stopDone(counted: war)
             }
+        }
+    }
+
+    /// One kept frame is done with, read or dropped. Runs on `looks`.
+    private func stopDone(counted: Bool) {
+        let caught = reader.read(counted: counted)
+        if reader.waiting == 0 {
+            releaseBackground()
+            if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are done") }
+            leftAtEnd = 0
+        }
+        guard let caught else { return }
+        FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
+        if caught.missed == 0 {
+            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
+        } else if !warDone, caught.stops > 0 || warSeen != nil {
+            notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
+                   logged: "that \(Int(caught.missed)) stops were missed")
+        } else {
+            FrameSink.note("no notice of stops passed over: \(warDone ? "the war is read" : "no war page was read")")
         }
     }
 
@@ -995,7 +1009,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
-        looks.async { [self] in warDone = done }
+        let closed = done && (entry.war.outcome != nil || entry.war.battles.allSatisfy { $0.winner != nil })
+        looks.async { [self] in (warDone, warClosed) = (done, closed) }
         return true
     }
 
