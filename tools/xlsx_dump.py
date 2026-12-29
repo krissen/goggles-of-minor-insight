@@ -97,7 +97,7 @@ def read(path):
                 for child in c:
                     if local(child.tag) == "f":
                         sheet["formulas"] += 1
-                        link = re.match(r'HYPERLINK\("([^"]+)"', child.text or "", re.I)
+                        link = re.match(r'HYPERLINK\("([^"]+)"', child.text or "", re.IGNORECASE)
                         if link:
                             sheet["links"].append((c.get("r"), link[1]))
                     elif local(child.tag) == "v":
@@ -200,7 +200,7 @@ def main():
             tag = f"{one_line(sheet['name'])}!"
             if a.grep:
                 for _, (ref, value) in sorted(sheet["cells"].items()):
-                    if re.search(a.grep, value, re.I):
+                    if re.search(a.grep, value, re.IGNORECASE):
                         print(f"{tag}{ref}={one_line(value)}")
             elif a.links or a.notes:
                 for ref, value in sheet["links" if a.links else "notes"]:
