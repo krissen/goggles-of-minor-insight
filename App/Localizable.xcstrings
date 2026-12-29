@@ -912,7 +912,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett slumpat föremål går inte att bedöma."
+            "value" : "Ett slumpgenererat föremål går inte att bedöma."
           }
         }
       }
@@ -4355,7 +4355,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrolla igenom Attack också."
+            "value" : "Bläddra igenom Attack också."
           }
         }
       }
@@ -4365,7 +4365,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skrolla igenom Defense också."
+            "value" : "Bläddra igenom Defense också."
           }
         }
       }

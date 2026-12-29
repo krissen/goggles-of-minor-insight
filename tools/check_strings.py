@@ -6,6 +6,7 @@ It prints, and exits 1 when there is any of them:
   and a String(localized:) in the shared package with none in the app's. Add the entry, or, for a literal the
   player never reads, add it to NOT_SHOWN below.
 - "no Swedish": a catalog entry without a Swedish translation.
+- "two names": both words of a pair in TWO_NAMES are used in the Swedish texts.
 
 It reads the source text only, so it does not see that a literal with a catalog entry is used as a plain String,
 which shows it untranslated: write String(localized:) wherever the type is String.
@@ -22,6 +23,8 @@ import usage
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LANGUAGE = "sv"
+# Two words for one thing: the Swedish texts may use the second only.
+TWO_NAMES = ((r"s[ck]roll", r"bläddr"), (r"slumpat", r"slumpgenererat"))
 # The app also builds the keyboard's view controller, for calibration.
 SOURCES = {"App": ["App/*.swift", "Keyboard/*.swift"], "Keyboard": ["Keyboard/*.swift"]}
 # Package files whose String(localized:) texts are looked up in the app's catalog.
@@ -148,6 +151,12 @@ def translated(node):
     return own and all(translated(n) for n in nested + list(node.get("substitutions", {}).values()))
 
 
+def values(node):
+    if isinstance(node, dict):
+        for key, child in node.items():
+            yield from [child] if key == "value" else values(child)
+
+
 def main():
     missing, untranslated = [], []
     for target, patterns in SOURCES.items():
@@ -183,9 +192,16 @@ def main():
         for key, entry in json.loads(info.read_text(encoding="utf-8"))["strings"].items()
         if not translated(entry.get("localizations", {}).get(LANGUAGE, {}))
     ]
-    print("\n".join(missing + untranslated) or "All texts are in the catalogs and have Swedish.")
-    print(f"{len(missing)} not in catalog, {len(untranslated)} without Swedish")
-    return 1 if missing or untranslated else 0
+    swedish = "\n".join(
+        value
+        for target in SOURCES
+        for entry in json.loads((ROOT / target / "Localizable.xcstrings").read_text(encoding="utf-8"))["strings"].values()
+        for value in values(entry.get("localizations", {}).get(LANGUAGE, {}))
+    ).lower()
+    twice = [f"two names for one thing: {a!r} and {b!r}" for a, b in TWO_NAMES if re.search(a, swedish) and re.search(b, swedish)]
+    print("\n".join(missing + untranslated + twice) or "All texts are in the catalogs and have Swedish.")
+    print(f"{len(missing)} not in catalog, {len(untranslated)} without Swedish, {len(twice)} with two names")
+    return 1 if missing or untranslated or twice else 0
 
 
 if __name__ == "__main__":
