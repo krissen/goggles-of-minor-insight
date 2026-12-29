@@ -72,10 +72,15 @@ while IFS=$'\t' read -r wt branch; do
     if [ -z "$finished" ]; then
         echo "$line -> no command, the work is in progress or forgotten"
     else
-        own=0
-        [ ! -d "$wt/local" ] || own=$(find "$wt/local" -type f ! -name .DS_Store | wc -l | tr -d ' ')
-        [ "$own" = 0 ] || line="$line, $own files of its own under local/ that removal deletes"
-        echo "$line, branch listed above -> git worktree remove $wt"
+        # As tools/post_merge_cleanup.sh splits them: files a run makes again, and files that stop it.
+        own=''
+        [ ! -d "$wt/local" ] || own=$(cd "$wt" && find local -type f ! -name .DS_Store)
+        again=$(grep -cE '^local/(replay|stitch)/' <<<"$own")
+        other=$(grep -vE '^local/(replay|stitch)/' <<<"$own" | grep -c .)
+        [ "$again$other" = 00 ] || line="$line, $again files in local/replay and local/stitch, $other elsewhere under local/"
+        how="git worktree remove $wt"
+        [ "$other" = 0 ] || how="move the $other first (the cleanup refuses, and git would delete them), then $how"
+        echo "$line, branch listed above -> $how"
     fi
 done <"$tmp/wt"
 

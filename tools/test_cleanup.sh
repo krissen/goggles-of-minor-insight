@@ -121,6 +121,32 @@ mkdir -p "$wt/local/scratch" && echo s >"$wt/local/scratch/log"
 run 1
 check "own file under local/: worktree kept, file named" eval '[ $code = 3 ] && local_has feat/x && [ -f "$wt/local/scratch/log" ] && has "local/scratch/log"'
 
+setup && tree
+mkdir -p "$wt/local/replay" && echo a >"$wt/local/replay/a" && echo b >"$wt/local/replay/b"
+run 1
+check "only local/replay: removed, count said" eval '[ $code = 0 ] && [ ! -d "$wt" ] && gone && has "2 files in local/replay went with it"'
+
+setup && tree
+mkdir -p "$wt/local/replay" "$wt/local/war" && echo a >"$wt/local/replay/a" && echo w >"$wt/local/war/mine"
+run 1
+check "local/replay and a file under local/war: refused, named" eval '[ $code = 3 ] && local_has feat/x && [ -f "$wt/local/replay/a" ] && [ -f "$wt/local/war/mine" ] && has "local/war/mine" && ! has "local/replay/a"'
+
+setup && tree
+mkdir -p "$main/local/replay" "$main/local/war" "$wt/local" && echo keep >"$main/local/replay/a" && echo keep >"$main/local/war/w"
+ln -s "$main/local/replay" "$wt/local/replay" && ln -s "$main/local/war" "$wt/local/war"
+run 1
+check "links into the main checkout: not followed, its files stay" eval '[ $code = 0 ] && [ ! -d "$wt" ] && [ -f "$main/local/replay/a" ] && [ -f "$main/local/war/w" ] && ! has "went with it"'
+
+setup && tree
+mkdir -p "$wt/local/stitch/deep/er" && echo s >"$wt/local/stitch/deep/er/f"
+run 1
+check "nested file in local/stitch: removed, count said" eval '[ $code = 0 ] && [ ! -d "$wt" ] && has "1 files in local/stitch went with it"'
+
+setup && tree
+mkdir -p "$wt/local" && echo r >"$wt/local/replay"
+run 1
+check "a file that is only named local/replay: refused" eval '[ $code = 3 ] && [ -f "$wt/local/replay" ]'
+
 setup
 STUB_STACKED="7 8" run 1
 check "stacked open PR: remote kept and PRs listed" eval '[ $code = 3 ] && remote_has feat/x && ! local_has feat/x && has "#7" && has "#8"'
@@ -184,7 +210,7 @@ git -C "$main" checkout -q dev && echo d >"$main/d" && git -C "$main" add d && g
 git -C "$main" cherry-pick picked >/dev/null && git -C "$main" push -q origin dev
 git -C "$main" checkout -q -b test/one dev && echo t >"$main/t" && git -C "$main" add t && git -C "$main" commit -qm "test(only): here" && git -C "$main" checkout -q dev
 echo u >"$wt/untracked"
-mkdir "$wt/local" && echo o >"$wt/local/own"
+mkdir -p "$wt/local/replay" && echo o >"$wt/local/own" && echo r >"$wt/local/replay/r"
 before=$(git -C "$main" for-each-ref; git -C "$main" worktree list)
 out=$(STUB_MERGED="1 $STUB_HEAD" STUB_CHANNELS=orna-goggles/x STUB_PROCS="111:02.00.00:$wt 222:59.00:$wt 333:1-00.00.00:/elsewhere" "$main/tools/cleanup_sweep.sh" 2>&1)
 code=$?
@@ -192,7 +218,7 @@ check "sweep: merged head, with the command" has "feat/x: head of merged PR #1 -
 check "sweep: contained in another branch" has "part: contained in big"
 check "sweep: all on the base by patch" has "picked: every commit is on origin/dev"
 check "sweep: container is not listed" eval '! has "big: "'
-check "sweep: worktree of such a branch and its dirt" eval 'has "$wt (feat/x): 1 uncommitted, 1 files of its own" && has "git worktree remove $wt"'
+check "sweep: worktree of such a branch and its dirt" eval 'has "$wt (feat/x): 1 uncommitted, 1 files in local/replay and local/stitch, 1 elsewhere" && has "move the 1 first" && has "git worktree remove $wt"'
 check "sweep: test-only commit" has "test(only): here"
 check "sweep: open channel, last author" has "orna-goggles/x: last leader 2026-01-02T03:04Z"
 check "sweep: old process only" eval 'has "pid 111" && ! has "pid 222" && ! has "pid 333"'

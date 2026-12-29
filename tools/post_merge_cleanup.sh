@@ -7,6 +7,9 @@
 set -euo pipefail
 
 repo=krissen/orna-goggles
+# The only folders under local/ whose files may go with a worktree: a run of the replay or of the stitching makes them again.
+# Everything else there may be the only copy. tools/cleanup_sweep.sh has the same two.
+regenerable=(local/replay local/stitch)
 die() { echo "post_merge_cleanup: $*" >&2; exit 1; }
 left=0
 keep() { echo "  left: $*"; left=1; }
@@ -85,17 +88,24 @@ if [ "$mine" = 1 ]; then
         if [ -n "$wt" ]; then
             slug=${wt##*/}
             # git removes ignored files without a word; a worktree's own files under local/ are real files, the shared ones links.
+            # -type f and no -L: a link into the main checkout is not followed, and removal takes the link alone.
             own=''
-            [ ! -d "$wt/local" ] || own=$(find "$wt/local" -type f ! -name .DS_Store)
+            [ ! -d "$wt/local" ] || own=$(cd "$wt" && find local -type f ! -name .DS_Store)
+            other=$(grep -vE "^($(IFS='|'; echo "${regenerable[*]}"))/" <<<"$own" || true)
             if [ "$wt" -ef "$main" ]; then
                 keep "$branch is checked out in the main checkout $main; switch it to $base and run again"
                 done_with=0
-            elif [ -n "$own" ]; then
+            elif [ -n "$other" ]; then
                 keep "worktree $wt and branch $branch: files of its own under local/ would be lost; move or delete them and run again:"
-                /usr/bin/sed 's/^/      /' <<<"$own" | head -20
+                head -5 <<<"$other" | /usr/bin/sed 's/^/      /'
+                echo "      ($(wc -l <<<"$other" | tr -d ' ') in all)"
                 done_with=0
             elif err=$(git worktree remove "$wt" 2>&1); then
                 echo "  worktree $wt: removed"
+                for dir in "${regenerable[@]}"; do
+                    n=$(grep -c "^$dir/" <<<"$own" || true)
+                    [ "$n" = 0 ] || echo "    $n files in $dir went with it"
+                done
             else
                 keep "worktree $wt and branch $branch: git refused (${err//$'\n'/ })"
                 git -C "$wt" status --porcelain | /usr/bin/sed 's/^/      /'
