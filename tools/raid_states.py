@@ -10,7 +10,12 @@ box was, and "still", the longest time within it that the screen stayed still en
 (differ under 0.005). --min folds stretches shorter than that into a row that only counts them.
 """
 import csv
+import pathlib
 import sys
+
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
 
 STILL = 0.005
 
@@ -70,6 +75,7 @@ def main(args):
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--min")
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     main(sys.argv[1:])

@@ -159,6 +159,7 @@ refuses tools/fetch_build_sheets.sh
 refuses tools/preview_pages.sh local/war/preview
 refuses tools/icon_probe.sh device team local/war/shot.png
 refuses tools/build_info.sh local/war/build.txt
+refuses python3 -I tools/raid_fixtures.py local/war local/war/0634.tsv
 refuses swift tools/stitch_war.swift local/war local/war/stitched
 # A path through a link from a folder inside it, and the main checkout's own tool run on a worktree's path.
 refuses sh -c 'cd local/war && ../../tools/guard_write.sh new.txt'
