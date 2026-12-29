@@ -12,6 +12,7 @@ Output (also local/assess/result.txt), from tools/measure_assess.swift:
   bands       items with a quality word, and plain ones at level 10 or below: the quality the rating gives, or else the stats, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's. What cannot be compared is listed with the reason.
   separators  what the parser reads for each number form, as built and with the separators taken out by the tool's own pattern, and the forms found in the sources. A parser that reads separators itself gives the same in both columns, and a row that differs is then a fault.
 """
+import collections
 import pathlib
 import re
 import subprocess
@@ -32,12 +33,23 @@ def unquote(literal):
     return literal[1:-1].replace('\\"', '"')
 
 
-def from_log(text):
+# The app writes the time as the phone's settings have it: 24-hour, or 12-hour with AM or PM, ":" or "." between.
+TIME = r"\d{1,2}[:.]\d\d[:.]\d\d(?:[ \u00a0\u202f]?[AaPp]\.?[Mm]\.?)?"
+READING = re.compile(rf"^{TIME} tick \d+ .*?(?:\]|ms): |^all: ")
+
+
+def from_log(text, unread=None):
+    """The readings of a log. A line that carries a time of day or a tick and is not one is counted in unread by
+    its first words, so that a log this cannot read shows itself."""
     for line in text.splitlines():
         # A reading is a tick's line: a log also quotes the app's own notices, which no screen showed.
-        found = re.search(r"^[\d:]+ tick \d+ .*?(?:\]|ms): |^all: ", line)
+        found = READING.search(line)
         if found:
             yield line[found.end():]
+        elif unread is not None and re.search(r"^.{0,30}?(?:\d[:.]\d\d[:.]\d\d| tick \d)", line):
+            # What follows the time, up to the first word that is a number or a mark.
+            after = re.sub(rf"^.{{0,30}}?{TIME} ?", "", line)
+            unread[(re.match(r"[A-Za-z]+(?: [A-Za-z]+)?", after) or ["other"])[0]] += 1
 
 
 def from_ocr(text):
@@ -76,7 +88,7 @@ def from_tests(text):
             yield re.match(r"\w*", body)[0], frames
 
 
-def collect(paths, cache):
+def collect(paths, cache, unread):
     files = []
     for path in map(pathlib.Path, paths):
         files += sorted(p for p in path.rglob("*") if p.is_file()) if path.is_dir() else [path]
@@ -99,7 +111,7 @@ def collect(paths, cache):
             yield f"scenario {f.stem}", list(from_scenario(f.read_text()))
         elif f.suffix == ".txt":
             text = f.read_text(errors="replace")
-            yield f"{f.parent.name}/{f.name}", list(from_ocr(text) if re.search(r"(?m)^band: ", text) else from_log(text))
+            yield f"{f.parent.name}/{f.name}", list(from_ocr(text) if re.search(r"(?m)^band: ", text) else from_log(text, unread))
 
 
 def self_check():
@@ -109,6 +121,12 @@ def self_check():
     assert frames == ["STATS | Att: 1", "ADORNMENTS | x", "STATS | Att: 2"], f"self-check, test file: {frames}"
     log = '1:02:03 notice sent [latest-scan]: X | y\n1:02:04 tick 1 frame 1 ocr 9 ms: STATS | Att: 1'
     assert list(from_log(log)) == ["STATS | Att: 1"], f"self-check, log: {list(from_log(log))}"
+    for time in ("12:00:00 AM", "9:14:02\u202fPM", "9:14:02\u00a0pm", "21.14.02"):
+        frames = list(from_log(f"{time} tick 1 frame 1 ocr 9 ms: STATS"))
+        assert frames == ["STATS"], f"self-check, time {time!r}: {frames}"
+    unread = collections.Counter()
+    assert not list(from_log("12:00:00 PM notice sent [a]: X | y\n\u5348\u5f8c 12:00:00 tick 1 ms: STATS\nplain text", unread))
+    assert unread == {"notice sent": 1, "tick": 1}, f"self-check, unread: {unread}"
     assert [column(s) for s in ("test a", "scenario b", "image c", "diag/log.txt")] == [FIXTURES, FIXTURES, GAME, GAME]
 
 
@@ -126,7 +144,8 @@ def main():
         sys.exit(f"missing {catalog}; run tools/new_worktree.sh {ROOT.name} --relink")
     OUT.mkdir(parents=True, exist_ok=True)
     columns = {GAME: (listed, [], {}), FIXTURES: (apart, [], {})}
-    for source, lines in collect(sys.argv[1:], cache):
+    unread = collections.Counter()
+    for source, lines in collect(sys.argv[1:], cache, unread):
         if not lines:
             continue
         kind = source.split(" ")[0] if source.split(" ")[0] in ("image", "test", "scenario") else "log or recording"
@@ -135,7 +154,7 @@ def main():
         frames += [f"=== {source}", *lines]
     subprocess.run(["swiftc", "-O", "-parse-as-library", "-o", str(binary), str(ROOT / "tools/measure_assess.swift"),
                     *map(str, sorted((ROOT / "Sources/GogglesCore").glob("*.swift")))], check=True)
-    result = ""
+    result = "log lines with a time or a tick that are not readings: " + (", ".join(f"{k} {n}" for k, n in unread.most_common()) or "none") + "\n\n"
     for name, (path, frames, counts) in columns.items():
         if not frames:
             continue
