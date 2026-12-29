@@ -623,7 +623,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         guard let caught else { return }
         FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
-        if caught.missed == 0 {
+        if caught.missed == 0, warDone {
+            // That the war is read is the last word on it: a second notice would take its place on the screen.
+            FrameSink.note("no notice of the reading caught up: the war is read")
+        } else if caught.missed == 0 {
             notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
         } else if !warDone, caught.stops > 0 || warSeen != nil {
             notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
