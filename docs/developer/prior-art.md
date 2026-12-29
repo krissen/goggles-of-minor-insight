@@ -137,7 +137,7 @@ The rule rests on eleven starts in eight recordings and three holds that were le
 - Reading the list of raids forgets the cost page. A scrolled list cannot be recognised.
 - The started page can last only 1.4 s, so the app must read faster while a start is awaited.
 - A lobby counts nothing. The game does not show whether two players share the cost.
-- Starts without the glitch at the top of the page are reported but not recorded, so nothing rests on it.
+- In every recorded start the top of the page vanished for about a second. Starts without that are reported but not recorded, so nothing rests on it.
 
 The rule is `RaidReader` in `Sources/GogglesCore`.
 
