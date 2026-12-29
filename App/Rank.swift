@@ -73,7 +73,7 @@ struct Backup: Codable, Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
-            FrameSink.note("export all data")
+            FrameSink.note("export of all data: file made for sharing")
             return try JSONEncoder().encode(backup)
         }
             .suggestedFileName("orna-goggles.json")

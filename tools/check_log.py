@@ -73,8 +73,9 @@ NOT_LOGGED = {
         'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
     },
     "App/War.swift": {
-        "ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by SharedPicture",
-        "ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"))) { Text(\"Share as a table\").frame(maxWidth: .infinity) }": "logged by SharedTable",
+        "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by the tap gesture on it",
+        'ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
+        'ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",

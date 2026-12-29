@@ -33,30 +33,12 @@ enum WarStore {
         let before = log
         change(&log)
         if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        for entry in log.wars {
+            if let line = entry.war.contradiction, line != before.wars.first(where: { $0.id == entry.id })?.war.contradiction {
+                FrameSink.note(line)
+            }
+        }
         return log
-    }
-}
-
-/// A war as it is shared. A ShareLink runs no code of the app's, so the line is written as the content is handed over.
-private struct SharedPicture: Transferable {
-    let file: URL
-
-    static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .png) {
-            FrameSink.note("war share as a picture")
-            return SentTransferredFile($0.file)
-        }
-    }
-}
-
-private struct SharedTable: Transferable {
-    let csv: String
-
-    static var transferRepresentation: some TransferRepresentation {
-        ProxyRepresentation { (table: SharedTable) -> String in
-            FrameSink.note("war share as a table")
-            return table.csv
-        }
     }
 }
 
@@ -72,6 +54,8 @@ struct WarView: View {
     @State private var correcting: String?
     @State private var spelling = ""
     @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
+    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @FocusState private var typingAddress: Bool
     @State private var fetching = false
     @State private var fetched = ""
@@ -88,19 +72,25 @@ struct WarView: View {
         }
     }
 
-    static func result(_ war: War) -> String {
-        switch war.outcome {
-        case "VICTORY": String(localized: "Victory")
-        case "DEFEAT": String(localized: "Defeat")
-        case "DRAW": String(localized: "Draw")
-        default: String(localized: "Not decided when read")
+    /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
+    static func standing(_ war: War) -> String {
+        let score = war.score
+        let count = "\(score.ours) – \(score.theirs)"
+        return switch war.standing {
+        case .victory: String(localized: "Victory") + " " + count
+        case .defeat: String(localized: "Defeat") + " " + count
+        case .draw: String(localized: "Draw") + " " + count
+        case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
+        case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
+        case .level: String(localized: "Level \(score.ours) – \(score.theirs) when read")
         }
     }
 
-    /// The attacks each kingdom has won, which is what the page counts at its top.
-    static func score(_ war: War) -> String {
-        let lines = war.lines
-        return "\(lines.filter { $0.list == .attack && $0.won == true }.count) – \(lines.filter { $0.list == .defence && $0.won == false }.count)"
+    /// How each list went, a line for each.
+    static func lists(_ war: War) -> [String] {
+        let score = war.score
+        return [String(localized: "Attack \(score.attack.won) won, \(score.attack.lost) lost, \(score.attack.idle) no action"),
+                String(localized: "Defense \(score.defence.won) won, \(score.defence.lost) lost, \(score.defence.idle) no action")]
     }
 
     private func correct(_ name: String) {
@@ -113,10 +103,30 @@ struct WarView: View {
         let renderer = ImageRenderer(content: WarCard(entry: entry))
         renderer.scale = 3
         let image = renderer.uiImage ?? UIImage()
-        let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent(name + ".png")
+        let file = Self.shared(entry, ".png")
         try? image.pngData()?.write(to: file, options: .atomic)
         return (Image(uiImage: image), file)
+    }
+
+    /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
+    @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
+        switch entry.handed(table, asFile: asFile) {
+        case let .file(ending, content):
+            ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }
+        case let .text(text):
+            ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }
+        }
+    }
+
+    private func written(_ content: String, to file: URL) -> URL {
+        try? Data(content.utf8).write(to: file, options: .atomic)
+        return file
+    }
+
+    /// Where a war's picture or table is written to be shared, under the same name.
+    private static func shared(_ entry: WarLog.Entry, _ type: String) -> URL {
+        let name = ["War", entry.day, entry.war.theirs ?? ""].joined(separator: " ").filter { $0.isLetter || $0.isNumber || " -".contains($0) }.trimmingCharacters(in: .whitespaces)
+        return FileManager.default.temporaryDirectory.appendingPathComponent(name + type)
     }
 
     var body: some View {
@@ -135,8 +145,8 @@ struct WarView: View {
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
                     LabeledContent("Read", value: entry.day)
-                    LabeledContent("Result", value: Self.result(entry.war))
-                    LabeledContent("Attacks won", value: Self.score(entry.war))
+                    LabeledContent("Result", value: Self.standing(entry.war))
+                    ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
                 } header: {
                     Heading("War")
                 }
@@ -156,12 +166,18 @@ struct WarView: View {
                 }
                 Section {
                     let picture = picture(entry)
-                    ShareLink(item: SharedPicture(file: picture.file), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
+                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
                         Text("Share as a picture").frame(maxWidth: .infinity)
                     }
                     .prominentButton().controlSize(.large).buttonRow(look)
-                    ShareLink(item: SharedTable(csv: entry.csv), preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"))) { Text("Share as a table").frame(maxWidth: .infinity) }
+                    // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
+                    .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
+                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
                         .secondaryButton().controlSize(.large).buttonRow(look)
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war CSV: share tapped, \(tableAsFile ? "file" : "text")") })
+                    shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
+                        .secondaryButton().controlSize(.large).buttonRow(look)
+                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped, \(markdownAsFile ? "file" : "text")") })
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
                         .footerFont()
@@ -294,7 +310,11 @@ struct WarCard: View {
         let lines = entry.war.lines
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
-            Text(verbatim: "\(entry.day) · \(WarView.result(entry.war)) · \(WarView.score(entry.war))").font(.subheadline).foregroundStyle(.gray)
+            Group {
+                Text(verbatim: "\(entry.day) · \(WarView.standing(entry.war))")
+                ForEach(WarView.lists(entry.war), id: \.self) { Text(verbatim: $0) }
+            }
+            .font(.subheadline).foregroundStyle(.gray)
             ForEach(WarView.lists.filter { list in lines.contains { $0.list == list } }, id: \.self) { list in
                 Text(verbatim: WarView.title(list)).font(.headline).padding(.top, 8)
                 ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element).font(.footnote) }

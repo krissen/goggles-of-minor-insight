@@ -987,22 +987,22 @@
         }
       }
     },
+    "Attack %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
+          }
+        }
+      }
+    },
     "Attack is read" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attack är läst"
-          }
-        }
-      }
-    },
-    "Attacks won" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vunna anfall"
           }
         }
       }
@@ -1213,6 +1213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Defense"
+          }
+        }
+      }
+    },
+    "Defense %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
           }
         }
       }
@@ -1627,6 +1637,16 @@
         }
       }
     },
+    "Leading %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leder med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
     "Legs" : {
       "localizations" : {
         "sv" : {
@@ -1653,6 +1673,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Level %@. Celestial-vapen har ingen kvalitet."
+          }
+        }
+      }
+    },
+    "Level %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lika %1$lld – %2$lld vid läsningen"
           }
         }
       }
@@ -1903,16 +1933,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ingen av de valda linjerna har något tal under den här tiden."
-          }
-        }
-      }
-    },
-    "Not decided when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inte avgjort vid läsningen"
           }
         }
       }
@@ -2620,12 +2640,12 @@
         }
       }
     },
-    "Share as a table" : {
+    "Share as a CSV" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela som tabell"
+            "value" : "Dela som CSV"
           }
         }
       }
@@ -2636,6 +2656,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela listan"
+          }
+        }
+      }
+    },
+    "Share the Markdown table as a file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela Markdown-tabellen som fil"
+          }
+        }
+      }
+    },
+    "Share the CSV as a file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela CSV som fil"
           }
         }
       }
@@ -3030,6 +3070,26 @@
         }
       }
     },
+    "Trailing %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på för att dela som fil; går inte kopiera direkt. Slå av för att dela som ren text."
+          }
+        }
+      }
+    },
     "Type the text below at your usual speed, holding the phone as you usually do. Do not correct anything: a touch that misses still counts, and the text moves on." : {
       "localizations" : {
         "sv" : {
@@ -3346,6 +3406,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mellanslag"
+          }
+        }
+      }
+    },
+    "Share as a Markdown table" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela som Markdown-tabell"
           }
         }
       }

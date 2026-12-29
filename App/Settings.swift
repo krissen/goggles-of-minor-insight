@@ -1,9 +1,12 @@
+import GogglesCore
 import SwiftUI
 
-/// What is set once and seldom changed, behind the gear: the keyboard, the place, the data and the diagnostics.
+/// What is set once and seldom changed, behind the gear: the keyboard, the place, the war tables, the data and the diagnostics.
 struct SettingsView: View {
     @ObservedObject var capture: Capture
     @AppStorage(Place.key) private var savePlace = false
+    @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
+    @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @State private var importing = false
     @State private var message = ""
     @State private var messageFailed = false
@@ -55,6 +58,16 @@ struct SettingsView: View {
                 Heading("Player record")
             } footer: {
                 Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps where the phone was when the capture started, to about a kilometre, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
+            }
+            Section {
+                Toggle("Share the CSV as a file", isOn: $tableAsFile)
+                    .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
+                Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
+                    .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
+            } header: {
+                Heading("Kingdom war")
+            } footer: {
+                Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
