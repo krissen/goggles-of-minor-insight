@@ -188,6 +188,7 @@ struct DiagnosticsPage: View {
     @State private var removedScreenText = false
     @State private var hasSaved = false
     @State private var zipping = false
+    @Environment(\.look) private var look
 
     var body: some View {
         ThemedForm {
@@ -217,14 +218,18 @@ struct DiagnosticsPage: View {
                         }
                     }
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
-                Button("Share the debug log") {
+                Button {
                     FrameSink.note("share debug log: tapped")
                     zipping = true
                     Task {
                         await ShareDebugLog.run()
                         zipping = false
                     }
+                } label: {
+                    Text("Share the debug log").frame(maxWidth: .infinity)
                 }
+                // What most visits to the page are for.
+                .prominentButton().controlSize(.large).buttonRow(look)
                 .disabled(!hasSaved || zipping)
                 Text("The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
                 if !hasSaved { Text("Nothing is saved to share. Turn on Save diagnostics first.").lookFont(.footnote) }
