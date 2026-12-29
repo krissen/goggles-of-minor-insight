@@ -4709,6 +4709,26 @@
           }
         }
       }
+    },
+    "Close the keyboard on return (test)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng tangentbordet vid återkomst (prov)"
+          }
+        }
+      }
+    },
+    "A try at the empty keyboard after a screenshot. The keyboard then also closes after any other trip out of the game and back." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett försök mot det tomma tangentbordet efter en skärmbild. Tangentbordet stängs då också efter varje annan tur ut ur spelet och tillbaka."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

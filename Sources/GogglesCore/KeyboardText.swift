@@ -58,6 +58,30 @@ public enum KeyboardBar: Equatable {
     }
 }
 
+/// A probe against a keyboard area that stays empty after a screenshot: close the keyboard when its host comes back
+/// and it was up as the host left, with no word of its going in between.
+public struct DismissProbe {
+    private var up = false
+    /// Whether it was up when the host last resigned; nil when the host has not left since its last return.
+    private var upAtResign: Bool?
+    private var hidden = false
+
+    public init() {}
+    public mutating func appeared() { up = true }
+    public mutating func willDisappear() { (up, hidden) = (false, true) }
+    public mutating func hostResigns() { (upAtResign, hidden) = (up, false) }
+
+    /// Why the keyboard is left up, in words for the log; nil to close it.
+    public mutating func hostReturns(on: Bool, inWindow: Bool) -> String? {
+        defer { upAtResign = nil }
+        guard on else { return "the switch is off" }
+        guard let upAtResign else { return "the host was not seen to leave" }
+        guard upAtResign else { return "not up when the host left" }
+        guard !hidden else { return "told it was going in between" }
+        return inWindow ? nil : "in no window"
+    }
+}
+
 /// Where the keyboard's log is written. It holds nothing typed and no name.
 public enum KeyboardLogFile {
     public static let name = "keyboard-log.txt"

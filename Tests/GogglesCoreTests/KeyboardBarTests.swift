@@ -14,6 +14,27 @@ final class KeyboardBarTests: XCTestCase {
         XCTAssertEqual(Set(ItemOutcome.allCases.map(\.spoken)).count, ItemOutcome.allCases.count)
     }
 
+    func testTheProbeClosesOnlyAKeyboardThatWasUpAllAlong() {
+        func returns(_ events: (inout DismissProbe) -> Void, on: Bool = true, inWindow: Bool = true) -> String? {
+            var probe = DismissProbe()
+            events(&probe)
+            return probe.hostReturns(on: on, inWindow: inWindow)
+        }
+        let left: (inout DismissProbe) -> Void = { $0.appeared(); $0.hostResigns() }
+        XCTAssertNil(returns(left))
+        XCTAssertEqual(returns(left, on: false), "the switch is off")
+        XCTAssertEqual(returns(left, inWindow: false), "in no window")
+        XCTAssertEqual(returns { $0.appeared() }, "the host was not seen to leave")
+        XCTAssertEqual(returns { $0.hostResigns() }, "not up when the host left")
+        XCTAssertEqual(returns { $0.appeared(); $0.willDisappear(); $0.hostResigns() }, "not up when the host left")
+        XCTAssertEqual(returns { $0.appeared(); $0.hostResigns(); $0.willDisappear() }, "told it was going in between")
+        // One return uses up one leaving.
+        var probe = DismissProbe()
+        left(&probe)
+        _ = probe.hostReturns(on: true, inWindow: true)
+        XCTAssertNotNil(probe.hostReturns(on: true, inWindow: true))
+    }
+
     func testARandomItemGivesItsNameAndOutcomeUntilAnotherItemIsRead() {
         var tracker = Tracker(), announcer = Announcer()
         func read(_ page: String) {

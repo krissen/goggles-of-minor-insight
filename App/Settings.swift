@@ -188,6 +188,7 @@ struct DiagnosticsPage: View {
     @State private var removedScreenText = false
     @State private var hasSaved = false
     @State private var zipping = false
+    @State private var closesOnReturn = SharedStore.closesOnReturn
     @Environment(\.look) private var look
 
     var body: some View {
@@ -207,6 +208,12 @@ struct DiagnosticsPage: View {
                         if saveScreenText { FrameSink.note("save screen text on") } else { FrameSink.removeScreenText() }
                         hasSaved = FrameSink.hasSavedDiagnostics
                     }
+                Toggle("Close the keyboard on return (test)", isOn: $closesOnReturn)
+                    .onChange(of: closesOnReturn) {
+                        SharedStore.closesOnReturn = closesOnReturn
+                        FrameSink.note("setting close the keyboard on return: \(closesOnReturn ? "on" : "off")")
+                    }
+                Text("A try at the empty keyboard after a screenshot. The keyboard then also closes after any other trip out of the game and back.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {

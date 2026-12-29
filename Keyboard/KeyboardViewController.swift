@@ -34,6 +34,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Tells the controllers of one process apart in the log.
     private static var made = 0
     private var number = 0
+    private var probe = DismissProbe()
     /// The controllers of the process not yet let go: an empty keyboard has come after one that was never hidden.
     private static let alive = NSHashTable<KeyboardViewController>.weakObjects()
     private var timer: Timer?
@@ -297,7 +298,7 @@ final class KeyboardViewController: UIInputViewController {
         number = Self.made
         let others = Self.alive.allObjects.map(\.number).sorted()
         Self.alive.add(self)
-        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1)")
+        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1), closes on return \(SharedStore.closesOnReturn)")
         if !others.isEmpty { KeyboardLog.note("keyboard \(number) starts while \(others) live") }
         for name: Notification.Name in [.NSExtensionHostWillResignActive, .NSExtensionHostDidBecomeActive,
                                         .NSExtensionHostDidEnterBackground, .NSExtensionHostWillEnterForeground] {
@@ -309,6 +310,17 @@ final class KeyboardViewController: UIInputViewController {
 
     @objc private func hostChanged(_ notification: Notification) {
         KeyboardLog.note("keyboard \(number) \(notification.name.rawValue), \(state), \(drawing)")
+        switch notification.name {
+        case .NSExtensionHostWillResignActive: probe.hostResigns()
+        case .NSExtensionHostDidBecomeActive:
+            if let kept = probe.hostReturns(on: SharedStore.closesOnReturn, inWindow: view.window != nil) {
+                KeyboardLog.note("keyboard \(number) not closed on return: \(kept)")
+            } else {
+                KeyboardLog.note("keyboard \(number) closes itself on return")
+                dismissKeyboard()
+            }
+        default: break
+        }
     }
 
     /// What can keep keys that are all there from being seen: the views up to the window, the layer and the place on screen.
@@ -383,6 +395,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        probe.appeared()
         // The system holds back touches near the screen's edges to tell them from its own gestures,
         // which makes the outer keys slow. A keyboard has no use for that wait.
         view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
@@ -400,6 +413,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        probe.willDisappear()
         KeyboardLog.note("keyboard \(number) will hide, \(state), \(drawing)")
     }
 
