@@ -1937,16 +1937,6 @@
         }
       }
     },
-    "Not in the catalog, or no stat to assess" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finns inte i katalogen, eller har inget värde att bedöma"
-          }
-        }
-      }
-    },
     "Not saved. Of %lld touches, the wrong key would have come from %lld with no correction and %lld with a calibration like this one, so it would not help. Typing the text again may give another result." : {
       "localizations" : {
         "sv" : {
@@ -4546,6 +4536,106 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+          }
+        }
+      }
+    },
+    "Assessed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedömt"
+          }
+        }
+      }
+    },
+    "Celestial, no quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celestial, ingen kvalitet"
+          }
+        }
+      }
+    },
+    "Scroll down to Slots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra ned till Slots"
+          }
+        }
+      }
+    },
+    "Quality not found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvaliteten hittades inte"
+          }
+        }
+      }
+    },
+    "Randomly generated" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slumpgenererat"
+          }
+        }
+      }
+    },
+    "Nothing to assess" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget att bedöma"
+          }
+        }
+      }
+    },
+    "Item not read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålet lästes inte"
+          }
+        }
+      }
+    },
+    "Not in the catalog." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i katalogen."
+          }
+        }
+      }
+    },
+    "The catalog has no stats for this item." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogen har inga värden för föremålet."
+          }
+        }
+      }
+    },
+    "No stat on the screen gives a quality." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget värde på skärmen ger någon kvalitet."
           }
         }
       }

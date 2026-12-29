@@ -573,25 +573,28 @@ final class KeyboardViewController: UIInputViewController {
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
         let bar = KeyboardBar(name: latest?.name, status: latest?.status)
-        var (name, kind): (String, String) = switch bar {
-        case let .name(name): (name, "a name")
-        case .random: (keyboardText("A randomly generated item cannot be assessed."), "random item")
-        case .nothing: (keyboardText("No item seen yet"), "nothing seen")
+        var (name, kind, outcome): (String, String, ItemOutcome?) = switch bar {
+        case let .item(name, outcome): (name, outcome?.rawValue ?? "a name", outcome)
+        case .unread: (keyboardText("Item not read"), ItemOutcome.unread.rawValue, .unread)
+        case .nothing: (keyboardText("No item seen yet"), "nothing seen", nil)
         }
         if barShown != kind {
             barShown = kind
             KeyboardLog.note("keyboard \(number) bar shows \(kind)")
         }
         // Only where no name stands to be tapped, and only with diagnostics on: the phone then shows it without a cable.
-        var small = bar == .random
-        if let failure = KeyboardLog.failure, kind != "a name" {
-            (name, small) = (keyboardText("Log not written:") + " " + failure, true)
+        var small = false
+        if case .item = bar {} else if let failure = KeyboardLog.failure {
+            (name, small, outcome) = (keyboardText("Log not written:") + " " + failure, true, nil)
         }
-        guard insert.configuration?.title != name else { return }
+        let spoken = outcome.map { bar == .unread ? name : keyboardText($0.spoken) + ", " + name } ?? name
+        guard insert.configuration?.title != name || insert.accessibilityLabel != spoken else { return }
         // The sentence is longer than a name usually is, and the bar is one line.
         insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: small ? 13 : 16); return text }
         insert.configuration?.title = name
-        insert.accessibilityLabel = name
+        insert.configuration?.image = outcome.flatMap { UIImage(systemName: $0.symbol) }
+        insert.configuration?.imagePadding = 8
+        insert.accessibilityLabel = spoken
     }
 
     private func button(_ title: String, label: String? = nil, symbol: String? = nil, acting: Bool = false, action: @escaping () -> Void) -> UIButton {

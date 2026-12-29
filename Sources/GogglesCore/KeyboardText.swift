@@ -10,16 +10,51 @@ public enum KeyboardText {
     }
 }
 
-/// What the keyboard's bar shows, from the two lines the app last shared (see `SharedStore.write`).
-public enum KeyboardBar: Equatable {
-    case nothing, random
-    case name(String)
+/// What became of the item last seen, which the keyboard shows as an icon left of its name. The shapes differ, so that
+/// colour is not needed to tell them apart.
+public enum ItemOutcome: String, CaseIterable {
+    case assessed, celestial, scroll, unexplained, random, unlisted, unassessable, unread
 
-    /// What the status line begins with while the item on screen is randomly generated, and so has no name to insert.
-    public static let randomMark = "random item"
+    /// An SF Symbol.
+    public var symbol: String {
+        switch self {
+        case .assessed: "checkmark"
+        case .celestial: "star"
+        case .scroll: "arrow.down"
+        case .unexplained: "questionmark"
+        case .random: "die.face.5"
+        case .unlisted: "book.closed"
+        case .unassessable: "minus"
+        case .unread: "eye.slash"
+        }
+    }
+
+    /// What VoiceOver says of the icon: the English text, which is the key of its translation.
+    public var spoken: String {
+        switch self {
+        case .assessed: "Assessed"
+        case .celestial: "Celestial, no quality"
+        case .scroll: "Scroll down to Slots"
+        case .unexplained: "Quality not found"
+        case .random: "Randomly generated"
+        case .unlisted: "Not in the catalog"
+        case .unassessable: "Nothing to assess"
+        case .unread: "Item not read"
+        }
+    }
+}
+
+/// What the keyboard's bar shows, from the two lines the app last shared (see `SharedStore.write`): the name a tap
+/// inserts, and a status line that begins with the outcome.
+public enum KeyboardBar: Equatable {
+    case nothing
+    /// An item's screen was there and gave no name, so nothing is inserted and the item before is not offered.
+    case unread
+    case item(String, ItemOutcome?)
 
     public init(name: String?, status: String?) {
-        self = name.map { !$0.isEmpty } == true ? .name(name!) : status?.hasPrefix(Self.randomMark) == true ? .random : .nothing
+        let outcome = status.flatMap { ItemOutcome(rawValue: String($0.prefix { $0 != "," })) }
+        self = if let name, !name.isEmpty { .item(name, outcome) } else if outcome == .unread { .unread } else { .nothing }
     }
 }
 

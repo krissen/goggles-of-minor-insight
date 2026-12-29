@@ -33,8 +33,17 @@ public enum NameTemplate {
         "ward": "ward", "crit": "crit", "hp": "hp", "mana": "mana", "foresight": "foresight",
     ]
 
+    /// The name of an item that cannot be assessed: the template without its quality. `listed` is the catalog's item
+    /// of that name, where there is one.
+    public static func render(_ template: String, unassessed screen: ItemScreen, listed: CatalogItem?) -> String {
+        let item = listed ?? CatalogItem(id: "", name: screen.name, stats: [:], boss: 0)
+        let name = render(template, scan: Scan(item: item, screen: screen, result: .init(quality: 0, range: 0...0, exact: false)), withoutQuality: true)
+        // A template of nothing but the quality must still leave a name to insert.
+        return name.isEmpty ? item.name : name
+    }
+
     /// Replaces each `{variable}`. A stat the item lacks becomes empty; unknown variables are left as written.
-    public static func render(_ template: String, scan: Scan) -> String {
+    public static func render(_ template: String, scan: Scan, withoutQuality: Bool = false) -> String {
         let range = scan.result.range
         let exact = scan.result.exact
         // More than one quality can give the same stats after rounding. The lowest is the safe one to name by.
@@ -58,8 +67,9 @@ public enum NameTemplate {
         values["level"] = "\(scan.screen.level)"
         for (short, key) in statKeys { values[short] = scan.screen.stats[key].map(String.init) ?? "" }
         var name = template
-        // A celestial weapon has no quality of its own, so its name carries none, and no "%" is left behind.
-        if scan.item.celestial {
+        // A celestial weapon has no quality of its own, and another may have none that is known: the name then carries
+        // none, and no "%" is left behind.
+        if scan.item.celestial || withoutQuality {
             name = name.replacingOccurrences(of: #"\{(quality(\.max|\.range)?|rating|forged)\}%?"#, with: "", options: .regularExpression)
         }
         // Longest first, so that {quality.max} is not taken for {quality}.

@@ -3,12 +3,14 @@
 import Foundation
 
 public struct Announcer {
-    /// The name to insert; empty when the item on screen cannot be assessed.
+    /// The name under the template, as a notice's title gives it; empty when the item on screen cannot be assessed.
     public private(set) var name = ""
+    /// What a tap on the keyboard inserts: the name, without the quality where that is not known.
+    public private(set) var insert = ""
+    /// What became of the item last seen; nil before any.
+    public private(set) var outcome: ItemOutcome?
     /// True while the item on screen has no exact quality, so that its rows are read more often.
     public private(set) var searching = false
-    /// True while the item on screen is randomly generated, which the keyboard says in the name's place.
-    public private(set) var random = false
     private var lastUnknown = ""
     private var lastHeld = 0
     /// The last notice asked for the scroll to Slots and said nothing else of the stats.
@@ -28,10 +30,13 @@ public struct Announcer {
             // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
             let open = !scan.result.exact && !scan.item.celestial
             searching = open
-            random = false
             lastUnknown = ""
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
             let new = NameTemplate.render(template, scan: scan)
+            // Kept also when nothing is told. No item has a quality below zero, so such a number is no quality.
+            let known = scan.item.celestial || scan.result.exact && scan.result.range.lowerBound >= 0
+            insert = NameTemplate.render(template, scan: scan, withoutQuality: !known)
+            outcome = scan.item.celestial ? .celestial : known ? .assessed : reading.slotsKnown ? .unexplained : .scroll
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
             // Another item with the same name is announced too: without that it looks unread.
@@ -68,12 +73,18 @@ public struct Announcer {
         }
         // An item screen that cannot be assessed must not leave the previous item's name to insert.
         if reading.lost {
-            (name, searching, random) = ("", false, false)
+            (name, insert, searching, outcome) = ("", "", false, .unread)
         } else if let screen = reading.screen, screen.displayName != lastUnknown {
-            (name, searching, lastUnknown, random) = ("", false, screen.displayName, screen.random)
-            return Notice(title: screen.displayName, detail: screen.random
-                ? String(localized: "A randomly generated item cannot be assessed.")
-                : String(localized: "Not in the catalog, or no stat to assess"))
+            (name, searching, lastUnknown) = ("", false, screen.displayName)
+            outcome = screen.random ? .random : reading.listed == nil ? .unlisted : .unassessable
+            insert = NameTemplate.render(template, unassessed: screen, listed: screen.random ? nil : reading.listed)
+            let why = switch outcome {
+            case .random: String(localized: "A randomly generated item cannot be assessed.")
+            case .unlisted: String(localized: "Not in the catalog.")
+            default: reading.listed?.stats.isEmpty == true ? String(localized: "The catalog has no stats for this item.")
+                : String(localized: "No stat on the screen gives a quality.")
+            }
+            return Notice(title: screen.displayName, detail: why)
         }
         return nil
     }

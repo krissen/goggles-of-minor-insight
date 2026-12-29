@@ -34,6 +34,8 @@ public struct Tracker {
         public var adorned = false
         /// Set once for each item, when its numbers were read with another thousands separator than a space.
         public var separator: Character?
+        /// The catalog's item of the name on screen, for a screen that gives no scan.
+        public var listed: CatalogItem?
     }
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
@@ -84,6 +86,7 @@ public struct Tracker {
         let separator = held == nil || separatorTold ? nil : ItemScreen.separator(in: lines)
         separatorTold = separatorTold || separator != nil
         return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false,
-                       slotsKnown: adornments.used != nil, adorned: header || !adornments.kinds.isEmpty, separator: separator)
+                       slotsKnown: adornments.used != nil, adorned: header || !adornments.kinds.isEmpty, separator: separator,
+                       listed: scan == nil ? screen.flatMap { catalog.matches(name: $0.name).first } : nil)
     }
 }

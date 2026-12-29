@@ -106,7 +106,15 @@ let kSystemSoundID_Vibrate = 4095
 func AudioServicesPlaySystemSoundWithCompletion(_ sound: Int, _ done: (() -> Void)?) { done?() }
 
 enum BuildInfo { static let identity = "replay" }
-enum SharedStore { static func write(name: String, status: String) {} }
+/// Says what the keyboard is handed, when it changes: the name a tap inserts, and the outcome the status begins with.
+enum SharedStore {
+    nonisolated(unsafe) private static var shown = " []"
+    static func write(name: String, status: String) {
+        let bar = "\(name) [\(status.contains(",") ? String(status.prefix { $0 != "," }) : "")]"
+        if bar != shown { Replay.out("bar   " + bar) }
+        shown = bar
+    }
+}
 
 final class Place: @unchecked Sendable {
     static let shared = Place()

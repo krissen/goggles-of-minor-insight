@@ -1,0 +1,14 @@
+# A Broken item with every stat 0, of which the catalog has no stats: the keyboard still shows its name, to be
+# inserted with one tap, and the notice gives the one reason it is not assessed.
+screen bag ocr=400
+0.50 0.120 0.95 Broken Bag of Tricks
+0.50 0.170 0.95 Inventory
+0.50 0.220 0.95 Broken Bag of Tricks
+0.50 0.270 0.95 Level 1
+0.50 0.370 0.95 STATS
+0.50 0.420 0.95 Att: 0 Mag: 0 Def: 0 Res: 0
+0.50 0.520 0.95 DETAILS
+at 0.5 bag
+end 4
+expect 0 end bar   Bag of Tricks [unassessable]
+expect 0 end TOLD  Broken Bag of Tricks: The catalog has no stats for this item.

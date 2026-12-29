@@ -409,6 +409,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var announcer = Announcer()
+    /// The outcome last written to the log.
+    private var barOutcome: ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
     private var waiting: (CMSampleBuffer, Date)?
@@ -846,7 +848,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         if let notice {
             var told = notice
-            var logged = "of an item that is not in the catalog"
+            var logged = announcer.outcome == .unassessable ? "of an item with nothing to assess" : "of an item that is not in the catalog"
             if let screen = reading?.screen, reading?.scan == nil, screen.random {
                 Self.note("randomly generated item, not assessed")
                 logged = "of a randomly generated item"
@@ -901,10 +903,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                          outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
             }
         }
+        if assesses, announcer.outcome != barOutcome {
+            barOutcome = announcer.outcome
+            if let barOutcome { Self.note("keyboard is given the outcome \(barOutcome.rawValue)") }
+        }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: assesses ? announcer.name : "",
-            status: (assesses && announcer.random ? "\(KeyboardBar.randomMark), " : "") + "frame \(frames) at \(time), \(lines.count) text lines"
+            name: assesses ? announcer.insert : "",
+            status: (assesses ? announcer.outcome?.rawValue ?? "" : "") + ", frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
