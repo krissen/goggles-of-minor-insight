@@ -67,3 +67,42 @@ final class SeparatorTests: XCTestCase {
         XCTAssertNil(tracker.read(lines: page(" "), whole: page(" "), catalog: catalog).separator)
     }
 }
+
+/// The same separators on the Player Record, where spaces also stand between a value and what is beside it.
+final class RecordSeparatorTests: XCTestCase {
+    func testValues() {
+        let cases: [(String, Int?)] = [
+            ("#2 516", 2516), ("#2,516", 2516), ("#2.516", 2516), ("#2'516", 2516), ("#2’516", 2516),
+            ("#2\u{00A0}516", 2516), ("#2\u{202F}516", 2516), ("2,464,687m", 2_464_687), ("2.464.687m", 2_464_687),
+            // The question mark beside a value, read as a digit, stays out of it.
+            ("#2,516 3", 2516), ("11.284 ?", 11284), ("84 3", 84),
+            ("#2516", 2516), ("5775 / 10000", 5775), ("2023-05-07", nil), ("07.05.2023", nil), ("84d, 5h", nil), ("1,5", nil),
+        ]
+        for (text, number) in cases { XCTAssertEqual(RankLog.number(text), number, text) }
+    }
+
+    private func record(_ rank: String, _ slain: String) -> PlayerScreen {
+        PlayerScreen(rows: [
+            (0.30, 0.70, 0.10, "RANKINGS"), (0.04, 0.16, 0.20, "Global Rank"), (0.84, 0.96, 0.20, rank),
+            (0.30, 0.70, 0.30, "STATISTICS"), (0.04, 0.20, 0.40, "Monsters slain"), (0.84, 0.96, 0.40, slain),
+            (0.04, 0.20, 0.50, "Some Player"), (0.84, 0.96, 0.50, "Testhold"),
+        ])
+    }
+
+    func testARecordInAnotherFormIsKept() {
+        let screen = record("#2,516", "230.288")
+        XCTAssertEqual(screen.stats, ["Global Rank": "#2,516", "Monsters slain": "230.288"])
+        var log = RankLog()
+        log.take(screen, day: "2026-01-01")
+        XCTAssertEqual(log.measurements.first?.number(RankLog.global), 2516)
+    }
+
+    func testAKnownLabelWithoutANumberIsNamed() {
+        var log = RankLog()
+        // A rank is known before anything is saved; a counter once it has been read.
+        XCTAssertEqual(log.unread(record("#Z SlG", "230 288")), ["Global Rank"])
+        log.take(record("#2 516", "230 288"), day: "2026-01-01")
+        XCTAssertEqual(log.unread(record("#2 516", "ZEO ZBB")), ["Monsters slain"])
+        XCTAssertEqual(log.unread(record("#2 516", "230 288")), [])
+    }
+}

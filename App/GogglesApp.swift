@@ -621,6 +621,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
         let screen = Self.screen(found)
+        if !screen.unread.isEmpty {
+            for label in RankStore.load().unread(screen) { Self.note("no number read for '\(label)'") }
+        }
         if !screen.stats.isEmpty {
             if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]

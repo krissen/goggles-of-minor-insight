@@ -54,12 +54,14 @@ public struct ItemScreen: Equatable {
     static let qualityWords = [
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]
+    /// What may stand for the space between thousands, on a phone that writes numbers in another form.
+    static let separators = ",.'’\u{00A0}\u{202F}"
     /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands separators. OCR reads a lone 0 as "o".
     /// The game writes them as the phone is set, so a comma, full stop or apostrophe before exactly three digits
     /// is one too. Only in a stat line: the rating has a real decimal.
     /// The parenthesis is the difference to the equipped item and is not matched.
     static let statPattern = try! NSRegularExpression(
-        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?:[ ,.'’\x{00A0}\x{202F}]\d{3})*|-?\d+|[oO])(?![\d.])"#)
+        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?:[ \#(separators)]\d{3})*|-?\d+|[oO])(?![\d.])"#)
 
     /// The value of a number that `statPattern` matched. A lone 0 misread as "o" is zero.
     static func statNumber(_ text: Substring) -> Int { Int(text.filter { $0.isNumber || $0 == "-" }) ?? 0 }
@@ -69,7 +71,7 @@ public struct ItemScreen: Equatable {
     static func separator(in lines: [String]) -> Character? {
         lines.lazy.flatMap { line in
             statPattern.matches(in: line, range: NSRange(line.startIndex..., in: line)).compactMap { match in
-                Range(match.range(at: 2), in: line).flatMap { line[$0].first { ",.'’".contains($0) } }
+                Range(match.range(at: 2), in: line).flatMap { line[$0].first { separators.contains($0) && !$0.isWhitespace } }
             }
         }.first
     }
