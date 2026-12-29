@@ -725,7 +725,7 @@ public struct WarLog: Equatable, Codable {
 
         /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
         private func table(_ cell: (String) -> String) -> [[String]] {
-            let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
             let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in

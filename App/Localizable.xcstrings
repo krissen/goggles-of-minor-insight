@@ -4250,22 +4250,22 @@
         }
       }
     },
-    "Won %lld – %lld" : {
+    "Victory" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vann %1$lld – %2$lld"
+            "value" : "Seger"
           }
         }
       }
     },
-    "Lost %lld – %lld" : {
+    "Defeat" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Förlorade %1$lld – %2$lld"
+            "value" : "Förlust"
           }
         }
       }

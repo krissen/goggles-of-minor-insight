@@ -73,8 +73,8 @@ struct WarView: View {
         let score = war.score
         let count = "\(score.ours) – \(score.theirs)"
         return switch war.standing {
-        case .victory: String(localized: "Won \(score.ours) – \(score.theirs)")
-        case .defeat: String(localized: "Lost \(score.ours) – \(score.theirs)")
+        case .victory: String(localized: "Victory") + " " + count
+        case .defeat: String(localized: "Defeat") + " " + count
         case .draw: String(localized: "Draw") + " " + count
         case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
         case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
