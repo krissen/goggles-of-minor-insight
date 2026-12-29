@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import guard_write  # noqa: E402
+import guard_write
 
 GRID, SIZE = 32, 1024
 BACKS = {"": (226, 220, 200), "-dark": (18, 22, 17)}  # parchment for the light appearance, near black for the dark

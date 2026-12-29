@@ -19,9 +19,9 @@ from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import guard_write  # noqa: E402
-import xlsx_dump  # noqa: E402
-from build_grid_match import (  # noqa: E402
+import guard_write
+import xlsx_dump
+from build_grid_match import (
     adornment_cells,
     adornments,
     catalog_name,

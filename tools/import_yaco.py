@@ -25,7 +25,7 @@ from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import guard_write  # noqa: E402
+import guard_write
 
 ASSESS_STATS = ("hp", "mana", "attack", "magic", "defense", "resistance", "dexterity", "ward", "crit", "foresight")
 EQUIPMENT_PLACES = ("weapon", "off_hand", "head", "torso", "legs", "accessory")

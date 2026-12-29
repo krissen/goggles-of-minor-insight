@@ -19,7 +19,7 @@ from collections import Counter
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import xlsx_dump  # noqa: E402
+import xlsx_dump
 
 # The label of a slot row, and the slot's name in the item catalog.
 SLOTS = {"weapon": "weapon", "offhand": "off_hand", "off-hand": "off_hand", "head": "head", "headpiece": "head", "armor": "torso",
