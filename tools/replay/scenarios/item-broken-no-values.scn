@@ -10,5 +10,5 @@ screen bag ocr=400
 0.50 0.520 0.95 DETAILS
 at 0.5 bag
 end 4
-expect 0 end bar   Bag of Tricks [unassessable]
+expect 0 end bar   Broken Bag of Tricks [unassessable]
 expect 0 end TOLD  Broken Bag of Tricks: The catalog has no stats for this item.
