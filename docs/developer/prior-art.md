@@ -121,11 +121,12 @@ We found no tool that counts what a player spends on kingdom raids. [orna-raid-r
 
 The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids) and that scrolls summon world raids. The wiki was last changed before the game's Kingdoms 2.0, which its release notes of December 2026 say lets kingdom mates fight a raid together (*unverified*, known from a search result only).
 
-In recordings of three starts, measured with `tools/measure_raid.swift`:
+In recordings of four starts, measured with `tools/measure_raid.swift`:
 
-- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber, the page jumps, the button drains back to green, and about two seconds later the page says "Started: <date>" and the button is a red HOLD TO BATTLE. The cost line is then gone.
+- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber and drains back to green in two seconds, and about a second and a half later the page says "Started: <date>" and the button is a red HOLD TO BATTLE. The cost line is then gone.
+- In all four, the top of the page vanished at once while the button was full, and was back 0.5 to 1.1 seconds later. The player has also seen starts without this glitch, none of them recorded, so nothing may rest on it.
 - The mark of a start is therefore that second page for a raid whose first page was just seen. It stands still for over 2.5 seconds, and the word "Started:" was read in every frame of it.
-- The screen does not turn darker at a start. It is darkest during the jump and on the way into the fight, and brighter in the list of raids and in the fight.
+- The screen does not turn darker at a start. It is darkest during the glitch and on the way into the fight, and brighter in the list of raids and in the fight.
 
 A button on the notice can say that two made the raid. A [notification action](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) is declared in a category at launch, and tapping it wakes the app in the background to handle it.
 
