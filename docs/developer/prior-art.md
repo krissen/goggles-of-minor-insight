@@ -115,6 +115,20 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 - The Attack and Defense lists look alike and are told apart by their heading. Lines above the tabs are compared only with each other.
 - A recording made in HDR converts to half the light, which a fixed factor measured on one phone corrects.
 
+## Kingdom raid count
+
+We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot), a Discord bot with no licence stated and no change since 2021, plans how a kingdom splits its orns between raids, which is a budget and not a count. The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker/releases) up to 3.3 name proofs and keys, not raids. We therefore build our own.
+
+The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids) and that scrolls summon world raids. The wiki was last changed before the game's Kingdoms 2.0, which its release notes of December 2026 say lets kingdom mates fight a raid together (*unverified*, known from a search result only).
+
+In recordings of three starts, measured with `tools/measure_raid.swift`:
+
+- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber, the page jumps, the button drains back to green, and about two seconds later the page says "Started: <date>" and the button is a red HOLD TO BATTLE. The cost line is then gone.
+- The mark of a start is therefore that second page for a raid whose first page was just seen. It stands still for over 2.5 seconds, and the word "Started:" was read in every frame of it.
+- The screen does not turn darker at a start. It is darkest during the jump and on the way into the fight, and brighter in the list of raids and in the fight.
+
+A button on the notice can say that two made the raid. A [notification action](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) is declared in a category at launch, and tapping it wakes the app in the background to handle it.
+
 ## Look of the game
 
 The colours follow the game's player record, and headings are set in Cinzel Decorative Bold, which matches the game's, with text in Merriweather Sans Light, which is close to it. Both have the SIL Open Font Licence and are bundled with the app.
