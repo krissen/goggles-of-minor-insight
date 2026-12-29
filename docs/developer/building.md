@@ -218,6 +218,8 @@ This needs a paid Apple Developer membership. Internal testing is for your own d
    xcodebuild -scheme Goggles -destination 'generic/platform=iOS' -archivePath build/Goggles.xcarchive -allowProvisioningUpdates DEVELOPMENT_TEAM=YOUR_TEAM_ID CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" archive
    ```
 
+   If signing fails because a profile does not match the `com.apple.security.application-groups` entitlement, the App Group is not registered for your team. Open the project in Xcode, pick your team under Signing & Capabilities for both targets, and check that the App Group is listed and ticked. Then run the command again.
+
 4. Open the archive in Xcode's Organizer:
 
    ```sh
