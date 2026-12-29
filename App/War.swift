@@ -146,6 +146,20 @@ struct WarView: View {
         return FileManager.default.temporaryDirectory.appendingPathComponent(name + type)
     }
 
+    private static func label(_ entry: WarLog.Entry) -> String { "\(entry.war.theirs ?? "?") · \(entry.when())" }
+
+    /// Removes a war and says which, and which one the page shows now when that was the one removed.
+    private func remove(_ entry: WarLog.Entry, shown: Bool) {
+        capture.wars = WarStore.update { $0.remove(entry.id) }
+        FrameSink.note(shown ? "war removed, the one shown" : "war removed, one not shown")
+        var said = String(localized: "Removed: \(Self.label(entry)).")
+        if shown {
+            chosen = nil
+            said += " " + (capture.wars.wars.last.map { String(localized: "Shown now: \(Self.label($0)).") } ?? String(localized: "No war is kept."))
+        }
+        Notices.shared.show(Notice(said))
+    }
+
     /// Empties the war and keeps it on the page, so that it is seen to be empty.
     private func reset(_ war: UUID) {
         var pairs = 0
@@ -156,19 +170,42 @@ struct WarView: View {
                                    detail: String(localized: "Scroll Attack and Defense in the game to read it again.")))
     }
 
+    /// Every war that is kept, the newest first: a tap shows one, a swipe removes it.
+    private func kept(shown: UUID) -> some View {
+        Section {
+            ForEach(capture.wars.wars.reversed()) { war in
+                Button {
+                    chosen = war.id
+                    FrameSink.note("war page: a kept war chosen")
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(verbatim: war.war.theirs ?? "?")
+                            Text(verbatim: war.war.lines.isEmpty ? war.when() : "\(war.when()) · \(Self.standing(war.war))")
+                                .lookFont(.footnote).foregroundStyle(.secondary)
+                        }
+                        .foregroundStyle(.primary)
+                        Spacer()
+                        if war.id == shown { Image(systemName: "checkmark").accessibilityHidden(true) }
+                    }
+                }
+                .accessibilityAddTraits(war.id == shown ? .isSelected : [])
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Remove", role: .destructive) { remove(war, shown: war.id == shown) }
+                }
+            }
+        } header: {
+            Heading("Kept wars")
+        }
+    }
+
     var body: some View {
         let entry = capture.wars.wars.first { $0.id == chosen } ?? capture.wars.wars.last
         List {
             if let entry {
                 let lines = entry.war.lines
+                kept(shown: entry.id)
                 Section {
-                    if capture.wars.wars.count > 1 {
-                        Picker("War", selection: Binding(get: { entry.id }, set: { chosen = $0 })) {
-                            ForEach(capture.wars.wars.reversed()) { war in
-                                Text(verbatim: "\(war.war.theirs ?? "?") · \(war.when())").tag(war.id)
-                            }
-                        }
-                    }
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
                     LabeledContent("Read", value: entry.when())
@@ -257,10 +294,7 @@ struct WarView: View {
                     DestructiveButton(entry.isRead ? "Reset war" : "Remove this war") { asksRemoval = true }
                         .confirmationDialog(entry.isRead ? "Scan this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
                             Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
-                                if entry.isRead { return reset(entry.id) }
-                                capture.wars = WarStore.update { $0.remove(entry.id) }
-                                FrameSink.note("war removed")
-                                chosen = nil
+                                if entry.isRead { reset(entry.id) } else { remove(entry, shown: true) }
                             }
                         } message: {
                             Text("What was read of it is deleted from this phone.")
