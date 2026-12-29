@@ -525,6 +525,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             notify(told.title, detail: told.detail)
         }
+        if let separator = reading.separator { Self.note("thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'") }
         if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.

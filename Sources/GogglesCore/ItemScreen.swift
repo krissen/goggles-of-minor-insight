@@ -54,10 +54,25 @@ public struct ItemScreen: Equatable {
     static let qualityWords = [
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]
-    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands spaces. OCR reads a lone 0 as "o".
+    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands separators. OCR reads a lone 0 as "o".
+    /// The game writes them as the phone is set, so a comma, full stop or apostrophe before exactly three digits
+    /// is one too. Only in a stat line: the rating has a real decimal.
     /// The parenthesis is the difference to the equipped item and is not matched.
     static let statPattern = try! NSRegularExpression(
-        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?: \d{3})*|-?\d+|[oO])(?![\d.])"#)
+        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?:[ ,.'’\x{00A0}\x{202F}]\d{3})*|-?\d+|[oO])(?![\d.])"#)
+
+    /// The value of a number that `statPattern` matched. A lone 0 misread as "o" is zero.
+    static func statNumber(_ text: Substring) -> Int { Int(text.filter { $0.isNumber || $0 == "-" }) ?? 0 }
+
+    /// The first thousands separator other than a space in the frame's stat lines: a phone that writes numbers
+    /// in another form than the one the app was built on.
+    static func separator(in lines: [String]) -> Character? {
+        lines.lazy.flatMap { line in
+            statPattern.matches(in: line, range: NSRange(line.startIndex..., in: line)).compactMap { match in
+                Range(match.range(at: 2), in: line).flatMap { line[$0].first { ",.'’".contains($0) } }
+            }
+        }.first
+    }
 
     /// The rename dialog and the loupe's result dim the item screen behind them, and what is read through them
     /// is not to be trusted. The loupe's result also lists the item's stats in a row of its own.
@@ -81,8 +96,7 @@ public struct ItemScreen: Equatable {
                 guard let label = Range(match.range(at: 1), in: line), let number = Range(match.range(at: 2), in: line),
                       let key = Self.statKeys[String(line[label])]
                 else { continue }
-                let digits = line[number].replacingOccurrences(of: " ", with: "")
-                if stats[key] == nil { stats[key] = Int(digits) ?? 0 }  // "o" is a misread zero
+                if stats[key] == nil { stats[key] = statNumber(line[number]) }
             }
         }
         return stats.isEmpty ? nil : stats
