@@ -133,6 +133,9 @@ final class WarTests: XCTestCase {
         return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
     }
 
+    /// The screens without the page's word for how the war ended.
+    private func goingOn(_ screens: [[War.Row]]) -> [[War.Row]] { screens.map { $0.filter { $0.text != "DEFEAT" } } }
+
     private func open(_ log: WarLog) -> Int { log.wars[0].war.battles.filter { $0.winner == nil }.count }
 
     private var wholeScreens: [[War.Row]] {
@@ -158,6 +161,26 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
+    }
+
+    /// Nothing can change in a war whose result the page gives, so a look that saw part of it asks for no more.
+    func testAFinishedWarIsNotAskedToBeScrolledFurther() {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = whole(&log, &teller)
+        _ = teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600)
+        XCTAssertEqual(log.wars[0].war.outcome, "DEFEAT")
+        XCTAssertNil(glance([top, further + attackEnd], &log, at: 100))
+        // A new outcome is still told.
+        XCTAssertEqual(glance([top, turned], &log, at: 200)?.lookDetail?.contains("Scroll"), false)
+        // Nor is a pair without a list asked for again.
+        let bare: [War.Row] = [(0.5, 0.45, 0.9, "VS"), (0.25, 0.45, 0.9, "Iris"), (0.75, 0.45, 0.9, "Juniper"),
+                               (0.25, 0.465, 0.7, "Level 250 Deity Ara"), (0.75, 0.465, 0.7, "Level 250 Deity Ara")]
+        var notes: [String] = []
+        _ = look(bare, &log, &teller)
+        XCTAssertEqual(log.wars[0].war.unplaced, 1)
+        let told = teller.finish(&log, now: Date(timeIntervalSince1970: 4000), quiet: 3600) { notes.append($0) }
+        if case .unplaced = told { XCTFail("asked to scroll again") }
+        XCTAssertEqual(notes.first, "no notice of pairs without a list: the war is read and the page gives its result")
     }
 
     func testACutKingdomNameNeverTakesThePlaceOfTheWholeOne() {
@@ -200,20 +223,22 @@ final class WarTests: XCTestCase {
 
     func testNothingNewIsSaidOnceInTheQuietTimeAndAChangeAlways() {
         var (log, teller) = (WarLog(), WarTeller())
-        _ = whole(&log, &teller)
+        // A war that is going on: one whose result the page gives is asked for no more.
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
         // Only the top of the page: the part that was seen is told, and does not start the quiet time.
-        XCTAssertEqual(glance([top], &log, at: 0), .known(seen: 2, of: 6, open: open(log)))
-        XCTAssertEqual(glance(wholeScreens, &log, at: 1), .known(seen: 6, of: 6, open: open(log)))
-        XCTAssertNil(glance(wholeScreens, &log, at: 3600))
-        XCTAssertNil(glance([top], &log, at: 3600))
+        XCTAssertEqual(glance(goingOn([top]), &log, at: 0), .known(seen: 2, of: 6, open: open(log)))
+        XCTAssertEqual(glance(goingOn(wholeScreens), &log, at: 1), .known(seen: 6, of: 6, open: open(log)))
+        XCTAssertNil(glance(goingOn(wholeScreens), &log, at: 3600))
+        XCTAssertNil(glance(goingOn([top]), &log, at: 3600))
         XCTAssertEqual(glance([turned], &log, at: 3600), .changed(2, seen: 2, of: 6, open: open(log)))
-        XCTAssertEqual(glance([top], &log, at: 3601), .known(seen: 2, of: 6, open: open(log)))
+        XCTAssertEqual(glance(goingOn([top]), &log, at: 3601), .known(seen: 2, of: 6, open: open(log)))
     }
 
     func testALookThatSawAllOfOneListNamesTheOther() {
         var (log, teller) = (WarLog(), WarTeller())
-        _ = whole(&log, &teller)
-        XCTAssertEqual(glance([top, further + attackEnd], &log, at: 0), .known(seen: 3, of: 6, open: open(log), left: .defence))
+        // A war that is going on: one whose result the page gives is asked for no more.
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        XCTAssertEqual(glance(goingOn([top, further + attackEnd]), &log, at: 0), .known(seen: 3, of: 6, open: open(log), left: .defence))
         XCTAssertEqual(WarNotice.known(seen: 13, of: 26, open: 0, left: .defence).lookDetail, "13 of 26 pairs seen so far. Scroll Defense as well.")
         XCTAssertEqual(WarNotice.changed(1, seen: 13, of: 26, open: 0, left: .attack).lookDetail,
                        "1 duel has a new outcome. 13 of 26 pairs seen so far. Scroll Attack as well.")

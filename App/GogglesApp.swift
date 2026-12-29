@@ -1038,7 +1038,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func finishLook(_ war: UUID? = nil) {
         let quiet = UserDefaults.standard.object(forKey: Self.warQuietKey) as? Double ?? 3600
         var notice: WarNotice?
-        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet) }
+        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet, note: { FrameSink.note($0) }) }
         lookReading += 1
         guard let notice else { return }
         Self.note("war: a look is over")
