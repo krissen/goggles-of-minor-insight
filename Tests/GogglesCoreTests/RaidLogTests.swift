@@ -88,6 +88,19 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(RaidLog.self, from: JSONEncoder().encode(log)), log)
     }
 
+    func testAnImportAddsWhatIsNotThere() {
+        var mine = log([entry("2026-12-29")])
+        var theirs = mine
+        _ = theirs.add(entry("2026-12-28"), calendar: calendar)
+        theirs.reset(at: at("2026-12-01"))
+        theirs.allowance = .init(amount: 100, period: .day)
+        XCTAssertEqual(mine.merge(theirs), 1)
+        XCTAssertEqual(mine.merge(theirs), 0)
+        XCTAssertEqual(mine.entries.map(\.date), [at("2026-12-28"), at("2026-12-29")])
+        XCTAssertEqual([mine.resetAt, at("2026-12-01")], [at("2026-12-01"), at("2026-12-01")])
+        XCTAssertEqual(mine.allowance, theirs.allowance)
+    }
+
     func testLinesLeaveOutATypedName() {
         let typed = RaidLog.Entry(date: at("2026-12-29"), raid: "Alder's raid", cost: 650, byHand: true)
         XCTAssertEqual(RaidLog.addedLine(typed), "raid: added by hand, 650 orns")

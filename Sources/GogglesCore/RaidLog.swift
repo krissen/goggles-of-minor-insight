@@ -77,6 +77,18 @@ public struct RaidLog: Codable, Equatable {
         resetAt = time
     }
 
+    /// Takes in an exported log: the raids not already here, its allowance when it has one, and the later reset.
+    /// Returns how many raids were added.
+    public mutating func merge(_ other: RaidLog) -> Int {
+        let known = Set(entries.map(\.id))
+        let new = other.entries.filter { !known.contains($0.id) }
+        entries = (entries + new).sorted { $0.date < $1.date }
+        if let theirs = other.allowance { allowance = theirs }
+        resetAt = [resetAt, other.resetAt].compactMap { $0 }.max()
+        noticed.formUnion(other.noticed)
+        return new.count
+    }
+
     /// The player's own part of the period that holds `date`; weeks and months are the calendar's.
     public func sum(_ period: Period, of date: Date, calendar: Calendar, unit: Unit = .orns) -> Int {
         guard let span = calendar.dateInterval(of: period.component, for: date) else { return 0 }
