@@ -58,6 +58,7 @@ NOT_SHOWN = {
     "user priority", "user interactive", "user initiated", "utility", "default", "unspecified", "gpu", "neural engine",
     "another", "not told",
     "render", "lightness", "marks", "store", "teller", "tell", "screen text",
+    ", file", ", text", "war table", "war Markdown table", "war picture",
     "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
     "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
     # keyboard log: its place, the words for the bar's kinds and where the keys are

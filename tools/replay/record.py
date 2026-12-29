@@ -2,7 +2,7 @@
 """Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--source DIR] REC.mp4 ...
 
 The frames, what was read from them and the output stay under local/replay/rec/, which git ignores: recordings
-show other players' names. A second run recognizes nothing again. See docs/replay.md.
+show other players' names. A second run recognizes nothing again. See docs/developer/replay.md.
 """
 import argparse, pathlib, subprocess, sys
 

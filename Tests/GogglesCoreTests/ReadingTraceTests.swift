@@ -30,4 +30,34 @@ final class ReadingTraceTests: XCTestCase {
         XCTAssertTrue(reading.line.hasPrefix("reading 12: live, war, 1430 ms, failed with com.apple.Vision 9; 1 waiting;"))
         XCTAssertTrue(reading.line.hasSuffix("queue default, cpu and pixel buffer"))
     }
+
+    /// The times of the phone's captures of 2026-12-28: a reading waits far longer than the processor works.
+    func testSlowReadingsAreSaidOnceAndOnceWhenTheyAreOver() {
+        var slow = SlowReadings()
+        let start = Date(timeIntervalSince1970: 0)
+        func take(_ vision: Int, _ cpu: Int, _ at: Double) -> SlowReadings.Change? {
+            var reading = ReadingRecord(kind: "stop")
+            (reading.performMs, reading.cpuMs) = (vision, cpu)
+            return slow.take(reading, at: start + at)
+        }
+        XCTAssertNil(take(400, 500, 0))
+        XCTAssertNil(take(1142, 307, 1), "one alone says little")
+        XCTAssertNil(take(277, 96, 2))
+        XCTAssertNil(take(3504, 597, 3))
+        XCTAssertEqual(take(6918, 592, 10), .slow)
+        XCTAssertNil(take(3495, 511, 15))
+        XCTAssertNil(take(1103, 846, 16), "slow, but working: neither way")
+        XCTAssertNil(take(259, 308, 17))
+        XCTAssertNil(take(147, 180, 18))
+        XCTAssertEqual(slow.open(at: start + 18)?.slow, 3)
+        XCTAssertEqual(take(214, 241, 20), .back(after: 10, slow: 3))
+        XCTAssertNil(slow.open(at: start + 21))
+    }
+
+    func testAShareSaysWhatKindItWasAndNotWhere() {
+        XCTAssertEqual(shareOutcome(activity: nil, done: false), "cancelled")
+        XCTAssertEqual(shareOutcome(activity: "com.apple.UIKit.activity.SaveToCameraRoll", done: true), "done, save image")
+        XCTAssertEqual(shareOutcome(activity: "com.apple.DocumentManagerUICore.SaveToFiles", done: true), "done, save to files")
+        XCTAssertEqual(shareOutcome(activity: "net.example.chat.share", done: false), "cancelled, another app")
+    }
 }
