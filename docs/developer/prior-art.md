@@ -125,25 +125,22 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 
 ## Kingdom raid count
 
-We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot), a Discord bot with no licence stated and no change since 2021, plans how a kingdom splits its orns between raids, which is a budget and not a count. The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker/releases) up to 3.3 name proofs and keys, not raids. We therefore build our own.
+We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot), a Discord bot with no licence stated and no change since 2021, plans how a kingdom splits its orns between raids. That is a budget and not a count. The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker/releases) up to 3.3 name proofs and keys, not raids. We therefore build our own. The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
 
-The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids) and that scrolls summon world raids. The wiki was last changed before the game's Kingdoms 2.0, which its release notes of December 2026 say lets kingdom mates fight a raid together (*unverified*, known from a search result only).
+The rule rests on eleven starts in eight recordings, and on three holds that were let go. They were measured with `tools/measure_raid.swift`.
 
-In recordings of seven starts of four raids, measured with `tools/measure_raid.swift`:
+- The raid's cost page is headed "Kingdom Raid". It gives the name, the cost before "orns" and a START RAID button that is held.
+- After a start the same raid's page says "Started:" and its button reads HOLD TO BATTLE. A start is counted when that page is read within 10 s of the cost page. A hold let go early leads to no such page.
+- Starts without the glitch that hides the top of the page are reported but not recorded, so nothing rests on the glitch.
+- The rule reads text and not colour. The button of a berserk raid is red before and after the start, so a rule that starts from the amber of the hold misses it.
+- "(BERSERK)" can stand in the name on one of the two pages and not on the other, so names are compared without it.
+- The coin before the cost is sometimes read as a digit. The cost is the grouped digits before "orns" that most reads give.
+- The list of raids opens raids that others have started, so a cost page is forgotten when the list is read. A scrolled list shows no heading to know it by, so the rule cannot rely on this.
+- The started page can be in view for as little as 1.4 s. A reading every 2 s can miss it, so the app has to read faster while a cost page awaits its start.
+- A lobby gathers players for the fight of a raid that is already started. It counts nothing.
+- The game does not show whether two players share the cost.
 
-- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber in a little over a second and drains back, and 1.3 to 2.1 seconds after that the page says "Started: <date>" and the button reads HOLD TO BATTLE. That button was red for the raids of Brutal difficulty and for berserk raids and green for the other Easy ones, so its colour marks nothing. The cost line is then gone.
-- A hold let go early fills the button, up to nearly all of it, and drains. Nothing else changes, and no "Started:" follows.
-- In all seven starts, the top of the page vanished at once while the button was full, and was back 0.5 to 1.1 seconds later. The player has also seen starts without this glitch, none of them recorded, so nothing may rest on it.
-- The mark of a start is therefore that second page for a raid whose first page was just seen. The word "Started:" was read in every frame of it. It was in view for as little as 1.6 seconds before the player held the button for battle, which a reading every two seconds can miss, so the app has to read faster while a raid's cost page awaits its start. The list of raids shows raids already started, which open to the same page, so a cost page is forgotten when the list is read.
-- A later recording with four more starts showed that berserk, chosen under Raid options, costs the same, and that "(BERSERK)" in the name can differ between the cost page and the started page, so names are compared without it. A scrolled list of raids shows no heading to know it by.
-- A lobby, which gathers up to four for a fight, belongs to a raid already started and says nothing of who paid. It counts nothing.
-- A rule that starts from the amber of the held button missed the berserk start, where the button is red, so the rule reads text only.
-- The coin before the cost is sometimes read as a digit 9, so the cost is taken as the group of digits in thousands before "orns".
-- The screen does not turn darker at a start. It is darkest during the glitch and on the way into the fight, and brighter in the list of raids and in the fight.
-
-A button on the notice can say that two made the raid. A [notification action](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) is declared in a category at launch, and tapping it wakes the app in the background to handle it.
-
-The rule is `RaidReader` in `Sources/GogglesCore` and the sums are `RaidLog`; the app does not feed them yet.
+The rule is `RaidReader` in `Sources/GogglesCore` and the sums are `RaidLog`.
 
 ## Look of the game
 
