@@ -53,4 +53,11 @@ final class ReadingTraceTests: XCTestCase {
         XCTAssertEqual(take(214, 241, 20), .back(after: 10, slow: 3))
         XCTAssertNil(slow.open(at: start + 21))
     }
+
+    func testAShareSaysWhatKindItWasAndNotWhere() {
+        XCTAssertEqual(shareOutcome(activity: nil, done: false), "cancelled")
+        XCTAssertEqual(shareOutcome(activity: "com.apple.UIKit.activity.SaveToCameraRoll", done: true), "done, save image")
+        XCTAssertEqual(shareOutcome(activity: "com.apple.DocumentManagerUICore.SaveToFiles", done: true), "done, save to files")
+        XCTAssertEqual(shareOutcome(activity: "net.example.chat.share", done: false), "cancelled, another app")
+    }
 }

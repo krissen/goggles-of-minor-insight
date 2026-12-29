@@ -54,6 +54,19 @@ public struct ReadingRecord: Equatable {
     }
 }
 
+/// What a share sheet's choice was, without saying which app or whom: the identifier it gives names the app.
+public func shareOutcome(activity: String?, done: Bool) -> String {
+    let kind: String? = activity.map {
+        switch $0 {
+        case "com.apple.UIKit.activity.SaveToCameraRoll": "save image"
+        case "com.apple.UIKit.activity.CopyToPasteboard": "copy"
+        case "com.apple.DocumentManagerUICore.SaveToFiles", "com.apple.CloudDocsUI.AddToiCloudDrive": "save to files"
+        default: "another app"
+        }
+    }
+    return (done ? "done" : "cancelled") + (kind.map { ", \($0)" } ?? "")
+}
+
 /// Says once when readings turn slow while waiting rather than working, and once when they are back. Slow is a second
 /// or more of Vision's work with less than two thirds of it spent by the processor; on the phone a reading as usual
 /// takes under 0.7 s, with about as much processor time as time.

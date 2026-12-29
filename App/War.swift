@@ -94,24 +94,40 @@ struct WarView: View {
         correcting = name
     }
 
-    /// The picture of a war, and a file of it to share: shared as a bare picture it has no name, and is saved under a hidden one.
-    @MainActor private func picture(_ entry: WarLog.Entry) -> (image: Image, file: URL) {
+    /// The picture of a war as a file to share: shared as a bare picture it has no name, and is saved under a hidden one.
+    @MainActor private func picture(_ entry: WarLog.Entry) -> URL {
         let renderer = ImageRenderer(content: WarCard(entry: entry))
         renderer.scale = 3
         let image = renderer.uiImage ?? UIImage()
         let file = Self.shared(entry, ".png")
         try? image.pngData()?.write(to: file, options: .atomic)
-        return (Image(uiImage: image), file)
+        return file
     }
 
     /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, but saves it under a made-up name.
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
         switch entry.handed(table, asFile: asFile) {
         case let .file(ending, content):
-            ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }
+            Button { Self.share(written(content, to: Self.shared(entry, ending)), as: Self.named(table) + ", file") } label: { Text(label).frame(maxWidth: .infinity) }
         case let .text(text):
-            ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }
+            Button { Self.share(text, as: Self.named(table) + ", text") } label: { Text(label).frame(maxWidth: .infinity) }
         }
+    }
+
+    private static func named(_ table: WarLog.Entry.Table) -> String { table == .csv ? "war table" : "war Markdown table" }
+
+    /// The system's share sheet, shown by hand: `ShareLink` does not say what became of it.
+    @MainActor private static func share(_ item: Any, as what: String) {
+        FrameSink.note("\(what): share tapped")
+        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        guard var top = windows.first?.rootViewController else { return FrameSink.note("\(what): no window to share from") }
+        while let over = top.presentedViewController { top = over }
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { activity, done, _, error in
+            FrameSink.note("\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")")
+        }
+        sheet.popoverPresentationController?.sourceView = top.view
+        top.present(sheet, animated: true)
     }
 
     private func written(_ content: String, to file: URL) -> URL {
@@ -162,18 +178,12 @@ struct WarView: View {
                 }
                 Section {
                     let picture = picture(entry)
-                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
-                        Text("Share as a picture").frame(maxWidth: .infinity)
-                    }
-                    .prominentButton().controlSize(.large).buttonRow(look)
-                    // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
-                    .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
+                    Button { Self.share(picture, as: "war picture") } label: { Text("Share as a picture").frame(maxWidth: .infinity) }
+                        .prominentButton().controlSize(.large).buttonRow(look)
                     shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war table: share tapped, \(tableAsFile ? "file" : "text")") })
                     shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
                         .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped, \(markdownAsFile ? "file" : "text")") })
                 } footer: {
                     Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
                         .footerFont()

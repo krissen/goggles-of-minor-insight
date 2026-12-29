@@ -105,7 +105,12 @@ VALUES = {
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
-    "App/War.swift": {"line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts"},
+    "App/War.swift": {
+        "line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts",
+        r'"\(what): share tapped"': "what is shared, in the app's own words",
+        r'"\(what): no window to share from"': "what is shared, in the app's own words",
+        r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
+    },
     "App/Notices.swift": {r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
