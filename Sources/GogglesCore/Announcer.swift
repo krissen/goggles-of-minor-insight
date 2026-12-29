@@ -36,6 +36,8 @@ public struct Announcer {
             // Kept also when nothing is told. No item has a quality below zero, so such a number is no quality.
             let known = scan.item.celestial || scan.result.exact && scan.result.range.lowerBound >= 0
             insert = NameTemplate.render(template, scan: scan, withoutQuality: !known)
+            // A template of nothing but the quality must still leave a name.
+            if insert.isEmpty { insert = scan.item.name }
             outcome = scan.item.celestial ? .celestial : known ? .assessed : reading.slotsKnown ? .unexplained : .scroll
             // Reading the slot count ends the scroll: the player is told the outcome either way.
             let slotsRead = reading.slotsRead
@@ -67,7 +69,7 @@ public struct Announcer {
                 : reading.slotsKnown ? problem
                 : range.lowerBound > ItemScreen.qualityCap ? String(localized: "\(problem) Scroll slowly down to Slots under DETAILS.")
                 : String(localized: "\(problem) If it is adorned, scroll slowly down to Slots under DETAILS.")
-            return Notice(title: new, detail: scan.dropped == nil ? told
+            return Notice(title: insert, detail: scan.dropped == nil ? told
                 // The line with the level comes without a stop.
                 : (told.hasSuffix(".") ? told : told + ".") + " " + String(localized: "Assessed as \(scan.item.name)."))
         }
@@ -84,7 +86,7 @@ public struct Announcer {
             default: reading.listed?.stats.isEmpty == true ? String(localized: "The catalog has no stats for this item.")
                 : String(localized: "No stat on the screen gives a quality.")
             }
-            return Notice(title: screen.displayName, detail: why)
+            return Notice(title: insert, detail: why)
         }
         return nil
     }

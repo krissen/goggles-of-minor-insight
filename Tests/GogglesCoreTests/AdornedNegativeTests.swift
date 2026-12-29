@@ -98,7 +98,7 @@ final class AdornedNegativeTests: XCTestCase {
             let page = "Thing | Inventory | Thing | STATS | Att: -74\(slots)".components(separatedBy: " | ")
             var tracker = Tracker(), announcer = Announcer()
             let notice = announcer.take(tracker.read(lines: page, whole: page, catalog: catalog), items: tracker.items, template: NameTemplate.standard)
-            XCTAssertEqual(notice?.title, "?% Thing")
+            XCTAssertEqual(notice?.title, "Thing")
             XCTAssertNotNil(notice)
             let detail = notice?.detail ?? ""
             // Before Slots is read only the scroll is asked for; the sentence comes with the outcome.

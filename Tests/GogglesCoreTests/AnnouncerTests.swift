@@ -63,6 +63,7 @@ final class AnnouncerTests: XCTestCase {
             XCTAssertEqual(announcer.outcome, row.outcome, row.screen)
             XCTAssertEqual(announcer.insert, row.insert, row.screen)
             XCTAssertEqual(notice?.detail, row.notice, row.screen)
+            XCTAssertEqual(notice?.title, row.insert, row.screen)
         }
         XCTAssertEqual(Set(table.map(\.outcome)).union([.unread]), Set(ItemOutcome.allCases))
     }

@@ -843,7 +843,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if !wearing.qualityLines.isEmpty {
                 Self.note("adornment qualities told, \(Int(wearing.pieces.reduce(0) { $0 + $1.count })) pieces, \(Int(wearing.pieces.filter { $0.percent != nil }.reduce(0) { $0 + $1.count })) with a per cent")
             }
-            if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.name, detail: "") }
+            if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.insert, detail: "") }
         }
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         if let notice {
