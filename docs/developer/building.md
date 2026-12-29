@@ -118,6 +118,20 @@ Run the tests to check that the data is in. You should see `0 failures`. Some te
 swift test
 ```
 
+With the recordings and other files of your own in `local/`, run `tools/test_local.sh` instead. It stops if the item catalog or the reference table is missing, where `swift test` skips those tests, and it ends with what was skipped and why.
+
+## Work in a second worktree
+
+A worktree made by hand has none of the files that git ignores, and many tests then skip. Make it with the script instead:
+
+```sh
+tools/new_worktree.sh my-change --branch fix/my-change
+```
+
+The worktree is placed in `orna-goggles-worktrees/my-change` beside your checkout, on a new branch from `dev`, or on the branch you name if it exists. The item catalog, the reference table and your recordings and lists in `local/` are links to the files in your main checkout, so what a tool writes through them changes those files. Builds and the rest of `local/` belong to the worktree. The script prints one line for each path.
+
+To give an existing worktree the links, run `tools/new_worktree.sh my-change --relink`. It never removes a file that differs from the one in the main checkout, or a folder. It names what is in the way and you move it yourself. The script itself is checked with `tools/test_new_worktree.sh`.
+
 ## Use your own identifiers
 
 The identifiers in the project belong to the developer's team, so change them to your own.
