@@ -121,11 +121,13 @@ We found no tool that counts what a player spends on kingdom raids. [orna-raid-r
 
 The community wiki says that a [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids) and that scrolls summon world raids. The wiki was last changed before the game's Kingdoms 2.0, which its release notes of December 2026 say lets kingdom mates fight a raid together (*unverified*, known from a search result only).
 
-In recordings of four starts, measured with `tools/measure_raid.swift`:
+In recordings of seven starts of four raids, measured with `tools/measure_raid.swift`:
 
-- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber and drains back to green in two seconds, and about a second and a half later the page says "Started: <date>" and the button is a red HOLD TO BATTLE. The cost line is then gone.
-- In all four, the top of the page vanished at once while the button was full, and was back 0.5 to 1.1 seconds later. The player has also seen starts without this glitch, none of them recorded, so nothing may rest on it.
-- The mark of a start is therefore that second page for a raid whose first page was just seen. It stands still for over 2.5 seconds, and the word "Started:" was read in every frame of it.
+- The raid's page, headed "Kingdom Raid", gives the name, "Costs: ... orns" and a START RAID button that is held. It fills with amber in a little over a second and drains back, and 1.3 to 2.1 seconds after that the page says "Started: <date>" and the button reads HOLD TO BATTLE. That button was red for the raids of Brutal difficulty and green for those of Easy, so its colour marks nothing. The cost line is then gone.
+- A hold let go early fills the button, up to nearly all of it, and drains. Nothing else changes, and no "Started:" follows.
+- In all seven starts, the top of the page vanished at once while the button was full, and was back 0.5 to 1.1 seconds later. The player has also seen starts without this glitch, none of them recorded, so nothing may rest on it.
+- The mark of a start is therefore that second page for a raid whose first page was just seen. The word "Started:" was read in every frame of it. It was in view for as little as 1.6 seconds before the player held the button for battle, which a reading every two seconds can miss, so the app has to read faster while a raid's cost page awaits its start. The list of raids shows raids already started, which open to the same page, so a cost page is forgotten when the list is read.
+- The coin before the cost is sometimes read as a digit 9, so the cost is taken as the group of digits in thousands before "orns".
 - The screen does not turn darker at a start. It is darkest during the glitch and on the way into the fight, and brighter in the list of raids and in the fight.
 
 A button on the notice can say that two made the raid. A [notification action](https://developer.apple.com/documentation/usernotifications/declaring-your-actionable-notification-types) is declared in a category at launch, and tapping it wakes the app in the background to handle it.
