@@ -67,6 +67,42 @@ echo ts >"$main/local/assess.ts"
 run one --relink
 [ "$code" = 0 ] && [ -f "$main/local/assess.ts" ] && [ ! -L "$main/local/assess.ts" ] && [ -f "$main/local/war/light.txt" ] || fail "a linked local/ damaged the main checkout"
 
+# The main checkout's own entry is a link to elsewhere, and local/ is linked whole: nothing in it may be replaced.
+mkdir "$tmp/capture"
+echo seen >"$tmp/capture/log.txt"
+ln -s "$tmp/capture" "$main/local/recording-one"
+run one --relink
+[ "$code" = 0 ] && [ "$(readlink "$main/local/recording-one")" = "$tmp/capture" ] && [ -f "$main/local/recording-one/log.txt" ] ||
+    fail "a link of the main checkout was replaced through a linked folder"
+
+# The worktree folder itself being the main checkout under another name changes nothing either.
+ln -s "$main" "$main-worktrees/alias"
+run alias --relink
+[ "$(readlink "$main/local/recording-one")" = "$tmp/capture" ] && [ ! -L "$main/$items" ] && [ ! -L "$main/local/war" ] || fail "an alias of the main checkout was relinked"
+rm "$main-worktrees/alias"
+
+# A link that names the same entry of the main checkout in another spelling is kept; one that goes around it is replaced.
+rm "$tree/local"
+mkdir "$tree/local"
+ln -s ../../../repo/local/war "$tree/local/war"
+ln -s "$tmp/capture" "$tree/local/recording-one"
+ln -s "$main" "$tmp/other-name"
+ln -s "$tmp/other-name/local/diag-a" "$tree/local/diag-a"
+run one --relink
+[ "$code" = 0 ] && [ "$(readlink "$tree/local/war")" = ../../../repo/local/war ] && [ "$(readlink "$tree/local/diag-a")" = "$tmp/other-name/local/diag-a" ] ||
+    fail "a link to the same entry was replaced"
+linked "$tree" local/recording-one
+
+# The main checkout's entry points into the worktree: what it points at is the only copy.
+mv "$main/local/assess.ts" "$tree/local/assess.ts.kept"
+rm -f "$tree/local/assess.ts"
+mv "$tree/local/assess.ts.kept" "$tree/local/assess.ts"
+ln -s "$tree/local/assess.ts" "$main/local/assess.ts"
+run one --relink
+[ ! -L "$tree/local/assess.ts" ] && [ "$(cat "$main/local/assess.ts")" = ts ] || fail "the only copy was removed"
+rm "$main/local/assess.ts"
+echo ts >"$main/local/assess.ts"
+
 run none --relink
 [ "$code" != 0 ] || fail "relink of no worktree"
 git -C "$main" branch other
