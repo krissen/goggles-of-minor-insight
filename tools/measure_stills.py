@@ -21,10 +21,16 @@ Several recordings can be given, each followed by its log. For a set of them, ma
 
 Needs ffmpeg, ffprobe and numpy.
 """
+import pathlib
 import re
 import subprocess
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
+usage.check(__doc__, "--self-test")  # before numpy, so that the help needs nothing installed
 import numpy as np
 
 STILL = 0.25

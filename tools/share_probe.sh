@@ -4,6 +4,8 @@
 # runtime; makes a simulator of its own and deletes it afterwards. A simulator older than the phone's iOS may
 # offer other things than the phone does: on iOS 26.2 a FileRepresentation offered Save Image, on a phone with
 # iOS 27 it did not. To try another way of sharing, add a case to Page and its name to the test.
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -e
 dir=$(mktemp -d)
 id=$(xcrun simctl create share-probe "iPhone 17")

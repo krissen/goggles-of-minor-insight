@@ -8,10 +8,14 @@ itself writes are kept (headings, raid names, buttons, costs), so no player or k
 row is written when those lines change, and every 0.25 s while the picture moves.
 """
 import csv
+import pathlib
 import re
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
+import guard_write
+import usage
 from raid_rules import changed
 
 KEPT = re.compile(r"START RAID|\d ?orns|Started:|HOLD TO BATTLE|KINGDOM RAIDS|SUMMON A RAID|LOBBY|RAID COMPLETE|Battle with Kingdom")
@@ -46,6 +50,8 @@ def main(out, paths):
 
 
 if __name__ == "__main__":
+    usage.check(__doc__)
     if len(sys.argv) < 3:
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2:])
+    out, = guard_write.check(sys.argv[1])
+    main(out, sys.argv[2:])

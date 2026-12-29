@@ -14,8 +14,8 @@ import io
 import posixpath
 import re
 import sys
-import zipfile
 import xml.etree.ElementTree as ET
+import zipfile
 
 MAX_PART = 100_000_000  # the files are downloads: refuse a part that unpacks larger than this
 R_ID = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -97,7 +97,7 @@ def read(path):
                 for child in c:
                     if local(child.tag) == "f":
                         sheet["formulas"] += 1
-                        link = re.match(r'HYPERLINK\("([^"]+)"', child.text or "", re.I)
+                        link = re.match(r'HYPERLINK\("([^"]+)"', child.text or "", re.IGNORECASE)
                         if link:
                             sheet["links"].append((c.get("r"), link[1]))
                     elif local(child.tag) == "v":
@@ -200,7 +200,7 @@ def main():
             tag = f"{one_line(sheet['name'])}!"
             if a.grep:
                 for _, (ref, value) in sorted(sheet["cells"].items()):
-                    if re.search(a.grep, value, re.I):
+                    if re.search(a.grep, value, re.IGNORECASE):
                         print(f"{tag}{ref}={one_line(value)}")
             elif a.links or a.notes:
                 for ref, value in sheet["links" if a.links else "notes"]:

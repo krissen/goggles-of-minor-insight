@@ -17,6 +17,10 @@ import pathlib
 import re
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 LIMIT = {"R1": float("inf"), "R2": 10.0, "R3": 10.0}
 PHASES = 40
 SIZE = 150 * 227
@@ -221,6 +225,7 @@ def main(paths):
 
 
 if __name__ == "__main__":
+    usage.check(__doc__, "--self-test")
     if sys.argv[1:] == ["--self-test"]:
         self_test()
     elif len(sys.argv) > 1:

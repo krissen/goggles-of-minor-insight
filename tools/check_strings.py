@@ -16,6 +16,10 @@ import pathlib
 import re
 import sys
 
+sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
+sys.dont_write_bytecode = True
+import usage
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LANGUAGE = "sv"
 # The app also builds the keyboard's view controller, for calibration.
@@ -165,4 +169,5 @@ def main():
 
 
 if __name__ == "__main__":
+    usage.check(__doc__)
     sys.exit(main())

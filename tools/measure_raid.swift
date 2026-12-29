@@ -34,6 +34,19 @@ import Vision
 @main struct MeasureRaid {
     static let context = CIContext()
 
+    /// The path to write to, as tools/guard_write.sh answers it; the run ends if it refuses.
+    static func guarded(_ path: String) throws -> String {
+        let check = Process(), answer = Pipe()
+        check.executableURL = URL(fileURLWithPath: "/bin/sh")
+        check.arguments = [URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("guard_write.sh").path, path]
+        check.standardOutput = answer
+        try check.run()
+        let printed = answer.fileHandleForReading.readDataToEndOfFile()
+        check.waitUntilExit()
+        if check.terminationStatus != 0 { exit(1) }
+        return String(decoding: printed.dropLast(), as: UTF8.self)
+    }
+
     static func pixels(_ image: CIImage, _ rect: CGRect) -> [UInt8] {
         var rgba = [UInt8](repeating: 0, count: Int(rect.width) * Int(rect.height) * 4)
         context.render(image, toBitmap: &rgba, rowBytes: Int(rect.width) * 4, bounds: rect, format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
@@ -68,14 +81,22 @@ import Vision
 
     static func main() async throws {
         setvbuf(stdout, nil, _IOLBF, 0)
+        // -h and --help say how to run it; any other argument with "-" is refused, before anything is read or written.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print("usage: measure_raid recording [greys] > rows.tsv   (built as the head of tools/measure_raid.swift says)")
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         guard (2...3).contains(CommandLine.arguments.count) else {
             print("usage: measure_raid recording [greys] > rows.tsv")
             exit(64)
         }
         var greys: FileHandle?
         if CommandLine.arguments.count == 3 {
-            guard FileManager.default.createFile(atPath: CommandLine.arguments[2], contents: nil),
-                  let handle = FileHandle(forWritingAtPath: CommandLine.arguments[2]) else {
+            let target = try guarded(CommandLine.arguments[2])
+            guard FileManager.default.createFile(atPath: target, contents: nil),
+                  let handle = FileHandle(forWritingAtPath: target) else {
                 print("\(CommandLine.arguments[2]): cannot be written")
                 exit(1)
             }

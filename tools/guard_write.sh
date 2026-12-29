@@ -3,6 +3,8 @@
 # Prints each path made absolute, one a line, so that a later cd cannot make the written path another than the checked one.
 # Fails when a path is, or lies under, a link into the main checkout, as tools/new_worktree.sh makes them,
 # so that a run in a worktree cannot change the shared files by accident.
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -eu
 common=$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || exit 0
 main=$(dirname "$common")

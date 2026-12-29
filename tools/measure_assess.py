@@ -20,7 +20,8 @@ import sys
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
-import guard_write  # noqa: E402
+import guard_write
+import usage
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "local/assess"
@@ -135,6 +136,7 @@ def column(source):
 
 
 def main():
+    usage.check(__doc__)
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     self_check()

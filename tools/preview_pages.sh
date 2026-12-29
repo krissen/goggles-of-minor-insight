@@ -4,6 +4,8 @@
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # APP_LANGUAGE=sv renders in that language (default en).
 # The pictures are named <look>-<page>.png. Needs xcodegen and an iOS simulator runtime.
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}

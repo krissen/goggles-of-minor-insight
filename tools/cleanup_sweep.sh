@@ -2,6 +2,8 @@
 # List what could be cleaned up, and the command for it: tools/cleanup_sweep.sh
 # Only reads (no fetch either: remote branches are as of the last one); removing is tools/post_merge_cleanup.sh or a command run by hand.
 # A script of its own so that nothing in it can delete. Tested by tools/test_cleanup.sh.
+# shellcheck source=/dev/null
+. "$(dirname "$0")/usage.sh"
 set -uo pipefail
 
 repo=krissen/orna-goggles
