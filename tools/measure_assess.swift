@@ -132,6 +132,56 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
         for hidden in [false, true] { scaling(sources, today: today, both: both, other: other, hidden: hidden) }
         bands(run(sources, today, hideRating: false), today)
         separators(sources)
+        header(sources)
+    }
+
+    /// What it takes to read a screen as an item's, on the same frames: "header" asks for "Inventory" under the
+    /// name, "toast" also reads the name under the picture where a toast covers that (as built), and "name only"
+    /// would take any line above STATS that looks like an item's name, with no header and no toast. The truth for
+    /// a frame is what "header" reads on a frame of the same source with the same stats.
+    static func header(_ sources: [(String, [String])]) {
+        let frames = sources.map { source, frames in
+            (source, frames.map { $0.components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 } })
+        }
+        func key(_ lines: [String]) -> String { (ItemScreen.statBlock(lines) ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", ") }
+        func strict(_ lines: [String]) -> ItemScreen? {
+            guard let at = lines.firstIndex(of: "Inventory"), at > 0, !lines[at - 1].contains("ed: ") else { return nil }
+            return ItemScreen(lines: lines)
+        }
+        // A made-up toast in front of each line in turn asks the package's own rule about that line.
+        func nameOnly(_ lines: [String]) -> ItemScreen? {
+            ItemScreen(lines: lines) ?? lines.indices.lazy.prefix { !lines[$0].hasPrefix("STATS") }
+                .compactMap { ItemScreen(lines: ["Renamed: x"] + lines[$0...].filter { $0 != "Inventory" }) }.first
+        }
+        let rules: [(String, ([String]) -> ItemScreen?)] = [("header", strict), ("toast", { ItemScreen(lines: $0) }), ("name only", nameOnly)]
+        print("header rule, \(frames.reduce(0) { $0 + $1.1.count }) frames")
+        for (rule, read) in rules {
+            var (count, right, missed) = (0, 0, 0)
+            var wrong: [String: Int] = [:], unchecked: [String: Int] = [:]
+            for (source, frames) in frames {
+                var truth: [String: Set<String>] = [:]
+                for lines in frames where !key(lines).isEmpty {
+                    if let screen = strict(lines) { truth[key(lines), default: []].insert(screen.displayName) }
+                }
+                for lines in frames {
+                    let known = truth[key(lines)]
+                    guard let screen = read(lines) else {
+                        if known != nil, !ItemScreen.isRenaming(lines) { missed += 1 }
+                        continue
+                    }
+                    count += 1
+                    if strict(lines) != nil { continue }
+                    guard let known else {
+                        unchecked[screen.displayName, default: 0] += 1
+                        continue
+                    }
+                    if known.contains(screen.displayName) { right += 1 } else { wrong["\(screen.displayName) for \(known.sorted().joined(separator: " or ")) | \(source)", default: 0] += 1 }
+                }
+            }
+            print("  \(rule): \(count) read; beyond the header rule \(right) confirmed, \(wrong.values.reduce(0, +)) wrong, \(unchecked.values.reduce(0, +)) with no frame to check them by; \(missed) frames with a known item's stats not read")
+            for (line, count) in wrong.sorted(by: { $0.key < $1.key }) { print("    wrong: \(line) x\(count)") }
+            for (name, count) in unchecked.sorted(by: { $0.key < $1.key }) { print("    unchecked: \(name) x\(count)") }
+        }
     }
 
     static func scaling(_ sources: [(String, [String])], today: Catalog, both: Catalog, other: Catalog, hidden: Bool) {

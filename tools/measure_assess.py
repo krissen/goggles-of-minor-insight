@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure what another rule for scaling, quality bands or number separators would change, on stored item screens.
+"""Measure what another rule for scaling, quality bands, number separators or the header would change, on stored item screens.
 
 Usage: python3 -I tools/measure_assess.py SOURCE...
 
@@ -11,6 +11,7 @@ Output (also local/assess/result.txt), from tools/measure_assess.swift:
   scaling     per variant, how many items come out with one quality, and every item whose answer differs from today's. "rating" is the game's own appraisal and the only independent answer. As read, a rated screen takes its answer from the rating, so only the "rating hidden" run tests the stats against it. One row is one item (name, level and stats).
   bands       items with a quality word, and plain ones at level 10 or below: the quality the rating gives, or else the stats, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's. What cannot be compared is listed with the reason.
   separators  what the parser reads for each number form, as built and with the separators taken out by the tool's own pattern, and the forms found in the sources. A parser that reads separators itself gives the same in both columns, and a row that differs is then a fault.
+  header      how many frames are read as an item's, wrongly and not at all, when the header "Inventory" is asked for, when a toast over it is allowed, and when any line that looks like a name would do.
 """
 import collections
 import pathlib
@@ -140,11 +141,13 @@ def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
     self_check()
-    cache, listed, apart, binary, out = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "fixtures.txt", "measure", "result.txt")))
+    cache, listed, apart, binary, out, bundled = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "fixtures.txt", "measure", "result.txt", "items.json")))
     catalog = ROOT / "Sources/GogglesCore/Resources/items.json"
     if not catalog.is_file():
         sys.exit(f"missing {catalog}; run tools/new_worktree.sh {ROOT.name} --relink")
     OUT.mkdir(parents=True, exist_ok=True)
+    # Beside the binary, where the package's own catalog is looked for: the reader asks it which names are listed.
+    bundled.write_bytes(catalog.read_bytes())
     columns = {GAME: (listed, [], {}), FIXTURES: (apart, [], {})}
     unread = collections.Counter()
     for source, lines in collect(sys.argv[1:], cache, unread):
