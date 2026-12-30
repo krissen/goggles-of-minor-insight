@@ -635,6 +635,13 @@ final class WarTests: XCTestCase {
         top.filter { $0.text != "DEFEAT" }.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? name : $0.text) } + [(0.80, 0.128, 0.95, left)]
     }
 
+    func testAKingdomReadTwoWaysIsOne() {
+        XCTAssertTrue(War.sameKingdom("WE BURN WIN 1 PVP", "We Burn When I PVP"))
+        XCTAssertTrue(War.sameKingdom("NORTH HILL I", "North Hill [NH/SM]"))
+        XCTAssertFalse(War.sameKingdom("NORTHREACH", "SOUTHMARCH"))
+        XCTAssertFalse(War.sameKingdom("We Burn At PVP", "We Bake At PVE"))
+    }
+
     func testTheTimeLeftIsReadBesideTheTitle() {
         XCTAssertEqual(War.timeLeft(going("Ends: 20:48:07")), 74887)
         XCTAssertEqual(War.timeLeft(going("Lnas: 1:02:03")), 3723)

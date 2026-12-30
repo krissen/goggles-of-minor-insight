@@ -28,6 +28,12 @@
 //
 //   local/war_names --reshape 0.82 local/war/ongoing
 //   local/war_names --units local/war/ongoing local/war/ongoing_s82
+//
+// --kingdoms measures, on diagnostics' screen.txt and saved wars.json, how often one capture reads the opposing
+// kingdom in more than one way, which saved wars are doubles for it, and which different kingdoms each rule for
+// "the same name" would take for one:
+//
+//   local/war_names --kingdoms $(find local -name screen.txt -o -name wars.json)
 //   local/war_names --replay [--list] local/war/ongoing local/war/ongoing_s82
 
 import Foundation
@@ -336,11 +342,72 @@ func guarded(_ path: String) throws -> URL {
         }
     }
 
+    static func kingdoms(_ files: [String]) throws {
+        func folded(_ name: String) -> String { String(War.letters(name).map { "1l".contains($0) ? "i" : $0 == "0" ? "o" : $0 }) }
+        func distance(_ a: String, _ b: String) -> Int {
+            var row = Array(0...b.count)
+            for (i, letter) in a.enumerated() {
+                var last = row[0]
+                row[0] = i + 1
+                for (j, other) in b.enumerated() { (last, row[j + 1]) = (row[j + 1], min(row[j] + 1, row[j + 1] + 1, last + (letter == other ? 0 : 1))) }
+            }
+            return row[b.count]
+        }
+        func near(_ a: String, _ b: String, _ part: Int) -> Bool {
+            let (a, b) = (folded(a), folded(b))
+            return a == b || min(a.count, b.count) >= 6 && (a.hasPrefix(b) || b.hasPrefix(a) || distance(a, b) <= max(a.count, b.count) / part)
+        }
+        let rules: [(String, (String, String) -> Bool)] = [("as the players' names", { War.same($0, $1) }), ("1, l as i, 0 as o; a sixth", { near($0, $1, 6) }),
+                                                           ("the same folding; a fifth", { near($0, $1, 5) }), ("the same folding; a quarter", { near($0, $1, 4) }),
+                                                           ("as the app has it (War.sameKingdom)", { War.sameKingdom($0, $1) })]
+        var names = Set<String>(), captures: [(String, [String: Int])] = [], wars: [(String, [WarLog.Entry])] = []
+        for file in files {
+            let url = URL(fileURLWithPath: file), short = url.pathComponents.suffix(2).joined(separator: "/")
+            if url.pathExtension == "json" {
+                let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: url))
+                names.formUnion(log.rosters.keys)
+                names.formUnion(log.wars.flatMap { [$0.war.ours, $0.war.theirs].compactMap { $0 } })
+                wars.append((short, log.wars))
+                continue
+            }
+            var read: [String: Int] = [:]
+            for line in try String(contentsOf: url, encoding: .utf8).split(separator: "\n") {
+                guard let at = line.range(of: "]: ") else { continue }
+                let lines = line[at.upperBound...].components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                guard let top = lines.firstIndex(of: "KINGDOM WAR"), let versus = lines[top...].firstIndex(of: "VS"), versus + 2 < lines.count,
+                      !lines[versus + 1].hasPrefix("Level"), !lines[versus + 2].hasPrefix("Level") else { continue }
+                read[lines[versus + 2], default: 0] += 1
+            }
+            guard !read.isEmpty else { continue }
+            captures.append((short, read))
+            names.formUnion(read.keys)
+        }
+        print("captures with the page's header: \(captures.count), with more than one reading of the opponent: \(captures.count { $0.1.count > 1 })")
+        for (file, read) in captures { print("  \(file): \(read.sorted { $0.value > $1.value }.map { "\($0.key) x\($0.value)" }.joined(separator: ", "))") }
+        let all = names.sorted()
+        for (rule, same) in rules {
+            var doubles = Set<String>(), merged = Set<String>()
+            var saved = 0
+            for (_, entries) in wars {
+                for (at, entry) in entries.enumerated() {
+                    saved += 1
+                    if let theirs = entry.war.theirs, entries[..<at].contains(where: { $0.day == entry.day && War.same($0.war.ours ?? "", entry.war.ours ?? "") && same($0.war.theirs ?? "", theirs) }) {
+                        doubles.insert("\(entry.day) \(theirs)")
+                    }
+                }
+            }
+            for (at, a) in all.enumerated() { for b in all[..<at] where same(a, b) { merged.insert("\(b) = \(a)") } }
+            print("\(rule): \(doubles.count) doubled wars among \(saved) saved entries, \(merged.count) pairs of names taken for one, of \(all.count) names")
+            for line in doubles.sorted() { print("    double: \(line)") }
+            for line in merged.sorted() { print("    one: \(line)") }
+        }
+    }
+
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -350,6 +417,7 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--reshape", arguments.count > 2, let factor = Double(arguments[1]) { return try arguments.dropFirst(2).forEach { try reshape($0, by: factor) } }
         if arguments.first == "--replay" { return try replay(Array(arguments.dropFirst())) }
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
+        if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
         guard let ours = saved.wars.last?.war.ours, let own = saved.rosters.first(where: { War.same($0.key, ours) })?.value else { return print("no roster for the own kingdom") }

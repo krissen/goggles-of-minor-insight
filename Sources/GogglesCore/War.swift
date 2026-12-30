@@ -573,6 +573,16 @@ public struct War: Equatable, Codable {
         return row[b.count] <= longest / 6
     }
 
+    /// Whether two readings are of one kingdom's name, for wars of one day against one own kingdom: as `same`,
+    /// with "1" and "l" read as "i" and "0" as "o", and with or without a tag in brackets, which is read as a
+    /// stray letter when the name is cut. Measured with tools/war_names.swift --kingdoms.
+    static func sameKingdom(_ a: String, _ b: String) -> Bool {
+        func forms(_ name: String) -> [String] {
+            [name, name.replacing(#/\[[^\]]*\]/#, with: "")].map { String(letters($0).map { "1l".contains($0) ? "i" : $0 == "0" ? "o" : $0 }) }
+        }
+        return forms(a).contains { a in forms(b).contains { same(a, $0) } }
+    }
+
     /// Which list a pair is in: as stored or by the heading it was read under, or else by a player of it who is in a pair with a list.
     public func list(of battle: Battle) -> List? {
         if let list = battle.list ?? headed(battle) { return list }
@@ -829,6 +839,9 @@ public struct WarLog: Equatable, Codable {
             if let gap, gap >= Self.otherEnd { return false }
             let age = now.timeIntervalSince(last.read)
             guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
+            // Of one day and against one own kingdom, a name that differs only as misreadings do is that kingdom's:
+            // without it "When I" and "WIN 1" made two wars that took turns at being the newest.
+            if day == last.day, let ours = probe.ours, let own = last.war.ours, War.same(ours, own), War.sameKingdom(theirs, known) { return true }
             return War.same(theirs, known) && age < 3 * 86400
         }
         if let fits {
