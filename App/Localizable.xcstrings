@@ -3170,16 +3170,6 @@
         }
       }
     },
-    "With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Med detta på ersätter namntangenten det som står i fältet, och tangenten Rensa visas inte, så att namnet får mer plats."
-          }
-        }
-      }
-    },
     "Won" : {
       "localizations" : {
         "sv" : {
@@ -4786,6 +4776,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "När värdena stämmer med flera kvaliteter, till exempel 92–94, skriver {quality} det här värdet. Önskelistor jämför alltid med den lägsta."
+          }
+        }
+      }
+    },
+    "Off, the name is added to what is in the field. On, the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa visas inte, så att namnet får mer plats."
           }
         }
       }
