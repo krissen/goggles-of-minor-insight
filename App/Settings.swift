@@ -237,7 +237,7 @@ struct DiagnosticsPage: View {
                     }
                 }
                 .disabled(vibrating || !saveDiagnostics)
-                Text("Tap, switch to the game with a capture running, and note which of the five steps you feel. The first comes after 5 seconds, then one every 3.").lookFont(.footnote)
+                Text("Tap, switch to the game with a capture running, and note how each of the five steps feels: once, twice close, twice apart, three times close, three times apart. The first comes after 5 seconds.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {

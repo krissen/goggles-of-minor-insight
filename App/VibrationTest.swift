@@ -1,57 +1,31 @@
-// A try at vibration from the background, where the ordinary call returns and the phone lies still. The ways are
-// tried one at a time, each with its line in the log, so that the player can say which of them was felt.
+// A try at how system sound 1521, which is felt from the background during a capture, is told apart when repeated.
+// The steps come one at a time, each with its line in the log, so that the player can say which of them was felt.
 
 import AudioToolbox
-import AVFAudio
-import CoreHaptics
 import UIKit
 
 @MainActor enum VibrationTest {
+    /// How many times, and the seconds from one start to the next.
+    private static let steps: [(name: String, times: Int, apart: Double)] = [
+        ("1, once", 1, 0), ("2, twice, 0.4 s apart", 2, 0.4), ("3, twice, 0.9 s apart", 2, 0.9),
+        ("4, three times, 0.4 s apart", 3, 0.4), ("5, three times, 0.9 s apart", 3, 0.9),
+    ]
+
     static func run() async {
         // The player leaves for the game during the first wait.
         let background = UIApplication.shared.beginBackgroundTask(expirationHandler: nil)
         defer { UIApplication.shared.endBackgroundTask(background) }
         FrameSink.note("vibration test: starts in 5 s")
         await pause(5)
-        await step("1, Core Haptics") { try await haptics() }
-        for (at, sound) in [1519, 1520, 1521].enumerated() {
-            await step("\(at + 2), system sound \(sound)") { await play(SystemSoundID(sound)) }
-        }
-        await step("5, vibration in a playback session") {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, options: .mixWithOthers)
-            try session.setActive(true)
-            await play(kSystemSoundID_Vibrate)
-            await pause(1)
-            try session.setActive(false, options: .notifyOthersOnDeactivation)
+        for step in steps {
+            FrameSink.note("vibration test: step \(step.name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")")
+            for at in 0..<step.times {
+                if at > 0 { await pause(step.apart) }
+                AudioServicesPlaySystemSound(1521)
+            }
+            await pause(4)
         }
         FrameSink.note("vibration test: done")
-    }
-
-    private static func step(_ name: String, _ work: () async throws -> Void) async {
-        FrameSink.note("vibration test: step \(name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")")
-        do {
-            try await work()
-            FrameSink.note("vibration test: step \(name) returned")
-        } catch {
-            FrameSink.note("vibration test: step \(name) failed: \(FrameSink.code(error))")
-        }
-        await pause(3)
-    }
-
-    private static func haptics() async throws {
-        let engine = try CHHapticEngine()
-        engine.stoppedHandler = { reason in FrameSink.note("vibration test: the haptic engine stopped, reason \(reason.rawValue)") }
-        try await engine.start()
-        let buzz = CHHapticEvent(eventType: .hapticContinuous, parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 1)],
-                                 relativeTime: 0, duration: 0.6)
-        try engine.makePlayer(with: CHHapticPattern(events: [buzz], parameters: [])).start(atTime: CHHapticTimeImmediate)
-        await pause(1)
-        try await engine.stop()
-    }
-
-    private static func play(_ sound: SystemSoundID) async {
-        await withCheckedContinuation { done in AudioServicesPlaySystemSoundWithCompletion(sound) { done.resume() } }
     }
 
     private static func pause(_ seconds: Double) async {

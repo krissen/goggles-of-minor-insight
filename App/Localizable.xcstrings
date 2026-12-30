@@ -11,12 +11,12 @@
         }
       }
     },
-    "Tap, switch to the game with a capture running, and note which of the five steps you feel. The first comes after 5 seconds, then one every 3." : {
+    "Tap, switch to the game with a capture running, and note how each of the five steps feels: once, twice close, twice apart, three times close, three times apart. The first comes after 5 seconds." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tryck, byt till spelet med en fångst igång och lägg märke till vilka av de fem stegen du känner. Det första kommer efter 5 sekunder, sedan ett var tredje."
+            "value" : "Tryck, byt till spelet med en fångst igång och märk hur vart och ett av de fem stegen känns: en gång, två tätt, två glest, tre tätt, tre glest. Det första kommer efter 5 sekunder."
           }
         }
       }

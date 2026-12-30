@@ -96,10 +96,7 @@ NOT_LOGGED = {
 # what that is. A line that changes is asked about again.
 VALUES = {
     "App/VibrationTest.swift": {
-        r'''"vibration test: step \(name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")"''': "the step's own name and the app's state",
-        r'"vibration test: step \(name) returned"': "the step's own name",
-        r'"vibration test: step \(name) failed: \(FrameSink.code(error))"': "the step's own name and the error's domain and code",
-        r'"vibration test: the haptic engine stopped, reason \(reason.rawValue)"': "the engine's number for why it stopped",
+        r'''"vibration test: step \(step.name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")"''': "the step's own name and the app's state",
     },
     "App/GogglesApp.swift": {
         r'"notice accepted by the system [\(id)]"': "one of the app's own words for the kind of notice",
