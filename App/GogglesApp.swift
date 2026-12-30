@@ -943,13 +943,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             Self.note(event.line)
             guard case .started(let start) = event else { continue }
             let raid = RaidLog.Entry(date: start.time, raid: start.raid, cost: start.cost,
-                                     two: UserDefaults.standard.bool(forKey: RaidLog.twoKey), berserk: start.berserk)
+                                     duo: UserDefaults.standard.bool(forKey: RaidLog.duoKey), berserk: start.berserk)
             var passed: RaidLog.Passed?
             let log = RaidStore.update { passed = $0.add(raid, calendar: .current) }
             if let passed { Self.note(RaidLog.passedLine(passed)) }
             let today = log.sum(.day, of: raid.date, calendar: .current).formatted()
             notify(String(localized: "Raid started: \(raid.name)"),
-                   detail: raid.two ? String(localized: "\(raid.share.formatted()) of \(raid.cost.formatted()) orns, by two. \(today) today.")
+                   detail: raid.duo ? String(localized: "\(raid.share.formatted()) of \(raid.cost.formatted()) orns, Duo. \(today) today.")
                        : String(localized: "\(raid.cost.formatted()) orns. \(today) today."),
                    id: "raid", raid: raid, logged: "a raid started")
         }
@@ -1352,7 +1352,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
         }
         if let raid {
-            content.categoryIdentifier = raid.two ? NoticeActions.raidByTwo : NoticeActions.raidAlone
+            content.categoryIdentifier = raid.duo ? NoticeActions.raidDuo : NoticeActions.raidAlone
             content.userInfo = [NoticeActions.raidKey: raid.id.uuidString]
         }
         // Frames that waited are read within a second or two, and each may call for a notice of the war: the system

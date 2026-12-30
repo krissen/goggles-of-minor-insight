@@ -87,7 +87,7 @@ NOT_LOGGED = {
         'ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
     },
     "App/Raids.swift": {
-        'Button(raid.two ? "Alone" : "By two") { RaidStore.mark(raid.id, two: !raid.two) }': "logged by RaidStore.mark",
+        'Button(raid.duo ? "Alone" : "Duo") { RaidStore.mark(raid.id, duo: !raid.duo) }': "logged by RaidStore.mark",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
@@ -129,7 +129,7 @@ VALUES = {
         r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
     },
     "App/Raids.swift": {
-        "RaidLog.markedLine(raid)": "by two or solo and a cost, made in Sources",
+        "RaidLog.markedLine(raid)": "Duo or Alone and a cost, made in Sources",
         "RaidLog.removedLine(raid)": "a cost, made in Sources",
         "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
         "RaidLog.resetLine": "a fixed line in Sources",

@@ -71,7 +71,7 @@ final class UNMutableNotificationContent {
     var userInfo: [AnyHashable: Any] = [:]
 }
 /// The actions of a notice about a read war or a started raid. A build without them asks for none.
-enum NoticeActions { static let category = "war", warKey = "war", raidAlone = "raid-alone", raidByTwo = "raid-by-two", raidKey = "raid" }
+enum NoticeActions { static let category = "war", warKey = "war", raidAlone = "raid-alone", raidDuo = "raid-duo", raidKey = "raid" }
 class UNNotificationTrigger {}
 final class UNTimeIntervalNotificationTrigger: UNNotificationTrigger {
     let timeInterval: Double

@@ -30,10 +30,10 @@ enum RaidStore {
         return log
     }
 
-    /// Marks a raid as started by two or alone. It may have been removed since its notice was sent.
-    static func mark(_ id: UUID, two: Bool) {
+    /// Marks a raid as Duo or Alone. It may have been removed since its notice was sent.
+    static func mark(_ id: UUID, duo: Bool) {
         var passed: RaidLog.Passed?
-        guard let raid = update({ passed = $0.mark(id, two: two, calendar: .current) }).entries.first(where: { $0.id == id }) else {
+        guard let raid = update({ passed = $0.mark(id, duo: duo, calendar: .current) }).entries.first(where: { $0.id == id }) else {
             return FrameSink.note("raid: not marked, it is no longer kept")
         }
         FrameSink.note(RaidLog.markedLine(raid))
@@ -248,7 +248,7 @@ struct RaidsView: View {
     }
 }
 
-/// A raid with the player's own part of its cost. A swipe marks it as started by two or alone, or removes it.
+/// A raid with the player's own part of its cost. A swipe marks it as Duo or Alone, or removes it.
 private struct RaidRow: View {
     let raid: RaidLog.Entry
     /// Whether the row says which day, for a list that is not parted by day.
@@ -265,7 +265,7 @@ private struct RaidRow: View {
         }
         .accessibilityElement(children: .combine)
         .swipeActions(edge: .leading) {
-            Button(raid.two ? "Alone" : "By two") { RaidStore.mark(raid.id, two: !raid.two) }
+            Button(raid.duo ? "Alone" : "Duo") { RaidStore.mark(raid.id, duo: !raid.duo) }
         }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Remove", role: .destructive) {
@@ -278,6 +278,6 @@ private struct RaidRow: View {
     private var detail: String {
         [raid.date.formatted(date: dated ? .abbreviated : .omitted, time: .shortened),
          raid.berserk ? String(localized: "berserk") : nil,
-         raid.two ? String(localized: "by two, \(raid.cost.formatted()) in all") : nil].compactMap { $0 }.joined(separator: " · ")
+         raid.duo ? String(localized: "Duo, \(raid.cost.formatted()) in all") : nil].compactMap { $0 }.joined(separator: " · ")
     }
 }

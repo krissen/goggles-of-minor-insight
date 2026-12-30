@@ -4990,72 +4990,12 @@
         }
       }
     },
-    "By two" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av två"
-          }
-        }
-      }
-    },
     "berserk" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "berserk"
-          }
-        }
-      }
-    },
-    "by two, %@ in all" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "av två, %@ totalt"
-          }
-        }
-      }
-    },
-    "By two, this raid" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av två, den här raiden"
-          }
-        }
-      }
-    },
-    "By two, from now on" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av två, från och med nu"
-          }
-        }
-      }
-    },
-    "Alone, this raid" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensam, den här raiden"
-          }
-        }
-      }
-    },
-    "Alone, from now on" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensam, från och med nu"
           }
         }
       }
@@ -5080,32 +5020,12 @@
         }
       }
     },
-    "%@ of %@ orns, by two. %@ today." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ av %2$@ orns, av två. %3$@ i dag."
-          }
-        }
-      }
-    },
     "Open a raid of your kingdom, wait until its cost shows, and start it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öppna en av rikets raider, vänta tills kostnaden syns och starta den."
-          }
-        }
-      }
-    },
-    "New raids by two" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nya raider av två"
           }
         }
       }
@@ -5126,16 +5046,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: döljs. På: en räkning som pågår tills du startar en ny period, och de tidigare perioderna."
-          }
-        }
-      }
-    },
-    "Off: a new raid counts with its whole cost. On: with half, for a raid that two players start together." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av: en ny raid räknas med hela kostnaden. På: med halva, för en raid som två spelare startar tillsammans."
           }
         }
       }
@@ -5216,6 +5126,96 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Duo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo"
+          }
+        }
+      }
+    },
+    "Duo, %@ in all" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, %@ totalt"
+          }
+        }
+      }
+    },
+    "Duo, only this raid" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, bara denna"
+          }
+        }
+      }
+    },
+    "Duo, from now on" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, nu och framöver"
+          }
+        }
+      }
+    },
+    "Alone, only this raid" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, bara denna"
+          }
+        }
+      }
+    },
+    "Alone, from now on" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, nu och framöver"
+          }
+        }
+      }
+    },
+    "%@ of %@ orns, Duo. %@ today." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ orns, Duo. %3$@ i dag."
+          }
+        }
+      }
+    },
+    "New raids as Duo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nya raider som Duo"
+          }
+        }
+      }
+    },
+    "Off: a new raid counts as Alone, with its whole cost. On: as Duo, with half, for a raid whose cost you share with another player." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: som Duo, med halva, för en raid där du delar kostnaden med en annan spelare."
           }
         }
       }

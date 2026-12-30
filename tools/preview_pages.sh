@@ -289,8 +289,8 @@ struct SheetPage: View {
         RaidStore.update { log in
             guard log.entries.isEmpty else { return }
             // Hours ago, the oldest in an earlier period.
-            for (ago, raid, cost, two) in [(400, "FOMOR", 650, false), (390, "ARISEN EBON SCRUUG", 5300, true), (26, "ARISEN MORRIGAN", 10300, true), (2, "SCRUUG", 1300, false), (1, "DRACON", 650, false)] {
-                _ = log.add(.init(date: .now.addingTimeInterval(Double(-ago) * 3600), raid: raid, cost: cost, two: two, berserk: ago == 1), calendar: .current)
+            for (ago, raid, cost, duo) in [(400, "FOMOR", 650, false), (390, "ARISEN EBON SCRUUG", 5300, true), (26, "ARISEN MORRIGAN", 10300, true), (2, "SCRUUG", 1300, false), (1, "DRACON", 650, false)] {
+                _ = log.add(.init(date: .now.addingTimeInterval(Double(-ago) * 3600), raid: raid, cost: cost, duo: duo, berserk: ago == 1), calendar: .current)
             }
             log.reset(at: .now.addingTimeInterval(-300 * 3600))
         }

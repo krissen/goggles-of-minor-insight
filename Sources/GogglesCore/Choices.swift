@@ -2,7 +2,7 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsByTwo, captureByStops: Bool?
+    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsDuo, captureByStops: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
 
@@ -18,7 +18,7 @@ public struct Choices: Codable, Equatable {
         chosen.raids = defaults.object(forKey: RaidLog.key) as? Bool
         chosen.raidCalendar = defaults.object(forKey: RaidLog.calendarKey) as? Bool
         chosen.raidPeriods = defaults.object(forKey: RaidLog.periodsKey) as? Bool
-        chosen.raidsByTwo = defaults.object(forKey: RaidLog.twoKey) as? Bool
+        chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         return chosen
     }
@@ -35,7 +35,7 @@ public struct Choices: Codable, Equatable {
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
                                       "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,
-                                      RaidLog.calendarKey: raidCalendar, RaidLog.periodsKey: raidPeriods, RaidLog.twoKey: raidsByTwo]
+                                      RaidLog.calendarKey: raidCalendar, RaidLog.periodsKey: raidPeriods, RaidLog.duoKey: raidsDuo]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
     }
 }

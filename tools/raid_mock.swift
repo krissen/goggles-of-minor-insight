@@ -1,7 +1,7 @@
 // Draws the variants of the page that counts kingdom raids, and of its notice, side by side in one picture:
 //
 //   swift tools/raid_mock.swift local/raid-mock.png
-//   swift tools/raid_mock.swift --notice local/raid-notice.png    the notice held down, with its two buttons
+//   swift tools/raid_mock.swift --notice local/raid-notice.png    the notice held down, in both languages
 //
 // A sketch to choose from, in the game's look with the app's own fonts. It is not the app's code: the pages are drawn
 // by the app itself with tools/preview_pages.sh once they are built. The raids and the sums are invented.
@@ -40,11 +40,11 @@ func heading(_ size: CGFloat) -> Font { .custom("CinzelDecorative-Bold", size: s
 struct Raid {
     let name, when: String
     let cost: Int
-    var two = false, berserk = false
+    var duo = false, berserk = false
 }
-let raids = [Raid(name: "Dracon", when: "10:41", cost: 650, berserk: true), Raid(name: "Fomor", when: "10:32", cost: 650, two: true),
+let raids = [Raid(name: "Dracon", when: "10:41", cost: 650, berserk: true), Raid(name: "Fomor", when: "10:32", cost: 650, duo: true),
              Raid(name: "Scruug", when: "09:58", cost: 1300)]
-let before = [Raid(name: "Arisen Morrigan", when: "20:15", cost: 10300, two: true), Raid(name: "Dracon", when: "19:50", cost: 650)]
+let before = [Raid(name: "Arisen Morrigan", when: "20:15", cost: 10300, duo: true), Raid(name: "Dracon", when: "19:50", cost: 650)]
 
 func number(_ value: Int) -> String {
     let format = NumberFormatter()
@@ -78,8 +78,8 @@ struct Line: View {
 
     init(_ name: String, _ value: String, detail: String? = nil) { (self.name, self.value, self.detail) = (name, value, detail) }
     init(_ raid: Raid, day: String? = nil) {
-        let marks = [day, raid.when, raid.berserk ? "berserk" : nil, raid.two ? "by two, \(number(raid.cost)) in all" : nil]
-        self.init(raid.name, number(raid.two ? raid.cost / 2 : raid.cost), detail: marks.compactMap { $0 }.joined(separator: " · "))
+        let marks = [day, raid.when, raid.berserk ? "berserk" : nil, raid.duo ? "Duo, \(number(raid.cost)) in all" : nil]
+        self.init(raid.name, number(raid.duo ? raid.cost / 2 : raid.cost), detail: marks.compactMap { $0 }.joined(separator: " · "))
     }
 }
 
@@ -233,15 +233,15 @@ struct Sheet: View {
             HStack(alignment: .top, spacing: 34) {
                 Captioned(caption: "Notice 1. As it comes over the game, then held down: iOS shows the button only then.") {
                     Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.")
-                    Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.", actions: ["Started by two"])
+                    Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.", actions: ["Duo"])
                 }
                 Captioned(caption: "Notice 2. Says how to mark it, for a player who does not know that a notice can be held.") {
-                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if two started it.")
-                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if two started it.", actions: ["Started by two"])
+                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if it was a Duo.")
+                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if it was a Duo.", actions: ["Duo"])
                 }
-                Captioned(caption: "Notice 3. When the page is set to take new raids as started by two, the button is the other way round.") {
-                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, by two. 1 950 today.")
-                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, by two. 1 950 today.", actions: ["Started alone"])
+                Captioned(caption: "Notice 3. When the page is set to take new raids as Duo, the button is the other way round.") {
+                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, Duo. 1 950 today.")
+                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, Duo. 1 950 today.", actions: ["Alone"])
                 }
             }
         }
@@ -249,22 +249,23 @@ struct Sheet: View {
     }
 }
 
-/// The notice held down: the first button marks this raid only, the second changes what new raids are taken to be.
+/// The notice held down: the first button marks this raid only, the second this raid and what new raids are taken to be.
 struct NoticeSheet: View {
-    private let variants: [(caption: String, alone: [String], two: [String])] = [
-        ("1. Both start with what changes, and end with how far it goes.", ["By two, this raid", "By two, from now on"], ["Alone, this raid", "Alone, from now on"]),
-        ("2. Whole sentences.", ["Two started this raid", "Two start every raid"], ["I started this raid alone", "I start every raid alone"]),
-        ("3. The second names the setting.", ["Started by two", "Count new raids as by two"], ["Started alone", "Count new raids as alone"]),
+    private let languages: [(name: String, title: String, alone: String, duo: String, toDuo: [String], toAlone: [String])] = [
+        ("English", "Raid started: Dracon", "650 orns. 2 275 today.", "325 of 650 orns, Duo. 1 950 today.",
+         ["Duo, only this raid", "Duo, from now on"], ["Alone, only this raid", "Alone, from now on"]),
+        ("Swedish", "Raid startad: Dracon", "650 orns. 2 275 i dag.", "325 av 650 orns, Duo. 1 950 i dag.",
+         ["Duo, bara denna", "Duo, nu och framöver"], ["Ensam, bara denna", "Ensam, nu och framöver"]),
     ]
 
     var body: some View {
         HStack(alignment: .top, spacing: 34) {
-            ForEach(variants, id: \.caption) { variant in
-                Captioned(caption: variant.caption) {
-                    Text("New raids are taken as started alone").font(.system(size: 13)).foregroundStyle(.secondary)
-                    Banner(title: "Raid started: Dracon", detail: "650 orns. 2 275 today.", actions: variant.alone)
-                    Text("New raids are taken as started by two").font(.system(size: 13)).foregroundStyle(.secondary).padding(.top, 14)
-                    Banner(title: "Raid started: Dracon", detail: "325 of 650 orns, by two. 1 950 today.", actions: variant.two)
+            ForEach(languages, id: \.name) { words in
+                Captioned(caption: words.name) {
+                    Text("New raids are taken as Alone").font(.system(size: 13)).foregroundStyle(.secondary)
+                    Banner(title: words.title, detail: words.alone, actions: words.toDuo)
+                    Text("New raids are taken as Duo").font(.system(size: 13)).foregroundStyle(.secondary).padding(.top, 14)
+                    Banner(title: words.title, detail: words.duo, actions: words.toAlone)
                 }
             }
         }

@@ -14,7 +14,7 @@ struct SettingsView: View {
     @AppStorage(RaidLog.key) private var raids = false
     @AppStorage(RaidLog.calendarKey) private var raidCalendar = true
     @AppStorage(RaidLog.periodsKey) private var raidPeriods = false
-    @AppStorage(RaidLog.twoKey) private var raidsByTwo = false
+    @AppStorage(RaidLog.duoKey) private var raidsDuo = false
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
@@ -139,9 +139,9 @@ struct SettingsView: View {
                     Toggle("Periods", isOn: $raidPeriods)
                         .onChange(of: raidPeriods) { FrameSink.note("setting raids by period: \(raidPeriods ? "on" : "off")") }
                     explained("Off: hidden. On: a count that goes on until you start a new period, and the earlier periods.")
-                    Toggle("New raids by two", isOn: $raidsByTwo)
-                        .onChange(of: raidsByTwo) { FrameSink.note("setting new raids by two: \(raidsByTwo ? "on" : "off")") }
-                    explained("Off: a new raid counts with its whole cost. On: with half, for a raid that two players start together.")
+                    Toggle("New raids as Duo", isOn: $raidsDuo)
+                        .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
+                    explained("Off: a new raid counts as Alone, with its whole cost. On: as Duo, with half, for a raid whose cost you share with another player.")
                 } header: {
                     Heading("Raids")
                 }

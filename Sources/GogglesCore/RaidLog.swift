@@ -29,19 +29,20 @@ public struct RaidLog: Codable, Equatable {
         public var id: UUID
         public var date: Date
         public var raid: String
-        /// What the whole raid cost, also when two share it.
+        /// What the whole raid cost, also when it is shared, a Duo.
         public var cost: Int
         public var unit: Unit
-        public var two: Bool
+        /// Whether another player shares the cost. Only one starts the raid.
+        public var duo: Bool
         public var byHand: Bool
         public var berserk: Bool
         /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
-        public var share: Decimal { two ? Decimal(cost) / 2 : Decimal(cost) }
+        public var share: Decimal { duo ? Decimal(cost) / 2 : Decimal(cost) }
         /// The game writes the names of raids in capitals only.
         public var name: String { byHand ? raid : raid.capitalized }
 
-        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false, berserk: Bool = false) {
-            (self.id, self.date, self.raid, self.cost, self.unit, self.two, self.byHand) = (id, date, raid, cost, unit, two, byHand)
+        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, duo: Bool = false, byHand: Bool = false, berserk: Bool = false) {
+            (self.id, self.date, self.raid, self.cost, self.unit, self.duo, self.byHand) = (id, date, raid, cost, unit, duo, byHand)
             self.berserk = berserk
         }
     }
@@ -80,8 +81,8 @@ public struct RaidLog: Codable, Equatable {
 
     public init() {}
 
-    /// The settings of the page: which blocks it shows, and whether a new raid is taken to be started by two.
-    public static let calendarKey = "raidCalendar", periodsKey = "raidPeriods", twoKey = "raidsByTwo"
+    /// The settings of the page: which blocks it shows, and whether a new raid is taken to be a Duo.
+    public static let calendarKey = "raidCalendar", periodsKey = "raidPeriods", duoKey = "raidsDuo"
 
     /// Whether raids are counted. Off until the player turns it on.
     public static let key = "part-raids"
@@ -93,10 +94,10 @@ public struct RaidLog: Codable, Equatable {
         return passed(by: entry, calendar: calendar)
     }
 
-    /// Marks a raid as shared by two or not. Taking the mark off can take the sum past the allowance.
-    public mutating func mark(_ id: UUID, two: Bool, calendar: Calendar) -> Passed? {
+    /// Marks a raid as Duo or Alone. Alone can take the sum past the allowance.
+    public mutating func mark(_ id: UUID, duo: Bool, calendar: Calendar) -> Passed? {
         guard let i = entries.firstIndex(where: { $0.id == id }) else { return nil }
-        entries[i].two = two
+        entries[i].duo = duo
         return passed(by: entries[i], calendar: calendar)
     }
 
@@ -178,11 +179,11 @@ extension RaidReader.Event {
 
 extension RaidLog {
     public static func addedLine(_ entry: Entry) -> String {
-        "raid: added by hand, \(entry.cost) \(entry.unit.rawValue)\(entry.two ? ", by two" : "")"
+        "raid: added by hand, \(entry.cost) \(entry.unit.rawValue)\(entry.duo ? ", Duo" : "")"
     }
 
     public static func markedLine(_ entry: Entry) -> String {
-        "raid: marked \(entry.two ? "by two" : "solo"), \(entry.cost) \(entry.unit.rawValue)"
+        "raid: marked \(entry.duo ? "Duo" : "Alone"), \(entry.cost) \(entry.unit.rawValue)"
     }
 
     public static func removedLine(_ entry: Entry) -> String { "raid: removed, \(entry.cost) \(entry.unit.rawValue)" }
