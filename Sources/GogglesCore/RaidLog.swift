@@ -25,11 +25,13 @@ public struct RaidLog: Codable, Equatable {
         public var unit: Unit
         public var two: Bool
         public var byHand: Bool
+        public var berserk: Bool
         /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
         public var share: Decimal { two ? Decimal(cost) / 2 : Decimal(cost) }
 
-        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false) {
+        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false, berserk: Bool = false) {
             (self.id, self.date, self.raid, self.cost, self.unit, self.two, self.byHand) = (id, date, raid, cost, unit, two, byHand)
+            self.berserk = berserk
         }
     }
 
@@ -48,10 +50,17 @@ public struct RaidLog: Codable, Equatable {
         public let sum: Decimal
     }
 
+    /// The raids between two resets.
+    public struct Span: Equatable {
+        /// The reset it began with, nil for the first, and the one it ended with, nil for the one going on.
+        public let start, end: Date?
+        public let entries: [Entry]
+    }
+
     public var version = 1
     public private(set) var entries: [Entry] = []
-    /// Sums count the entries after this. None is deleted by a reset.
-    public private(set) var resetAt: Date?
+    /// Every reset, in order. Sums count the entries after the last one, and none is deleted by a reset.
+    public private(set) var resets: [Date] = []
     public var allowance: Allowance? {
         didSet { if allowance != oldValue { noticed = [] } }
     }
@@ -59,6 +68,10 @@ public struct RaidLog: Codable, Equatable {
     private var noticed: Set<Date> = []
 
     public init() {}
+
+    /// Whether raids are counted. Off until the player turns it on.
+    public static let key = "part-raids"
+    public static func isOn(in defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: key) as? Bool ?? false }
 
     /// Not nil when this entry takes its period's sum past the allowance, once a period.
     public mutating func add(_ entry: Entry, calendar: Calendar) -> Passed? {
@@ -74,17 +87,26 @@ public struct RaidLog: Codable, Equatable {
     }
 
     public mutating func reset(at time: Date) {
-        resetAt = time
+        resets = (resets + [time]).sorted()
     }
 
-    /// Takes in an exported log: the raids not already here, its allowance when it has one, and the later reset.
+    /// The periods that the resets part, the newest first. The one going on is there also when it is empty.
+    public var spans: [Span] {
+        let parted = Dictionary(grouping: entries) { entry in resets.count { $0 < entry.date } }
+        return (0...resets.count).reversed().compactMap { at in
+            guard let raids = parted[at] ?? (at == resets.count ? [] : nil) else { return nil }
+            return Span(start: at > 0 ? resets[at - 1] : nil, end: at < resets.count ? resets[at] : nil, entries: raids)
+        }
+    }
+
+    /// Takes in an exported log: the raids not already here, its allowance when it has one, and its resets.
     /// Returns how many raids were added.
     public mutating func merge(_ other: RaidLog) -> Int {
         let known = Set(entries.map(\.id))
         let new = other.entries.filter { !known.contains($0.id) }
         entries = (entries + new).sorted { $0.date < $1.date }
         if let theirs = other.allowance { allowance = theirs }
-        resetAt = [resetAt, other.resetAt].compactMap { $0 }.max()
+        resets = Set(resets + other.resets).sorted()
         noticed.formUnion(other.noticed)
         return new.count
     }
@@ -97,7 +119,7 @@ public struct RaidLog: Codable, Equatable {
     }
 
     private func counts(_ entry: Entry) -> Bool {
-        resetAt.map { entry.date > $0 } ?? true
+        resets.last.map { entry.date > $0 } ?? true
     }
 
     private mutating func passed(by entry: Entry, calendar: Calendar) -> Passed? {

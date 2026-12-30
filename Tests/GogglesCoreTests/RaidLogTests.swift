@@ -82,6 +82,19 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(log.entries.count, 2)
     }
 
+    func testTheResetsPartThePeriods() {
+        let raids = ["10:00", "12:00", "16:00"].map { entry("2026-12-29", $0) }
+        var log = log(raids)
+        XCTAssertEqual(log.spans, [.init(start: nil, end: nil, entries: raids)])
+        // Two resets with no raid between them leave no empty period, and the one going on is there though empty.
+        let resets = ["11:00", "13:00", "14:00", "17:00"].map { at("2026-12-29", $0) }
+        for time in resets { log.reset(at: time) }
+        XCTAssertEqual(log.spans, [
+            .init(start: resets[3], end: nil, entries: []), .init(start: resets[2], end: resets[3], entries: [raids[2]]),
+            .init(start: resets[0], end: resets[1], entries: [raids[1]]), .init(start: nil, end: resets[0], entries: [raids[0]]),
+        ])
+    }
+
     func testTellsOfAPassedAllowanceOnceAPeriod() {
         var log = RaidLog()
         log.allowance = .init(amount: 1300, period: .day)
@@ -115,11 +128,12 @@ final class RaidLogTests: XCTestCase {
         var theirs = mine
         _ = theirs.add(entry("2026-12-28"), calendar: calendar)
         theirs.reset(at: at("2026-12-01"))
+        mine.reset(at: at("2026-12-02"))
         theirs.allowance = .init(amount: 100, period: .day)
         XCTAssertEqual(mine.merge(theirs), 1)
         XCTAssertEqual(mine.merge(theirs), 0)
         XCTAssertEqual(mine.entries.map(\.date), [at("2026-12-28"), at("2026-12-29")])
-        XCTAssertEqual([mine.resetAt, at("2026-12-01")], [at("2026-12-01"), at("2026-12-01")])
+        XCTAssertEqual(mine.resets, [at("2026-12-01"), at("2026-12-02")])
         XCTAssertEqual(mine.allowance, theirs.allowance)
     }
 
