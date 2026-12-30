@@ -26,14 +26,14 @@ public struct Announcer {
     }
 
     /// `items` is the tracker's count of held items. Nil when there is nothing new to tell.
-    public mutating func take(_ reading: Tracker.Reading, items: Int, template: String) -> Notice? {
+    public mutating func take(_ reading: Tracker.Reading, items: Int, template: String, quality: QualityChoice = .lowest) -> Notice? {
         if let scan = reading.scan {
             // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
             let open = !scan.result.exact && !scan.item.celestial
             searching = open
             lastUnknown = ""
             // An item no single quality explains is adorned or misread: the template shows "?" for it.
-            let new = NameTemplate.render(template, scan: scan)
+            let new = NameTemplate.render(template, scan: scan, quality: quality)
             // Kept also when nothing is told. No item has a quality below zero, so such a number is no quality.
             let known = scan.item.celestial || scan.result.exact && scan.result.range.lowerBound >= 0
             insert = known ? new : scan.screen.displayName

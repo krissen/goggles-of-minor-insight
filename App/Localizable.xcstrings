@@ -2180,16 +2180,6 @@
         }
       }
     },
-    "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kvalitet i procent, den lägsta när värdena medger flera, ? när inget passar"
-          }
-        }
-      }
-    },
     "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172" : {
       "localizations" : {
         "sv" : {
@@ -4726,6 +4716,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+          }
+        }
+      }
+    },
+    "Quality in percent, as chosen in Settings when the stats allow more than one, ? when nothing fits" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet i procent, enligt valet i Inställningar när värdena medger flera, ? när inget passar"
+          }
+        }
+      }
+    },
+    "Quality in a range" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet i ett intervall"
+          }
+        }
+      }
+    },
+    "Lowest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägsta"
+          }
+        }
+      }
+    },
+    "Middle" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitten"
+          }
+        }
+      }
+    },
+    "Highest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högsta"
+          }
+        }
+      }
+    },
+    "Both ends" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Båda ändarna"
+          }
+        }
+      }
+    },
+    "The stats can allow more than one quality, such as 92–94. This is what {quality} then writes in the name. Wishlists always compare with the lowest." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdena kan medge flera kvaliteter, till exempel 92–94. Det här skriver {quality} då i namnet. Önskelistor jämför alltid med den lägsta."
           }
         }
       }

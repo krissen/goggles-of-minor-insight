@@ -4,7 +4,7 @@ import Foundation
 public struct Choices: Codable, Equatable {
     public var inventory, record, kingdom, captureByStops: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
-    public var stopSignal, chartLines, chartScale, chartRange, warTracker: String?
+    public var stopSignal, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
 
     public static func current(in defaults: UserDefaults = .standard) -> Choices {
         // Kingdom only where it has been chosen: otherwise the wars of the file turn it on.
@@ -14,7 +14,7 @@ public struct Choices: Codable, Equatable {
                 stopHold: defaults.object(forKey: "stopHold") as? Double, stopLimit: defaults.object(forKey: "stopLimit") as? Double,
                 stopSignal: defaults.string(forKey: "stopSignal"), chartLines: defaults.string(forKey: "chartLines"),
                 chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
-                warTracker: defaults.string(forKey: "warTracker"))
+                warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         return chosen
     }
@@ -29,7 +29,8 @@ public struct Choices: Codable, Equatable {
     public func restore(to defaults: UserDefaults = .standard) {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
-                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet]
+                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
+                                      QualityChoice.key: qualityChoice]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
     }
 }

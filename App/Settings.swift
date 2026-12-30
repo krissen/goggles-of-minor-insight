@@ -15,6 +15,7 @@ struct SettingsView: View {
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
+    @AppStorage(QualityChoice.key) private var qualityChoice = QualityChoice.lowest
     @AppStorage(FrameSink.stopsKey) private var byStops = true
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
     @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
@@ -57,6 +58,21 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
+            }
+            if inventory {
+                Section {
+                    Picker("Quality in a range", selection: $qualityChoice) {
+                        Text("Lowest").tag(QualityChoice.lowest)
+                        Text("Middle").tag(QualityChoice.middle)
+                        Text("Highest").tag(QualityChoice.highest)
+                        Text("Both ends").tag(QualityChoice.range)
+                    }
+                    .onChange(of: qualityChoice) { FrameSink.note("setting quality in a range: \(qualityChoice.rawValue)") }
+                } header: {
+                    Heading("Name template")
+                } footer: {
+                    Text("The stats can allow more than one quality, such as 92–94. This is what {quality} then writes in the name. Wishlists always compare with the lowest.").footerFont()
+                }
             }
             if kingdom {
                 Section {

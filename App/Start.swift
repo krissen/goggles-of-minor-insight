@@ -89,6 +89,7 @@ struct StartView: View {
 struct InventoryView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+    @AppStorage(QualityChoice.key) private var choice = QualityChoice.lowest
     @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
 
     var body: some View {
@@ -105,7 +106,7 @@ struct InventoryView: View {
                         LabeledContent("Item", value: capture.lastItem)
                     }
                     if let scan = capture.lastScan {
-                        LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
+                        LabeledContent("Name", value: NameTemplate.render(template, scan: scan, quality: choice))
                         if scan.dropped != nil { Text("Assessed as \(scan.item.name).").lookFont(.footnote).foregroundStyle(.secondary) }
                         ItemLinesRows(item: scan.item.id, wearing: scan.wearing)
                     }
@@ -122,7 +123,7 @@ struct InventoryView: View {
                 Text(template).monospaced()
                 // What the template does to the player's own item; before one is read, to an example.
                 if capture.lastScan == nil {
-                    LabeledContent("Name, for an example", value: NameTemplate.render(template, scan: .sample))
+                    LabeledContent("Name, for an example", value: NameTemplate.render(template, scan: .sample, quality: choice))
                 }
                 NavigationLink("Change the template") { TemplatePage(capture: capture) }
                 Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)

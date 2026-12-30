@@ -5,6 +5,7 @@ import SwiftUI
 struct TemplatePage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+    @AppStorage(QualityChoice.key) private var choice = QualityChoice.lowest
     @State private var name = NameBlocks("")
     @State private var editing = EditMode.inactive
     /// Whether a text of the player's own is being typed.
@@ -13,7 +14,7 @@ struct TemplatePage: View {
     var body: some View {
         ThemedForm {
             Section(header: Heading("Preview")) {
-                let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample)
+                let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample, quality: choice)
                 Text(verbatim: shown)
                 if !NameTemplate.fits(shown) {
                     Text("Longer than the \(NameTemplate.limit) characters the game takes. An emoji counts as two or more.")
