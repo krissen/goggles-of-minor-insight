@@ -115,20 +115,26 @@ final class Screen: @unchecked Sendable {
     }
 
     /// Kept for a screen that is shown again, not for the frames of a recording.
-    private var drawn: CMSampleBuffer?
-    var frame: CMSampleBuffer {
+    private var drawn: CVPixelBuffer?
+    private var pixels: CVPixelBuffer {
         if let drawn { return drawn }
         let image = image
         var pixels: CVPixelBuffer?
         CVPixelBufferCreate(nil, Int(image.extent.width), Int(image.extent.height), kCVPixelFormatType_32BGRA,
                             [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &pixels)
         Screen.context.render(image, to: pixels!)
+        if !name.contains("/") { drawn = pixels }
+        return pixels!
+    }
+
+    /// Stamped with the host clock at delivery, as a capture's frames are: the app dates a frame by it.
+    var frame: CMSampleBuffer {
+        let pixels = pixels
         var format: CMVideoFormatDescription?
-        CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pixels!, formatDescriptionOut: &format)
-        var timing = CMSampleTimingInfo(duration: .invalid, presentationTimeStamp: .zero, decodeTimeStamp: .invalid)
+        CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pixels, formatDescriptionOut: &format)
+        var timing = CMSampleTimingInfo(duration: .invalid, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()), decodeTimeStamp: .invalid)
         var buffer: CMSampleBuffer?
-        CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixels!, formatDescription: format!, sampleTiming: &timing, sampleBufferOut: &buffer)
-        if !name.contains("/") { drawn = buffer }
+        CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixels, formatDescription: format!, sampleTiming: &timing, sampleBufferOut: &buffer)
         return buffer!
     }
 }
