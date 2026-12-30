@@ -5,6 +5,7 @@ import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
 import PhotosUI
+import os
 import SwiftUI
 import UserNotifications
 import Vision
@@ -747,6 +748,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// The titles of the app's notices that can lie over the War page.
+    private static let itemNotices = OSAllocatedUnfairLock(initialState: [(title: String, body: String)]())
+
     private static let banners = [
         String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Scanning the kingdom war"),
         String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
@@ -869,6 +872,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var changed: String?
         let assesses = Part.inventory.isOn()
         let band = Adornments.readable(width: image.extent.width, height: image.extent.height)
+        tracker.notices = Self.itemNotices.withLock { $0 }
         let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))) : nil
         if reading?.scan != nil { lastSeen = Date() }
         if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
@@ -1428,6 +1432,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             note("notice not sent, turned off: \(kind.rawValue) [\(id)]")
             done?(nil)
             return
+        }
+        if id == "latest-scan" {
+            let sent = (title: content.title, body: content.body.replacingOccurrences(of: "\n", with: " "))
+            itemNotices.withLock { $0 = Array(($0 + [sent]).suffix(3)) }
         }
         note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: done)
