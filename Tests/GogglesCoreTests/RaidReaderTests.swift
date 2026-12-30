@@ -108,8 +108,8 @@ final class RaidReaderTests: XCTestCase {
 
     func testCountsEachStartAndNothingElse() throws {
         for (kind, rows, expected) in try matrix() {
-            // Every row, every 0.5 s and every 2 s, over twenty phases of the first read.
-            for pace in [0, 0.5, 2.0] {
+            // Every row, every 0.5 s, every 2 s and at the phone's slowest readings of 2.5 s, over twenty phases of the first read.
+            for pace in [0, 0.5, 2.0, 2.5] {
                 var counts: [Int] = [], false_: [RaidReader.Start] = []
                 for phase in 0..<(pace == 0 ? 1 : 20) {
                     let reads = pace == 0 ? rows : Self.paced(rows, pace, phase: pace * Double(phase) / 20)
