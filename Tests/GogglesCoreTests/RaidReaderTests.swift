@@ -181,6 +181,11 @@ final class RaidReaderTests: XCTestCase {
             ("the list from before the cost page", [(4, cost), (2, Self.list), (6, started)], [6]),
             ("another raid's cost page from before", [(4, cost), (2, Self.cost("FOMOR")), (6, started)], [6]),
             ("a new start after a count", [(1, cost), (4, started), (2, cost), (6, cost), (8, started)], [4, 8]),
+            // The orders live frames and kept stops of one start can come in, and two real starts.
+            ("live, then the kept stops", [(10, cost), (14, started), (8, cost), (15, started)], [14]),
+            ("kept stops, then live", [(8, cost), (15, started), (10, cost), (14, started)], [15]),
+            ("kept stops alone, both pages twice", [(8, cost), (9, cost), (15, started), (16, started)], [15]),
+            ("two starts, the second's pages live before the first's kept stops", [(1, cost), (4, started), (6, cost), (2, cost), (5, started), (8, started)], [4, 8]),
         ] as [(String, [Row], [Double])] {
             XCTAssertEqual(Self.starts(Self.events(reads)).map(\.time.timeIntervalSince1970), starts, kind)
         }
