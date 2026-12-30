@@ -36,6 +36,16 @@
 //   local/war_names --kingdoms $(find local -name screen.txt -o -name wars.json)
 //   local/war_names --replay [--list] local/war/ongoing local/war/ongoing_s82
 
+// --duels measures how a page is told to be of a war already saved, by the duels it shows: each screen of a folder, read
+// alone, and each run of 1 to 7 pairs of a saved war is held against every saved war of the same kingdom and of the
+// others. A folder is given with the kingdom it is against, as saved wars name it:
+//
+//   local/war_names --duels $(find local -name wars.json) "EASTFOLD=local/war/ongoing"
+//
+// --doubles shows what joining the wars that a saved file holds twice makes of it; the file is not changed:
+//
+//   local/war_names --doubles $(find local -name wars.json)
+
 import Foundation
 import ImageIO
 import Vision
@@ -403,11 +413,63 @@ func guarded(_ path: String) throws -> URL {
         }
     }
 
+    static func duels(_ arguments: [String]) throws {
+        var saved: [UUID: WarLog.Entry] = [:], pages: [(source: String, kingdom: String, id: UUID?, war: War)] = []
+        for argument in arguments where argument.hasSuffix(".json") {
+            let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: argument)))
+            for entry in log.wars where entry.war.battles.count > 1 && entry.war.battles.count >= saved[entry.id]?.war.battles.count ?? 0 { saved[entry.id] = entry }
+        }
+        for entry in saved.values {
+            for size in 1...7 where size <= entry.war.battles.count {
+                for start in 0...(entry.war.battles.count - size) {
+                    pages.append(("saved, \(size) pairs", entry.war.theirs ?? "", entry.id, War(of: Array(entry.war.battles[start..<(start + size)]))))
+                }
+            }
+        }
+        for argument in arguments where argument.contains("=") {
+            let parts = argument.split(separator: "=", maxSplits: 1).map(String.init)
+            for screen in try rows(in: parts[1]) {
+                let pairs = War().pairs(on: rows(screen))
+                if !pairs.isEmpty { pages.append(("screens", parts[0], nil, War(of: pairs))) }
+            }
+        }
+        for source in Set(pages.map(\.source)).sorted() {
+            for own in [true, false] {
+                var counts: [String: Int] = [:]
+                for page in pages where page.source == source {
+                    for entry in saved.values where entry.id != page.id && War.sameKingdom(entry.war.theirs ?? "", page.kingdom) == own {
+                        let (shared, against) = entry.war.duels(with: page.war)
+                        counts["\(shared) shared, \(against) against", default: 0] += 1
+                    }
+                }
+                print("\(source), against \(own ? "the same war" : "another war"): \(counts.values.reduce(0, +))")
+                for (kind, times) in counts.sorted(by: { $0.value > $1.value }) { print("   \(kind): \(times)") }
+            }
+        }
+    }
+
+    /// Saved files with their doubles joined, as the app does it at its start: the wars before and after.
+    static func doubles(_ files: [String]) throws {
+        func line(_ entry: WarLog.Entry) -> String {
+            let sizes = entry.war.sizes
+            return "\(entry.id.uuidString.prefix(4)) \(entry.war.theirs ?? "-") \(entry.war.outcome ?? "-") \(sizes.attack)+\(sizes.defence) of \(entry.war.battles.count), \(entry.war.battles.count { $0.winner != nil }) won, \(entry.war.removedCount) removed\(entry.isRead ? ", read" : "")"
+        }
+        for file in files {
+            var log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+            let before = log.wars, clock = ContinuousClock.now
+            let joined = log.joinDoubles()
+            print("\(file): \(before.count) wars, \(joined) joined in \(ContinuousClock.now - clock)")
+            guard joined > 0 else { continue }
+            for entry in before { print("   before: \(line(entry))") }
+            for entry in log.wars { print("   after:  \(line(entry))") }
+        }
+    }
+
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -418,6 +480,8 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--replay" { return try replay(Array(arguments.dropFirst())) }
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
         if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
+        if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
+        if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
         guard let ours = saved.wars.last?.war.ours, let own = saved.rosters.first(where: { War.same($0.key, ours) })?.value else { return print("no roster for the own kingdom") }

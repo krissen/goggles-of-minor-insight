@@ -67,7 +67,103 @@ final class WarTests: XCTestCase {
             XCTAssertEqual(log.wars[0].day, "2026-12-26")
             var byTheClock = log
             byTheClock.read(screen, seen: seen + late, in: zone)
-            XCTAssertEqual(byTheClock.wars.count, 2, "read by the clock of the reading it is another war: \(late)")
+            // By the clock of the reading its countdown is of another war; without one its duels tell.
+            XCTAssertEqual(byTheClock.wars.count, late > 4000 ? 2 : 1, "\(late)")
+        }
+    }
+
+    /// A screen down the list with these pairs and no heading.
+    private func page(_ pairs: [(String, String)]) -> [War.Row] {
+        pairs.enumerated().flatMap { at, pair -> [War.Row] in
+            let y = 0.2 + 0.1 * Double(at)
+            return [(0.53, y - 0.01, 0.66, "VS"), (0.28, y, 0.9, pair.0), (0.76, y, 0.9, pair.1)]
+        }
+    }
+
+    func testAPageWithoutHeadingGoesToTheWarOfItsDuels() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000), day = "2027-01-15"
+        var log = WarLog()
+        log.read(top, at: start, day: day)
+        // The same duels a day later, one of them as the Defense list has it: the war read before.
+        log.read(page([("Elm", "Fir"), ("Dogwood", "Cedar")]), at: start + 86400, day: day)
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.battles.count, 4)
+        // Half an hour later two of the own players meet others: the next war, whatever the hour says.
+        log.read(page([("Cedar", "Hazel"), ("Elm", "Juniper")]), at: start + 86400 + 1800, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [4, 2])
+        // A page of the first war goes there though the second was read last, and one of the second to the second.
+        log.read(page([("Cedar", "Dogwood"), ("Larch", "Maple")]), at: start + 86400 + 1900, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [2, 5])
+        log.read(page([("Cedar", "Hazel")]), at: start + 86400 + 2000, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [5, 2])
+    }
+
+    func testAPairThatFitsNoWarBeginsNoneSoonAfterOne() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000), day = "2027-01-15"
+        func wars(after: TimeInterval) -> [Int] {
+            var log = WarLog()
+            log.read(top, at: start, day: day)
+            log.read(page([("Cedar", "Hazel")]), at: start + after, day: day)
+            return log.wars.map(\.war.battles.count)
+        }
+        // Just after a look at the war no other can have begun, and the name is misread.
+        XCTAssertEqual(wars(after: 60), [2])
+        // Later it may be the next war's. It is put in neither.
+        XCTAssertEqual(wars(after: 1200), [2])
+        XCTAssertEqual(wars(after: 7200), [2, 1])
+    }
+
+    func testDoublesInASavedFileAreJoinedAndOtherWarsAreNot() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func entry(_ pairs: [(String, String)], after: TimeInterval) -> WarLog.Entry {
+            var log = WarLog()
+            log.read(page(pairs), at: start + after, day: "2027-01-15")
+            return log.wars[0]
+        }
+        let first = entry([("Cedar", "Dogwood"), ("Elm", "Fir")], after: 0)
+        let next = entry([("Cedar", "Hazel"), ("Elm", "Juniper")], after: 4000)
+        var again = entry([("Elm", "Fir"), ("Cedar", "Dogwood"), ("Larch", "Maple")], after: 8000)
+        again.war.outcome = "VICTORY"
+        var log = WarLog()
+        log.wars = [first, next, again]
+        XCTAssertEqual(log.joinDoubles(), 1)
+        XCTAssertEqual(log.wars.map(\.id), [next.id, again.id])
+        XCTAssertEqual(log.wars[1].war.battles.count, 3)
+        XCTAssertEqual(log.wars[1].war.outcome, "VICTORY")
+        XCTAssertEqual(log.wars[1].began, first.began)
+        XCTAssertEqual(log.joinDoubles(), 0)
+        // Four days apart they are two, whoever met whom.
+        log.wars = [first, entry([("Cedar", "Dogwood"), ("Elm", "Fir")], after: 4 * 86400)]
+        XCTAssertEqual(log.joinDoubles(), 0)
+    }
+
+    /// The wars of the owner's own file, which is not in the repository: every one against every other, the later one begun
+    /// down its page twenty minutes after the first was read.
+    func testOwnWarsAreNeverTakenForEachOther() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("local/diag-2026-12-30zc-combined7/wars.json")
+        let data = try? Data(contentsOf: file)
+        try XCTSkipIf(data == nil, "no saved wars")
+        let saved = try JSONDecoder().decode(WarLog.self, from: data!)
+        let wars = saved.wars.filter { $0.war.battles.count > 6 }
+        XCTAssertGreaterThan(wars.count, 2)
+        var log = saved
+        XCTAssertEqual(log.joinDoubles(), 0)
+        for old in wars {
+            for new in wars {
+                for start in stride(from: 0, to: new.war.battles.count - 4, by: 4) {
+                    log = WarLog()
+                    log.wars = [old]
+                    log.wars[0].ends = nil
+                    let pairs = new.war.battles[start..<(start + 4)].map { ($0.attacker, $0.defender) }
+                    log.read(page(pairs), at: old.read + 1200, day: old.day)
+                    XCTAssertEqual(log.wars.count, old.id == new.id ? 1 : 2, "\(old.day), \(new.day), pair \(start)")
+                    if old.id != new.id { XCTAssertEqual(log.wars.first?.war, old.war) }
+                    // The same page a day later still finds its war.
+                    log.read(page(pairs), at: old.read + 86400, day: old.day)
+                    XCTAssertEqual(log.wars.count, old.id == new.id ? 1 : 2, "a day later: \(old.day), \(new.day), pair \(start)")
+                }
+            }
         }
     }
 
@@ -603,12 +699,12 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
         XCTAssertEqual(log.wars[0].war.battles.count, 3)
-        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list read a day later.
+        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list of other players.
         log.read(top, at: start + 2 * 86400, day: "2026-12-29")
         XCTAssertEqual(log.wars.count, 1)
         log.read(top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) }, at: start + 2 * 86400 + 60, day: "2026-12-29")
         XCTAssertEqual(log.wars.map(\.day), ["2026-12-27", "2026-12-29"])
-        log.read(further, at: start + 4 * 86400, day: "2026-12-31")
+        log.read(page([("Hazel", "Juniper"), ("Larch", "Maple")]), at: start + 4 * 86400, day: "2026-12-31")
         XCTAssertEqual(log.wars.count, 3)
         // A screen of something else is not a war.
         XCTAssertEqual(log.read([(0.5, 0.5, 0.9, "PLAYER")], at: start, day: "2026-12-27"), 0)

@@ -24,6 +24,20 @@ enum WarStore {
         return update { $0.learn(rosters) }
     }
 
+    /// Makes one of the entries that hold the same war, and leaves the file as it was beside it when there were any.
+    static func joinDoubles() {
+        var log = load()
+        let joined = log.joinDoubles()
+        guard joined > 0 else { return }
+        let old = file.deletingLastPathComponent().appendingPathComponent("wars-before-joining.json")
+        try? FileManager.default.removeItem(at: old)
+        do { try FileManager.default.copyItem(at: file, to: old) } catch {
+            return FrameSink.note("war: \(Int(joined)) saved wars are in two entries, not joined: no copy could be made")
+        }
+        update { $0.joinDoubles() }
+        FrameSink.note("war: \(Int(joined)) saved wars were in two entries, joined")
+    }
+
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout WarLog) -> Void) -> WarLog {

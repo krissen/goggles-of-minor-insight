@@ -49,6 +49,8 @@ public struct War: Equatable, Codable {
     }
 
     public init() {}
+    /// A war of these pairs alone, to hold against another.
+    init(of battles: [Battle]) { self.battles = battles }
 
     /// Both lists have been read to their ends and have as many pairs, as a war's do.
     public var isComplete: Bool { ended.count == 2 && isEven }
@@ -569,14 +571,62 @@ public struct War: Equatable, Codable {
         return apart
     }
 
+    /// How another reading's duels stand to this one's: those that are in both, and those where one of the two players
+    /// meets somebody else here. A player has one duel in a war and the other kingdom's players are in no other war of
+    /// the player's own, so the first is of the same war and the second of another. The lists mirror each other.
+    func duels(with other: War) -> (shared: Int, against: Int) {
+        typealias Pair = (attacker: [Character], defender: [Character])
+        func pair(_ battle: Battle) -> Pair { (Array(Self.letters(battle.attacker)), Array(Self.letters(battle.defender))) }
+        let mine = (battles + (removed ?? [])).map(pair)
+        var shared = 0, against = 0
+        for duel in other.battles.map(pair) {
+            func ends(_ a: Pair, _ b: Pair) -> Int { (Self.same(a.attacker, b.attacker) ? 1 : 0) + (Self.same(a.defender, b.defender) ? 1 : 0) }
+            let most = mine.map { max(ends($0, duel), ends($0, (duel.defender, duel.attacker))) }.max() ?? 0
+            if most == 2 { shared += 1 } else if most == 1 { against += 1 }
+        }
+        return (shared, against)
+    }
+
+    /// Takes in another reading of the same war. `newer` says that it is the later one, whose outcomes then count.
+    /// With `whole` this one has every pair of the war: the other then only fills in outcomes, and brings no misread pair.
+    mutating func join(_ other: War, newer: Bool, whole: Bool, keeping kept: Set<String> = []) {
+        settle()
+        for (at, list) in battles.map(list).enumerated() { battles[at].list = list }
+        func alike(_ a: Battle, _ b: Battle) -> Bool { a.list == b.list && Self.same(a.attacker, b.attacker) && Self.same(a.defender, b.defender) }
+        // What the player removed from the later reading goes; what was removed from the earlier and read again stands.
+        if newer { battles.removeAll { pair in (other.removed ?? []).contains { alike($0, pair) } } }
+        let lists = other.battles.map(other.list)
+        for (at, battle) in other.battles.enumerated() where newer || !(removed ?? []).contains(where: { alike($0, battle) }) {
+            var battle = battle
+            (battle.list, battle.seen) = (lists[at], other.readings(at))
+            guard let mine = battles.firstIndex(where: { $0.list == battle.list && (Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender)) }) else {
+                if !whole { battles.append(battle) }
+                continue
+            }
+            var seen = readings(mine)
+            seen.attacker.merge(battle.seen!.attacker, uniquingKeysWith: +)
+            seen.defender.merge(battle.seen!.defender, uniquingKeysWith: +)
+            battles[mine].seen = seen
+            battles[mine].fought = battles[mine].fought || battle.fought
+            battles[mine].winner = newer ? battle.winner ?? battles[mine].winner : battles[mine].winner ?? battle.winner
+            if !whole { battles[mine].bottom = battles[mine].bottom ?? battle.bottom }
+        }
+        let gone = ((removed ?? []) + (other.removed ?? [])).filter { pair in !battles.contains { alike($0, pair) } }
+        removed = gone.isEmpty ? nil : gone
+        (ours, theirs) = (ours ?? other.ours, theirs ?? other.theirs)
+        outcome = newer ? other.outcome ?? outcome : outcome ?? other.outcome
+        classes = classes.map { $0.union(other.classes ?? []) } ?? other.classes
+        _ = agree(keeping: kept)
+    }
+
     private func index(of battle: Battle) -> Int? {
         battles.firstIndex { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }
     }
 
     /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
     /// six, or the one cut short of the other.
-    static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool {
-        let a = Array(letters(a)), b = Array(letters(b))
+    static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool { same(Array(letters(a)), Array(letters(b)), cut: cut) }
+    private static func same(_ a: [Character], _ b: [Character], cut: Bool = true) -> Bool {
         let longest = max(a.count, b.count)
         if a == b { return true }
         guard min(a.count, b.count) >= 6 else { return false }
@@ -773,7 +823,7 @@ public struct WarLog: Equatable, Codable {
         }
     }
 
-    public fileprivate(set) var wars: [Entry] = []
+    public internal(set) var wars: [Entry] = []
     /// The player's corrections: a name as it was read, by its letters and digits, and how it is spelt.
     public private(set) var corrections: [String: String] = [:]
     /// The players known of each kingdom, by the kingdom's name, as a war tracker spells them.
@@ -840,14 +890,27 @@ public struct WarLog: Equatable, Codable {
     /// minutes in one recording. So a war of the same name is another one only when its end is this far off.
     private static let otherEnd: TimeInterval = 12 * 3600
 
+    /// Between two wars the game looks for an opponent, for ten minutes to an hour by the players. Of the four wars after
+    /// another in the owner's files, each began 58 minutes or more after the last look at the one before. So this
+    /// soon after a look at a war, a screen that nothing speaks against is still of it.
+    public static let betweenWars: TimeInterval = 5 * 60
+    /// Wars against one kingdom further apart than this are two.
+    private static let recent: TimeInterval = 3 * 86400
+
     /// Screens this close follow each other.
     private static let follows: TimeInterval = 20
 
+    /// Whether nothing in the other kingdom's name says that two readings are of different wars.
+    private static func mayBe(_ one: War, _ other: War) -> Bool {
+        guard let a = one.theirs, let b = other.theirs else { return true }
+        return War.sameKingdom(a, b)
+    }
+
     /// Reads one screen into the war it belongs to, and returns how many pairs it read. `taken` is the moment
     /// the screen was shown, when known, which with the countdown gives the end of the war. A screen goes to the
-    /// newest war when their ends agree. Otherwise one that names the kingdoms goes there if that is against
-    /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
-    /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
+    /// war that has one of its duels, or else to the newest whose end agrees. Otherwise one that names the kingdoms goes there if that is against
+    /// the same kingdom and was read within three days, and one that does not if that was read within the hour
+    /// (or minutes, see `betweenWars`), unless the ends are far apart or its players meet others there. Any other screen begins a new war. A screen that is not of the page changes nothing.
     /// `note` gets a line for the diagnostics when names changed, with counts and no names.
     @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
         var rows = corrected(War.uncovered(rows, notices: notices))
@@ -856,17 +919,27 @@ public struct WarLog: Equatable, Codable {
         spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
         let ends = taken.flatMap { taken in War.timeLeft(rows).map { taken + $0 } }
+        // The duels say it best, whichever war was read last and however long ago: a war that has one of the screen's is its
+        // war, and one where two of its players meet others is not. Measured with tools/war_names.swift --duels.
+        let duels = wars.map { abs(now.timeIntervalSince($0.read)) < Self.recent ? $0.war.duels(with: probe) : (shared: 0, against: 0) }
+        let gaps = wars.map { last in ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } } }
         // Every war is looked among, the newest first: a screen misread as a war of its own must not hide the real one.
-        let fits = wars.lastIndex { last in
-            let gap = ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } }
-            if let gap, gap <= Self.sameEnd { return true }
-            if let gap, gap >= Self.otherEnd { return false }
+        let fits = wars.indices.last { at in
+            duels[at].shared > 0 && gaps[at] ?? 0 < Self.otherEnd && Self.mayBe(probe, wars[at].war)
+        } ?? wars.indices.last { at in
+            let last = wars[at]
+            if let gap = gaps[at], gap <= Self.sameEnd { return true }
+            if let gap = gaps[at], gap >= Self.otherEnd { return false }
+            if duels[at].against > 1 { return false }
             let age = now.timeIntervalSince(last.read)
-            guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
+            guard let theirs = probe.theirs, let known = last.war.theirs else {
+                // A war that has all its duels, or one of these players in another, may be over and the next one begun.
+                return age < (last.isRead || duels[at].against > 0 ? Self.betweenWars : 3600)
+            }
             // Of one day and against one own kingdom, a name that differs only as misreadings do is that kingdom's:
             // without it "When I" and "WIN 1" made two wars that took turns at being the newest.
             if day == last.day, let ours = probe.ours, let own = last.war.ours, War.same(ours, own), War.sameKingdom(theirs, known) { return true }
-            return War.same(theirs, known) && age < 3 * 86400
+            return War.same(theirs, known) && age < Self.recent
         }
         if let fits {
             if fits != wars.count - 1 {
@@ -878,6 +951,11 @@ public struct WarLog: Equatable, Codable {
             // the player's own match or two pairs.
             guard !rows.contains(where: { $0.text == "KINGDOM WAR" }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
                 note("war: a screen with too little to begin a war, not taken")
+                return 0
+            }
+            // One pair with no kingdom named, soon after a war it does not fit: misread, or the next war's. The screens beside it tell.
+            guard pairs >= 2 || probe.theirs != nil || !wars.contains(where: { now.timeIntervalSince($0.read) < 3600 }) else {
+                note("war: a pair that fits no war, too little to begin one, not taken")
                 return 0
             }
             wars.append(Entry(day: day, read: now, began: now))
@@ -966,11 +1044,43 @@ public struct WarLog: Equatable, Codable {
         if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.move(line, to: list) }
     }
 
+    /// Makes one of the entries that hold the same war, as earlier versions saved a war begun down its page or
+    /// looked at a second time, and says how many went into another. The entry read last stays, with the day of the first.
+    @discardableResult public mutating func joinDoubles() -> Int {
+        var joined = 0
+        for at in wars.indices.reversed() {
+            guard let first = wars[..<at].lastIndex(where: { earlier in
+                let later = wars[at], (shared, against) = earlier.war.duels(with: later.war)
+                if let gap = earlier.ends.flatMap({ ends in later.ends.map { abs(ends.timeIntervalSince($0)) } }), gap >= Self.otherEnd { return false }
+                return shared > 1 && shared > against && Self.mayBe(earlier.war, later.war) && abs(later.read.timeIntervalSince(earlier.read)) < Self.recent
+            }) else { continue }
+            let (earlier, later) = (wars[first], wars[at])
+            var one = later
+            let kept = Set(corrections.values)
+            if earlier.isRead, !later.isRead {
+                one.war = earlier.war
+                one.war.join(later.war, newer: true, whole: true, keeping: kept)
+            } else {
+                one.war.join(earlier.war, newer: false, whole: later.isRead, keeping: kept)
+            }
+            (one.day, one.began) = (min(earlier.day, later.day), earlier.began ?? later.began)
+            (one.ends, one.done) = (later.ends ?? earlier.ends, earlier.done == true || later.done == true || one.war.isComplete ? true : nil)
+            spell(&one.war)
+            wars[at] = one
+            wars.remove(at: first)
+            joined += 1
+            // The indices below `first` stand, and those between moved down one: begin again rather than count on them.
+            return joined + joinDoubles()
+        }
+        return joined
+    }
+
     /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
     public mutating func merge(_ other: WarLog) {
         wars = (wars + other.wars.filter { new in !wars.contains { $0.id == new.id } }).sorted { $0.read < $1.read }
         corrections.merge(other.corrections) { mine, _ in mine }
         rosters.merge(other.rosters) { Array(Set($0 + $1)).sorted() }
+        joinDoubles()
     }
 }
 

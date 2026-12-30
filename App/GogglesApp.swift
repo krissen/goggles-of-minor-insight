@@ -20,6 +20,7 @@ struct GogglesApp: App {
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
         Self.shareLanguage()
+        WarStore.joinDoubles()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names {
@@ -425,8 +426,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warDone = false
     /// Touched only on `looks`: the War page was seen by one of the last readings.
     private var atWar = true
-    /// The war is read and over, or every duel has its outcome: a kept frame of it can add nothing. Set on `looks`.
-    private var warClosed = false
+    /// When the war was last seen read and over, or with every outcome: a kept frame of it can add nothing. The next war
+    /// is not there until some minutes later, and a frame from then is read. Set on `looks`.
+    private var warClosed: Date?
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -502,7 +504,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen, warDone, warClosed) = (nil, nil, false, false)
+            (latest, warSeen, warDone, warClosed) = (nil, nil, false, nil)
             atWar = true
             (idle, lastFrame) = (0, nil)
             reader.restart()
@@ -639,7 +641,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if told { signalStop() }
         stops.async { [self] in
             // The newest frame is read all the same: it says whether this is still the war that is closed.
-            if looks.sync(execute: { warClosed && reader.waiting > 1 }) {
+            if looks.sync(execute: { warClosed.map { seen.timeIntervalSince($0) < WarLog.betweenWars } ?? false && reader.waiting > 1 }) {
                 FrameSink.note("stop dropped: the war is read, and nothing in it can change")
                 return looks.async { [self] in stopDone(counted: false) }
             }
@@ -1172,7 +1174,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
-        let closed = entry.isClosed
+        let closed = entry.isClosed ? seen : nil
         looks.async { [self] in (warDone, warClosed) = (done, closed) }
         return true
     }
