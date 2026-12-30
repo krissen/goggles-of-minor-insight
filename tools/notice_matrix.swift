@@ -100,6 +100,7 @@ struct Drawn: View {
     }
 
     @MainActor static func main() {
+        setvbuf(stdout, nil, _IOLBF, 0)
         var arguments = Array(CommandLine.arguments.dropFirst()), each = 12
         if let at = arguments.firstIndex(of: "--each"), at + 1 < arguments.count, let number = Int(arguments[at + 1]) { each = number; arguments.removeSubrange(at...(at + 1)) }
         let say = arguments.contains("--say"), real = arguments.contains("--real")
