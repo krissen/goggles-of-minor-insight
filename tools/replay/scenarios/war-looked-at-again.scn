@@ -1,4 +1,4 @@
-# A read war looked at again unchanged is told once, and not again within the quiet time.
+# A finished war looked at again is told at once to be read already, once for each look and nothing more.
 # Three screens read the war whole; two more looks follow, each over 20 s after the last reading. Names are invented.
 setting stopSignal sound
 screen top ocr=400
@@ -71,8 +71,10 @@ at 70.5 further
 at 73 defence
 end 100
 once 0 20 pairs in each list.
-once 26 66 TOLD  Kingdom war read: The war is already read. 6 pairs seen, nothing new.
-never 66 end TOLD  Kingdom war
+once 32 34 TOLD  Kingdom war read: This war was last read
+once 26 66 TOLD  Kingdom war
+once 68 70 TOLD  Kingdom war read: This war was last read
+once 66 end TOLD  Kingdom war
 never 25 end TOLD  Stop taken
 never 8 end that the reading of the war has begun
 never 8 end SAVED 2 wars

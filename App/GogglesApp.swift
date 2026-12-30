@@ -387,12 +387,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
     static let stopsKey = "captureByStops"
     static let stopSignalKey = NoticeKind.stopSignalKey
-    /// How long a notice of the war waits for a newer one.
+    /// The longest a notice of the war is held while frames wait to be read, which may call for a newer one.
     private static let warSettles = 2.0
     static let warQuietKey = "warQuiet"
     /// A look at a war is over when no more of it has been read for this long: between two readings of one look
     /// the phone's log showed at most 13 s with nothing waiting.
     private static let lookOver: TimeInterval = 20
+    /// Once two readings in a row show another page, what the look gave is told after this long; the look itself goes
+    /// on until `lookOver`. In the phone's logs 18 of the 25 returns to the page came within it.
+    private static let warLeft: TimeInterval = 5
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
     static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) as? Bool ?? true }
@@ -489,6 +492,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var awayFromWar = 0, warSighted = Date.distantPast
     /// Touched only on `queue`: the number of the newest reading of a war that is read.
     private var lookReading = 0
+    /// Touched only on `queue`: a notice of the war that is held while frames wait to be read, and since when.
+    private var heldNotice: (since: Date, send: () -> Void)?
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
@@ -510,7 +515,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             Self.noteStopSettings()
         }
         queue.async { [self] in
-            lastWarStop = .distantPast
+            (lastWarStop, heldNotice) = (.distantPast, nil)
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
             (awayFromWar, warSighted) = (0, .distantPast)
@@ -651,6 +656,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// One kept frame is done with, read or dropped. Runs on `looks`.
     private func stopDone(counted: Bool) {
         let caught = reader.read(counted: counted)
+        let left = reader.waiting
+        queue.async { [self] in stopsRead(left: left) }
         if reader.waiting == 0 {
             releaseBackground()
             if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are done") }
@@ -1078,9 +1085,34 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let before = awayFromWar < 2
         awayFromWar = there ? 0 : min(awayFromWar + 1, 2)
         let now = awayFromWar < 2
-        guard now != before, Self.byStops else { return }
+        guard now != before else { return }
+        if !now { awaitWarLeft() }
+        guard Self.byStops else { return }
         Self.note("stops: \(now ? "looked for, the war page is seen" : "not looked for, the war page is not on screen")")
         looks.async { [self] in atWar = now }
+    }
+
+    /// The War page is left: what the look gave is told if the player does not come straight back.
+    private func awaitWarLeft() {
+        let reading = lookReading
+        queue.asyncAfter(deadline: .now() + Self.warLeft) { [weak self] in
+            guard let self, reading == lookReading, looks.sync(execute: { self.reader.waiting }) == 0 else { return }
+            finishLook(goesOn: true)
+        }
+    }
+
+    /// Runs on `queue` after each kept frame, with how many still wait. What the look gave is told when none does, for
+    /// they may be of the same look, and so is a notice that was held for them.
+    private func stopsRead(left: Int) {
+        if left == 0 { tellWhole() }
+        guard let held = heldNotice, left == 0 || Date().timeIntervalSince(held.since) >= Self.warSettles else { return }
+        heldNotice = nil
+        held.send()
+    }
+
+    /// A look that has seen every pair of a war read before has nothing more to wait for.
+    private func tellWhole() {
+        if let war = warTeller.seenWhole(WarStore.load()) { finishLook(war, goesOn: true) }
     }
 
     /// Looks for the War page in a reading of the capture, before anything is filed: its heading says that the
@@ -1096,11 +1128,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if paired { warVisit.there(seen: seen) } else if warVisit.away(seen: seen) { Self.note("war: the page is left") }
             return
         }
-        // A war that is read asks for nothing. Which war this is, is tried on a copy that is not saved.
-        var log = WarStore.load()
+        // A war that is read asks for nothing, and that it is read is told. Which war this is, is tried on a copy that is not saved.
+        let saved = WarStore.load()
+        var log = saved
         let rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: 1, text: $0.text) }
         log.read(rows, seen: seen, notices: Self.banners)
-        if log.wars.last.map({ $0.read == seen && $0.isRead }) == true { return warVisit.there(seen: seen) }
+        if let war = log.wars.last, war.read == seen, war.isRead {
+            warVisit.there(seen: seen)
+            if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old) { tell(notice, war: old.id) }
+            return
+        }
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
@@ -1132,9 +1169,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // That the reading has begun is told once for a visit, by the first reading that shows the page.
         if let notice, notice != .begun || warVisit.begins(seen: seen) { timed("tell") { tell(notice, war: entry.id) } }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
+        if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
-        let closed = done && (entry.war.outcome != nil || entry.war.battles.allSatisfy { $0.winner != nil })
+        let closed = entry.isClosed
         looks.async { [self] in (warDone, warClosed) = (done, closed) }
         return true
     }
@@ -1150,19 +1188,24 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    private func finishLook(_ war: UUID? = nil) {
+    /// Tells what the look at the war gave. It is over then, unless it `goesOn`.
+    private func finishLook(_ war: UUID? = nil, goesOn: Bool = false) {
         let quiet = UserDefaults.standard.object(forKey: Self.warQuietKey) as? Double ?? 3600
         var notice: WarNotice?
-        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet, note: { FrameSink.note($0) }) }
-        lookReading += 1
+        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet, goesOn: goesOn, note: { FrameSink.note($0) }) }
+        if !goesOn { lookReading += 1 }
         guard let notice else { return }
-        Self.note("war: a look is over")
+        Self.note(goesOn ? "war: told before the look is over" : "war: a look is over")
         tell(notice, war: war ?? log.wars.last?.id)
     }
 
     private func tell(_ notice: WarNotice, war: UUID?) {
         let title, detail, logged: String
         switch notice {
+        case let .already(_, closed, removed):
+            logged = "that the war is already read, \(closed ? "nothing in it can change" : "it goes on"), \(Int(removed)) pairs removed by the player"
+            title = String(localized: "Kingdom war read")
+            detail = notice.lookDetail ?? ""
         case let .known(seen, of, open, _):
             logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
@@ -1196,10 +1239,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         // A war read before may be read anew, from the notice itself.
         let again = switch notice {
-        case .known, .changed: war
+        case .already, .known, .changed: war
         default: UUID?.none
         }
-        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: notice == .begun, logged: logged)
+        // What the first screen of the page calls for is told at once.
+        let first = switch notice {
+        case .begun, .already: true
+        default: false
+        }
+        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: first, logged: logged)
     }
 
     /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
@@ -1415,14 +1463,22 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.categoryIdentifier = NoticeActions.category
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
         }
-        // Frames that waited are read within a second or two, and each may call for a notice of the war: the system
-        // replaces a waiting one by its identifier, so only the last is shown.
-        // That the page is seen is told at once.
-        let trigger = id == "war" && !begins ? UNTimeIntervalNotificationTrigger(timeInterval: Self.warSettles, repeats: false) : nil
-        if trigger != nil { Self.note("notice of the war delayed 2 s, a newer one would take its place") }
-        Self.send(content, kind: kind, id: id, trigger: trigger) { error in
-            if let error { Self.note("notice refused: \(FrameSink.code(error))") }
+        let send = {
+            Self.send(content, kind: kind, id: id) { error in
+                if let error { Self.note("notice refused: \(FrameSink.code(error))") }
+            }
         }
+        // Frames that wait may each call for a notice of the war, and only the last is wanted. The app holds it and not
+        // the system: a time trigger of 2 s showed it after 4 to 6 on the phone. Without frames that wait it goes at once.
+        guard id == "war" else { return send() }
+        let waiting = looks.sync { reader.waiting }
+        if let held = heldNotice { Self.note("notice of the war not sent, a newer one took its place after \(Int(Date().timeIntervalSince(held.since) * 1000)) ms") }
+        if begins || waiting == 0 {
+            heldNotice = nil
+            return send()
+        }
+        Self.note("notice of the war held, \(Int(waiting)) frames wait to be read")
+        heldNotice = (heldNotice?.since ?? Date(), send)
     }
 
     /// Every notice goes to the system here, unless the player has turned its kind off or chosen no stop signal for one about stops, and its words go to the log as they are sent: without them nobody can

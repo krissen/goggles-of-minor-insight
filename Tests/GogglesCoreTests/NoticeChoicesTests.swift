@@ -41,7 +41,7 @@ final class NoticeChoicesTests: XCTestCase {
 
     func testEachNoticeOfTheWarHasItsKind() {
         let notices: [(WarNotice, NoticeKind)] = [
-            (.begun, .warStart), (.ended(.attack), .warList), (.read(pairs: 3), .warRead), (.known(seen: 1, of: 1, open: 0), .warAgain),
+            (.begun, .warStart), (.ended(.attack), .warList), (.read(pairs: 3), .warRead), (.already(read: .now, closed: false), .warAgain), (.known(seen: 1, of: 1, open: 0), .warAgain),
             (.changed(1, seen: 1, of: 1, open: 0), .warAgain), (.short(.attack, attack: 1, defence: 2), .warScrollAgain), (.unplaced(1, nil), .warScrollAgain),
         ]
         for (notice, kind) in notices {

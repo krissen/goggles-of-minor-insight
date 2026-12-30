@@ -43,7 +43,7 @@ extension WarNotice {
         case .begun: .warStart
         case .ended: .warList
         case .read: .warRead
-        case .known, .changed: .warAgain
+        case .already, .known, .changed: .warAgain
         case .short, .unplaced: .warScrollAgain
         }
     }

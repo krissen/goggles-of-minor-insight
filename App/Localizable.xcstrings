@@ -5039,6 +5039,36 @@
           }
         }
       }
+    },
+    "This war was last read %@. There is nothing more to scan." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Det finns inget mer att skanna."
+          }
+        }
+      }
+    },
+    "This war was last read %@. Scroll both lists for new outcomes." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Bläddra igenom båda listorna för nya utfall."
+          }
+        }
+      }
+    },
+    "Pairs you have removed: %lld." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par du har tagit bort: %lld."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

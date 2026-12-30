@@ -125,10 +125,13 @@ final class WarTests: XCTestCase {
     /// A look at a war: its screens, then the end of the look, so many seconds after the war was read.
     private func glance(_ screens: [[War.Row]], _ log: inout WarLog, at seconds: TimeInterval, file: StaticString = #filePath, line: UInt = #line) -> WarNotice? {
         var teller = WarTeller()
-        for rows in screens {
+        let readBefore = log.wars.last!.read
+        for (at, rows) in screens.enumerated() {
             let before = log.wars
-            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-            XCTAssertNil(teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows)), file: file, line: line)
+            log.read(rows, at: Date(timeIntervalSince1970: seconds), day: "2026-01-01")
+            let said = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            // That the war is read already is told by the first screen and by no other, with the time of the look before.
+            XCTAssertEqual(said, at == 0 ? .already(read: readBefore, closed: before.last!.isClosed) : nil, file: file, line: line)
         }
         return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
     }
@@ -157,7 +160,8 @@ final class WarTests: XCTestCase {
         XCTAssertNil(look(further + attackEnd, &log, &teller))
         XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
         let held = log.wars[0].war
-        XCTAssertEqual(glance(wholeScreens, &log, at: 100), .known(seen: 6, of: 6, open: open(log)))
+        // Its result is given, so that it is read already is all there is to say.
+        XCTAssertNil(glance(wholeScreens, &log, at: 100))
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
@@ -240,6 +244,36 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
     }
 
+    /// Seen on the phone: the notice came 20 s after the last pair was seen.
+    func testALookIsToldAsSoonAsItHasSeenEveryPairAndNotTwice() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        let count = open(log)
+        teller = WarTeller()
+        func see(_ rows: [War.Row]) {
+            let before = log.wars
+            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+        }
+        func tell(goesOn: Bool = true) -> WarNotice? { teller.finish(&log, now: Date(timeIntervalSince1970: 9), quiet: 3600, goesOn: goesOn) }
+        let screens = goingOn(wholeScreens)
+        see(screens[0])
+        XCTAssertNil(teller.seenWhole(log))
+        // The page is left for a moment: the part is told, and what it saw still counts when the player is back.
+        XCTAssertEqual(tell(), .known(seen: 2, of: 6, open: count))
+        XCTAssertNil(tell())
+        see(screens[1])
+        see(screens[2])
+        XCTAssertEqual(teller.seenWhole(log), log.wars[0].id)
+        XCTAssertEqual(tell(), .known(seen: 6, of: 6, open: count))
+        XCTAssertNil(teller.seenWhole(log))
+        // An outcome that comes later in the same look is told too.
+        see(turned)
+        XCTAssertEqual(teller.seenWhole(log), log.wars[0].id)
+        XCTAssertEqual(tell(), .changed(2, seen: 6, of: 6, open: open(log)))
+        XCTAssertNil(tell(goesOn: false))
+    }
+
     /// Seen on the phone: a war saved as read, with 8 pairs in Attack and 7 in Defense, was told as read.
     func testListsOfDifferentLengthsAreNoWarReadWhole() throws {
         var (log, teller) = (WarLog(), WarTeller())
@@ -269,7 +303,7 @@ final class WarTests: XCTestCase {
 
     /// A pair the player removed was read, so the war is not asked for again; its duel stands in the other list.
     func testARemovedPairLeavesTheWarRead() throws {
-        var log = WarLog()
+        var (log, teller) = (WarLog(), WarTeller())
         // The two lists of these screens name other players: their duels are made each other's here.
         let mirrored = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-01-01","read":0,"done":true,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[{"attacker":"Alder","defender":"Birch","list":"attack","fought":false},{"attacker":"Cedar","defender":"Dogwood","list":"attack","fought":false},{"attacker":"Birch","defender":"Alder","list":"defence","fought":false},{"attacker":"Dogwood","defender":"Cedar","list":"defence","fought":false}]}}],"corrections":{},"rosters":{}}"#
         log = try JSONDecoder().decode(WarLog.self, from: Data(mirrored.utf8))
@@ -277,6 +311,7 @@ final class WarTests: XCTestCase {
         log.removePair(log.wars[0].war.lines[2], in: id)
         XCTAssertEqual(log.wars[0].war.lines.count, 3)
         XCTAssertTrue(log.wars[0].isRead)
+        XCTAssertEqual(teller.already(log.wars[0]), .already(read: log.wars[0].read, closed: false, removed: 1))
         // Both halves of a duel removed are as many in each list too.
         log.removePair(log.wars[0].war.lines[0], in: id)
         XCTAssertTrue(log.wars[0].isRead)
