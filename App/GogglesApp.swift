@@ -348,6 +348,9 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 /// How a stop is told to the player while the game is in front. Which ways get through is found out on the phone.
 enum StopSignal: String, CaseIterable {
     case none, silent, sound, vibration
+
+    /// Until the player has chosen: nothing. One who has chosen has the choice stored, and keeps it.
+    static let standard = StopSignal.none
 }
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
@@ -680,7 +683,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
     private func signalStop() {
         guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
-        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .sound {
+        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
         case .none:
             FrameSink.note("stop signal: none")
         case .vibration:
@@ -706,7 +709,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// What the phone lets the app's notices do, and the settings of the capture by stops.
     private static func noteStopSettings() {
-        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)")
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard)")
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
         }

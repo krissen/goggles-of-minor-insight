@@ -18,7 +18,7 @@ struct SettingsView: View {
     @AppStorage(QualityChoice.key) private var qualityChoice = QualityChoice.lowest
     @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
     @AppStorage(FrameSink.stopsKey) private var byStops = true
-    @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
+    @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
     @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
     @AppStorage(FrameSink.stopHoldKey) private var stopHold = StopDetector().hold
     @AppStorage(FrameSink.stopLimitKey) private var stopLimit = StopDetector().limit
@@ -113,7 +113,7 @@ struct SettingsView: View {
                         }
                     }
                     .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have.")
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen, you are told when to scroll on. The scanning may finish after you have.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }

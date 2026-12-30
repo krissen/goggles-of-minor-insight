@@ -4140,12 +4140,12 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have." : {
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen, you are told when to scroll on. The scanning may finish after you have." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald får du veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
           }
         }
       }
