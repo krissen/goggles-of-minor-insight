@@ -107,9 +107,11 @@ final class RaidReaderTests: XCTestCase {
     }
 
     func testCountsEachStartAndNothingElse() throws {
+        var slow: [Double: (found: Int, of: Int)] = [:]
         for (kind, rows, expected) in try matrix() {
-            // Every row, every 0.5 s, every 2 s and at the phone's slowest readings of 2.5 s, over twenty phases of the first read.
-            for pace in [0, 0.5, 2.0, 2.5] {
+            // Every row, every 0.5 s, every 2 s and every 2.5 s, over twenty phases of the first read. The phone
+            // can need longer: the recordings are read every 4 s and 8 s too, where starts are missed but none is made up.
+            for pace in [0, 0.5, 2.0, 2.5] + (kind.allSatisfy(\.isNumber) ? [4, 8] : []) {
                 var counts: [Int] = [], false_: [RaidReader.Start] = []
                 for phase in 0..<(pace == 0 ? 1 : 20) {
                     let reads = pace == 0 ? rows : Self.paced(rows, pace, phase: pace * Double(phase) / 20)
@@ -123,11 +125,17 @@ final class RaidReaderTests: XCTestCase {
                     counts.append(found.count)
                 }
                 XCTAssertEqual(false_, [], "false counts: \(kind) at \(pace) s")
+                guard pace < 4 else {
+                    slow[pace, default: (0, 0)].found += counts.reduce(0, +)
+                    slow[pace, default: (0, 0)].of += expected.count * counts.count
+                    continue
+                }
                 // A start whose pages both stood as long as the pace must be counted; a shorter one may be missed.
                 XCTAssertGreaterThanOrEqual(counts.min()!, expected.filter { $0.seen >= pace }.count, "\(kind) at \(pace) s")
                 XCTAssertLessThanOrEqual(counts.max()!, expected.count, "\(kind) at \(pace) s")
             }
         }
+        for (pace, starts) in slow.sorted(by: { $0.key < $1.key }) { print("read every \(pace) s: \(starts.found) of \(starts.of) starts counted") }
     }
 
     func testSaysWhatBecameOfEachPage() {
