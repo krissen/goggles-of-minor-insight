@@ -950,6 +950,37 @@ public struct WarLog: Equatable, Codable {
     }
 }
 
+/// Whether the player is on the war page, so that they are told once for each visit that the reading has begun.
+public struct WarVisit {
+    private var told = false, misses = 0
+    private var left = Date.distantPast, seenThere = Date.distantPast
+    public init() {}
+
+    /// A screen of the page calls for the notice. True at the first one of a visit; a kept frame from before the
+    /// player left is of the visit that is over.
+    public mutating func begins(seen: Date) -> Bool {
+        guard seen > left else { return false }
+        (misses, seenThere) = (0, max(seenThere, seen))
+        defer { told = true }
+        return !told
+    }
+
+    /// A reading of the page that calls for nothing.
+    public mutating func there(seen: Date) {
+        if seen > left { (misses, seenThere) = (0, max(seenThere, seen)) }
+    }
+
+    /// A reading of something else. Two in a row end the visit: one may be caught in a transition or under a banner.
+    /// True when the visit ends with this one.
+    @discardableResult public mutating func away(seen: Date) -> Bool {
+        guard told, seen > seenThere else { return false }
+        misses += 1
+        guard misses >= 2 else { return false }
+        (told, misses, left) = (false, 0, seen)
+        return true
+    }
+}
+
 /// What the player is told while the war is read in a capture.
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)

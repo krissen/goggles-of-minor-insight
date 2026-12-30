@@ -1,0 +1,56 @@
+# A kingdom read two ways is one war, and the reading has begun once for each visit to the page. Names are invented.
+screen when ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.50 0.190 0.95 DEFEAT
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 WE BURN WHEN I PVP
+button 0.28 0.300 0.31
+button 0.72 0.300 0.137
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Alder
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Birch
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Cedar
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Dahlia
+0.75 0.575 0.70 Level 250 Deity Ursa
+screen win ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.50 0.190 0.95 DEFEAT
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 WE BURN WIN 1 PVP
+button 0.28 0.300 0.31
+button 0.72 0.300 0.137
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Alder
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Birch
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Cedar
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Dahlia
+0.75 0.575 0.70 Level 250 Deity Ursa
+screen town ocr=400
+0.30 0.200 0.95 Town
+0.30 0.300 0.95 Shop
+0.30 0.400 0.95 Chat
+at 0.5 when
+at 4 win
+at 8 when
+at 12 win
+at 17 town
+at 22 when
+end 28
+once 0 16 TOLD  Scanning the kingdom war
+expect 22 26 TOLD  Scanning the kingdom war
+never 0 end joined a war older
+expect 17 22 log   war: the page is left
