@@ -3,7 +3,7 @@
 // how many readings one player gets, and what rules for bringing the two lists into agreement would give.
 // Each folder is one recording's frames, or the screenshots of one war. The app's own reading is compiled in:
 //
-//   swiftc -O -parse-as-library Sources/GogglesCore/War.swift tools/war_names.swift -o local/war_names
+//   swiftc -O -parse-as-library Sources/GogglesCore/{War,OwnNotices}.swift tools/war_names.swift -o local/war_names
 //   local/war_names wars.json local/war/ongoing local/war/shots
 //
 // wars.json is the app's saved file (or an export), which holds the rosters and the name of the own kingdom.
@@ -49,6 +49,11 @@
 // --tags lists the readings of names in saved wars that mending a misread bracket of a tag changes:
 //
 //   local/war_names --tags $(find local -name wars.json)
+//
+// --lone lists the pairs of saved wars that one list alone has, and which of them are no duel by War.misread; then how
+// many real duels that rule would take, were their other half unread:
+//
+//   local/war_names --lone $(find local -name wars.json)
 
 import Foundation
 import ImageIO
@@ -493,11 +498,55 @@ func guarded(_ path: String) throws -> URL {
         for (line, times) in changed.sorted(by: { $0.key < $1.key }) { print("   \(line) (\(times))") }
     }
 
+    /// The pairs of saved wars that no list has mirrored and what each limit makes of them; then the same of every duel with
+    /// its other half taken away, and of every two players of the rosters who are not in a war, put into it.
+    static func lone(_ files: [String]) throws {
+        let limits = [4, 5, 6, 7]
+        func pairs(_ battles: [War.Battle], as war: War) -> War {
+            var other = War(of: battles)
+            (other.ours, other.theirs) = (war.ours, war.theirs)
+            return other
+        }
+        var told = Set<String>(), real = Set<String>(), taken: [Int: Set<String>] = [:], names: [String: Set<String>] = [:], last: [UUID: War] = [:]
+        for file in files {
+            let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+            for (kingdom, players) in log.rosters { names[kingdom, default: []].formUnion(players) }
+            for entry in log.wars {
+                let war = entry.war
+                if war.battles.count >= last[entry.id]?.battles.count ?? 0 { last[entry.id] = war }
+                for (at, battle) in war.battles.enumerated() {
+                    let line = "\(entry.id.uuidString.prefix(4)) \(battle.attacker) - \(battle.defender)"
+                    if let mirror = war.battles.firstIndex(where: { War.letters($0.attacker) == War.letters(battle.defender) && War.letters($0.defender) == War.letters(battle.attacker) }) {
+                        real.insert(line)
+                        let less = pairs(war.battles.indices.filter { $0 != mirror }.map { war.battles[$0] }, as: war)
+                        for limit in limits where less.misread(sharing: limit).contains(mirror < at ? at - 1 : at) { taken[limit, default: []].insert(line) }
+                    } else if told.insert(line).inserted {
+                        let by = limits.filter { war.misread(sharing: $0).contains(at) }
+                        print("\(by.isEmpty ? "stays" : "taken at \(by.map(String.init).joined(separator: ", "))"): \(line), beside \(war.battles.count - 1) others")
+                    }
+                }
+            }
+        }
+        for limit in limits {
+            var tried = 0, wrong = 0
+            for war in last.values where war.battles.count > 1 {
+                let own = names[war.ours ?? ""] ?? [], foe = names[war.theirs ?? ""] ?? [], playing = Set(war.battles.flatMap { [$0.attacker, $0.defender] })
+                for one in own.subtracting(playing) { for other in foe.subtracting(playing) {
+                    for (attacker, defender) in [(one, other), (other, one)] {
+                        tried += 1
+                        if pairs(war.battles + [War.Battle(attacker: attacker, defender: defender)], as: war).misread(sharing: limit).contains(war.battles.count) { wrong += 1 }
+                    }
+                } }
+            }
+            print("\(limit) letters in a row: \(taken[limit]?.count ?? 0) of \(real.count) real duels taken with their other half unread, \(wrong) of \(tried) pairs of players not in the war")
+        }
+    }
+
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -509,6 +558,7 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
         if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
         if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
+        if arguments.first == "--lone" { return try lone(Array(arguments.dropFirst())) }
         if arguments.first == "--tags" { return try tags(Array(arguments.dropFirst())) }
         if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }

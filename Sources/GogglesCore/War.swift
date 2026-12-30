@@ -77,7 +77,7 @@ public struct War: Equatable, Codable {
 
     /// The duels that stand otherwise than in an earlier reading of the same war, by place: a pair keeps its own.
     func outcomesChanged(since old: War) -> [Int] {
-        zip(old.battles, battles).enumerated().filter { $1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner }.map(\.offset)
+        zip(old.battles, battles).enumerated().filter { Self.same($1.0.attacker, $1.1.attacker) && ($1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner) }.map(\.offset)
     }
 
     /// The places of the pairs that a screen shows.
@@ -459,12 +459,23 @@ public struct War: Equatable, Codable {
     /// Takes a pair out of the war for good.
     mutating func remove(_ line: Line) {
         guard let at = lines.firstIndex(of: line) else { return }
+        removed = (removed ?? []) + [drop(at)]
+    }
+
+    /// Takes out the pairs that are no duel, and says how many: a later reading of the same screen may bring them back.
+    mutating func dropMisread() -> Int {
+        let places = misread()
+        for at in places.reversed() { drop(at) }
+        return places.count
+    }
+
+    @discardableResult private mutating func drop(_ at: Int) -> Battle {
         // Kept as they are: another pair may have its list from a player of this one.
         for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
         let pair = battles.remove(at: at)
-        removed = (removed ?? []) + [pair]
         // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
         if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
+        return pair
     }
 
     /// Puts a pair in the list the player names.
@@ -610,6 +621,23 @@ public struct War: Equatable, Codable {
             if most == 2 { shared += 1 } else if most == 1 { against += 1 }
         }
         return (shared, against)
+    }
+
+    /// The places of pairs that are no duel: no list has them mirrored, and either their two names each have a part of the
+    /// names of the two players of one duel that both lists have, as when two pages lie half over each other in the app
+    /// switcher, or they are the kingdoms' names. A player has one duel in a war, so nothing is lost with such a pair.
+    /// Measured with tools/war_names.swift --lone.
+    func misread(sharing least: Int = 6) -> [Int] {
+        let names = battles.map { (one: Array(Self.letters($0.attacker)), other: Array(Self.letters($0.defender))) }
+        let mirrored = Set(names.indices.filter { at in names.contains { $0.one == names[at].other && $0.other == names[at].one } })
+        let kingdoms = [ours, theirs].compactMap { $0.map { Array(Self.letters($0)) } }
+        return names.indices.filter { at in
+            guard !mirrored.contains(at) else { return false }
+            let (one, other) = names[at]
+            return kingdoms.contains(one) && kingdoms.contains(other) || mirrored.contains { duel in
+                OwnNotices.run(one, names[duel].one) >= least && OwnNotices.run(other, names[duel].other) >= least
+            }
+        }
     }
 
     /// Takes in another reading of the same war. `newer` says that it is the later one, whose outcomes then count.
@@ -1006,8 +1034,10 @@ public struct WarLog: Equatable, Codable {
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known
         }
+        let dropped = wars[at].war.dropMisread()
+        if dropped > 0 { note("war: \(Int(dropped)) pairs dropped, misread from two rows or two pages at once") }
         // A winner is never unsaid by a later reading, but the opposite one is taken.
-        let turned = zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
+        let turned = dropped > 0 ? 0 : zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
         if turned > 0 { note("war: \(Int(turned)) outcomes read the opposite way, the new one taken") }
         if wars[at].war.isComplete { wars[at].done = true }
         wars[at].read = now

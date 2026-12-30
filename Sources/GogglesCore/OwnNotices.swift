@@ -46,7 +46,7 @@ public struct OwnNotices: Codable, Equatable {
 
     private static func letters(_ text: String) -> [Character] { Array(War.letters(text)) }
     /// The most letters in a row that both have.
-    private static func run(_ a: [Character], _ b: [Character]) -> Int {
+    static func run(_ a: [Character], _ b: [Character]) -> Int {
         var most = 0, row = [Int](repeating: 0, count: b.count + 1)
         for letter in a {
             for at in stride(from: b.count, to: 0, by: -1) {

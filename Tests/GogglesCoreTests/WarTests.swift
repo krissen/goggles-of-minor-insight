@@ -1414,6 +1414,28 @@ final class WarScoreTests: XCTestCase {
         XCTAssertEqual(mended("INR] Cedar", beside: "[NR] Dogwood", keeping: ["INR] Cedar"]), "INR] Cedar")
     }
 
+    /// The two false duels of the owner's saved wars, with names made up: two pages half over each other in the app switcher,
+    /// and the kingdoms' names over the lists.
+    func testAPairReadFromTwoPagesAtOnceIsNoDuel() {
+        let duels = [("Cedar the Bold", "Dogwoodinha Lord"), ("Alder", "Birch")]
+        func war(_ more: [(String, String)], mirrored: Bool = true) -> War {
+            var war = War(of: (duels + (mirrored ? duels.map { ($1, $0) } : []) + more).map { War.Battle(attacker: $0, defender: $1) })
+            (war.ours, war.theirs) = ("NORTHREACH", "SOUTHMARCH")
+            return war
+        }
+        for pair in [("LiberaCedar the Bold", "DogwoodLevel 250 Beowulf Au"), ("NORTHREACH", "SOUTHMARCH")] {
+            var one = war([pair])
+            XCTAssertEqual(one.dropMisread(), 1)
+            XCTAssertEqual(one.battles, war([]).battles)
+            XCTAssertEqual(one.removedCount, 0)
+        }
+        // A duel whose other half is not read yet, players of two different duels, and duels that nothing vouches for.
+        for (pair, mirrored) in [(("Elm", "Hazel"), true), (("Cedar the Bold", "Birch"), true), (("LiberaCedar the Bold", "DogwoodLevel 250"), false)] {
+            var one = war([pair], mirrored: mirrored)
+            XCTAssertEqual(one.dropMisread(), 0, pair.0)
+        }
+    }
+
     func testAKingdomScoresItsAttacks() throws {
         let score = try scored(attack: "wwlif", defence: "wlli").score
         XCTAssertEqual(score.attack, War.Tally(won: 2, lost: 1, idle: 1))
