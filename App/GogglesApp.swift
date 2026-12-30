@@ -603,6 +603,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
         if told { signalStop() }
         stops.async { [self] in
+            // A raid's started page can be gone in 1.4 s, so the live frames go first while one may follow. A kept stop
+            // loses nothing by waiting, but once the capture has ended no live frame can come.
+            while queue.sync(execute: { raids.awaitsStart(at: Date()) }), looks.sync(execute: { leftAtEnd == 0 }) { Thread.sleep(forTimeInterval: 0.1) }
             // The newest frame is read all the same: it says whether this is still the war that is closed.
             if looks.sync(execute: { warClosed && reader.waiting > 1 }) {
                 FrameSink.note("stop dropped: the war is read, and nothing in it can change")

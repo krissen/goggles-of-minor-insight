@@ -1,0 +1,93 @@
+# While stops of other pages wait to be read at 2.5 s each, a started raid is read at once, and is told before its page is gone.
+# Raid names are the game's; the player in the battle log is invented. Places are from recordings of 2026-12-28 and 29.
+screen cost ocr=2500
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 DRACON
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: $ 650 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
+screen started ocr=2500
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 DRACON (BERSERK)
+0.52 0.396 0.90 Difficulty: Easy Started: 2026-12-29
+0.59 0.435 0.90 + Raid options
+0.60 0.526 0.90 HOLD TO BATTLE
+0.40 0.595 0.90 Battle alone
+0.74 0.596 0.90 Battle with Kingdom
+screen page1 ocr=2500
+0.22 0.300 0.90 Fallen page 1 row 1
+0.29 0.400 0.90 Fallen page 1 row 2
+0.36 0.500 0.90 Fallen page 1 row 3
+0.43 0.600 0.90 Fallen page 1 row 4
+0.50 0.700 0.90 Fallen page 1 row 5
+0.57 0.800 0.90 Fallen page 1 row 6
+screen page2 ocr=2500
+0.29 0.300 0.90 Fallen page 2 row 1
+0.43 0.400 0.90 Fallen page 2 row 2
+0.57 0.500 0.90 Fallen page 2 row 3
+0.22 0.600 0.90 Fallen page 2 row 4
+0.36 0.700 0.90 Fallen page 2 row 5
+0.50 0.800 0.90 Fallen page 2 row 6
+screen page3 ocr=2500
+0.36 0.300 0.90 Fallen page 3 row 1
+0.57 0.400 0.90 Fallen page 3 row 2
+0.29 0.500 0.90 Fallen page 3 row 3
+0.50 0.600 0.90 Fallen page 3 row 4
+0.22 0.700 0.90 Fallen page 3 row 5
+0.43 0.800 0.90 Fallen page 3 row 6
+screen page4 ocr=2500
+0.43 0.300 0.90 Fallen page 4 row 1
+0.22 0.400 0.90 Fallen page 4 row 2
+0.50 0.500 0.90 Fallen page 4 row 3
+0.29 0.600 0.90 Fallen page 4 row 4
+0.57 0.700 0.90 Fallen page 4 row 5
+0.36 0.800 0.90 Fallen page 4 row 6
+screen page5 ocr=2500
+0.50 0.300 0.90 Fallen page 5 row 1
+0.36 0.400 0.90 Fallen page 5 row 2
+0.22 0.500 0.90 Fallen page 5 row 3
+0.57 0.600 0.90 Fallen page 5 row 4
+0.43 0.700 0.90 Fallen page 5 row 5
+0.29 0.800 0.90 Fallen page 5 row 6
+screen page6 ocr=2500
+0.57 0.300 0.90 Fallen page 6 row 1
+0.50 0.400 0.90 Fallen page 6 row 2
+0.43 0.500 0.90 Fallen page 6 row 3
+0.36 0.600 0.90 Fallen page 6 row 4
+0.29 0.700 0.90 Fallen page 6 row 5
+0.22 0.800 0.90 Fallen page 6 row 6
+screen page7 ocr=2500
+0.15 0.300 0.90 Fallen page 7 row 1
+0.15 0.400 0.90 Fallen page 7 row 2
+0.15 0.500 0.90 Fallen page 7 row 3
+0.15 0.600 0.90 Fallen page 7 row 4
+0.15 0.700 0.90 Fallen page 7 row 5
+0.15 0.800 0.90 Fallen page 7 row 6
+screen page8 ocr=2500
+0.22 0.300 0.90 Fallen page 8 row 1
+0.29 0.400 0.90 Fallen page 8 row 2
+0.36 0.500 0.90 Fallen page 8 row 3
+0.43 0.600 0.90 Fallen page 8 row 4
+0.50 0.700 0.90 Fallen page 8 row 5
+0.57 0.800 0.90 Fallen page 8 row 6
+at 0.3 page1
+at 1.1 page2
+at 1.9 page3
+at 2.7 page4
+at 3.5 page5
+at 4.3 page6
+at 5.1 page7
+at 5.9 page8
+at 7 cost
+at 14 started
+at 17.5 page1
+end 45
+expect 0 end stop: frame kept
+once 0 17.4 log   raid: counted DRACON, 650 orns, berserk
+once 0 17.4 TOLD  Raid started: Dracon
