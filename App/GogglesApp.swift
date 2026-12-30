@@ -419,6 +419,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warSeen: Date?
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
     private var warDone = false
+    /// Touched only on `looks`: the War page was seen by one of the last readings.
+    private var atWar = true
     /// The war is read and over, or every duel has its outcome: a kept frame of it can add nothing. Set on `looks`.
     private var warClosed = false
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
@@ -481,6 +483,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warScreens: [War.Screen]?
     private var warTeller = WarTeller()
     private var warVisit = WarVisit()
+    /// Readings without the War page since it was last seen, and when that was: stops are looked for while there are
+    /// fewer than two. A capture starts with none, as it may start on the War page with the lists about to be scrolled.
+    private var awayFromWar = 0, warSighted = Date.distantPast
     /// Touched only on `queue`: the number of the newest reading of a war that is read.
     private var lookReading = 0
     private var scheduled = false
@@ -492,6 +497,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         looks.async { [self] in
             (latest, warSeen, warDone, warClosed) = (nil, nil, false, false)
+            atWar = true
             (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
@@ -506,6 +512,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
+            (awayFromWar, warSighted) = (0, .distantPast)
             (recordDay, recordUnsaved) = (nil, false)
             recordLook += 1
             lookReading += 1
@@ -604,7 +611,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
-        guard Self.byStops, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
+        guard Self.byStops, atWar, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
@@ -1042,14 +1049,29 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         return texts.contains { $0.localizedCaseInsensitiveCompare(own) == .orderedSame }
     }
 
+    /// Stops are of use on the War page only, and reading them on other pages holds up the screen as it is now.
+    private func watchForStops(_ there: Bool, seen: Date) {
+        // A kept frame from before the page was last seen says nothing about where the player is now.
+        if there { warSighted = max(warSighted, seen) } else if seen < warSighted { return }
+        let before = awayFromWar < 2
+        awayFromWar = there ? 0 : min(awayFromWar + 1, 2)
+        let now = awayFromWar < 2
+        guard now != before, Self.byStops else { return }
+        Self.note("stops: \(now ? "looked for, the war page is seen" : "not looked for, the war page is not on screen")")
+        looks.async { [self] in atWar = now }
+    }
+
     /// Looks for the War page in a reading of the capture, before anything is filed: its heading says that the
     /// player is there, and they are told at once, also when the frame waits for older kept ones to be filed.
     private func sight(_ found: [(box: CGRect, text: String)], seen: Date) {
         guard Part.kingdom.isOn() else { return }
         let texts = found.map(\.text)
-        guard !Self.isOwnWarPage(texts), texts.contains("KINGDOM WAR"), texts.contains("VS") else {
-            // Scrolled below the heading, the page is still known by its pairs.
-            if texts.count(where: { $0 == "VS" }) > 1, !War.isGauntlet(texts) { warVisit.there(seen: seen) } else if warVisit.away(seen: seen) { Self.note("war: the page is left") }
+        let headed = !Self.isOwnWarPage(texts) && texts.contains("KINGDOM WAR") && texts.contains("VS")
+        // Scrolled below the heading, the page is still known by its pairs.
+        let paired = !Self.isOwnWarPage(texts) && texts.count(where: { $0 == "VS" }) > 1 && !War.isGauntlet(texts)
+        watchForStops(headed || paired, seen: seen)
+        guard headed else {
+            if paired { warVisit.there(seen: seen) } else if warVisit.away(seen: seen) { Self.note("war: the page is left") }
             return
         }
         // A war that is read asks for nothing. Which war this is, is tried on a copy that is not saved.
