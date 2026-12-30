@@ -2180,16 +2180,6 @@
         }
       }
     },
-    "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kvalitet i procent, den lägsta när värdena medger flera, ? när inget passar"
-          }
-        }
-      }
-    },
     "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172" : {
       "localizations" : {
         "sv" : {
@@ -3176,16 +3166,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Önskelistor: %1$@. %2$@"
-          }
-        }
-      }
-    },
-    "With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Med detta på ersätter namntangenten det som står i fältet, och tangenten Rensa visas inte, så att namnet får mer plats."
           }
         }
       }
@@ -4726,6 +4706,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+          }
+        }
+      }
+    },
+    "Quality in percent, as chosen in Settings when the stats allow more than one, ? when nothing fits" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet i procent, enligt valet i Inställningar när värdena medger flera, ? när inget passar"
+          }
+        }
+      }
+    },
+    "Quality in a range" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet i ett intervall"
+          }
+        }
+      }
+    },
+    "Lowest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägsta"
+          }
+        }
+      }
+    },
+    "Middle" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mitten"
+          }
+        }
+      }
+    },
+    "Highest" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högsta"
+          }
+        }
+      }
+    },
+    "Range" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervallet"
+          }
+        }
+      }
+    },
+    "When the stats fit more than one quality, such as 92–94, {quality} writes this value. Wishlists always compare with the lowest." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När värdena stämmer med flera kvaliteter, till exempel 92–94, skriver {quality} det här värdet. Önskelistor jämför alltid med den lägsta."
+          }
+        }
+      }
+    },
+    "Off, the name is added to what is in the field. On, the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa visas inte, så att namnet får mer plats."
           }
         }
       }

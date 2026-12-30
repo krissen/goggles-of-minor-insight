@@ -2,6 +2,17 @@
 
 import Foundation
 
+/// What `{quality}` writes when more than one quality gives the same stats.
+public enum QualityChoice: String, CaseIterable, Sendable {
+    case lowest, middle, highest, range
+
+    public static let key = "qualityChoice"
+    /// The lowest unless chosen otherwise: a name that promises too much is worse than one that promises too little.
+    public static func current(in defaults: UserDefaults = .standard) -> QualityChoice {
+        defaults.string(forKey: key).flatMap(QualityChoice.init) ?? .lowest
+    }
+}
+
 public enum NameTemplate {
     /// Quality first, as players commonly name items: "190% Arisen Qatvanga". Words that make it another item
     /// (Arisen, Fey, Ashen) are part of the item's name; the element (Angelic, Natural) is left out.
@@ -14,7 +25,7 @@ public enum NameTemplate {
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
-        ("quality", String(localized: "Quality in percent, the lowest when the stats allow more than one, ? when nothing fits")),
+        ("quality", String(localized: "Quality in percent, as chosen in Settings when the stats allow more than one, ? when nothing fits")),
         ("quality.max", String(localized: "The highest quality the stats allow")),
         ("quality.range", String(localized: "Both ends when the stats allow more than one quality, such as 182–183")),
         ("forged", String(localized: "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172")),
@@ -34,10 +45,10 @@ public enum NameTemplate {
     ]
 
     /// Replaces each `{variable}`. A stat the item lacks becomes empty; unknown variables are left as written.
-    public static func render(_ template: String, scan: Scan) -> String {
+    public static func render(_ template: String, scan: Scan, quality: QualityChoice = .lowest) -> String {
         let range = scan.result.range
         let exact = scan.result.exact
-        // More than one quality can give the same stats after rounding. The lowest is the safe one to name by.
+        // More than one quality can give the same stats after rounding. The lowest is the safe one to count by.
         let low = range.count > 1 ? range.lowerBound : scan.result.quality
         let bonus = Assessment.forgeBonus(level: scan.screen.level, celestial: scan.item.celestial)
         // Each value is worked out on its own line: as one literal the dictionary is too much for the type checker.
@@ -48,7 +59,13 @@ public enum NameTemplate {
         var values: [String: String] = [:]
         values["quality.max"] = exact ? "\(top)" : "?"
         values["quality.range"] = exact ? span : "?"
-        values["quality"] = exact ? "\(low)" : "?"
+        let chosen = switch quality {
+        case .lowest: "\(low)"
+        case .middle: "\((low + top) / 2)"  // rounded down, for the reason the lowest is the default
+        case .highest: "\(top)"
+        case .range: span
+        }
+        values["quality"] = exact ? chosen : "?"
         values["rating"] = exact ? String(format: "%.1f", Double(low + bonus) / 2) : "?"
         values["forged"] = exact ? "\(low + bonus)" : "?"
         values["name"] = shown

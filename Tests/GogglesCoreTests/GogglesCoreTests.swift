@@ -958,3 +958,34 @@ final class NameTemplateTests: XCTestCase {
         XCTAssertEqual(NameTemplate.render("{quality}% {name}", scan: adorned), "?% Ring")
     }
 }
+
+final class QualityChoiceTests: XCTestCase {
+    private let catalog = Catalog(items: [CatalogItem(id: "one", name: "Ring", stats: ["defense": 100], boss: -1),
+                                          CatalogItem(id: "two", name: "Band", stats: ["defense": 50], boss: -1),
+                                          CatalogItem(id: "three", name: "Loop", stats: ["defense": 34], boss: -1)])
+
+    /// The quality word lets the stats give another quality than 100.
+    private func scan(_ name: String, def: Int) throws -> Scan {
+        try XCTUnwrap(Scan(lines: [name, "Inventory", name, "Level 1", "STATS", "Def: \(def) (+5)", "DETAILS"], catalog: catalog))
+    }
+
+    func testQualityFollowsTheChoice() throws {
+        // lowest, middle, highest, range
+        for (name, def, expected) in [("Legendary Ring", 150, ["150", "150", "150", "150"]), ("Ornate Band", 93, ["185", "185", "186", "185–186"]),
+                                      ("Poor Loop", 32, ["92", "93", "94", "92–94"])] {
+            let scan = try scan(name, def: def)
+            XCTAssertEqual(QualityChoice.allCases.map { NameTemplate.render("{quality}", scan: scan, quality: $0) }, expected, name)
+        }
+    }
+
+    func testARatingLeavesNothingToChoose() throws {
+        // The stats alone allow 185 and 186; the rating says 186, which is not the lowest.
+        let rated = try XCTUnwrap(Scan(lines: ["Ornate Band", "Inventory", "Ornate Band", "Level 1", "Rating: 93.0/100", "STATS", "Def: 93 (+5)", "DETAILS"], catalog: catalog))
+        XCTAssertEqual(Set(QualityChoice.allCases.map { NameTemplate.render("{quality}", scan: rated, quality: $0) }), ["186"])
+    }
+
+    func testTheOtherBlocksStay() throws {
+        let scan = try scan("Poor Loop", def: 32)
+        XCTAssertEqual(NameTemplate.render("{quality.max} {quality.range} {forged}", scan: scan, quality: .highest), "94 92–94 92")
+    }
+}

@@ -122,6 +122,8 @@ Guideline 5.2.1 covers third-party trademarks in names, and forum threads report
 - The rename field takes 64 characters, and an emoji counts as two or more.
 - We build the name from blocks, with presets and a live preview. The default template is `{quality}% {base}`, and `{element}` puts the element word back.
 
+Where the stats allow a range of qualities, the player chooses what `{quality}` writes. Searched on 2026-12-30: Calcy IV's [listing](https://apps.apple.com/app/id1526882812) names blocks for IV and says nothing about choosing a value from a range, and we found no documentation of such a choice for it or for Poke Genie. *Unverified*, since neither app was tried. The default is the lowest value.
+
 ## Keyboard
 
 The keyboard is our own. Orna accepts a third-party keyboard in its rename dialog. Without Full Access a keyboard has [no network and only reads the app's shared container](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard), so it can show the latest scan and cannot write anything back. Ours records nothing that is typed; its own log holds no name.

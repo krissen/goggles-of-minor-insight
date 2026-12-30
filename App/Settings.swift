@@ -15,6 +15,8 @@ struct SettingsView: View {
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
+    @AppStorage(QualityChoice.key) private var qualityChoice = QualityChoice.lowest
+    @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
     @AppStorage(FrameSink.stopsKey) private var byStops = true
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
     @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
@@ -57,6 +59,29 @@ struct SettingsView: View {
                 }
             } footer: {
                 Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
+            }
+            if inventory {
+                Section {
+                    Picker("Quality in a range", selection: $qualityChoice) {
+                        Text("Lowest").tag(QualityChoice.lowest)
+                        Text("Middle").tag(QualityChoice.middle)
+                        Text("Highest").tag(QualityChoice.highest)
+                        Text("Range").tag(QualityChoice.range)
+                    }
+                    .onChange(of: qualityChoice) { FrameSink.note("setting quality in a range: \(qualityChoice.rawValue)") }
+                    Text("When the stats fit more than one quality, such as 92–94, {quality} writes this value. Wishlists always compare with the lowest.")
+                        .lookFont(.footnote).foregroundStyle(.secondary)
+                    Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
+                        .onChange(of: clearsBeforeInsert) {
+                            SharedStore.clearsBeforeInsert = clearsBeforeInsert
+                            FrameSink.note("setting empty the field before the name: \(clearsBeforeInsert ? "on" : "off")")
+                        }
+                        .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
+                } header: {
+                    Heading("Name template")
+                } footer: {
+                    Text("Off, the name is added to what is in the field. On, the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room.").footerFont()
+                }
             }
             if kingdom {
                 Section {
@@ -157,6 +182,7 @@ struct SettingsView: View {
     private func take(_ file: Import) {
         let before = capture.rank.measurements.count
         file.run()
+        clearsBeforeInsert = SharedStore.clearsBeforeInsert
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
         Part.adopt(hasWars: !capture.wars.wars.isEmpty)

@@ -138,6 +138,7 @@ VALUES = {
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
         r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
+        r'"setting quality in a range: \(qualityChoice.rawValue)"': "one of the app's four choices",
     },
 }
 

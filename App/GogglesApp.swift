@@ -838,9 +838,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if reading?.scan != nil { lastSeen = Date() }
         if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
+        let choice = QualityChoice.current()
         // The slot count ends a scroll through the adornments: what is missing is told then, also when the
         // item's quality was known before and there is nothing else new.
-        var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template) }
+        var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template, quality: choice) }
         if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
             let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
@@ -889,7 +890,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
             let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
             let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, level: scan.screen.levelCertain ? scan.screen.level : nil,
-                                    name: NameTemplate.render(template, scan: scan), wearing: reading.slotsRead ? scan.wearing : nil)
+                                    name: NameTemplate.render(template, scan: scan, quality: choice), wearing: reading.slotsRead ? scan.wearing : nil)
             var (kept, counted) = (0, false)
             WishlistStore.update { lists in
                 func seen() -> Int { lists.reduce(0) { $0 + ($1.scans?[scan.item.id]?.seen ?? 0) } }
