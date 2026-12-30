@@ -132,6 +132,17 @@ The worktree is placed in `orna-goggles-worktrees/my-change` beside your checkou
 
 To give an existing worktree the links, run `tools/new_worktree.sh my-change --relink`. It never removes a file that differs from the one in the main checkout, or a folder. It names what is in the way and you move it yourself. The script itself is checked with `tools/test_new_worktree.sh`.
 
+## Draw a mock of a page
+
+A change in how a page looks is shown as a mock first. `tools/mock_kit.swift` holds the game's look, the phone and its rows, and a mock such as `tools/notice_mock.swift` (the settings for notices) is built with it, from the repository root:
+
+```sh
+swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_mock.swift
+/tmp/notice_mock local/notice-mock.png
+```
+
+The pages as the app draws them are another thing: `tools/preview_pages.sh`.
+
 ## Clean up
 
 After a pull request is merged, run `tools/post_merge_cleanup.sh <PR>`, with `--channel <id>` for each further coms channel of the work. It removes the branch's worktree, deletes the branch in your checkout and on GitHub, closes the work's channels and brings `dev` up to date. It refuses a pull request that is not merged, and deletes a branch only when its tip is the commit that was merged. Exit status 3 means that it did what it could and left something for you: each such thing is on a line that starts with `left:`. Deal with it and run the command again. Files of the worktree's own in `local/replay` and `local/stitch` are deleted with it, since a run makes them again; a file of its own anywhere else under `local/` keeps the worktree.
