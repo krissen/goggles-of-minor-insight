@@ -4770,22 +4770,22 @@
         }
       }
     },
-    "Both ends" : {
+    "Range" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Båda ändarna"
+            "value" : "Intervallet"
           }
         }
       }
     },
-    "The stats can allow more than one quality, such as 92–94. This is what {quality} then writes in the name. Wishlists always compare with the lowest." : {
+    "When the stats fit more than one quality, such as 92–94, {quality} writes this value. Wishlists always compare with the lowest." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Värdena kan medge flera kvaliteter, till exempel 92–94. Det här skriver {quality} då i namnet. Önskelistor jämför alltid med den lägsta."
+            "value" : "När värdena stämmer med flera kvaliteter, till exempel 92–94, skriver {quality} det här värdet. Önskelistor jämför alltid med den lägsta."
           }
         }
       }

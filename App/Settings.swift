@@ -65,13 +65,13 @@ struct SettingsView: View {
                         Text("Lowest").tag(QualityChoice.lowest)
                         Text("Middle").tag(QualityChoice.middle)
                         Text("Highest").tag(QualityChoice.highest)
-                        Text("Both ends").tag(QualityChoice.range)
+                        Text("Range").tag(QualityChoice.range)
                     }
                     .onChange(of: qualityChoice) { FrameSink.note("setting quality in a range: \(qualityChoice.rawValue)") }
                 } header: {
                     Heading("Name template")
                 } footer: {
-                    Text("The stats can allow more than one quality, such as 92–94. This is what {quality} then writes in the name. Wishlists always compare with the lowest.").footerFont()
+                    Text("When the stats fit more than one quality, such as 92–94, {quality} writes this value. Wishlists always compare with the lowest.").footerFont()
                 }
             }
             if kingdom {
