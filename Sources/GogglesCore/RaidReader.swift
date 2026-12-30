@@ -14,7 +14,9 @@ public struct RaidReader {
     public static let limit: TimeInterval = 10
 
     /// The raid of the cost page read last, while its start can still follow.
-    private var pending: (raid: String, seen: Date, costs: [Int: Int], berserk: Bool)?
+    private var pending: (raid: String, seen: Date, costs: [Int: Int])?
+    /// When the list was last seen or a start counted: a cost page from before that is read too late to count.
+    private var cleared = Date.distantPast
     /// What was last said of a cost page, and the started page on the screen, so that neither is said at every read.
     private var saidCost: (raid: String, cost: Int)?
     private var showing: String?
@@ -26,9 +28,12 @@ public struct RaidReader {
         pending.map { time.timeIntervalSince($0.seen) <= Self.limit } ?? false
     }
 
-    /// What one read of the screen's lines, in reading order, changes. At most one `started` for one start.
+    /// What one read of the screen's lines, in reading order, changes. At most one `started` for one start. `time` is
+    /// when the screen was seen: a kept stop can be read after newer frames.
     public mutating func read(_ lines: [String], at time: Date) -> [Event] {
         if lines.contains(where: { $0.contains("KINGDOM RAIDS") }) {
+            cleared = max(cleared, time)
+            if let pending, pending.seen > time { return [] }
             (pending, saidCost, showing) = (nil, nil, nil)
             return []
         }
@@ -36,18 +41,18 @@ public struct RaidReader {
             showing = nil
             return []
         }
-        // A cost page can say "(BERSERK)" and its started page not, and the other way round.
+        // A cost page can say "(BERSERK)" and its started page not, and the other way round. The started page is right.
         let title = lines[heading + 1], raid = title.replacingOccurrences(of: " (BERSERK)", with: "")
-        let berserk = raid != title
         if lines.contains(where: { $0.contains("Started:") || $0.contains("HOLD TO BATTLE") }) {
-            return started(raid, berserk: berserk, at: time)
+            return started(raid, berserk: raid != title, at: time)
         }
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return [] }
+        guard time > cleared, pending.map({ time >= $0.seen }) ?? true else { return [] }
         if let old = pending, Self.same(old.raid, raid), time.timeIntervalSince(old.seen) <= Self.limit {
-            pending = (old.raid, time, old.costs.merging([cost: 1], uniquingKeysWith: +), old.berserk || berserk)
+            pending = (old.raid, time, old.costs.merging([cost: 1], uniquingKeysWith: +))
         } else {
-            pending = (raid, time, [cost: 1], berserk)
+            pending = (raid, time, [cost: 1])
             saidCost = nil
         }
         let most = Self.most(pending!.costs)
@@ -65,7 +70,8 @@ public struct RaidReader {
         // A kept stop can be read late, and show what was on the screen before the cost page.
         guard time >= cost.seen else { return events }
         if time.timeIntervalSince(cost.seen) <= Self.limit {
-            events.append(.started(Start(raid: cost.raid, cost: Self.most(cost.costs), time: time, berserk: cost.berserk || berserk)))
+            events.append(.started(Start(raid: cost.raid, cost: Self.most(cost.costs), time: time, berserk: berserk)))
+            cleared = max(cleared, time)
         } else {
             events.append(.notCounted(raid: raid, .limitPassed))
         }

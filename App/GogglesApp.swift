@@ -669,6 +669,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             lastWarStop = .distantPast
             read(image, from: nil, stop: (found: $0, seen: seen, took: took))
         })
+        // Also when a newer frame has been read: the started page may be in this one only.
+        if !onPage { timed("raid") { raid(found.map(\.text), at: seen) } }
         finishReading(found, war: onPage)
         if onPage {
             lastWarStop = seen
@@ -822,10 +824,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
-        // Not of a screenshot: a start is two pages after each other in time.
-        if RaidLog.isOn(), sampleBuffer != nil || stop != nil {
-            timed("raid") { raid(lines, at: stop?.seen ?? sampleBuffer.flatMap(Self.shown) ?? started) }
-        }
+        // Not of a screenshot: a start is two pages after each other in time. A stop's text has been given already.
+        if let sampleBuffer { timed("raid") { raid(lines, at: Self.shown(sampleBuffer) ?? started) } }
         // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
         if warScreens == nil || !Part.inventory.isOn() {
         } else if ItemScreen.isHeadless(lines) {
@@ -937,6 +937,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Counts a kingdom raid that the player starts.
     private func raid(_ lines: [String], at time: Date) {
+        guard RaidLog.isOn() else { return }
         for event in raids.read(lines, at: time) {
             Self.note(event.line)
             guard case .started(let start) = event else { continue }

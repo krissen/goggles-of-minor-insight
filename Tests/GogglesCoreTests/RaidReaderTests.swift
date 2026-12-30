@@ -159,9 +159,27 @@ final class RaidReaderTests: XCTestCase {
         XCTAssertFalse(reader.awaitsStart(at: at(3)))
     }
 
-    /// A kept stop is read late: a started page seen before the cost page is another raid's.
-    func testAStartedPageOlderThanTheCostPageIsNotCounted() {
-        let events = Self.events([(5, Self.cost("DRACON")), (3, Self.started("DRACON")), (7, Self.started("FOMOR")), (8, Self.started("DRACON"))])
-        XCTAssertEqual(Self.starts(events).map(\.time), [Date(timeIntervalSince1970: 8)])
+    /// A kept stop is read late, after newer frames: each page counts for when it was seen. By kind: the reads as they
+    /// come, with the time each was seen, and the times of the starts counted.
+    func testPagesReadLateCountForWhenTheyWereSeen() {
+        let cost = Self.cost("DRACON"), started = Self.started("DRACON"), fight = Self.lobby
+        for (kind, reads, starts) in [
+            ("a started page from before the cost page", [(5, cost), (3, started), (7, Self.started("FOMOR")), (8, started)], [8]),
+            ("a started page read after the fight", [(1, cost), (9, fight), (0.5, cost), (4, started)], [4]),
+            ("both pages again after the count", [(1, cost), (4, started), (2, cost), (4.5, started)], [4]),
+            ("the cost page from before the list", [(1, cost), (3, Self.list), (2, cost), (5, started)], []),
+            ("the list from before the cost page", [(4, cost), (2, Self.list), (6, started)], [6]),
+            ("another raid's cost page from before", [(4, cost), (2, Self.cost("FOMOR")), (6, started)], [6]),
+            ("a new start after a count", [(1, cost), (4, started), (2, cost), (6, cost), (8, started)], [4, 8]),
+        ] as [(String, [Row], [Double])] {
+            XCTAssertEqual(Self.starts(Self.events(reads)).map(\.time.timeIntervalSince1970), starts, kind)
+        }
+    }
+
+    /// The cost page's title can say berserk for a raid that starts without it (recording 1122).
+    func testBerserkIsWhatTheStartedPageSays() {
+        for (before, after, berserk) in [("DRACON (BERSERK)", "DRACON", false), ("DRACON", "DRACON (BERSERK)", true)] {
+            XCTAssertEqual(Self.starts(Self.events([(1, Self.cost(before)), (2, Self.started(after))])).map(\.berserk), [berserk])
+        }
     }
 }
