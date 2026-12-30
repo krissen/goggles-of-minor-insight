@@ -48,7 +48,7 @@ SITE = re.compile(
 )
 # A setting bound straight to a control has no site of its own: it needs an .onChange with a log line.
 STORED = re.compile(r"@AppStorage\(.*\bvar (\w+)")
-LOG = re.compile(r"(?<!func )\b(log|note|notify|diagnose)\(")
+LOG = re.compile(r"(?<!func )\b(log|note|noteWithBattery|notify|diagnose)\(")
 CONTROL_FLOW = re.compile(r"\s*(if|else|for|while|repeat|switch|guard|do|defer)\b|.*\belse\s*$")
 # How a line ends, or the next one begins, when a statement goes on over both.
 ENDS_OPEN = re.compile(r"[,&|(\[=+*/?:-]\s*$")
@@ -104,7 +104,8 @@ VALUES = {
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
         r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
         r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard)"': "one of the app's signals",
-        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue);"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"\(line) battery \(Int(device.batteryLevel * 100))%, \(how)"': "the caller's words, the battery's level and whether it charges",
         r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
         r'''"no number read for '\(label)'"''': "a label of the player record, the game's own words",
         r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
@@ -156,7 +157,7 @@ HARMLESS = re.compile(
 COUNT = re.compile(r'[\w$?.]+\.count( [+-] \d+)?( \?\? \d+)?')
 # What writes a line: a call that takes it first, the argument and the variable that hold the words of a notice.
 CALL = re.compile(
-    r'(?<!func )\b(?:note|noteEdit|log|DiagnosticsLog\.append)\('
+    r'(?<!func )\b(?:note|noteWithBattery|noteEdit|log|DiagnosticsLog\.append)\('
     r'|\blogged:(?!\s*String)'
     r'|\blogged(?:\s*:\s*String\??)?\s*\+?=(?!=)'
 )
