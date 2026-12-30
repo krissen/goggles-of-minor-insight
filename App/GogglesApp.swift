@@ -1035,7 +1035,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
-    @discardableResult
     /// The app's own War page has the game's heading too, and a capture sees it while the app is switched to or
     /// from. Its list of saved wars is what the game's page does not have.
     private static func isOwnWarPage(_ texts: [String]) -> Bool {
@@ -1061,6 +1060,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
+    @discardableResult
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
         guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)),
