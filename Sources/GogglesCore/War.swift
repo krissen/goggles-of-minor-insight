@@ -404,6 +404,8 @@ public struct War: Equatable, Codable {
             else if carried != nil { note("war: \(pairs.count) pairs placed by the tab seen on the screen before") }
             else { note("war: \(pairs.count) pairs left without a list") }
         }
+        // The header without its heading, under a banner for one, reads as a duel between the two kingdoms.
+        if let ours, let theirs { battles.removeAll { Self.same($0.attacker, ours) && Self.same($0.defender, theirs) } }
         brought(agree(keeping: kept))
         left(unnamed)
         return pairs.count

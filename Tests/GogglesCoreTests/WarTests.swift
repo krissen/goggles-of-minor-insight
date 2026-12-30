@@ -171,6 +171,18 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map { "\($0.attacker) \($0.winner != nil) \($0.fought)" }, ["Cedar false false", "Elm true true"])
     }
 
+    /// Seen on the phone: with the heading covered, the header card was saved as a seventeenth duel.
+    func testTheHeaderWithoutItsHeadingIsNoDuel() {
+        var war = War()
+        war.read(top)
+        war.read(further)
+        let duels = war.battles.count
+        war.read([(0.5, 0.29, 0.7, "VS"), (0.25, 0.32, 0.9, "NORTHREACH"), (0.75, 0.32, 0.9, "SOUTHMARCH"),
+                  (0.25, 0.335, 0.7, "Level 592"), (0.75, 0.335, 0.7, "Level 593")])
+        XCTAssertEqual(war.ours, "NORTHREACH")
+        XCTAssertEqual(war.battles.count, duels)
+    }
+
     /// Frames that waited are read after the war is told as read: what they add is part of that look, not news.
     func testAnOutcomeFilledInByTheLookThatReadTheWarIsNoUpdate() {
         var (log, teller) = (WarLog(), WarTeller())
