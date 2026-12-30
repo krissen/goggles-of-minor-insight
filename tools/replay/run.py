@@ -53,6 +53,9 @@ sys.dont_write_bytecode = True
 sys.path.append(str(root / "tools"))  # -I leaves it out
 import guard_write
 
+shim = (here / "Shim.swift").read_text()
+if not (source / "App/Raids.swift").is_file():
+    shim = shim[:shim.index("// Raids. ")]
 package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
 (package / "Sources").mkdir(parents=True, exist_ok=True)
 files = {
@@ -63,7 +66,7 @@ let package = Package(name: "Replay", platforms: [.macOS(.v14)],
     targets: [.executableTarget(name: "Replay", dependencies: [.product(name: "GogglesCore", package: "GogglesCore")], path: "Sources")])
 """,
     "Sources/FrameSink.swift": sink,
-    "Sources/Shim.swift": (here / "Shim.swift").read_text(),
+    "Sources/Shim.swift": shim,
     "Sources/Main.swift": (here / "Main.swift").read_text(),
 }
 for name, text in files.items():

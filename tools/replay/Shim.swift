@@ -190,3 +190,14 @@ enum WishlistStore {
         return lists
     }
 }
+
+// Raids. run.py leaves out what follows for a build that does not count them.
+enum RaidStore {
+    nonisolated(unsafe) private static var log = RaidLog()
+    static func load() -> RaidLog { log }
+    @discardableResult static func update(_ change: (inout RaidLog) -> Void) -> RaidLog {
+        change(&log)
+        Replay.out("RAID  " + log.entries.map { "\($0.raid) \($0.cost)\($0.berserk ? " berserk" : "")" }.joined(separator: ", "))
+        return log
+    }
+}

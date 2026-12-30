@@ -53,8 +53,8 @@ for recording in args.recordings:
     out.write_text(run.stdout + run.stderr)
     failed |= run.returncode != 0
     print(f"== {recording.name}: {seconds:.1f} s, all output in {out}")
-    print("\n".join(l for l in run.stdout.splitlines() if l[7:].startswith(("TOLD", "SAVED", "KEPT", "RANK"))
-                    or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught"))))
+    print("\n".join(l for l in run.stdout.splitlines() if l[7:].startswith(("TOLD", "SAVED", "KEPT", "RANK", "RAID"))
+                    or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught", "raid"))))
     if run.returncode:
         print(run.stderr or run.stdout[-2000:])
 sys.exit(failed)

@@ -228,8 +228,8 @@ private struct Scenario {
         }
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let scenario = try Scenario(URL(fileURLWithPath: CommandLine.arguments[1]))
-        // Held for this run only: diagnostics on, so that the log lines are written, and every tab on.
-        UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
+        // Held for this run only: diagnostics on, so that the log lines are written, and every part on.
+        UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true, "part-raids": true])
         UserDefaults.standard.register(defaults: scenario.settings)
         WishlistStore.update { $0 = scenario.lists }
         // Drawn before the clock starts.
