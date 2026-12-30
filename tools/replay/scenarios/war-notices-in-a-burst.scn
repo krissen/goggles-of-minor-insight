@@ -1,5 +1,5 @@
 # Frames that waited behind a slow reading are read in one go: of the notices of the war that follow within a second
-# or two, only the last is shown. Names are invented.
+# or two, only the last is shown. That the page is seen is told before, by the first reading of it. Names are invented.
 screen top ocr=5000
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -64,5 +64,6 @@ at 2 further
 at 3.5 defence
 end 40
 once 0 end TOLD  Kingdom war read: 3 pairs in each list.
-never 0 end TOLD  Scanning the kingdom war
+once 0 8 TOLD  Scanning the kingdom war
+never 8 end TOLD  Scanning the kingdom war
 never 0 end TOLD  Attack is read
