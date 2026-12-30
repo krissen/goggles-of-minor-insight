@@ -33,6 +33,7 @@ For players:
 - [The player record and regional rank](docs/user/player-record.md)
 - [Wishlists](docs/user/wishlists.md)
 - [Kingdom wars](docs/user/kingdom-wars.md)
+- [Kingdom raids](docs/user/kingdom-raids.md)
 - [The name template](docs/user/name-template.md)
 - [The keyboard](docs/user/keyboard.md)
 - [Language and appearance](docs/user/language-and-appearance.md)
