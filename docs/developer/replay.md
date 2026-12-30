@@ -68,3 +68,5 @@ Apple's test tooling for this is XCUITest, which drives a simulator or a device 
 ## What recognition costs, and what the top of a frame tells
 
 `tools/measure_top.swift` times Vision on whole frames against their top third and fifth at both levels; how to run it is at the head of the file. `tools/classify_screens.py SCREEN.TXT ...` takes the app's saved screen texts and says how many screens of each kind the top lines still tell. On the Mac (M2, 2026-12-28) an accurate reading of a whole frame took about 110 ms, of its top third 75 to 90 ms; the phone's live readings had a median of about 400 ms. A scrolled item screen has no heading, so a gate on the top of the frame must not apply while an item is being followed.
+
+Before `RaidReader` is made stricter, `tools/raid_variants.py` measures what it costs: it patches a copy of the package per variant, reads the recordings' texts at 0.5, 2.5, 4 and 8 s a reading over twenty phases, and prints the recorded starts still found beside the two made-up cases that go wrong at a slow pace.
