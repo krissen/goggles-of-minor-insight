@@ -38,7 +38,7 @@ struct NoticeSettings: View {
             }
             if record {
                 Section {
-                    NoticeSwitch(.record, "Record notice", "Off: saved without a notice. On: a notice when the record is saved.")
+                    NoticeSwitch(.record, "Record notice", "Off: no notice of the ranks or the record; both are still saved. On: a notice when the ranks are read and when the record is saved.")
                 } header: {
                     Heading("Player record")
                 }
