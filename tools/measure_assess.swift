@@ -124,22 +124,26 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
         let file = try JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: paths[1]))) as! [String: Any]
         let items = file["items"] as! [[String: Any]]
         var sources: [(String, [String])] = []
+        var notices: [String: [(title: String, body: String)]] = [:]
         for line in try String(contentsOfFile: paths[2], encoding: .utf8).split(separator: "\n") {
-            if line.hasPrefix("=== ") { sources.append((String(line.dropFirst(4)), [])) } else { sources[sources.count - 1].1.append(String(line)) }
+            if line.hasPrefix("+++ ") {
+                let parts = line.dropFirst(4).components(separatedBy: " | ")
+                notices[sources[sources.count - 1].0, default: []].append((parts[0], parts.dropFirst().joined(separator: " | ").replacingOccurrences(of: " / ", with: " ")))
+            } else if line.hasPrefix("=== ") { sources.append((String(line.dropFirst(4)), [])) } else { sources[sources.count - 1].1.append(String(line)) }
         }
         let today = try catalog(items) { $0 }, both = try catalog(items) { _ in 0 }, other = try catalog(items) { -$0 }
         selfCheck(today)
         for hidden in [false, true] { scaling(sources, today: today, both: both, other: other, hidden: hidden) }
         bands(run(sources, today, hideRating: false), today)
         separators(sources)
-        header(sources)
+        header(sources, notices: notices)
     }
 
     /// What it takes to read a screen as an item's, on the same frames: "header" asks for "Inventory" under the
     /// name, "toast" also reads the name under the picture where a toast covers that (as built), and "name only"
     /// would take any line above STATS that looks like an item's name, with no header and no toast. The truth for
     /// a frame is what "header" reads on a frame of the same source with the same stats.
-    static func header(_ sources: [(String, [String])]) {
+    static func header(_ sources: [(String, [String])], notices: [String: [(title: String, body: String)]]) {
         let frames = sources.map { source, frames in
             (source, frames.map { $0.components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 } })
         }
@@ -153,12 +157,16 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
             ItemScreen(lines: lines) ?? lines.indices.lazy.prefix { !lines[$0].hasPrefix("STATS") }
                 .compactMap { ItemScreen(lines: ["Renamed: x"] + lines[$0...].filter { $0 != "Inventory" }) }.first
         }
-        let rules: [(String, ([String]) -> ItemScreen?)] = [("header", strict), ("toast", { ItemScreen(lines: $0) }), ("name only", nameOnly)]
+        // "toast" is the rule without the app's own notices, "own notice" as built.
+        var sent: [(title: String, body: String)] = []
+        let rules: [(String, ([String]) -> ItemScreen?)] = [("header", strict), ("toast", { ItemScreen(lines: $0) }),
+                                                            ("own notice", { ItemScreen(lines: $0, notices: sent) }), ("name only", nameOnly)]
         print("header rule, \(frames.reduce(0) { $0 + $1.1.count }) frames")
         for (rule, read) in rules {
             var (count, right, missed) = (0, 0, 0)
             var wrong: [String: Int] = [:], unchecked: [String: Int] = [:]
             for (source, frames) in frames {
+                sent = notices[source] ?? []
                 var truth: [String: Set<String>] = [:]
                 for lines in frames where !key(lines).isEmpty {
                     if let screen = strict(lines) { truth[key(lines), default: []].insert(screen.displayName) }

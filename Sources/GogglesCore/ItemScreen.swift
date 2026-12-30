@@ -152,19 +152,45 @@ public struct ItemScreen: Equatable {
         guard let toast = lines[..<end].firstIndex(where: isToast),
               let at = lines[(toast + 1)..<end].firstIndex(where: { $0 != "Inventory" && $0.contains(where: \.isLetter) })
         else { return nil }
-        let name = lines[at], first = name.prefix { $0 != " " }.lowercased()
-        return !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name)) ? at : nil
+        return looksLikeName(lines[at]) ? at : nil
+    }
+
+    /// The last line of one of the app's own notices lying over the top of the screen, told by the words that were
+    /// sent: its title, and after it what is left of the body, line by line.
+    private static func endOfNotice(_ lines: [String], before end: Int, notices: [(title: String, body: String)]) -> Int? {
+        for at in lines[..<end].indices {
+            for notice in notices where lines[at] == notice.title {
+                var left = notice.body[...], last = at
+                // A time ("nu", "now") may stand between the two.
+                for next in (at + 1)..<min(at + 6, end) where !left.isEmpty {
+                    guard left.hasPrefix(lines[next]) else { continue }
+                    left = left.dropFirst(lines[next].count).drop { $0 == " " }
+                    last = next
+                }
+                if last > at { return last }
+            }
+        }
+        return nil
+    }
+
+    private static func looksLikeName(_ name: String) -> Bool {
+        let first = name.prefix { $0 != " " }.lowercased()
+        // A name half under a banner is read from somewhere inside it, as "mate Asgard Helmet".
+        return name.first?.isLowercase == false && !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name))
     }
 
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
     /// a covered header or another app must not replace the last good scan.
-    public init?(lines: [String]) {
+    public init?(lines: [String], notices: [(title: String, body: String)] = []) {
         guard !Self.isRenaming(lines),
               let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }
         // The name stands above "Inventory" and again under the picture; a toast leaves only the second.
-        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) ? $0 : nil }
-        let covered = inventory == nil ? Self.nameUnderToast(lines, before: statsStart) : nil
+        // The app's own notice hides what a toast does, and what it says of the item before must not be taken for a name.
+        let notice = Self.endOfNotice(lines, before: statsStart, notices: notices)
+        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) && $0 > (notice.map { $0 + 1 } ?? 0) ? $0 : nil }
+        let covered = inventory != nil ? nil : notice.flatMap { end in lines[(end + 1)..<statsStart].firstIndex(where: Self.looksLikeName) }
+            ?? Self.nameUnderToast(lines, before: statsStart)
         guard let header = inventory ?? covered else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]

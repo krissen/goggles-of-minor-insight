@@ -40,6 +40,9 @@ TIME = r"\d{1,2}[:.]\d\d[:.]\d\d(?:[ \u00a0\u202f]?[AaPp]\.?[Mm]\.?)?"
 READING = re.compile(rf"^{TIME} tick \d+ .*?(?:\]|ms): |^all: ")
 
 
+SENT = re.compile(r"(?m)notice sent \[latest-scan\]: (.+ \| .+)$")
+
+
 def from_log(text, unread=None):
     """The readings of a log. A line that carries a time of day or a tick and is not one is counted in unread by
     its first words, so that a log this cannot read shows itself."""
@@ -113,7 +116,11 @@ def collect(paths, cache, unread):
             yield f"scenario {f.stem}", list(from_scenario(f.read_text()))
         elif f.suffix == ".txt":
             text = f.read_text(errors="replace")
-            yield f"{f.parent.name}/{f.name}", list(from_ocr(text) if re.search(r"(?m)^band: ", text) else from_log(text, unread))
+            frames = list(from_ocr(text) if re.search(r"(?m)^band: ", text) else from_log(text, unread))
+            # The notices of items the app sent meanwhile, which may lie over a screen.
+            log = f.parent / "log.txt"
+            sent = SENT.findall(log.read_text(errors="replace")) if f.name == "screen.txt" and log.is_file() else []
+            yield f"{f.parent.name}/{f.name}", frames + [f"+++ {notice}" for notice in dict.fromkeys(sent)]
 
 
 def self_check():
