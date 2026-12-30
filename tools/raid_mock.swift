@@ -1,6 +1,7 @@
 // Draws the variants of the page that counts kingdom raids, and of its notice, side by side in one picture:
 //
 //   swift tools/raid_mock.swift local/raid-mock.png
+//   swift tools/raid_mock.swift --notice local/raid-notice.png    the notice held down, with its two buttons
 //
 // A sketch to choose from, in the game's look with the app's own fonts. It is not the app's code: the pages are drawn
 // by the app itself with tools/preview_pages.sh once they are built. The raids and the sums are invented.
@@ -8,12 +9,14 @@
 import AppKit
 import SwiftUI
 
-let arguments = Array(CommandLine.arguments.dropFirst())
-let usage = "usage: swift tools/raid_mock.swift PICTURE.png"
+var arguments = Array(CommandLine.arguments.dropFirst())
+let usage = "usage: swift tools/raid_mock.swift [--notice] PICTURE.png"
 if arguments.contains("-h") || arguments.contains("--help") {
     print(usage)
     exit(0)
 }
+let onlyNotice = arguments.first == "--notice"
+if onlyNotice { arguments.removeFirst() }
 guard arguments.count == 1, !arguments[0].hasPrefix("-") else {
     print(usage)
     exit(2)
@@ -132,7 +135,7 @@ struct Phone<Content: View>: View {
 
 struct Banner: View {
     let title, detail: String
-    var action: String?
+    var actions: [String] = []
     var body: some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
@@ -145,9 +148,14 @@ struct Banner: View {
                 Spacer(minLength: 0)
             }
             .padding(14).background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 24))
-            if let action {
-                Text(action).font(.system(size: 17)).frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(14).background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 24))
+            if !actions.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(actions, id: \.self) { action in
+                        if action != actions[0] { Color.white.opacity(0.15).frame(height: 0.5) }
+                        Text(action).font(.system(size: 17)).padding(14)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading).background(Color(white: 0.2), in: RoundedRectangle(cornerRadius: 24))
             }
         }
         .frame(width: 380)
@@ -225,15 +233,38 @@ struct Sheet: View {
             HStack(alignment: .top, spacing: 34) {
                 Captioned(caption: "Notice 1. As it comes over the game, then held down: iOS shows the button only then.") {
                     Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.")
-                    Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.", action: "Started by two")
+                    Banner(title: "Raid counted: Dracon", detail: "650 orns. 2 275 today.", actions: ["Started by two"])
                 }
                 Captioned(caption: "Notice 2. Says how to mark it, for a player who does not know that a notice can be held.") {
                     Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if two started it.")
-                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if two started it.", action: "Started by two")
+                    Banner(title: "Raid counted: Dracon, 650 orns", detail: "Hold this notice if two started it.", actions: ["Started by two"])
                 }
                 Captioned(caption: "Notice 3. When the page is set to take new raids as started by two, the button is the other way round.") {
                     Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, by two. 1 950 today.")
-                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, by two. 1 950 today.", action: "Started alone")
+                    Banner(title: "Raid counted: Dracon", detail: "325 of 650 orns, by two. 1 950 today.", actions: ["Started alone"])
+                }
+            }
+        }
+        .foregroundStyle(.white).padding(34).background(Color(white: 0.32)).environment(\.colorScheme, .dark)
+    }
+}
+
+/// The notice held down: the first button marks this raid only, the second changes what new raids are taken to be.
+struct NoticeSheet: View {
+    private let variants: [(caption: String, alone: [String], two: [String])] = [
+        ("1. Both start with what changes, and end with how far it goes.", ["By two, this raid", "By two, from now on"], ["Alone, this raid", "Alone, from now on"]),
+        ("2. Whole sentences.", ["Two started this raid", "Two start every raid"], ["I started this raid alone", "I start every raid alone"]),
+        ("3. The second names the setting.", ["Started by two", "Count new raids as by two"], ["Started alone", "Count new raids as alone"]),
+    ]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 34) {
+            ForEach(variants, id: \.caption) { variant in
+                Captioned(caption: variant.caption) {
+                    Text("New raids are taken as started alone").font(.system(size: 13)).foregroundStyle(.secondary)
+                    Banner(title: "Raid started: Dracon", detail: "650 orns. 2 275 today.", actions: variant.alone)
+                    Text("New raids are taken as started by two").font(.system(size: 13)).foregroundStyle(.secondary).padding(.top, 14)
+                    Banner(title: "Raid started: Dracon", detail: "325 of 650 orns, by two. 1 950 today.", actions: variant.two)
                 }
             }
         }
@@ -242,7 +273,7 @@ struct Sheet: View {
 }
 
 MainActor.assumeIsolated {
-    let renderer = ImageRenderer(content: Sheet())
+    let renderer = ImageRenderer(content: onlyNotice ? AnyView(NoticeSheet()) : AnyView(Sheet()))
     renderer.scale = 1.5
     guard let image = renderer.cgImage, let png = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
         print("the picture could not be drawn")
