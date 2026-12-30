@@ -55,6 +55,7 @@ struct WarView: View {
     @State private var spelling = ""
     @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
     @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
+    @AppStorage(NoticeChoice.war.key) private var warNotices = true
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -204,6 +205,19 @@ struct WarView: View {
         List {
             if let entry {
                 let lines = entry.war.lines
+                // With the war's notices off, the page is where the player learns that a list has to be scrolled again.
+                if !warNotices, let again = entry.scrollAgain?.scrollAgain {
+                    Section {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: again.title)
+                                Text(verbatim: again.detail).lookFont(.footnote).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
+                    }
+                }
                 kept(shown: entry.id)
                 Section {
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }

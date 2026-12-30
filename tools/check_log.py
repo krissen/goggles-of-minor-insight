@@ -110,6 +110,7 @@ VALUES = {
         r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
         r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
         r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",
+        r'''"notice not sent, turned off: \(kind.rawValue) [\(id)]"''': "one of the app's kinds of notice and its identifier",
         "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "TextReading.setup()": "Vision's settings and the kinds of processor",
@@ -135,9 +136,12 @@ VALUES = {
     "App/SystemReports.swift": {
         r'"report from the system arrived: \(kind), of the \(process)"': "one of the app's words for the report's kind, and app or keyboard",
     },
+    "App/NoticeSettings.swift": {
+        r'''"setting notices of \(choice.rawValue): \(on ? "on" : "off")"''': "one of the app's switches",
+        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
+    },
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
-        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
         r'"setting quality in a range: \(qualityChoice.rawValue)"': "one of the app's four choices",
     },
 }

@@ -1,6 +1,36 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A list is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lista är läst"
+          }
+        }
+      }
+    },
+    "Capture" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsning"
+          }
+        }
+      }
+    },
+    "Capture stopped" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsningen avbröts"
+          }
+        }
+      }
+    },
     "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
       "localizations" : {
         "sv" : {
@@ -11,12 +41,182 @@
         }
       }
     },
+    "Item notice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålsnotis"
+          }
+        }
+      }
+    },
+    "Notices" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiser"
+          }
+        }
+      }
+    },
+    "Notices are off in iOS" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiserna är av i iOS"
+          }
+        }
+      }
+    },
+    "Off: no notice or stop signal from the war. On: the ones chosen below." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: inga notiser eller stoppsignaler om kriget. På: det du väljer nedan."
+          }
+        }
+      }
+    },
+    "Off: no notice. On: a notice that Attack or Defense is read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis om att Attack eller Defense är läst."
+          }
+        }
+      }
+    },
+    "Off: no notice. On: a notice when both lists are complete." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när båda listorna är klara."
+          }
+        }
+      }
+    },
+    "Off: no notice. On: a notice when the system stops the capture." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när systemet avbryter avläsningen."
+          }
+        }
+      }
+    },
+    "Off: no notice. On: a notice when the war page is seen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när krigssidan syns."
+          }
+        }
+      }
+    },
+    "Off: no notice. On: new outcomes, or that nothing is new." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: nya utfall, eller att inget är nytt."
+          }
+        }
+      }
+    },
+    "Off: no notice; the name still goes to the keyboard. On: a notice for each item." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis; namnet går ändå till tangentbordet. På: en notis för varje föremål."
+          }
+        }
+      }
+    },
+    "Off: saved without a notice. On: a notice when the record is saved." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: sparas utan notis. På: en notis när Player Record är sparat."
+          }
+        }
+      }
+    },
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notices, you are told when to scroll on. The scanning may finish after you have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+          }
+        }
+      }
+    },
+    "Open iOS Settings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna iOS-inställningar"
+          }
+        }
+      }
+    },
+    "Record notice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notis om Player Record"
+          }
+        }
+      }
+    },
+    "Repeat “nothing new” after" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepa ”inget nytt” efter"
+          }
+        }
+      }
+    },
     "Share the debug log" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela felsökningsloggen"
+          }
+        }
+      }
+    },
+    "Start it again in Goggles." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta den igen i Goggles."
+          }
+        }
+      }
+    },
+    "Stops" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
           }
         }
       }
@@ -2960,6 +3160,16 @@
         }
       }
     },
+    "The scan starts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanningen börjar"
+          }
+        }
+      }
+    },
     "The stats give %@, more than any item has, so it is adorned." : {
       "localizations" : {
         "sv" : {
@@ -2976,6 +3186,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värdena ger ingen kvalitet som ett föremål kan ha."
+          }
+        }
+      }
+    },
+    "The war is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är läst"
           }
         }
       }
@@ -3086,6 +3306,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Krig"
+          }
+        }
+      }
+    },
+    "War already read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget redan läst"
+          }
+        }
+      }
+    },
+    "War notices" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krigsnotiser"
           }
         }
       }
@@ -4140,16 +4380,6 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen, you are told when to scroll on. The scanning may finish after you have." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald får du veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
-          }
-        }
-      }
-    },
     "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead." : {
       "localizations" : {
         "sv" : {
@@ -4306,16 +4536,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stillhetsgräns"
-          }
-        }
-      }
-    },
-    "Quiet time for nothing new" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tystnad när inget är nytt"
           }
         }
       }
