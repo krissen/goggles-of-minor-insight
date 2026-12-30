@@ -259,7 +259,7 @@ enum FrameSink {
     static func removeScreenText() {}
 }
 
-enum StopSignal: String { case none, silent, sound, vibration }
+enum StopSignal: String, CaseIterable { case none, silent, sound, vibration; static let standard = StopSignal.none }
 
 // An outcome that arrives under a sheet, which closes after longer than the notice lives.
 struct SheetPage: View {
@@ -319,6 +319,8 @@ struct SheetPage: View {
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
                 case "war": WarView(capture: capture)
+                case "notices": NoticeSettings()
+                case "stops": StopSettings()
                 // The notice over a page and over a sheet, to see where it shows.
                 case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
                 case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
@@ -371,7 +373,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
