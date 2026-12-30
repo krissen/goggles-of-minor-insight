@@ -5,7 +5,7 @@ import Foundation
 /// A plain file, because a keyboard without Full Access can read the container but not write to it.
 /// The keyboard works without Full Access, so it must never need to write here.
 enum SharedStore {
-    static let appGroup = "group.io.github.krissen.ornagoggles"
+    static let appGroup = "group.io.github.krissen.goggles"
 
     /// The keyboard's settings, set in the app and read by the keyboard. One small file each, as for the scan.
     static var haptics: Bool {

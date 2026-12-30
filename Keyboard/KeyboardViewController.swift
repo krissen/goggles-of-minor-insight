@@ -11,7 +11,7 @@ private func keyboardText(_ key: String) -> String { KeyboardText.of(key, in: Sh
 /// What the keyboard did, one line each, never anything typed or any name: in the shared folder with Full Access,
 /// and in the extension's own Documents without it, where the app cannot read them (see docs/developer).
 private enum KeyboardLog {
-    private static let logger = Logger(subsystem: "io.github.krissen.ornagoggles.keyboard", category: "keyboard")
+    private static let logger = Logger(subsystem: "io.github.krissen.goggles.keyboard", category: "keyboard")
     /// The copy of the keys inside the app, for calibration, writes nothing.
     private static let on = Bundle.main.bundlePath.hasSuffix(".appex")
     /// Why the last line was not written, for the bar; nil when it was.

@@ -12,10 +12,13 @@ settings:
     CODE_SIGN_STYLE: Automatic
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: 1
-    TARGETED_DEVICE_FAMILY: "1"
 packages:
   GogglesCore:
     path: .
+# For the targets: XcodeGen gives an iOS target iPhone and iPad, which wins over the project's settings above.
+settingGroups:
+  iPhoneOnly:
+    TARGETED_DEVICE_FAMILY: "1"
 targets:
   Goggles:
     type: application
@@ -33,8 +36,9 @@ targets:
         outputFiles: [$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/BuildInfo.txt]
         basedOnDependencyAnalysis: false
     settings:
+      groups: [iPhoneOnly]
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles
         # The script reads the git directory, which in a worktree lies outside the project.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -48,6 +52,7 @@ targets:
         UILaunchScreen: {}
         UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]
         UIBackgroundModes: [screen-capture]
+        ITSAppUsesNonExemptEncryption: false
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSPhotoLibraryAddUsageDescription: Saves the picture of a war to your photos when you choose Save Image.
         NSLocationDefaultAccuracyReduced: true
@@ -55,15 +60,16 @@ targets:
     entitlements:
       path: App/Goggles.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
+        com.apple.security.application-groups: [group.io.github.krissen.goggles]
   GogglesKeyboard:
     type: app-extension
     platform: iOS
     # The extension does not link the package (and its catalog); it takes the files of rules it needs.
     sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
     settings:
+      groups: [iPhoneOnly]
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles.keyboard
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.goggles.keyboard
     info:
       path: Keyboard/Info.plist
       properties:
@@ -82,4 +88,4 @@ targets:
     entitlements:
       path: Keyboard/GogglesKeyboard.entitlements
       properties:
-        com.apple.security.application-groups: [group.io.github.krissen.ornagoggles]
+        com.apple.security.application-groups: [group.io.github.krissen.goggles]

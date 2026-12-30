@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 xcodegen generate >/dev/null
 xcodebuild -scheme Goggles -destination 'generic/platform=iOS' -derivedDataPath build -allowProvisioningUpdates DEVELOPMENT_TEAM="$team" build 2>&1 | grep -E "error:|BUILD"
 xcrun devicectl device install app --device "$device" build/Build/Products/Debug-iphoneos/Goggles.app 2>&1 | grep -E "App installed|error"
-xcrun devicectl device process launch --device "$device" --terminate-existing -- io.github.krissen.ornagoggles -testNotification >/dev/null
+xcrun devicectl device process launch --device "$device" --terminate-existing -- io.github.krissen.goggles -testNotification >/dev/null
 sleep 2
 # Another app in front, since a notification is not shown over the app that posts it.
 xcrun devicectl device process launch --device "$device" com.apple.Preferences >/dev/null
