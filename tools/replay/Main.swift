@@ -28,6 +28,8 @@ final class Screen: @unchecked Sendable {
     /// A picture of a whole page is taller than a screen.
     var height = size.height
     private var read: [VNRecognizeTextRequest.Found]?
+    /// The screen whose background this one has: the same page, as the stop detector sees it.
+    var like: Screen?
 
     init(name: String) { self.name = name }
 
@@ -80,7 +82,7 @@ final class Screen: @unchecked Sendable {
         if let picture {
             image = CIImage(contentsOf: picture)!
         } else {
-            var seed = UInt64(number) &* 2_654_435_761 | 1
+            var seed = UInt64(like.flatMap { page in Screen.all.firstIndex { $0 === page } } ?? number) &* 2_654_435_761 | 1
             func grey(_ level: Double) -> CIImage { CIImage(color: CIColor(red: level, green: level, blue: level, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)!) }
             let size = CGSize(width: size.width, height: height)
             image = grey(0).cropped(to: CGRect(origin: .zero, size: size))
@@ -193,6 +195,7 @@ private struct Scenario {
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
             case "line": current!.lines.append(Double(word[1])!)
+            case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "expect", "never", "once":
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,

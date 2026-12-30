@@ -1,0 +1,50 @@
+# A tall banner of another app over a war page that stands still gives no stop, neither when it comes nor when it goes. Names are invented.
+screen war ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.80 0.128 0.95 Ends: 20:00:00
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+button 0.28 0.300 0.31
+button 0.72 0.300 0.137
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Alder
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Birch
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Cedar
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Dahlia
+0.75 0.575 0.70 Level 250 Deity Ursa
+screen banner ocr=400
+like war
+0.24 0.128 0.95 KINGDOM WAR
+0.80 0.128 0.95 Ends: 20:00:00
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+button 0.28 0.300 0.31
+button 0.72 0.300 0.137
+0.28 0.300 0.99 Attack
+0.72 0.300 0.99 Defense
+0.50 0.450 0.65 VS
+0.25 0.450 0.90 Alder
+0.25 0.465 0.70 Level 250 Deity Ara
+0.75 0.450 0.90 Birch
+0.75 0.465 0.70 Level 250 Deity Ursa
+0.50 0.560 0.65 VS
+0.25 0.560 0.90 Cedar
+0.25 0.575 0.70 Level 250 Deity Ara
+0.75 0.560 0.90 Dahlia
+0.75 0.575 0.70 Level 250 Deity Ursa
+button 0.50 0.205 0.8
+0.50 0.205 0.95 Another app
+at 0.5 war
+at 5 banner
+at 9 war
+end 14
+once 0 end TOLD  Stop taken
+once 0 end log   stop: frame kept

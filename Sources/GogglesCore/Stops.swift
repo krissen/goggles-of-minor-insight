@@ -27,6 +27,8 @@ public struct StopDetector {
     }
 
     /// True once for each stop: the page has stayed still for long enough, and is not as it was at the stop kept last.
+    /// A page that differs from that one only in its top third has not been scrolled: a tall banner lies over it, or
+    /// has left it.
     public mutating func take(_ grey: [UInt8], at time: Double) -> Bool {
         defer { last = (time, grey) }
         guard let last, Self.difference(grey, last.grey) < limit else {
@@ -38,7 +40,8 @@ public struct StopDetector {
         // A hair of slack: times that are a step apart do not add up exactly.
         guard !told, time - since >= hold - 0.001 else { return false }
         told = true
-        if let kept, Self.difference(grey, kept) < limit { return false }
+        // The bottom two thirds: the pictures are rows from the top, so these are the end of the array.
+        if let kept, Self.difference(grey, kept) < limit || Self.difference(Array(grey.suffix(grey.count * 2 / 3)), Array(kept.suffix(grey.count * 2 / 3))) < limit { return false }
         kept = grey
         return true
     }
