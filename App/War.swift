@@ -53,12 +53,8 @@ struct WarView: View {
     /// The name being corrected, as it stands, and what the player has typed for it.
     @State private var correcting: String?
     @State private var spelling = ""
-    @AppStorage(WarStore.trackerKey) private var tracker = ""
     @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
     @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
-    @FocusState private var typingAddress: Bool
-    @State private var fetching = false
-    @State private var fetched = ""
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -98,24 +94,45 @@ struct WarView: View {
         correcting = name
     }
 
-    /// The picture of a war, and a file of it to share: shared as a bare picture it has no name, and is saved under a hidden one.
-    @MainActor private func picture(_ entry: WarLog.Entry) -> (image: Image, file: URL) {
-        let renderer = ImageRenderer(content: WarCard(entry: entry))
-        renderer.scale = 3
-        let image = renderer.uiImage ?? UIImage()
-        let file = Self.shared(entry, ".png")
-        try? image.pngData()?.write(to: file, options: .atomic)
-        return (Image(uiImage: image), file)
+    /// The picture of a war as a file to share: shared as a bare picture it has no name, and is saved under a hidden one.
+    @MainActor private func picture(_ entry: WarLog.Entry) -> URL {
+        // Asked for each time the page is drawn, during a capture too: rendering and writing it anew each time took
+        // half the main thread's time on this page (CPU report of 2026-12-28).
+        Self.drawn.value(for: entry) {
+            let renderer = ImageRenderer(content: WarCard(entry: entry))
+            renderer.scale = 3
+            let image = renderer.uiImage ?? UIImage()
+            let file = Self.shared(entry, ".png")
+            try? image.pngData()?.write(to: file, options: .atomic)
+            return file
+        }
     }
+    @MainActor private static var drawn = Last<WarLog.Entry, URL>()
 
     /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
         switch entry.handed(table, asFile: asFile) {
         case let .file(ending, content):
-            ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }
+            Button { Self.share(written(content, to: Self.shared(entry, ending)), as: Self.named(table) + ", file") } label: { Text(label).frame(maxWidth: .infinity) }
         case let .text(text):
-            ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }
+            Button { Self.share(text, as: Self.named(table) + ", text") } label: { Text(label).frame(maxWidth: .infinity) }
         }
+    }
+
+    private static func named(_ table: WarLog.Entry.Table) -> String { table == .csv ? "war table" : "war Markdown table" }
+
+    /// The system's share sheet, shown by hand: `ShareLink` does not say what became of it.
+    @MainActor private static func share(_ item: Any, as what: String) {
+        FrameSink.note("\(what): share tapped")
+        let windows = UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.keyWindow }
+        guard var top = windows.first?.rootViewController else { return FrameSink.note("\(what): no window to share from") }
+        while let over = top.presentedViewController { top = over }
+        let sheet = UIActivityViewController(activityItems: [item], applicationActivities: nil)
+        sheet.completionWithItemsHandler = { activity, done, _, error in
+            FrameSink.note("\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")")
+        }
+        sheet.popoverPresentationController?.sourceView = top.view
+        top.present(sheet, animated: true)
     }
 
     private func written(_ content: String, to file: URL) -> URL {
@@ -129,103 +146,132 @@ struct WarView: View {
         return FileManager.default.temporaryDirectory.appendingPathComponent(name + type)
     }
 
+    private static func label(_ entry: WarLog.Entry) -> String { "\(entry.war.theirs ?? "?") · \(entry.when())" }
+
+    /// Removes a war and says which, and which one the page shows now when that was the one removed.
+    private func remove(_ entry: WarLog.Entry, shown: Bool) {
+        capture.wars = WarStore.update { $0.remove(entry.id) }
+        FrameSink.note(shown ? "war removed, the one shown" : "war removed, one not shown")
+        var said = String(localized: "Removed: \(Self.label(entry)).")
+        if shown {
+            chosen = nil
+            said += " " + (capture.wars.wars.last.map { String(localized: "Shown now: \(Self.label($0)).") } ?? String(localized: "No war is kept."))
+        }
+        Notices.shared.show(Notice(said))
+    }
+
+    /// Empties the war and keeps it on the page, so that it is seen to be empty.
+    private func reset(_ war: UUID) {
+        var pairs = 0
+        capture.wars = WarStore.update { pairs = $0.reset(war) }
+        chosen = war
+        FrameSink.note("war reset, \(Int(pairs)) pairs cleared")
+        Notices.shared.show(Notice(String(localized: "The war is emptied."),
+                                   detail: String(localized: "Scroll Attack and Defense in the game to read it again.")))
+    }
+
+    /// Every war that is kept, the newest first: a tap shows one, a swipe removes it.
+    private func kept(shown: UUID) -> some View {
+        Section {
+            ForEach(capture.wars.wars.reversed()) { war in
+                Button {
+                    chosen = war.id
+                    FrameSink.note("war page: a kept war chosen")
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(verbatim: war.war.theirs ?? "?")
+                            Text(verbatim: war.war.lines.isEmpty ? war.when() : "\(war.when()) · \(Self.standing(war.war))")
+                                .lookFont(.footnote).foregroundStyle(.secondary)
+                        }
+                        .foregroundStyle(.primary)
+                        Spacer()
+                        if war.id == shown { Image(systemName: "checkmark").accessibilityHidden(true) }
+                    }
+                }
+                .accessibilityAddTraits(war.id == shown ? .isSelected : [])
+                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                    Button("Remove", role: .destructive) { remove(war, shown: war.id == shown) }
+                }
+            }
+        } header: {
+            Heading("Kept wars")
+        }
+    }
+
     var body: some View {
         let entry = capture.wars.wars.first { $0.id == chosen } ?? capture.wars.wars.last
         List {
             if let entry {
                 let lines = entry.war.lines
+                kept(shown: entry.id)
                 Section {
-                    if capture.wars.wars.count > 1 {
-                        Picker("War", selection: Binding(get: { entry.id }, set: { chosen = $0 })) {
-                            ForEach(capture.wars.wars.reversed()) { war in
-                                Text(verbatim: "\(war.war.theirs ?? "?") · \(war.day)").tag(war.id)
-                            }
-                        }
-                    }
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
                     LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
-                    LabeledContent("Read", value: entry.day)
-                    LabeledContent("Result", value: Self.standing(entry.war))
-                    ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
+                    LabeledContent("Read", value: entry.when())
+                    if !lines.isEmpty {
+                        LabeledContent("Result", value: Self.standing(entry.war))
+                        ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
+                    }
                 } header: {
                     Heading("War")
-                }
-                // One list at a time, as in the game: both under each other is a long page.
-                let lists = Self.lists.filter { list in lines.contains { $0.list == list } }
-                let list = lists.contains(shown) ? shown : lists.first ?? nil
-                Section {
-                    if lists.count > 1 {
-                        Picker("List", selection: Binding(get: { list }, set: { shown = $0 })) {
-                            ForEach(lists, id: \.self) { Text(LocalizedStringKey(Self.title($0))).tag($0) }
-                        }
-                        .pickerStyle(.segmented)
-                    }
-                    ForEach(Array(lines.filter { $0.list == list }.enumerated()), id: \.offset) { WarRow(line: $0.element, correct: correct) }
-                } header: {
-                    Heading(LocalizedStringKey(Self.title(list)))
-                }
-                Section {
-                    let picture = picture(entry)
-                    ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")"), image: picture.image)) {
-                        Text("Share as a picture").frame(maxWidth: .infinity)
-                    }
-                    .prominentButton().controlSize(.large).buttonRow(look)
-                    // The file itself is handed over, or the sheet offers less for it; so the tap is what is noted.
-                    .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war picture: share tapped") })
-                    shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war CSV: share tapped, \(tableAsFile ? "file" : "text")") })
-                    shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                        .simultaneousGesture(TapGesture().onEnded { FrameSink.note("war Markdown table: share tapped, \(markdownAsFile ? "file" : "text")") })
                 } footer: {
-                    Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again.")
-                        .footerFont()
+                    if lines.isEmpty {
+                        Text("No pairs of this war are read. Scroll Attack and Defense in the game to their ends.").footerFont()
+                    }
+                }
+                if !lines.isEmpty {
+                    // One list at a time, as in the game: both under each other is a long page.
+                    let lists = Self.lists.filter { list in lines.contains { $0.list == list } }
+                    let list = lists.contains(shown) ? shown : lists.first ?? nil
+                    Section {
+                        if lists.count > 1 {
+                            Picker("List", selection: Binding(get: { list }, set: { shown = $0 })) {
+                                ForEach(lists, id: \.self) { Text(LocalizedStringKey(Self.title($0))).tag($0) }
+                            }
+                            .pickerStyle(.segmented)
+                        }
+                        ForEach(lines.filter { $0.list == list }, id: \.self) { line in
+                            WarRow(line: line, correct: correct)
+                                .swipeActions(edge: .trailing) {
+                                    Button("Remove", role: .destructive) {
+                                        capture.wars = WarStore.update { $0.removePair(line, in: entry.id) }
+                                        FrameSink.note("war: a pair removed by swipe")
+                                    }
+                                }
+                                .swipeActions(edge: .leading, allowsFullSwipe: false) {
+                                    if line.list == nil {
+                                        ForEach([War.List.attack, .defence], id: \.self) { to in
+                                            Button(LocalizedStringKey(Self.title(to))) {
+                                                capture.wars = WarStore.update { $0.movePair(line, to: to, in: entry.id) }
+                                                FrameSink.note("war: a pair moved to \(to == .attack ? "Attack" : "Defense")")
+                                            }
+                                        }
+                                    }
+                                }
+                        }
+                    } header: {
+                        Heading(LocalizedStringKey(Self.title(list)))
+                    }
+                    Section {
+                        let picture = picture(entry)
+                        Button { Self.share(picture, as: "war picture") } label: { Text("Share as a picture").frame(maxWidth: .infinity) }
+                            .prominentButton().controlSize(.large).buttonRow(look)
+                        shareTable(entry, .csv, asFile: tableAsFile, label: "Share as a CSV")
+                            .secondaryButton().controlSize(.large).buttonRow(look)
+                        shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
+                            .secondaryButton().controlSize(.large).buttonRow(look)
+                    } footer: {
+                        Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it.")
+                            .footerFont()
+                    }
                 }
             } else {
-                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end.")
+                Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
-                TextField("Address of the kingdom's war tracker", text: $tracker)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
-                    .focused($typingAddress)
-                    // What is typed gets one line when it is over, not one for each letter.
-                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
-                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
-                Button {
-                    fetching = true
-                    Task {
-                        do {
-                            if let log = try await WarStore.learn(from: tracker) {
-                                capture.wars = log
-                                FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
-                                fetched = String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")
-                            } else {
-                                FrameSink.note("fetch names: no names on the page")
-                                fetched = String(localized: "No names were found on that page.")
-                            }
-                        } catch {
-                            // The domain and code only: the description could name the address.
-                            FrameSink.note("fetch names failed: \((error as NSError).domain) \((error as NSError).code)")
-                            fetched = String(localized: "The page could not be fetched.")
-                        }
-                        fetching = false
-                    }
-                } label: {
-                    Text("Fetch names").frame(maxWidth: .infinity)
-                }
-                .secondaryButton().controlSize(.large).buttonRow(look)
-                .disabled(fetching || tracker.trimmingCharacters(in: .whitespaces).isEmpty)
-                if !fetched.isEmpty { Text(fetched).footerFont() }
-            } header: {
-                Heading("Names")
-            } footer: {
-                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
-                    .footerFont()
-            }
-            Section {
-                PhotosPicker(selection: $screenshots, matching: .screenshots) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
+                PhotosPicker(selection: $screenshots, matching: .images) {
+                    Text("Scan screenshots").frame(maxWidth: .infinity)
                 }
                 .secondaryButton().controlSize(.large).buttonRow(look)
                 .onChange(of: screenshots) { _, chosen in
@@ -236,20 +282,32 @@ struct WarView: View {
                         screenshots = []
                     }
                 }
-                if let entry {
-                    Button("Remove this war", role: .destructive) { asksRemoval = true }
-                        .secondaryButton().controlSize(.large).buttonRow(look)
-                        .confirmationDialog("Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
-                            Button("Remove", role: .destructive) {
-                                capture.wars = WarStore.update { $0.remove(entry.id) }
-                                FrameSink.note("war removed")
-                                chosen = nil
+            } header: {
+                Heading("Add")
+            }
+            Section {
+                NavigationLink("Names") { TrackerNamesPage(capture: capture) }
+            }
+            if let entry {
+                Section {
+                    // A war that is read is only cleared to be read again; either way what was read of it goes.
+                    DestructiveButton(entry.isRead ? "Reset war" : "Remove this war") { asksRemoval = true }
+                        .confirmationDialog(entry.isRead ? "Scan this war again from the start?" : "Remove this war?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                            Button(entry.isRead ? "Clear" : "Remove", role: .destructive) {
+                                if entry.isRead { reset(entry.id) } else { remove(entry, shown: true) }
                             }
                         } message: {
                             Text("What was read of it is deleted from this phone.")
                         }
                 }
             }
+        }
+        .onChange(of: NoticeActions.shared.readAgain, initial: true) { _, war in
+            guard let war else { return }
+            NoticeActions.shared.readAgain = nil
+            // The war may have been cleared since its notice was sent.
+            guard capture.wars.wars.contains(where: { $0.id == war }) else { return }
+            (chosen, asksRemoval) = (war, true)
         }
         .themedPage()
         // Scrolling the page puts the keyboard away; nothing else on the page does.
@@ -268,12 +326,55 @@ struct WarView: View {
     }
 }
 
-private extension View {
-    /// A button that is a row of its own in a list: a card gives it its margin; without cards the row has to.
-    func buttonRow(_ look: Look) -> some View {
-        listRowInsets(look == .system ? EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0) : EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
+/// The kingdom's war tracker, where the names are spelt right: typed once and seldom used, so behind a link.
+struct TrackerNamesPage: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(WarStore.trackerKey) private var tracker = ""
+    @State private var fetching = false
+    @FocusState private var typingAddress: Bool
+    @Environment(\.look) private var look
+
+    var body: some View {
+        ThemedForm {
+            Section {
+                TextField("Address of the kingdom's war tracker", text: $tracker)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled().keyboardType(.URL)
+                    .focused($typingAddress)
+                    // What is typed gets one line when it is over, not one for each letter.
+                    .onChange(of: tracker) { if !typingAddress { FrameSink.note("setting war tracker address changed") } }
+                    .noteEdit("setting war tracker address changed", of: tracker, editing: typingAddress)
+                Button {
+                    fetching = true
+                    Task {
+                        do {
+                            if let log = try await WarStore.learn(from: tracker) {
+                                capture.wars = log
+                                FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
+                                Notices.shared.show(Notice(String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")))
+                            } else {
+                                FrameSink.note("fetch names: no names on the page")
+                                Notices.shared.show(Notice(String(localized: "No names were found on that page."), failed: true))
+                            }
+                        } catch {
+                            // The domain and code only: the description could name the address.
+                            FrameSink.note("fetch names failed: \((error as NSError).domain) \((error as NSError).code)")
+                            Notices.shared.show(Notice(String(localized: "The page could not be fetched."), failed: true))
+                        }
+                        fetching = false
+                    }
+                } label: {
+                    Text("Fetch names").frame(maxWidth: .infinity)
+                }
+                .secondaryButton().controlSize(.large).buttonRow(look)
+                .disabled(fetching || tracker.trimmingCharacters(in: .whitespaces).isEmpty)
+            } header: {
+                Heading("Names")
+            } footer: {
+                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
+                    .footerFont()
+            }
+        }
+        .themedTitle("Names")
     }
 }
 
@@ -311,7 +412,7 @@ struct WarCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
             Group {
-                Text(verbatim: "\(entry.day) · \(WarView.standing(entry.war))")
+                Text(verbatim: "\(entry.when()) · \(WarView.standing(entry.war))")
                 ForEach(WarView.lists(entry.war), id: \.self) { Text(verbatim: $0) }
             }
             .font(.subheadline).foregroundStyle(.gray)

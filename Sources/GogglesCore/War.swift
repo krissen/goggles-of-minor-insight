@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// What the game's Kingdom War page shows, put together from one or more screens of it.
@@ -20,13 +21,20 @@ public struct War: Equatable, Codable {
         /// True when a list's bottom has been seen under this pair. The pair carries it and not its list,
         /// which a capture started down a list learns only later.
         var bottom: Bool?
+        /// Every reading of the two names and how often each was seen. Nil in wars saved before this was kept.
+        var seen: Readings?
     }
+
+    struct Readings: Equatable, Codable { var attacker, defender: [String: Int] }
 
     /// One line of text on the screen: its middle (0 to 1 from the left and from the top), how light the
     /// text is (0 to 1) and what it says.
     public typealias Row = (x: Double, y: Double, light: Double, text: String)
     /// The lines of one screen, and the moment it was shown when that is known.
     public typealias Screen = (rows: [Row], taken: Date?)
+
+    /// The pairs the player has removed, which no later reading brings back. Nil where none are.
+    var removed: [Battle]?
 
     /// The two kingdoms as the top of the page names them: the player's own on the left.
     public var ours, theirs: String?
@@ -42,12 +50,80 @@ public struct War: Equatable, Codable {
 
     public init() {}
 
+    /// Both lists have been read to their ends and have as many pairs, as a war's do.
+    public var isComplete: Bool {
+        let lists = battles.map(list)
+        return ended.count == 2 && lists.filter { $0 == .attack }.count == lists.filter { $0 == .defence }.count
+    }
+
+    /// The duels that stand otherwise than in an earlier reading of the same war, by place: a pair keeps its own.
+    func outcomesChanged(since old: War) -> [Int] {
+        zip(old.battles, battles).enumerated().filter { $1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner }.map(\.offset)
+    }
+
+    /// The places of the pairs that a screen shows.
+    func places(on rows: [Row]) -> Set<Int> {
+        var screen = self
+        screen.battles = []
+        screen.read(rows)
+        return Set(screen.battles.compactMap(index))
+    }
+
     /// Words of the page that are no names; the second row is the kingdom's menu above the page.
     private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
-                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine]
+                                              "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine, heightLine,
+                                             tabMark(.attack), tabMark(.defence), tabMark(.attack, carried: true), tabMark(.defence, carried: true)]
     /// What stands for a frame's line among the lines of text of a screen.
     private static let frameLine = "———"
     public static func frameLine(at y: Double) -> Row { (x: 0.5, y: y, light: 0, text: frameLine) }
+    /// What carries how tall the text of a "VS" or "REPLAY" is, as a share of the screen's height, beside its row:
+    /// the unit that places on a card are measured in, which follows the page and not the screen.
+    private static let heightLine = "↕"
+    public static func textHeight(_ height: Double, of anchor: Row) -> Row { (x: anchor.x, y: anchor.y, light: height, text: heightLine) }
+    /// What stands for the chosen tab among the lines of a screen: seen in its picture, or carried from the screen before.
+    private static func tabMark(_ list: List, carried: Bool = false) -> String { (carried ? "↪" : "⇥") + list.rawValue }
+    private static func marked(_ rows: [Row], carried: Bool = false) -> List? {
+        [List.attack, .defence].first { list in rows.contains { $0.text == tabMark(list, carried: carried) } }
+    }
+    private static func isTab(_ row: Row) -> Bool { ["Attack", "Defense"].contains { same($0, row.text, cut: false) } }
+    /// The chosen tab's button is filled. Measured on five recordings: 44 to 79 of 255 light where chosen and 17 to
+    /// 35 where not, never less than 2 times as light, the page dimmed or not.
+    private static let filled = 1.6
+    private static let fill = 40.0
+    /// What the picture adds to the lines of text of a screen: the frames' lines and the chosen tab.
+    public static func marks(_ rows: [Row], in grey: [UInt8], width: Int, height: Int) -> [Row] {
+        var marks = lines(in: grey, width: width, height: height).map(frameLine(at:))
+        let tabs = ["Attack", "Defense"].compactMap { word in rows.first { same($0.text, word, cut: false) } }
+        if tabs.count == 2 {
+            let light = tabs.map { Double(tabGrey(x: $0.x, y: $0.y, in: grey, width: width, height: height)) }
+            if light.max()! >= fill, light.max()! > light.min()! * filled { marks.append((x: 0.5, y: tabs[0].y, light: 0, text: tabMark(light[0] > light[1] ? .attack : .defence))) }
+        }
+        return marks
+    }
+    /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground
+    /// does not count. `box` is in parts of the picture from its foot, as Vision gives it; `grey` has a byte a pixel,
+    /// the top row first.
+    public static func lightness(of box: CGRect, in grey: [UInt8], width: Int, height: Int) -> Double {
+        let rect = CGRect(x: box.minX * Double(width), y: box.minY * Double(height), width: box.width * Double(width), height: box.height * Double(height))
+            .integral.intersection(CGRect(x: 0, y: 0, width: width, height: height))
+        guard rect.width >= 1, rect.height >= 1 else { return 0 }
+        var counts = [Int](repeating: 0, count: 256)
+        for y in Int(rect.minY)..<Int(rect.maxY) {
+            let start = (height - 1 - y) * width
+            for byte in grey[(start + Int(rect.minX))..<(start + Int(rect.maxX))] { counts[Int(byte)] += 1 }
+        }
+        let tenth = max(Int(rect.width) * Int(rect.height) / 10, 1)
+        var (left, sum, value) = (tenth, 0, 255)
+        while left > 0 {
+            let taken = min(left, counts[value])
+            (left, sum, value) = (left - taken, sum + taken * value, value - 1)
+        }
+        return Double(sum) / Double(tenth) / 255
+    }
+
+    /// The Gauntlet, the kingdom's dungeon, sets its fights out as the war page does, and numbers their floors.
+    public static func isGauntlet(_ lines: [String]) -> Bool { lines.contains { $0.hasPrefix("FLOOR:") } }
+    public static func isAnchor(_ text: String) -> Bool { text == "VS" || text == "REPLAY" }
     /// A text by its letters and digits, small and without accents: the reader mistakes signs and accents most.
     static func letters(_ text: String) -> String {
         text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).filter { $0.isLetter || $0.isNumber }
@@ -58,6 +134,38 @@ public struct War: Equatable, Codable {
     /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
+
+    /// The lines of a screen without those under a banner of the app's own, known by the title of one of its notices
+    /// near the top. A pair that reaches under the banner is left out whole, to be read at a later stop.
+    public static func uncovered(_ rows: [Row], notices: [String]) -> [Row] {
+        func isNotice(_ row: Row) -> Bool { row.y < 0.2 && notices.contains { same($0, row.text, cut: false) } }
+        guard let title = rows.first(where: isNotice) else { return rows }
+        // The text under a title reaches 0.04 below it, not measured on a phone; lines of one player are closer than 0.03.
+        var end = title.y + 0.07
+        var covered = Set<Int>()
+        for (at, row) in rows.enumerated().sorted(by: { $0.element.y < $1.element.y }) {
+            let player = (row.x < 0.4 || row.x > 0.6) && row.text != frameLine && !["Attack", "Defense"].contains(row.text)
+            if row.y < end { covered.insert(at) } else if player, row.y - end < 0.03 { covered.insert(at) } else { continue }
+            if player { end = max(end, row.y) }
+        }
+        return rows.enumerated().filter { !covered.contains($0.offset) || $0.element.text == frameLine || marked([$0.element]) != nil || ["KINGDOM WAR", "Attack", "Defense"].contains($0.element.text) }.map(\.element)
+    }
+
+    /// How light a tab's button is (0 to 255) beside its word at `x`, `y` (0 to 1 from the left and from the top):
+    /// the middle value of two patches clear of the word and inside the button.
+    public static func tabGrey(x: Double, y: Double, in grey: [UInt8], width: Int, height: Int) -> Int {
+        var values: [UInt8] = []
+        for side in [-0.13, 0.09] {
+            let across = max(Int((x + side) * Double(width)), 0) ..< min(Int((x + side + 0.04) * Double(width)), width)
+            let down = max(Int((y - 0.006) * Double(height)), 0) ..< min(Int((y + 0.006) * Double(height)), height)
+            for row in down { for column in across { values.append(grey[row * width + column]) } }
+        }
+        return values.isEmpty ? 0 : Int(values.sorted()[values.count / 2])
+    }
+
+    static func showsTabs(_ rows: [Row]) -> Bool { rows.contains(where: isTab) }
+    static func chosenTab(_ rows: [Row]) -> List? { marked(rows) }
+    static func carried(_ list: List) -> Row { (x: 0.5, y: 0, light: 0, text: tabMark(list, carried: true)) }
 
     /// The thin light lines across the screen, from the top (0 to 1): the game frames each list, and the
     /// frame's bottom comes under its last pair. `grey` is the picture, one byte a pixel, the top row first.
@@ -109,15 +217,36 @@ public struct War: Equatable, Codable {
     /// player's name may too, so where the line stands among the others of its block has the last word, in `names`.
     /// shortcut: the constellations are the seven seen there; a class of another one in the Defense list is known once the Attack list is read.
     private enum Detail { case level, kind, ascension }
+    private func isClass(_ text: String) -> Bool {
+        let last = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).split { !$0.isLetter && !$0.isNumber }.last
+        return ["ursa", "hydrus", "ara", "dorado", "auriga", "corvus", "hercules"].contains(last) || classes?.contains(Self.letters(text)) == true
+    }
     private func detail(_ text: String) -> Detail? {
         let words = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).split { !$0.isLetter && !$0.isNumber }
-        guard let first = words.first, let last = words.last else { return nil }
+        guard let first = words.first else { return nil }
         if first.hasPrefix("ascension") { return .ascension }
         // The number may be read together with the word before it, and the edge of the screen may cut the first letter.
         let level = ["level", "evel"].contains(first.prefix(while: \.isLetter))
         if level, first.last?.isNumber == true || words.dropFirst().first?.first?.isNumber == true { return .level }
-        let known = ["ursa", "hydrus", "ara", "dorado", "auriga", "corvus", "hercules"].contains(last) || classes?.contains(Self.letters(text)) == true
-        return known ? level ? .level : .kind : nil
+        return isClass(text) ? level ? .level : .kind : nil
+    }
+
+    /// Where a line stands on its card, told by the card's "REPLAY", or on one without it by its "VS": true where a
+    /// name stands, false further down, where the class does. Nil when neither is by it, when the line is above them,
+    /// and on the two monarchs' card, whose titles push its "REPLAY" down to the class.
+    /// Distances are in heights of that word's text. In them a name stands at most 0.7 under "REPLAY" and a class at
+    /// least 1.2; under "VS" 1.3 and 1.75. A screen's text without a height counts as that of the phone measured on.
+    private static func atNamePlace(_ line: Row, on rows: [Row]) -> Bool? {
+        for (anchor, usual, above, below) in [("REPLAY", 0.0095, -1.0, 0.95), ("VS", 0.013, 0.25, 1.55)] {
+            let near = rows.filter { $0.text == anchor }.map { at in
+                (down: line.y - at.y, tall: rows.first { $0.text == heightLine && $0.x == at.x && $0.y == at.y }?.light ?? usual)
+            }.filter { abs($0.down) < 5 * $0.tall }
+            guard let at = near.min(by: { abs($0.down) < abs($1.down) }) else { continue }
+            if rows.contains(where: { ["KING", "QUEEN"].contains($0.text) && abs(line.y - $0.y) < 4 * at.tall }) { return nil }
+            let down = at.down / at.tall
+            return down < above ? nil : down < below
+        }
+        return nil
     }
 
     /// The lines of two players that are at the same height, both given from the top. Each line is matched once
@@ -142,27 +271,33 @@ public struct War: Equatable, Codable {
         return pairs
     }
 
-    /// Takes in one screen of the page. Returns how many pairs it read.
-    @discardableResult public mutating func read(_ rows: [Row]) -> Int {
+    /// Takes in one screen of the page. Returns how many pairs it read. The names in `kept` are never replaced by
+    /// another reading, and `brought` is told how many names the two lists had differently and now share. `left` is
+    /// told how many pairs were not taken because no line of theirs could be a name.
+    @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }, left: (Int) -> Void = { _ in }, note: (String) -> Void = { _ in }) -> Int {
         settle()
         let top = rows.first { $0.text == "KINGDOM WAR" }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
             let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
-            if let left = names.first(where: { $0.x < 0.5 }) { ours = left.text }
-            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = right.text }
+            // A name cut off never takes the place of the whole one.
+            func whole(_ held: String?, _ read: String) -> String {
+                guard let held, Self.letters(held).count > Self.letters(read).count, Self.letters(held).hasPrefix(Self.letters(read)) else { return read }
+                return held
+            }
+            if let left = names.first(where: { $0.x < 0.5 }) { ours = whole(ours, left.text) }
+            if let right = names.first(where: { $0.x >= 0.5 }) { theirs = whole(theirs, right.text) }
             // A war that is still going on has a countdown here, and its only such word is for the player's own match.
             if !rows.contains(where: { $0.text.hasPrefix("Ends") || $0.text == "YOUR MATCH" }),
-               let word = rows.first(where: { ["VICTORY", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text }
+               let word = rows.first(where: { ["VICTORY", "VICTORY!", "DEFEAT", "DRAW"].contains($0.text) }) { outcome = word.text.replacingOccurrences(of: "!", with: "") }
         }
 
         // The buttons of the two lists are misread when the edge of the screen cuts them, and are not a pair of players then.
-        func isTab(_ row: Row) -> Bool { ["Attack", "Defense"].contains { Self.same($0, row.text, cut: false) } }
-        let tabs = rows.filter(isTab).map(\.y).max()
+        let tabs = rows.filter(Self.isTab).map(\.y).max()
         if top != nil, tabs == nil { return 0 }
         // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
-        let list = rows.filter { $0.y > (tabs ?? 0.09) && !isTab($0) }
+        let list = rows.filter { $0.y > (tabs ?? 0.09) && !Self.isTab($0) }
         // A player is a few lines on one side: the name, then class and levels close under it. Measured, their
         // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
         // text too, so the lines of a pair are those that both players have at the same height. The "VS" between
@@ -171,7 +306,7 @@ public struct War: Equatable, Codable {
         func lines(_ side: [Row]) -> [Row] {
             side.sorted { $0.y < $1.y }.reduce(into: []) { lines, row in
                 guard let last = lines.last, row.y - last.y < Self.level else { return lines.append(row) }
-                // A line read in two pieces. Without a space it is no longer than the whole line, which `take` then prefers.
+                // A line read in two pieces. Without a space it is no longer than the whole line, which wins a tie in `agree`.
                 lines[lines.count - 1].text = last.x < row.x ? last.text + row.text : row.text + last.text
             }
         }
@@ -182,21 +317,45 @@ public struct War: Equatable, Codable {
         // A block at the top with fewer lines than the others has its names above the edge of the screen.
         let sizes = Dictionary(grouping: blocks, by: \.count).max { ($0.value.count, $0.key) < ($1.value.count, $1.key) }?.key ?? 1
         if let first = blocks.first, first.count < sizes { blocks.removeFirst() }
+        let levelAndClass = #/^\W*[Ll]?evel \d+ (.*\w.*)$/#
         for line in players {
-            if let match = line.text.firstMatch(of: #/^\W*[Ll]?evel \d+ (.*\w.*)$/#) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
+            if let match = line.text.firstMatch(of: levelAndClass) { classes = (classes ?? []).union([Self.letters(String(match.1))]) }
+        }
+        var unnamed = 0
+        /// Looked for among all lines of the list: those of the lowest pair may lie below where names are taken.
+        func classed(_ name: Row) -> Bool {
+            list.contains { detail($0.text) != nil && abs($0.x - name.x) < 0.1 && (0.005..<0.04).contains($0.y - name.y) }
         }
         /// The names of a block: the line above its class line, whatever the names look like. The last line that looks like
         /// a class is that one, so a name that looks like one stands above it. Nil when the block cannot tell its names.
         func names(_ block: [(left: Row, right: Row)]) -> (left: Row, right: Row)? {
             func last(_ kinds: [Detail]) -> Int? { block.lastIndex { [detail($0.left.text), detail($0.right.text)].contains { $0.map(kinds.contains) == true } } }
             if let at = last([.level, .kind]) {
+                // In the Defense list the class alone stands under the names, and it may be one not known yet. A full row
+                // above such a line is the names, unless it is a level with a class or a class that is known.
+                if sizes == 2, at == block.count - 2, detail(block[at + 1].left.text) != .ascension, detail(block[at + 1].right.text) != .ascension,
+                   Self.atNamePlace(block[at].left, on: list) == true
+                    || ![block[at].left.text, block[at].right.text].contains(where: { isClass($0) || $0.wholeMatch(of: levelAndClass) != nil }) { return block[at] }
                 if at > 0 { return block[at - 1] }
                 // Nothing but a name has a line under it and no number: a class alone is the last line of its block.
                 return block.count > 1 && last([.level]) == nil ? block[0] : nil
             }
             // The class line was not read, or not told by its text: the name is at most two above the ascension level.
             if let at = last([.ascension]) { return block.count > 1 ? block[max(at - 2, 0)] : nil }
-            // A line more than the others have is text from the pictures.
+            // A line alone may be a name or the class under it. It is not taken when it stands where a class does,
+            // or when nothing tells where it stands and the other pairs have more lines.
+            if block.count == 1 {
+                let place = Self.atNamePlace(block[0].left, on: list)
+                // With nothing to tell it, the page must: a class under it or the list's own frame. Another app's banner is
+                // a title and a time, alone too.
+                let framed = rows.contains { $0.text == Self.frameLine && (0.04..<0.08).contains($0.y - block[0].left.y) }
+                if place == false || place == nil && !framed && !classed(block[0].left) && !classed(block[0].right) {
+                    unnamed += 1
+                    return nil
+                }
+            }
+            // A line more than the others have is text from the pictures: the name is the one that stands where a name does.
+            if block.count > 1, let name = block.first(where: { Self.atNamePlace($0.left, on: list) == true }) { return name }
             return block[max(block.count - sizes, 0)]
         }
         var pairs: [Battle] = []
@@ -216,29 +375,80 @@ public struct War: Equatable, Codable {
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
             pairs.append(battle)
         }
+        // A removed pair is not taken again. The list's end that stood under it stands under the one above.
+        pairs = pairs.reduce(into: []) { kept, pair in
+            if !(removed ?? []).contains(where: { Self.same($0.attacker, pair.attacker) && Self.same($0.defender, pair.defender) }) { kept.append(pair) }
+            else if pair.bottom == true, !kept.isEmpty { kept[kept.count - 1].bottom = true }
+        }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
-        let kept = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
+        let listed = pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.list }.first
+        // The chosen tab says which list is on the screen. Without it in view: the heading, a player already placed,
+        // and only then the tab seen on the screen before, since the player may have changed lists between the two.
+        let chosen = Self.marked(rows), carried = Self.marked(rows, carried: true)
+        let heading = title.flatMap { headed(Battle(attacker: "", defender: "", title: $0)) }
+        let player = pairs.compactMap { self.list(of: $0) }.first
         for var pair in pairs {
-            (pair.title, pair.list) = (known, kept)
-            take(pair)
+            (pair.title, pair.list) = (known, chosen ?? listed ?? (heading == nil ? player ?? carried : nil))
+            take(pair, tabbed: chosen != nil)
         }
+        if !pairs.isEmpty {
+            let other = heading ?? player
+            if let chosen, let other, other != chosen { note("war: the tab says otherwise than the heading or a known player, the tab taken") }
+            if chosen == nil, let carried, let other, other != carried { note("war: the tab seen before says otherwise than the heading or a known player, not taken") }
+            if chosen != nil { note("war: \(pairs.count) pairs placed by the tab") }
+            else if heading != nil { note("war: \(pairs.count) pairs placed by the heading") }
+            else if player ?? listed != nil { note("war: \(pairs.count) pairs placed by a known player") }
+            else if carried != nil { note("war: \(pairs.count) pairs placed by the tab seen on the screen before") }
+            else { note("war: \(pairs.count) pairs left without a list") }
+        }
+        brought(agree(keeping: kept))
+        left(unnamed)
         return pairs.count
     }
 
     /// The list whose end this screen shows, when it is known which one that is.
     func end(of rows: [Row]) -> List? {
+        pairs(on: rows).first { $0.bottom == true }.flatMap(index).flatMap { list(of: battles[$0]) }
+    }
+
+    /// The pairs of one screen alone, read with what is known of the war.
+    func pairs(on rows: [Row]) -> [Battle] {
         var screen = self
         screen.battles = []
         screen.read(rows)
-        return screen.battles.first { $0.bottom == true }.flatMap(index).flatMap { list(of: battles[$0]) }
+        return screen.battles
     }
+
+    /// How many pairs are in no known list.
+    public var unplaced: Int { battles.count { list(of: $0) == nil } }
 
     /// Writes every name anew, the kingdoms' and the players'.
     public mutating func rename(_ spell: (String) -> String) {
         settle()
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
+        removed = removed?.map { pair in
+            var pair = pair
+            (pair.attacker, pair.defender) = (spell(pair.attacker), spell(pair.defender))
+            return pair
+        }
+    }
+
+    /// Takes a pair out of the war for good.
+    mutating func remove(_ line: Line) {
+        guard let at = lines.firstIndex(of: line) else { return }
+        // Kept as they are: another pair may have its list from a player of this one.
+        for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
+        let pair = battles.remove(at: at)
+        removed = (removed ?? []) + [pair]
+        // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
+        if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
+    }
+
+    /// Puts a pair in the list the player names.
+    mutating func move(_ line: Line, to list: List) {
+        if let at = lines.firstIndex(of: line) { battles[at].list = list }
     }
 
     /// Stores the list of each pair that its heading tells as the kingdoms are named now. Called before their
@@ -277,19 +487,65 @@ public struct War: Equatable, Codable {
 
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
     /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
-    private mutating func take(_ battle: Battle) {
+    /// The readings of the names are counted here, and `agree` chooses among them.
+    private mutating func take(_ battle: Battle, tabbed: Bool = false) {
         guard let at = index(of: battle) else {
             battles.append(battle)
+            battles[battles.count - 1].seen = Readings(attacker: [battle.attacker: 1], defender: [battle.defender: 1])
             return
         }
         battles[at].fought = battles[at].fought || battle.fought
         battles[at].winner = battle.winner ?? battles[at].winner
         battles[at].title = battles[at].title ?? battle.title
-        battles[at].list = battles[at].list ?? battle.list
+        battles[at].list = tabbed ? battle.list : battles[at].list ?? battle.list
         battles[at].bottom = battle.bottom ?? battles[at].bottom
-        // A name cut off or misread comes out shorter than the whole one.
-        if battle.attacker.count > battles[at].attacker.count { battles[at].attacker = battle.attacker }
-        if battle.defender.count > battles[at].defender.count { battles[at].defender = battle.defender }
+        var seen = readings(at)
+        seen.attacker[battle.attacker, default: 0] += 1
+        seen.defender[battle.defender, default: 0] += 1
+        battles[at].seen = seen
+    }
+
+    /// The name of a pair saved without its readings counts as read once.
+    private func readings(_ at: Int) -> Readings {
+        battles[at].seen ?? Readings(attacker: [battles[at].attacker: 1], defender: [battles[at].defender: 1])
+    }
+
+    /// Gives each player the reading seen most often in both lists together, the longest when two are seen as
+    /// often: a name cut off or misread mostly comes out shorter. A pair of one list is that of the other when
+    /// either name is the same, never by its place. Returns how many names the two lists had differently.
+    private mutating func agree(keeping kept: Set<String>) -> Int {
+        let lists = battles.map(list)
+        var defences = battles.indices.filter { lists[$0] == .defence }
+        var apart = 0, done: Set<Int> = []
+        func choose(_ names: [String], _ counts: [[String: Int]]) -> String {
+            if let name = names.first(where: kept.contains) { return name }
+            let all = counts.reduce(into: [String: Int]()) { $0.merge($1, uniquingKeysWith: +) }
+            return all.max { ($0.value, $0.key.count, $1.key) < ($1.value, $1.key.count, $0.key) }?.key ?? names[0]
+        }
+        // Those alike in both names first, so that a name cut short does not take another player's pair.
+        for (both, at) in [true, false].flatMap({ both in battles.indices.map { (both, $0) } }) where lists[at] == .attack && !done.contains(at) {
+            guard let found = defences.firstIndex(where: {
+                let alike = (Self.same(battles[$0].defender, battles[at].attacker), Self.same(battles[$0].attacker, battles[at].defender))
+                return both ? alike.0 && alike.1 : alike.0 || alike.1
+            }) else { continue }
+            let other = defences.remove(at: found)
+            done.formUnion([at, other])
+            guard battles[at].seen != nil || battles[other].seen != nil else { continue }
+            let (mine, theirs) = (readings(at), readings(other))
+            let attacker = choose([battles[at].attacker, battles[other].defender], [mine.attacker, theirs.defender])
+            let defender = choose([battles[at].defender, battles[other].attacker], [mine.defender, theirs.attacker])
+            apart += (battles[at].attacker == battles[other].defender ? 0 : 1) + (battles[at].defender == battles[other].attacker ? 0 : 1)
+            (battles[at].seen, battles[other].seen) = (mine, theirs)
+            (battles[at].attacker, battles[at].defender) = (attacker, defender)
+            (battles[other].attacker, battles[other].defender) = (defender, attacker)
+        }
+        // A pair that only one list has, or whose list is not known, has its own readings alone.
+        for at in battles.indices where !done.contains(at) {
+            guard let seen = battles[at].seen else { continue }
+            battles[at].attacker = choose([battles[at].attacker], [seen.attacker])
+            battles[at].defender = choose([battles[at].defender], [seen.defender])
+        }
+        return apart
     }
 
     private func index(of battle: Battle) -> Int? {
@@ -330,7 +586,7 @@ public struct War: Equatable, Codable {
     }
 
     /// A pair as the player's kingdom sees it.
-    public struct Line: Equatable {
+    public struct Line: Hashable {
         public var list: List?
         public var own, foe: String
         /// True when the player's kingdom won the battle, false when it lost, nil when nobody has fought it.
@@ -411,8 +667,26 @@ public struct WarLog: Equatable, Codable {
         /// The day it was first read, and when it was read last.
         public var day: String
         public var read: Date
+        /// The moment of that first reading, for the time beside the day. Nil in wars saved before it was kept.
+        public var began: Date?
         /// When the war ends by the countdown of the screen that showed one last. Nil in wars saved before this was kept.
         public var ends: Date?
+        /// Set once the war has been read whole, so that a pair misread later does not unsay it.
+        public var done: Bool?
+        /// When the player was last told that a look at the war brought nothing new.
+        public var toldNothing: Date?
+        /// The tab chosen on the last screen that showed the tabs, and when the newest screen since was seen.
+        var tab: War.List?
+        var tabAt: Date?
+        public var isRead: Bool { done == true || war.isComplete }
+
+        /// The day with its time, as the page, the picture and the tables write it.
+        public func when(in zone: TimeZone = .current) -> String {
+            guard let began else { return day }
+            var time = Date.VerbatimFormatStyle(format: "\(hour: .twoDigits(clock: .twentyFourHour, hourCycle: .zeroBased)):\(minute: .twoDigits)", timeZone: zone, calendar: .init(identifier: .gregorian))
+            time.locale = Locale(identifier: "en_US_POSIX")
+            return "\(day) \(began.formatted(time))"
+        }
 
         /// The war as a table with the columns of the war tracker that kingdoms keep on the web: one row for
         /// each pair, with the date, the other kingdom and the result of the war repeated on each. After them come the
@@ -452,20 +726,20 @@ public struct WarLog: Equatable, Codable {
 
         /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
         private func table(_ cell: (String) -> String) -> [[String]] {
-            let result = ["VICTORY": "Won", "DEFEAT": "Lost", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
             let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in
                 index[line.list, default: 0] += 1
                 let side = line.list.map { $0 == .attack ? "Attack" : "Defense" } ?? ""
                 let status = line.won.map { $0 ? "Win" : "Loss" } ?? (line.fought ? "" : "No Action")
-                return [day, cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)]
+                return [when(), cell(war.theirs ?? ""), result, side, String(index[line.list] ?? 0), cell(line.own), cell(line.foe), status, String(score.ours), String(score.theirs)]
             }
             return ["war_date,opponent,war_result,side,row_index,member_name,opponent_name,status,our_score,opponent_score".components(separatedBy: ",")] + rows
         }
     }
 
-    public private(set) var wars: [Entry] = []
+    public fileprivate(set) var wars: [Entry] = []
     /// The player's corrections: a name as it was read, by its letters and digits, and how it is spelt.
     public private(set) var corrections: [String: String] = [:]
     /// The players known of each kingdom, by the kingdom's name, as a war tracker spells them.
@@ -532,40 +806,84 @@ public struct WarLog: Equatable, Codable {
     /// minutes in one recording. So a war of the same name is another one only when its end is this far off.
     private static let otherEnd: TimeInterval = 12 * 3600
 
+    /// Screens this close follow each other.
+    private static let follows: TimeInterval = 20
+
     /// Reads one screen into the war it belongs to, and returns how many pairs it read. `taken` is the moment
     /// the screen was shown, when known, which with the countdown gives the end of the war. A screen goes to the
     /// newest war when their ends agree. Otherwise one that names the kingdoms goes there if that is against
     /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
     /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil) -> Int {
-        let rows = corrected(rows)
+    /// `note` gets a line for the diagnostics when names changed, with counts and no names.
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
+        var rows = corrected(War.uncovered(rows, notices: notices))
         var probe = War()
         let pairs = probe.read(rows)
         spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
         let ends = taken.flatMap { taken in War.timeLeft(rows).map { taken + $0 } }
-        let fits = wars.last.map { last in
+        // Every war is looked among, the newest first: a screen misread as a war of its own must not hide the real one.
+        let fits = wars.lastIndex { last in
             let gap = ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } }
             if let gap, gap <= Self.sameEnd { return true }
             if let gap, gap >= Self.otherEnd { return false }
             let age = now.timeIntervalSince(last.read)
             guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
             return War.same(theirs, known) && age < 3 * 86400
-        } ?? false
-        if !fits { wars.append(Entry(day: day, read: now)) }
+        }
+        if let fits {
+            if fits != wars.count - 1 {
+                note("war: a screen joined a war older than the newest")
+                wars.append(wars.remove(at: fits))
+            }
+        } else {
+            // A screen caught between two apps can pass for the top of a page: every war's real top has had a countdown,
+            // the player's own match or two pairs.
+            guard !rows.contains(where: { $0.text == "KINGDOM WAR" }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
+                note("war: a screen with too little to begin a war, not taken")
+                return 0
+            }
+            wars.append(Entry(day: day, read: now, began: now))
+        }
         let at = wars.count - 1, known = wars[at].war.theirs
-        wars[at].war.read(rows)
+        let before = wars[at].war.battles
+        var (brought, left) = (0, 0)
+        // The tab seen last goes with the screens that follow each other, until one shows the tabs again.
+        if War.showsTabs(rows) {
+            wars[at].tab = War.chosenTab(rows)
+        } else if let tab = wars[at].tab, let taken, let before = wars[at].tabAt, (0..<Self.follows).contains(taken.timeIntervalSince(before)) {
+            rows.append(War.carried(tab))
+        } else {
+            wars[at].tab = nil
+        }
+        wars[at].tabAt = taken
+        wars[at].war.read(rows, keeping: Set(corrections.values), brought: { brought = $0 }, left: { left = $0 }, note: note)
+        if left > 0 { note("war: \(Int(left)) pairs not taken, no line of theirs could be told as the names") }
         spell(&wars[at].war)
+        let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
+        if changed > 0 || brought > 0 { note("war names: \(Int(changed)) changed, \(Int(brought)) brought into agreement") }
         // A screen that joined by its end may have the name misread: the first name stands, unless only the new one is in the rosters.
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known
         }
+        // A winner is never unsaid by a later reading, but the opposite one is taken.
+        let turned = zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
+        if turned > 0 { note("war: \(Int(turned)) outcomes read the opposite way, the new one taken") }
+        if wars[at].war.isComplete { wars[at].done = true }
         wars[at].read = now
         wars[at].ends = ends ?? wars[at].ends
         return pairs
     }
 
     /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
+    /// Files a screen as it was seen at `seen`, however much later it is read: that moment is its day, its time left
+    /// counts from it, and it is what the screen's war is found by.
+    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
+        var day = Date.ISO8601FormatStyle(timeZone: zone).year().month().day().dateSeparator(.dash)
+        day.timeZone = zone
+        return read(rows, at: seen, day: seen.formatted(day), taken: seen, notices: notices, note: note)
+    }
+
     public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
         let reader = DateFormatter()
         (reader.locale, reader.timeZone, reader.dateFormat) = (Locale(identifier: "en_US_POSIX"), zone, "yyyy:MM:dd HH:mm:ss")
@@ -583,9 +901,33 @@ public struct WarLog: Equatable, Codable {
     }
 
     /// The list of the newest war whose end a screen shows, for a screen that has been read into it.
-    public func end(of rows: [War.Row]) -> War.List? { wars.last?.war.end(of: corrected(rows)) }
+    public func end(of rows: [War.Row], notices: [String] = []) -> War.List? { wars.last?.war.end(of: corrected(War.uncovered(rows, notices: notices))) }
+
+    /// The places in the newest war of the pairs a screen shows, for a screen that has been read into it.
+    public func places(on rows: [War.Row], notices: [String] = []) -> Set<Int> {
+        wars.last?.war.places(on: corrected(War.uncovered(rows, notices: notices))) ?? []
+    }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
+
+    /// Empties a war to be read again and says how many pairs it had. Who it is between, and when, stays: the next
+    /// screens of it go here, and no older war takes its place on the page.
+    @discardableResult public mutating func reset(_ id: UUID) -> Int {
+        guard let at = wars.firstIndex(where: { $0.id == id }) else { return 0 }
+        let old = wars[at].war
+        var war = War()
+        (war.ours, war.theirs) = (old.ours, old.theirs)
+        (wars[at].war, wars[at].done, wars[at].toldNothing, wars[at].tab, wars[at].tabAt) = (war, nil, nil, nil, nil)
+        return old.battles.count
+    }
+
+    public mutating func removePair(_ line: War.Line, in id: UUID) {
+        if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.remove(line) }
+    }
+
+    public mutating func movePair(_ line: War.Line, to list: War.List, in id: UUID) {
+        if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.move(line, to: list) }
+    }
 
     /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
     public mutating func merge(_ other: WarLog) {
@@ -598,8 +940,40 @@ public struct WarLog: Equatable, Codable {
 /// What the player is told while the war is read in a capture.
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
+    /// What a look at a war read before gave: nothing new, or so many duels that stand otherwise than they did,
+    /// how many of the war's pairs were seen, and how many duels have no outcome yet. `left` is the list still to
+    /// scroll when the look saw all of the other one and not all of the war.
+    case known(seen: Int, of: Int, open: Int, left: War.List? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
+    /// So many pairs are in no list; the named one has fewer pairs, or neither.
+    case unplaced(Int, War.List?)
+}
+
+extension WarNotice {
+    /// What the notice at the end of a look says; nil for the others.
+    public var lookDetail: String? {
+        func stillNone(_ open: Int) -> String {
+            open == 0 ? "" : " " + (open == 1 ? String(localized: "1 duel still has no outcome.") : String(localized: "\(open) duels still have no outcome."))
+        }
+        /// Every duel is wanted, so a look that saw only part of the war says what is left.
+        func part(_ seen: Int, _ of: Int, _ left: War.List?) -> String {
+            let soFar = String(localized: "\(seen) of \(of) pairs seen so far.")
+            return switch left {
+            case .attack: soFar + " " + String(localized: "Scroll Attack as well.")
+            case .defence: soFar + " " + String(localized: "Scroll Defense as well.")
+            case nil: soFar
+            }
+        }
+        switch self {
+        case let .known(seen, of, open, left):
+            return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.") : part(seen, of, left)) + stillNone(open)
+        case let .changed(duels, seen, of, open, left):
+            return (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
+                + stillNone(open) + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : part(seen, of, left))
+        default: return nil
+        }
+    }
 }
 
 /// Says which notice each screen of a capture calls for. A new one begins with nothing told.
@@ -608,26 +982,73 @@ public struct WarTeller {
     private var told: WarNotice?
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
+    /// What the look under way at a war that is read has seen, and whether the war became read during it.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool)?
+    /// The war whose screens of this look left a pair without a list.
+    private var loose: UUID?
     public init() {}
 
     /// `end` is the list whose end the screen shows, after the screen was read into `entry`. What the war has
     /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
-    public mutating func notice(for entry: WarLog.Entry, end: War.List?) -> WarNotice? {
+    /// `before` are the wars as they were before the screen was read, and `seen` the places of the pairs it shows.
+    /// A war that is read gives nothing screen by screen: `finish` tells what the whole look gave.
+    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry], seen: Set<Int> = []) -> WarNotice? {
         let new = entry.id != war, now = entry.war.ended
+        loose = entry.war.unplaced > 0 ? entry.id : nil
+        if let old = before.first(where: { $0.id == entry.id }), old.isRead {
+            (war, ended, told) = (entry.id, now, nil)
+            if look?.war != entry.id { look = (entry.id, [], [], false) }
+            look?.seen.formUnion(seen)
+            look?.changed.formUnion(entry.war.outcomesChanged(since: old.war))
+            return nil
+        }
         let learnt = new ? nil : now.subtracting(ended).first
         (war, ended) = (entry.id, now)
         let lists = entry.war.lines.map(\.list)
         let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
-        var short = false
-        if !new, case .short = told { short = true }
         var next = new ? WarNotice.begun : nil
-        if now.count == 2, end != nil || learnt != nil || short && attack == defence {
+        if now.count == 2, end != nil || learnt != nil || attack == defence {
             next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
         } else if let list = end ?? learnt {
             next = .ended(list)
         }
         guard let next, new || next != told else { return nil }
         told = next
+        if case .read = next { look = (entry.id, seen, [], true) }
         return next
+    }
+
+    /// Ends the look: a change is always told, and that there is nothing new at most once in `quiet` seconds.
+    /// The look that made the war read has told that already.
+    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
+        defer { (look, loose) = (nil, nil) }
+        // One notice for a look: a new outcome comes first, then pairs without a list, which stay and are asked for
+        // after the next look, and then what the look saw of a war read before.
+        // Nothing can change in a war that is read and whose result the page gives, so nothing more is asked of it.
+        func over(_ entry: WarLog.Entry) -> Bool { entry.isRead && entry.war.outcome != nil }
+        if look?.changed.isEmpty != false, let loose, let entry = log.wars.first(where: { $0.id == loose }), entry.war.unplaced > 0 {
+            if !over(entry) {
+                let lists = entry.war.lines.map(\.list)
+                let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
+                return .unplaced(entry.war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
+            }
+            note("no notice of pairs without a list: the war is read and the page gives its result")
+        }
+        guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
+        let battles = log.wars[at].war.battles
+        let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
+        let war = log.wars[at].war
+        let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
+        let done = over(log.wars[at])
+        let left: War.List? = !done && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
+        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
+        if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
+        if done, seen < of {
+            note("no notice of a war seen in part: the war is read and the page gives its result")
+            return nil
+        }
+        // Only a look at the whole war uses up the quiet time.
+        if seen >= of { log.wars[at].toldNothing = now }
+        return .known(seen: seen, of: of, open: open, left: left)
     }
 }

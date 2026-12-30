@@ -115,7 +115,7 @@ run two --branch other
 tools=$(dirname "$script")
 cp -R "$tools" "$main/tools"
 cp -R "$tools/../App" "$tools/../Shared" "$tools/../Keyboard" "$main/"
-cp "$tools"/../Sources/GogglesCore/Typing.swift "$tools"/../Sources/GogglesCore/TouchModel.swift Sources/GogglesCore/
+cp "$tools"/../Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift Sources/GogglesCore/
 rm -rf "$main/tools/__pycache__"
 mkdir -p local/builds local/wishlists local/yaco-1 Tests/GogglesCoreTests/Fixtures
 echo ts >local/assess.ts
@@ -227,7 +227,7 @@ chmod +x "$tmp/stubs/"*
 (cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./icon_probe.sh device team local/war/shot.png >/dev/null 2>&1) || fail "icon_probe with stand-ins"
 [ "$(snapshot)" = "$before" ] || fail "icon_probe wrote into the main checkout"
 [ -s "$work/tools/local/war/shot.png" ] || fail "icon_probe did not write where the caller meant"
-(cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./preview_pages.sh local/war/preview >/dev/null 2>&1) || fail "preview_pages with stand-ins"
+(cd "$work/tools" && PATH="$tmp/stubs:$PATH" PREVIEW_HEAVY_LOCK= PREVIEW_SWAP=100000000 PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 ./preview_pages.sh local/war/preview >/dev/null 2>&1) || fail "preview_pages with stand-ins"
 [ "$(snapshot)" = "$before" ] && [ -s "$work/tools/local/war/preview/game-war.png" ] || fail "preview_pages did not write where the caller meant"
 
 works() {

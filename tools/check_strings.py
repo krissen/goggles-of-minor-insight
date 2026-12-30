@@ -6,6 +6,7 @@ It prints, and exits 1 when there is any of them:
   and a String(localized:) in the shared package with none in the app's. Add the entry, or, for a literal the
   player never reads, add it to NOT_SHOWN below.
 - "no Swedish": a catalog entry without a Swedish translation.
+- "two names": both words of a pair in TWO_NAMES are used in the Swedish texts.
 
 It reads the source text only, so it does not see that a literal with a catalog entry is used as a plain String,
 which shows it untranslated: write String(localized:) wherever the type is String.
@@ -22,6 +23,8 @@ import usage
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 LANGUAGE = "sv"
+# Two words for one thing: the Swedish texts may use the second only.
+TWO_NAMES = ((r"s[ck]roll", r"bläddr"), (r"slumpat", r"slumpgenererat"))
 # The app also builds the keyboard's view controller, for calibration.
 SOURCES = {"App": ["App/*.swift", "Keyboard/*.swift"], "Keyboard": ["Keyboard/*.swift"]}
 # Package files whose String(localized:) texts are looked up in the app's catalog.
@@ -29,14 +32,17 @@ PACKAGE = "Sources/GogglesCore/*.swift"
 # Arguments that name a picture, never a text.
 PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
 # A line for the diagnostics log, in English whatever the language of the app.
-LOGGED = re.compile(r"\b(note|noteEdit)\(")
+LOGGED = re.compile(r"\b(note|noteEdit)\(|\blogged(:| \+?=) ")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
     # app: keys, identifiers, file names, formats, log lines, the game's words
     "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
-    "\\(Date().formatted(date: .omitted, time: .standard)) \\(BuildInfo.identity)\\n", "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
+    "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read",
+    "stop on the war page", "eyeglasses", "backpack", "chart.line.uptrend.xyaxis", "shield.lefthalf.filled",
+    "exclamationmark.triangle.fill", "checkmark.circle.fill",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
     "The bundled fonts are missing",
     "\\($0.displayName), \\(tracker.adornments.kinds.count) kinds of adornment, slots \\(tracker.adornments.used.map(String.init) ?? \"unread\")",
@@ -44,13 +50,31 @@ NOT_SHOWN = {
     "\\(time) tick \\(ticks) frame \\(frames) \\(size) ocr \\(Int(ocrSeconds * 1000)) ms [\\(outcome)]: ", "appearance",
     "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
     "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale",
-    "en_US_POSIX", "frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
-    "goggles.frames", "icon-test", "latest-scan", "log.txt",
-    "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
-    "nameTemplate", "orna-goggles.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "yyyy-MM-dd",
+    "en_US_POSIX", ", frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
+    "goggles.frames", "icon-test", "latest-scan", "log.txt", "saveScreenText",
+    "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading?.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
+    "nameTemplate", "orna-goggles_\\(stamp.string(from: Date())).json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "celestial", "quality untold", "quality \\(Int(scan.result.range.lowerBound)) to \\(Int(scan.result.range.upperBound))%", "yyMMdd_HHmmss", "yyyy-MM-dd",
     "{Exif}",
     "wishlistMark", "wishlists.json", "weapon", "off_hand", "head", "torso", "legs", "accessory", ".json",
-    "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json",
+    "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
+    # the trial reading at capture start, and the kinds of reading in the log
+    "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
+    # the system's reports and the shared log: words for the log
+    "none", "crash", "hang", "processor time", "disk writes", "slow launch", "memory", "another kind", ".keyboard", "keyboard", "app",
+    # the reading's record: settings keys and words for the log
+    "active", "inactive", "background", "firstStart \\(BuildInfo.identity)", "warm-up", "record", "item", "other",
+    "timeEveryReading", "readOnCPU", "readAtUserPriority", "readPixelBuffer", "CIImage", "cpu", "pixel buffer",
+    "user priority", "user interactive", "user initiated", "utility", "default", "unspecified", "gpu", "neural engine",
+    "another", "not told",
+    "render", "lightness", "marks", "store", "teller", "tell", "screen text",
+    ", file", ", text", "war table", "war Markdown table", "war picture",
+    "text recognition: accurate, revision \\(request.revision), languages \\(languages), language correction \\(request.usesLanguageCorrection ? \"on\" : \"off\"), devices \\(devices)",
+    "model cache: not readable", "e5rt", "model cache: \\(url.lastPathComponent), \\((try? files.contentsOfDirectory(atPath: url.path).count) ?? 0) entries", "model cache: none",
+    # keyboard log: its place, the words for the bar's kinds and where the keys are
+    ' hidden', 'window \\(view.window.map { "\\(type(of: $0))" } ?? "none"), chain \\(chain.joined(separator: " < ")), ', 'layer \\(Int(view.layer.bounds.width))x\\(Int(view.layer.bounds.height)), presentation layer \\(view.layer.presentation() != nil), ', 'in the window at \\(Int(frame.minX)),\\(Int(frame.minY)) \\(Int(frame.width))x\\(Int(frame.height)), ', 'picture of the keys \\(picture.map { "\\(Int($0.width))x\\(Int($0.height))" } ?? "none")',
+    "io.github.krissen.ornagoggles.keyboard", ".appex", "keyboard-log.txt", "Library/", "no folder", "\\(Date().formatted(.iso8601)) \\(ProcessInfo.processInfo.processIdentifier) \\(line)\\n", "the log is not written: \\(failure, privacy: .public)", "a name", "random item", "nothing seen",
+    "view \\(Int(view.bounds.width))x\\(Int(view.bounds.height)), in a window \\(view.window != nil), hidden \\(view.isHidden), ",
+    "keys in the view \\(stack.superview === view), stack \\(Int(stack.frame.width))x\\(Int(stack.frame.height)), keys \\(stack.frames().count)",
     # keyboard: identifiers, key faces, symbol rows and the letters a long press offers
     "ABC", "ßśš", "àáâäæãåā", "çćč", "èéêëēėę", "îïíīįì", "ñń", "ôöòóœøōõ", "ûüùúū", "žźż",
 }
@@ -128,6 +152,12 @@ def translated(node):
     return own and all(translated(n) for n in nested + list(node.get("substitutions", {}).values()))
 
 
+def values(node):
+    if isinstance(node, dict):
+        for key, child in node.items():
+            yield from [child] if key == "value" else values(child)
+
+
 def main():
     missing, untranslated = [], []
     for target, patterns in SOURCES.items():
@@ -163,9 +193,16 @@ def main():
         for key, entry in json.loads(info.read_text(encoding="utf-8"))["strings"].items()
         if not translated(entry.get("localizations", {}).get(LANGUAGE, {}))
     ]
-    print("\n".join(missing + untranslated) or "All texts are in the catalogs and have Swedish.")
-    print(f"{len(missing)} not in catalog, {len(untranslated)} without Swedish")
-    return 1 if missing or untranslated else 0
+    swedish = "\n".join(
+        value
+        for target in SOURCES
+        for entry in json.loads((ROOT / target / "Localizable.xcstrings").read_text(encoding="utf-8"))["strings"].values()
+        for value in values(entry.get("localizations", {}).get(LANGUAGE, {}))
+    ).lower()
+    twice = [f"two names for one thing: {a!r} and {b!r}" for a, b in TWO_NAMES if re.search(a, swedish) and re.search(b, swedish)]
+    print("\n".join(missing + untranslated + twice) or "All texts are in the catalogs and have Swedish.")
+    print(f"{len(missing)} not in catalog, {len(untranslated)} without Swedish, {len(twice)} with two names")
+    return 1 if missing or untranslated or twice else 0
 
 
 if __name__ == "__main__":

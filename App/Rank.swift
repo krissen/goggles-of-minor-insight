@@ -11,21 +11,39 @@ enum RankStore {
     private static let file = documents.appendingPathComponent("rank.json")
     static let banner = documents.appendingPathComponent("banner.jpg")
 
+    /// What a look at the record has read and not yet written. Touched only under the lock.
+    nonisolated(unsafe) private static var held: RankLog?
+
+    private static func current() -> RankLog {
+        held ?? (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
+    }
+
     static func load() -> RankLog {
-        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
+        lock.lock()
+        defer { lock.unlock() }
+        return current()
     }
 
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
+    /// With `later` the change is kept in memory, where every reader sees it, until a change without it or `save`:
+    /// a look at the record reads many frames, and one write is enough for them.
     @discardableResult
-    static func update(_ change: (inout RankLog) -> Void) -> RankLog {
+    static func update(later: Bool = false, _ change: (inout RankLog) -> Void) -> RankLog {
         lock.lock()
         defer { lock.unlock() }
-        var log = load()
+        var log = current()
         let before = log
         change(&log)
-        if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        if later {
+            if log != before { held = log }
+        } else if log != before || held != nil {
+            try? JSONEncoder().encode(log).write(to: file, options: .atomic)
+            held = nil
+        }
         return log
     }
+
+    static func save() { update { _ in } }
 }
 
 /// Where the phone is, asked for when a capture starts and only if the player has turned it on.
@@ -34,7 +52,13 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
     static let shared = Place()
     static let key = "savePlace"
     private let manager = CLLocationManager()
-    private(set) var last: CLLocationCoordinate2D?
+    /// Written on the main thread and read on the reading queue.
+    private let lock = NSLock()
+    private var found: CLLocationCoordinate2D?
+    private(set) var last: CLLocationCoordinate2D? {
+        get { lock.withLock { found } }
+        set { lock.withLock { found = newValue } }
+    }
 
     func refresh() {
         guard UserDefaults.standard.bool(forKey: Self.key) else { return last = nil }
@@ -71,13 +95,21 @@ struct Backup: Codable, Transferable {
     var calibrationTouches: [TouchModel.Touch]?
     var appearance: String?
     var clearsBeforeInsert: Bool?
+    /// Absent from a file written before the sections.
+    var choices: Choices?
+    var banner: Data?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
             FrameSink.note("export of all data: file made for sharing")
             return try JSONEncoder().encode(backup)
         }
-            .suggestedFileName("orna-goggles.json")
+            // Stamped with when it was shared, so that one export does not take the name of the one before.
+            .suggestedFileName { _ in
+                let stamp = DateFormatter()
+                (stamp.locale, stamp.dateFormat) = (Locale(identifier: "en_US_POSIX"), "yyMMdd_HHmmss")
+                return "orna-goggles_\(stamp.string(from: Date())).json"
+            }
     }
 
     static var current: Backup {
@@ -89,7 +121,8 @@ struct Backup: Codable, Transferable {
             sounds: SharedStore.sounds, savePlace: UserDefaults.standard.bool(forKey: Place.key), touchLift: SharedStore.touchLift,
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
-            appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert)
+            appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
+            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner))
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -105,7 +138,7 @@ struct Backup: Codable, Transferable {
         if let wishlists {
             var added = 0
             WishlistStore.update { added = $0.add(wishlists) }
-            FrameSink.note("wishlist restore: \(added) lists added")
+            FrameSink.note("wishlist restore: \(Int(added)) lists added")
         }
         if let wishlistMark {
             UserDefaults.standard.set(wishlistMark, forKey: WishlistStore.markKey)
@@ -118,6 +151,8 @@ struct Backup: Codable, Transferable {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
         restoreWishlists()
+        choices?.restore()
+        if Banner.restore(banner, to: RankStore.banner) { FrameSink.note("restore: banner written") }
         FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")
         if let template { UserDefaults.standard.set(template, forKey: FrameSink.templateKey) }
         if let savePlace { UserDefaults.standard.set(savePlace, forKey: Place.key) }
@@ -168,6 +203,8 @@ struct Import {
         case .replaced: losses.append(String(localized: "The calibration on this phone will be replaced by the file's."))
         case nil: break
         }
+        if backup?.choices?.changesSections() == true { losses.append(String(localized: "The sections turned on and off will be replaced by the file's.")) }
+        if Banner.replaces(at: RankStore.banner, with: backup?.banner) { losses.append(String(localized: "The banner on the record page will be replaced by the file's.")) }
         let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
         if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
         return losses
@@ -182,6 +219,8 @@ struct Import {
 /// The player's record: the banner, the ranks now and since last time, any statistic over time, and the data's way in and out.
 struct RankView: View {
     @ObservedObject var capture: Capture
+    /// Goes to the tab where the reading is started.
+    var openStart: () -> Void = {}
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
     @AppStorage("chartScale") private var scale = "auto"
     @AppStorage("chartRange") private var range = "1Y"
@@ -269,7 +308,15 @@ struct RankView: View {
                 Image(uiImage: banner).resizable().scaledToFit().listRowInsets(EdgeInsets()).id(capture.banners)
             }
             if days.isEmpty {
-                Text("Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it.")
+                Section {
+                    Text("Your ranks, a chart of them over time and every value of the Player Record will be here.")
+                    Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead.")
+                        .foregroundStyle(.secondary)
+                    Button("Go to Start") {
+                        FrameSink.note("record: to Start from the empty page")
+                        openStart()
+                    }
+                }
             } else {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {

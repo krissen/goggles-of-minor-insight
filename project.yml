@@ -22,7 +22,7 @@ targets:
     platform: iOS
     # The keyboard's own view is also built into the app, which shows it for calibrating to the player's touch.
     # Typing.swift and TouchModel.swift are built here too, since the keyboard's file uses them without importing the package.
-    sources: [App, Shared, Keyboard/KeyboardViewController.swift, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift]
+    sources: [App, Shared, Keyboard/KeyboardViewController.swift, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
     dependencies:
       - target: GogglesKeyboard
       - package: GogglesCore
@@ -60,7 +60,7 @@ targets:
     type: app-extension
     platform: iOS
     # The extension does not link the package (and its catalog); it takes the files of rules it needs.
-    sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift]
+    sources: [Keyboard, Shared, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.krissen.ornagoggles.keyboard

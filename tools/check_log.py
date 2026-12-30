@@ -12,6 +12,15 @@ It prints, and exits 1 when there is any of them:
   NOT_LOGGED with the reason.
 - "stale": an entry in KNOWN_GAPS that no longer lacks a line. Remove the entry, or one of its names.
 
+It also holds what reaches the log (in App/ and Sources/), since a line must never hold what the player typed or
+named: a list's name, a template, an address, a corrected name, a place. The text of the code does not say where a
+value comes from, so the rule is one of form. The whole line given to note, noteEdit, log or DiagnosticsLog.append,
+given as `logged:` or assigned to `logged`, is one literal or a choice between literals. What a literal takes in is
+a number by its form (Int(...), Double(...), a .count), a choice between literals, an error's domain or number, the
+build's identity or the date. Anything else is printed as "value in a log line", unless VALUES lists that very line
+with what it takes in. Not seen: the line per text reading (diagnose), which is the screen's own text by design, and
+a new function that writes to the log by another name.
+
 It reads the source text only. A new way of saving or sending needs its pattern in SITE, a failure that is told
 without a catch block is not seen, and one call covers every site in its block, except a ShareLink, which always
 needs an entry.
@@ -45,25 +54,17 @@ CONTROL_FLOW = re.compile(r"\s*(if|else|for|while|repeat|switch|guard|do|defer)\
 ENDS_OPEN = re.compile(r"[,&|(\[=+*/?:-]\s*$")
 GOES_ON = re.compile(r"\s*(&&|\|\||[.,?:)+=]|!=|where\b)")
 
-# Gaps that were there when the check was written, by file and line of code, with the action's name. A line that
-# is there more than once has a list, one name for each.
-KNOWN_GAPS = {
-    "App/GogglesApp.swift": {
-        "if words != SharedStore.names { SharedStore.names = words }": "give the keyboard the item names",
-        '.onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }': "setting: empty the field before the name",
-        "if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }": "read screenshots",
-        "} catch {": ["a failed request for notifications", "a failed start of the capture"],
-        "try? await stream?.stopCapture()": ["stop the capture", "replace a running capture"],
-        "try await new.startCapture()": "start the capture",
-        "SharedStore.write(name: \"\", status: status)": "the capture ended",
-        "let log = WarStore.update { log in": "save the pairs of a war",
-    },
-}
+# Gaps let through for now, by file and line of code, with the action's name. A line that is there more than once
+# has a list, one name for each.
+KNOWN_GAPS = {}
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
 NOT_LOGGED = {
     "App/GogglesApp.swift": {
-        "try? FileManager.default.removeItem(at: documents.appendingPathComponent(\"log.txt\"))": "a new capture begins the log",
+        "UserDefaults.standard.set(Date(), forKey: key)": "when the build was first started, which each reading's line counts from",
+    },
+    "App/TextReading.swift": {
+        "do { try handler.perform([request]) } catch { result.error = error as NSError }": "the error is in the reading's line, which is written for every failed reading",
     },
     "App/KeyboardSettings.swift": {
         ".onChange(of: touchLift) { SharedStore.touchLift = touchLift }": "logged by noteEdit when the page is left",
@@ -73,8 +74,12 @@ NOT_LOGGED = {
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
         '@AppStorage("chartRange") private var range = "1Y"': "what the chart shows",
     },
+    "App/ShareDebugLog.swift": {
+        "do { try FileManager.default.removeItem(at: scratch) } catch {": "only a failure to clear temporary files is worth a line, in the catch",
+    },
     "App/Settings.swift": {
         'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+        "SharedStore.removeKeyboardLog()": "removes the keyboard's log with the app's own",
     },
     "App/War.swift": {
         "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by the tap gesture on it",
@@ -87,9 +92,194 @@ NOT_LOGGED = {
 }
 
 
+# Lines that are let through although the form does not show what they take in, by file and the line as written, with
+# what that is. A line that changes is asked about again.
+VALUES = {
+    "App/GogglesApp.swift": {
+        r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
+        r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
+        r'"notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, which the player asked to have logged while diagnostics are saved",
+        r'"unlisted name not taken for \(near.base.name) without \(near.word): condition \(failed) failed"': "the catalog's name of an item, the game's word before it and a letter a to d",
+        r'"unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"': "the catalog's name of an item and the game's word before it",
+        r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
+        r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
+        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
+        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
+        r'''"no number read for '\(label)'"''': "a label of the player record, the game's own words",
+        r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
+        r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
+        r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",
+        "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
+        "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
+        "TextReading.setup()": "Vision's settings and the kinds of processor",
+        "TextReading.modelCache()": "a cache directory's name and count of entries",
+        "$0": "a line of the war reading, checked where it is written, in Sources",
+        "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
+    },
+    "App/War.swift": {
+        "line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts",
+        r'"\(what): share tapped"': "what is shared, in the app's own words",
+        r'"\(what): no window to share from"': "what is shared, in the app's own words",
+        r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
+    },
+    "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
+                          r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
+    "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
+    "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
+    "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
+    "App/ShareDebugLog.swift": {
+        r'"share debug log: done, \(kind)"': "the identifier of the share sheet's activity",
+        r'"share debug log: cancelled, \(kind)"': "the identifier of the share sheet's activity",
+    },
+    "App/SystemReports.swift": {
+        r'"report from the system arrived: \(kind), of the \(process)"': "one of the app's words for the report's kind, and app or keyboard",
+    },
+    "App/Settings.swift": {
+        r'"setting appearance: \(appearance)"': "one of the app's appearances",
+        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
+    },
+}
+
+# The values that need no entry, by their form. Literals inside an expression are written "".
+CHOICE = r'(?:(?:\?\.|\?\?|[^?:])+\? "" : )+""'
+HARMLESS = re.compile(
+    CHOICE
+    + r'|FrameSink\.code\(\w+\)|\(error as NSError\)\.(domain|code)'
+    r'|BuildInfo\.identity|Date\(\)\.formatted\([^"]*\)'
+)
+COUNT = re.compile(r'[\w$?.]+\.count( [+-] \d+)?( \?\? \d+)?')
+# What writes a line: a call that takes it first, the argument and the variable that hold the words of a notice.
+CALL = re.compile(
+    r'(?<!func )\b(?:note|noteEdit|log|DiagnosticsLog\.append)\('
+    r'|\blogged:(?!\s*String)'
+    r'|\blogged(?:\s*:\s*String\??)?\s*\+?=(?!=)'
+)
+
+
+def string_end(text, at):
+    """The position after the literal that opens at `at`, and the expressions interpolated into it, nested ones too."""
+    quote = '"""' if text.startswith('"""', at) else '"'
+    at, found = at + len(quote), []
+    while at < len(text) and not text.startswith(quote, at):
+        if text.startswith("\\(", at):
+            end, inner = closing(text, at + 1)
+            found += [text[at + 2 : end - 1]] + inner
+            at = end
+        else:
+            at += 2 if text[at] == "\\" else 1
+    return at + len(quote), found
+
+
+def closing(text, at):
+    """The position after the parenthesis that closes the one at `at`, and the interpolations on the way there."""
+    depth, found = 0, []
+    while at < len(text):
+        if text[at] == '"':
+            at, inner = string_end(text, at)
+            found += inner
+            continue
+        depth += {"(": 1, ")": -1}.get(text[at], 0)
+        at += 1
+        if not depth:
+            break
+    return at, found
+
+
+def bare(expression):
+    """The expression on one line, with its literals emptied."""
+    out, at = "", 0
+    while at < len(expression):
+        if expression[at] == '"':
+            at, _ = string_end(expression, at)
+            out += '""'
+        else:
+            out += expression[at]
+            at += 1
+    return " ".join(out.split())
+
+
+def argument(text, at):
+    """The expression that begins at `at`: up to a comma, a closing parenthesis or a line's end outside brackets."""
+    while at < len(text) and text[at].isspace():
+        at += 1
+    start, depth = at, 0
+    while at < len(text):
+        if text[at] == '"':
+            at, _ = string_end(text, at)
+            continue
+        if not depth and text[at] in ",)}\n;":
+            break
+        depth += {"(": 1, "[": 1, "{": 1, ")": -1, "]": -1, "}": -1}.get(text[at], 0)
+        at += 1
+    return text[start:at].strip()
+
+
+def interpolated(expression):
+    """What the literals of the expression take in."""
+    found, at = [], 0
+    while at < len(expression):
+        if expression[at] == '"':
+            at, inner = string_end(expression, at)
+            found += inner
+        else:
+            at += 1
+    return found
+
+
+def harmless(value):
+    if HARMLESS.fullmatch(value):
+        return True
+    # A number made here: a name given to Int or Double comes out as no name.
+    if re.match(r"(Int|Double)\(", value) and closing(value, value.index("("))[0] == len(value):
+        return True
+    outside, before = value, None
+    while outside != before:
+        outside, before = re.sub(r"\s*(\([^()]*\)|\{[^{}]*\})", "", outside), outside
+    return bool(COUNT.fullmatch(outside))
+
+
+def values(source):
+    """The lines that reach the log with something in them that their form does not show to be harmless."""
+    text = re.sub(
+        r'("(?:\\.|[^"\\\n])*")|//[^\n]*', lambda m: m[1] or "", without_block_comments(source)
+    )
+    found = []
+    for call in CALL.finditer(text):
+        line = argument(text, call.end())
+        form = bare(line)
+        whole = form in ('""', "nil") or re.fullmatch(CHOICE, form) or call[0] == "logged:" and form == "logged"
+        if not whole or not all(harmless(bare(value)) for value in interpolated(line)):
+            found.append(" ".join(line.split()))
+    return found
+
+
 def code(line):
     """The line without comments and the insides of strings, so that only its own braces are counted."""
     return re.sub(r'"(?:\\.|[^"\\])*"|//.*', lambda m: '""' if m[0][0] == '"' else "", line)
+
+
+def without_block_comments(source):
+    """The source with /* */ comments blanked, which Swift lets nest. Line breaks stay."""
+    depth, since, kept = 0, 0, []
+    for found in re.finditer(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|//[^\n]*|/\*|\*/', source):
+        # Inside a comment a quote or // is only text, and must not swallow the */ that ends it.
+        token, start = found[0], found.start()
+        if depth and token not in ("/*", "*/"):
+            token = "*/" if "*/" in token else "/*" if "/*" in token else ""
+            start = found.start() + found[0].find(token)
+        if token == "/*":
+            if not depth:
+                kept.append(source[since:start])
+                since = start
+            depth += 1
+        elif token == "*/" and depth:
+            depth -= 1
+            if not depth:
+                kept.append(re.sub(r"[^\n]", " ", source[since : start + 2]))
+                since = start + 2
+    rest = source[since:]
+    return "".join(kept) + (re.sub(r"[^\n]", " ", rest) if depth else rest)
 
 
 def open_parentheses(text):
@@ -129,6 +319,7 @@ def blocks(text):
 
 def unlogged(source):
     """The lines of code, stripped, that hold a site with no log call where it needs one."""
+    source = without_block_comments(source)
     lines = source.splitlines()
     text = "\n".join(map(code, lines))
     spans = blocks(text)
@@ -170,12 +361,44 @@ def unlogged(source):
     return found
 
 
+# A notice's words are logged where it is handed over: who sends it, and what that function's line must take in.
+SENT = [
+    (re.compile(r"\bUNNotificationRequest\("), (r"\(content.title)", r"\(content.body")),
+    (re.compile(r"\bqueue\.show\("), (r"\(notice.text)", r"\((notice.detail")),
+]
+
+
+def unsent(source):
+    """The places that send a notice whose function or closure does not log the words sent."""
+    source = without_block_comments(source)
+    lines = source.splitlines()
+    text = "\n".join(map(code, lines))
+    spans = blocks(text)
+    starts = [0]
+    for line in text.split("\n"):
+        starts.append(starts[-1] + len(line) + 1)
+    found = []
+    for number, line in enumerate(lines):
+        for site, words in SENT:
+            at = site.search(code(line))
+            if not at:
+                continue
+            at = starts[number] + at.start()
+            around = [span for span in spans if span[0] < at <= span[1]]
+            first = text.count("\n", 0, max(around)[0]) if around else number
+            last = text.count("\n", 0, max(around)[1]) if around else number
+            logs = [other for other in lines[first : last + 1] if re.match(r"\s*(FrameSink\.)?note\(", other)]
+            if not any(all(word in other for word in words) for other in logs):
+                found.append(line.strip())
+    return found
+
+
 def names(what):
     return [what] if isinstance(what, str) else what
 
 
 def check(root):
-    new, stale = [], []
+    new, stale, taken = [], [], []
     for path in sorted(root.glob("App/*.swift")):
         name = path.relative_to(root).as_posix()
         found = unlogged(path.read_text(encoding="utf-8"))
@@ -184,10 +407,19 @@ def check(root):
         excused = listed + Counter(NOT_LOGGED.get(name, {}).keys())
         new += [f"{name}: no log line: {line}" for line in (Counter(found) - excused).elements()]
         stale += [f"{name}: stale in KNOWN_GAPS: {known[line]}: {line}" for line in listed - Counter(found)]
+    for path in sorted(root.glob("App/*.swift")):
+        name = path.relative_to(root).as_posix()
+        new += [f"{name}: notice sent without its text logged: {line}" for line in unsent(path.read_text(encoding="utf-8"))]
+    for path in sorted([*root.glob("App/*.swift"), *root.glob("Sources/**/*.swift")]):
+        name = path.relative_to(root).as_posix()
+        found = set(values(path.read_text(encoding="utf-8")))
+        allowed = VALUES.get(name, {})
+        taken += [f"{name}: value in a log line: {value}" for value in sorted(found - set(allowed))]
+        stale += [f"{name}: stale in VALUES: {value}" for value in sorted(set(allowed) - found)]
     gaps = sum(len(names(what)) for known in KNOWN_GAPS.values() for what in known.values())
-    print("\n".join(new + stale) or "No action is without a log line, apart from the known gaps.")
-    print(f"{len(new)} new without a log line, {len(stale)} stale, {gaps} known gaps")
-    return 1 if new or stale else 0
+    print("\n".join(new + taken + stale) or "No action is without a log line, apart from the known gaps.")
+    print(f"{len(new)} new without a log line, {len(taken)} unnamed values, {len(stale)} stale, {gaps} known gaps")
+    return 1 if new or taken or stale else 0
 
 
 def self_test():
@@ -233,10 +465,46 @@ def self_test():
         'struct A {\n    @AppStorage("k") private var on = ""\n    var body: some View {\n        TextField("t", text: $on)\n            .onChange(of: on.count) { note("length") }\n    }\n}': 1,
         # Reading a store is no action.
         "func f() {\n    let log = RankStore.load()\n}": 0,
+        # A block comment is no code: not a save, not a log line, also when nested or holding a quote or //.
+        'func f() {\n    /* WarStore.update { $0 = [] } */\n}': 0,
+        'func f() {\n    WarStore.update { $0 = [] }\n    /*\n    note("x")\n    */\n}': 1,
+        'func f() {\n    /* a /* b */ WarStore.update { $0 = [] } */\n}': 0,
+        'func f() {\n    /* see // there */\n    WarStore.update { $0 = [] }\n}': 1,
+        'func f() {\n    /* the 6" one */ WarStore.update { $0 = [] } // "\n}': 1,
+        # And the marks inside a string or a line comment open none.
+        'func f() {\n    let a = "/*"\n    // /*\n    WarStore.update { $0 = [] }\n}': 1,
     }
     for source, expected in cases.items():
         assert len(unlogged(source)) == expected, (source, unlogged(source))
-    print(f"{len(cases)} cases pass")
+    # What must fail, and what must pass.
+    refused = [
+        'note("list " + list.name)', 'Self.log("\\(list.name)\\n")', 'logged = list.name', 'logged += " \\(list.name)"',
+        'notify("a", detail: "b", logged: list.name)', '.noteEdit(list.name, of: x, editing: y)',
+        'DiagnosticsLog.append(list.name, to: url)',
+        'note("\\(list.name)")', 'note(line)', 'note(list.name, evenWhenOff: true)', 'note(\n    "x \\(list.name)")',
+        'note("x \\(on ? "at \\(place)" : "off")")', 'var logged: String = "of \\(scan.screen.displayName)"',
+        'note("\\(Int(a) + name)")', 'note("\\(name + "\\(lists.count)")")', 'note("\\(on ? "a" : name)")', 'note("\\(count)")',
+    ]
+    accepted = [
+        'note("\\(Int(seconds * 1000)) ms")', 'note("\\(lists.count + 1)")', 'note("\\(lists.filter { $0.on }.count)")',
+        'note("\\(a?.b == true ? "c" : "d")")', 'note("\\(a ? "x" : b ? "y" : "z")")',
+        'note("\\(rank?.values.count ?? 0) values, \\(Double(lift)) pt")', 'note(on ? "on" : "off")',
+        'note("failed \\(FrameSink.code(error)) \\((error as NSError).code) \\(BuildInfo.identity)")',
+        'note("started \\(Date().formatted(.iso8601.year()))")',
+        'notify(title, detail: "Saved near \\(place)", logged: "saved")', 'notify(a, detail: b, logged: logged)',
+        'func notify(_ a: String, logged: String) {}', 'let logged: String\nlogged = nil\nif logged == nil {}',
+        '// note("\\(a)")\n/* note(b) */\nfunc note(_ line: String) {}',
+    ]
+    for source in refused:
+        assert len(values(source)) == 1, (source, values(source))
+    for source in accepted:
+        assert not values(source), (source, values(source))
+    sent = 'func send() {\n    note("sent \\(content.title) | \\(content.body)")\n    add(UNNotificationRequest(content))\n}'
+    bare = 'func f() {\n    note("notice of a scan")\n    add(UNNotificationRequest(content))\n}'
+    half = 'func f() {\n    note("sent \\(content.title)")\n    add(UNNotificationRequest(content))\n}'
+    shown = 'func show() {\n    queue.show(notice, covered: c)\n    note("in the app")\n}'
+    assert [len(unsent(source)) for source in (sent, bare, half, shown)] == [0, 1, 1, 1]
+    print(f"{len(cases) + len(refused) + len(accepted) + 4} cases pass")
     return 0
 
 

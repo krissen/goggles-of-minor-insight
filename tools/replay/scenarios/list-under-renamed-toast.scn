@@ -1,0 +1,52 @@
+# The inventory's list under the "Renamed:" toast is no item.
+screen t63 ocr=413
+0.50 0.0100 0.95 05:27
+0.50 0.1000 0.95 Renamed: Ornate Red Dagger
+0.50 0.1336 0.95 Inventory
+0.50 0.1673 0.95 Search….
+0.50 0.2009 0.95 Runeshop
+0.50 0.2345 0.95 Default •
+0.50 0.2682 0.95 Arena
+0.50 0.3018 0.95 MORE
+0.50 0.3355 0.95 New
+0.50 0.3691 0.95 Curatives
+0.50 0.4027 0.95 Items
+0.50 0.4364 0.95 Weapons
+0.50 0.4700 0.95 Head
+0.50 0.5036 0.95 Armor
+0.50 0.5373 0.95 • Off-hand
+0.50 0.5709 0.95 Legs
+0.50 0.6045 0.95 Accessories
+0.50 0.6382 0.95 Amities
+0.50 0.6718 0.95 Materials
+0.50 0.7055 0.95 Adornments
+0.50 0.7391 0.95 Currencies
+0.50 0.7727 0.95 - Fish
+0.50 0.8064 0.95 Other
+0.50 0.8600 0.95 s Junk
+0.50 0.8654 0.95 181% Arisen Sea Axe
+0.50 0.8708 0.95 Anguished 4
+0.50 0.8762 0.95 125% Annwn Rapier
+0.50 0.8817 0.95 116% Crooked Shotel
+0.50 0.8871 0.95 92% Viper Mage's Boots
+0.50 0.8925 0.95 95% Frilled Naga Halberd
+0.50 0.8979 0.95 Gnome's Hat
+0.50 0.9033 0.95 Ạỗ181% Red Dagger
+0.50 0.9087 0.95 Anguished 4
+0.50 0.9142 0.95 Superior Jewel of the
+0.50 0.9196 0.95 Deep
+0.50 0.9250 0.95 Poor Crystal Eye
+0.50 0.9304 0.95 29
+0.50 0.9358 0.95 Dungeon
+0.50 0.9413 0.95 VIEW
+0.50 0.9467 0.95 VIEW
+0.50 0.9521 0.95 VIEW
+0.50 0.9575 0.95 VIEW
+0.50 0.9629 0.95 VIEW
+0.50 0.9683 0.95 VIEW
+0.50 0.9738 0.95 VIEW
+0.50 0.9792 0.95 VIEW
+0.50 0.9846 0.95 VIEW
+at 0.5 t63
+end 5
+never 0 end TOLD

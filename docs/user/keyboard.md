@@ -1,6 +1,8 @@
 # The keyboard
 
 Besides the name, the keyboard has plain keys for searching and small edits, so that you do not have to switch keyboards in Orna. In the app you can change the letters from English to Swedish, Finnish, Norwegian, Danish or German.
+The key at the top has the name of the last item the app saw, and one tap inserts it. When the quality is not known, the key has the name as it stands on the screen, with the game's quality word. An icon in a field of its own, left of that key, says what became of the item: a check mark (assessed), a star (celestial, which has no quality), an arrow down (scroll down to Slots), a question mark (no quality found), a die (randomly generated), a book (not in the catalog) or a line (nothing to assess). A crossed-out eye means that another item is on screen and could not be read, so there is no name to insert. Stopping a capture empties the key.
+
 
 The keyboard's settings are on a page of their own in the app:
 

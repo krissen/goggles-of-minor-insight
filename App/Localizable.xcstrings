@@ -1,8 +1,68 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd, med systemets rapporter om appens krascher och hängningar. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
+          }
+        }
+      }
+    },
+    "Share the debug log" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela felsökningsloggen"
+          }
+        }
+      }
+    },
+    "The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Filen rensas inte. Den kan innehålla namn, chatt och notiser från din skärm. Läs igenom den innan du skickar den, särskilt till en publik plats."
+          }
+        }
+      }
+    },
+    "Nothing is saved to share. Turn on Save diagnostics first." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det finns inget sparat att dela. Slå först på Spara diagnostik."
+          }
+        }
+      }
+    },
     "" : {
       "shouldTranslate" : false
+    },
+    "%@ and %lld more lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ och %2$lld listor till"
+          }
+        }
+      }
+    },
+    "%@ and 1 more list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ och 1 lista till"
+          }
+        }
+      }
     },
     "%@ If it is adorned, scroll slowly down to Slots under DETAILS." : {
       "localizations" : {
@@ -193,6 +253,16 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "%lld more in the app." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld till i appen."
           }
         }
       }
@@ -827,32 +897,22 @@
         }
       }
     },
-    "A misspelt word is replaced when you end it with a space or a full stop, in the language of the letters above. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
+    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett felstavat ord byts ut när du avslutar det med mellanslag eller punkt, enligt språket för bokstäverna ovan. Radera direkt efteråt så får du tillbaka ditt eget ord. Ord ur spelets föremålsnamn lämnas ifred. Ord med stor bokstav inne i en mening räknas som namn och lämnas ifred."
+            "value" : "Ett par läses när båda namnen syns. Öppna både Attack och Defense i spelet och bläddra till slutet av varje lista. Tryck på ett namn som lästs fel för att rätta det: appen sparar din stavning och använder den när namnet läses igen. Svep ett par åt vänster för att ta bort det; svep ett par utan lista åt höger för att flytta det."
           }
         }
       }
     },
-    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again." : {
+    "A randomly generated item cannot be assessed." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett par läses när båda namnen syns. Öppna både Attack och Defense i spelet och bläddra till slutet av varje lista. Tryck på ett namn som lästs fel för att rätta det: appen sparar din stavning och använder den när namnet läses igen."
-          }
-        }
-      }
-    },
-    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+            "value" : "Ett slumpgenererat föremål går inte att bedöma."
           }
         }
       }
@@ -883,16 +943,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accessoar"
-          }
-        }
-      }
-    },
-    "Add a block" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lägg till ett block"
           }
         }
       }
@@ -947,6 +997,16 @@
         }
       }
     },
+    "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En skärmbild av ett föremål börjar nedanför namnet. Ta den överst på föremålet, så att ”Inventory” syns."
+          }
+        }
+      }
+    },
     "Another round" : {
       "localizations" : {
         "sv" : {
@@ -967,12 +1027,12 @@
         }
       }
     },
-    "Assess" : {
+    "Assessed as %@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bedöm"
+            "value" : "Bedömd som %@."
           }
         }
       }
@@ -983,16 +1043,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attack"
-          }
-        }
-      }
-    },
-    "Attack %lld won, %lld lost, %lld no action" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Attack: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
           }
         }
       }
@@ -1197,32 +1247,12 @@
         }
       }
     },
-    "Defeat" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Förlust"
-          }
-        }
-      }
-    },
     "Defense" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Defense"
-          }
-        }
-      }
-    },
-    "Defense %lld won, %lld lost, %lld no action" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Defense: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
           }
         }
       }
@@ -1427,16 +1457,6 @@
         }
       }
     },
-    "Haptics also need Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. Nothing else does, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Haptik kräver också Tillåt full åtkomst för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Inget annat kräver det, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
-          }
-        }
-      }
-    },
     "Hold a block to drag it to another place. Tap Edit to remove a block or change its text." : {
       "localizations" : {
         "sv" : {
@@ -1587,16 +1607,6 @@
         }
       }
     },
-    "Kingdom war: %lld pairs read, saved under War." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kingdom War: %lld par lästa, sparade under Krig."
-          }
-        }
-      }
-    },
     "Language" : {
       "localizations" : {
         "sv" : {
@@ -1637,16 +1647,6 @@
         }
       }
     },
-    "Leading %lld – %lld when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leder med %1$lld – %2$lld vid läsningen"
-          }
-        }
-      }
-    },
     "Legs" : {
       "localizations" : {
         "sv" : {
@@ -1673,16 +1673,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Level %@. Celestial-vapen har ingen kvalitet."
-          }
-        }
-      }
-    },
-    "Level %lld – %lld when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lika %1$lld – %2$lld vid läsningen"
           }
         }
       }
@@ -1763,16 +1753,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mana"
-          }
-        }
-      }
-    },
-    "Mark" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Märke"
           }
         }
       }
@@ -1867,6 +1847,16 @@
         }
       }
     },
+    "Log not written:" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loggen skrivs inte:"
+          }
+        }
+      }
+    },
     "No item seen yet" : {
       "localizations" : {
         "sv" : {
@@ -1947,42 +1937,12 @@
         }
       }
     },
-    "Not in the catalog, or no stat to assess" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Finns inte i katalogen, eller har inget värde att bedöma"
-          }
-        }
-      }
-    },
     "Not saved. Of %lld touches, the wrong key would have come from %lld with no correction and %lld with a calibration like this one, so it would not help. Typing the text again may give another result." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inte sparad. Av %1$lld tryck hade %2$lld gett fel tangent utan korrigering och %3$lld med en sådan här kalibrering, så den hjälper inte. Skriv texten igen så kan resultatet bli ett annat."
-          }
-        }
-      }
-    },
-    "Nothing read yet. Start a capture and open Player Record in the game, under Achievements, or read a screenshot of it." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget har lästs än. Starta en avläsning och öppna Player Record i spelet, under Achievements, eller läs en skärmbild av sidan."
-          }
-        }
-      }
-    },
-    "Nothing read yet. Start a capture and open the War page of your kingdom in the game, or read screenshots of it. Open both Attack and Defense and scroll each list to its end." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Inget har lästs än. Starta en avläsning och öppna rikets sida War i spelet, eller läs skärmbilder av den. Öppna både Attack och Defense och bläddra till slutet av varje lista."
           }
         }
       }
@@ -2033,6 +1993,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        }
+      }
+    },
+    "On it below that: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet under den nivån: %@."
+          }
+        }
+      }
+    },
+    "On the item" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På föremålet"
           }
         }
       }
@@ -2300,26 +2280,6 @@
         }
       }
     },
-    "Read screenshots" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läs skärmbilder"
-          }
-        }
-      }
-    },
-    "Reading the kingdom war" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läser Kingdom War"
-          }
-        }
-      }
-    },
     "Record" : {
       "localizations" : {
         "sv" : {
@@ -2530,12 +2490,32 @@
         }
       }
     },
+    "Pairs without a list: %lld. Scroll slower, so that each screen overlaps the one before." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par utan lista: %lld. Bläddra långsammare, så att varje skärm överlappar den förra."
+          }
+        }
+      }
+    },
     "Scroll Attack again" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bläddra igenom Attack igen"
+          }
+        }
+      }
+    },
+    "Scroll both lists again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom båda listorna igen"
           }
         }
       }
@@ -2566,6 +2546,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sätt %1$lld mätningar utan region till %2$@"
+          }
+        }
+      }
+    },
+    "Scroll slowly down to Slots under DETAILS." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra långsamt ned till Slots under DETAILS."
           }
         }
       }
@@ -2620,12 +2610,12 @@
         }
       }
     },
-    "Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record." : {
+    "Share as a CSV" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, läses som en enda bläddring. Skärmbilder av Player Record sparas under Statistik."
+            "value" : "Dela som CSV"
           }
         }
       }
@@ -2640,12 +2630,12 @@
         }
       }
     },
-    "Share as a CSV" : {
+    "Share the CSV as a file" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela som CSV"
+            "value" : "Dela CSV som fil"
           }
         }
       }
@@ -2666,16 +2656,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dela Markdown-tabellen som fil"
-          }
-        }
-      }
-    },
-    "Share the CSV as a file" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dela CSV som fil"
           }
         }
       }
@@ -2910,16 +2890,6 @@
         }
       }
     },
-    "The export holds the record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken, krigen, namnmallen, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
-          }
-        }
-      }
-    },
     "The file could not be read." : {
       "localizations" : {
         "sv" : {
@@ -2980,16 +2950,6 @@
         }
       }
     },
-    "The quality of an item is told in a notification." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ett föremåls kvalitet visas i en notis."
-          }
-        }
-      }
-    },
     "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus" : {
       "localizations" : {
         "sv" : {
@@ -3016,6 +2976,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värdena ger %@, mer än något föremål har, så det är utsmyckat."
+          }
+        }
+      }
+    },
+    "The stats give no quality an item can have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdena ger ingen kvalitet som ett föremål kan ha."
           }
         }
       }
@@ -3070,16 +3040,6 @@
         }
       }
     },
-    "Trailing %lld – %lld when read" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
-          }
-        }
-      }
-    },
     "Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text." : {
       "localizations" : {
         "sv" : {
@@ -3126,16 +3086,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värden"
-          }
-        }
-      }
-    },
-    "Victory" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seger"
           }
         }
       }
@@ -3220,6 +3170,16 @@
         }
       }
     },
+    "Wishlists: %@. %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Önskelistor: %1$@. %2$@"
+          }
+        }
+      }
+    },
     "With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room." : {
       "localizations" : {
         "sv" : {
@@ -3236,26 +3196,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vunnen"
-          }
-        }
-      }
-    },
-    "Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Skriver all text på skärmen, från vilken app som helst, och de senaste bildrutorna till appens mapp Documents medan avläsningen pågår."
-          }
-        }
-      }
-    },
-    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance above. Each time you type it again adds to what is known." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Du skriver en kort text och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet ovan. Varje gång du skriver texten igen lär det sig mer."
           }
         }
       }
@@ -3410,12 +3350,492 @@
         }
       }
     },
-    "Share as a Markdown table" : {
+    "All stops are read" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dela som Markdown-tabell"
+            "value" : "Alla stopp är lästa"
+          }
+        }
+      }
+    },
+    "Stop taken" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppet är taget"
+          }
+        }
+      }
+    },
+    "Scroll on." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra vidare."
+          }
+        }
+      }
+    },
+    "Nothing" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget"
+          }
+        }
+      }
+    },
+    "Silent notice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyst notis"
+          }
+        }
+      }
+    },
+    "Notice with sound" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notis med ljud"
+          }
+        }
+      }
+    },
+    "Vibration" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibration"
+          }
+        }
+      }
+    },
+    "Still for" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stilla i"
+          }
+        }
+      }
+    },
+    "Some stops were missed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Några stopp missades"
+          }
+        }
+      }
+    },
+    "Scroll through the lists again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom listorna igen: %lld stopp lästes inte."
+          }
+        }
+      }
+    },
+    "Remove the log and the frames" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort loggen och bildrutorna"
+          }
+        }
+      }
+    },
+    "Remove the log and the frames?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort loggen och bildrutorna?"
+          }
+        }
+      }
+    },
+    "The log and the frames are removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loggen och bildrutorna är borttagna."
+          }
+        }
+      }
+    },
+    "Also save the text of the screen" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spara även skärmens text"
+          }
+        }
+      }
+    },
+    "The text of the screen and the frames are removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skärmens text och bildrutorna är borttagna."
+          }
+        }
+      }
+    },
+    "Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start"
+          }
+        }
+      }
+    },
+    "Inventory" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inventarie"
+          }
+        }
+      }
+    },
+    "Kingdom war: %lld pairs read, saved under Kingdom." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War: %lld par lästa, sparade under Rike."
+          }
+        }
+      }
+    },
+    "Nothing was found in the screenshots." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget hittades i skärmbilderna."
+          }
+        }
+      }
+    },
+    "Sound and feel" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ljud och känsla"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "A misspelt word is replaced when you end it with a space or a full stop, in the language of the keyboard letters. Delete straight afterwards puts your own word back. The words of the game's item names are left alone. Words with a capital inside a sentence are taken as names and left alone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett felstavat ord byts ut när du avslutar det med mellanslag eller punkt, enligt språket för tangentbordets bokstäver. Radera direkt efteråt så får du tillbaka ditt eget ord. Ord ur spelets föremålsnamn lämnas ifred. Ord med stor bokstav inne i en mening räknas som namn och lämnas ifred."
+          }
+        }
+      }
+    },
+    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance below. Each time you type it again adds to what is known." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du skriver en kort text, och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet nedanför. Varje gång du skriver den igen läggs det till det som är känt."
+          }
+        }
+      }
+    },
+    "Touch and aim" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Träff och anslag"
+          }
+        }
+      }
+    },
+    "Failed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misslyckades"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng"
+          }
+        }
+      }
+    },
+    "Your ranks, a chart of them over time and every value of the Player Record will be here." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Här kommer dina placeringar, ett diagram över dem över tid och alla värden ur Player Record."
+          }
+        }
+      }
+    },
+    "Go to Start" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gå till Start"
+          }
+        }
+      }
+    },
+    "Sections" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar"
+          }
+        }
+      }
+    },
+    "Items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremål"
+          }
+        }
+      }
+    },
+    "Open an item in your inventory." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna ett föremål i ditt inventarie."
+          }
+        }
+      }
+    },
+    "Open Player Record in the game, under Achievements, and scroll to the end." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna Player Record i spelet, under Achievements, och bläddra till slutet."
+          }
+        }
+      }
+    },
+    "Open your kingdom's War page and scroll Attack and Defense to their ends." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna rikets sida War och bläddra Attack och Defense till slutet."
+          }
+        }
+      }
+    },
+    "Off. Turn it on behind the gear, under Sections." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av. Slå på den bakom kugghjulet, under Delar."
+          }
+        }
+      }
+    },
+    "Add a value" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till värde"
+          }
+        }
+      }
+    },
+    "Add text" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till text"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg till"
+          }
+        }
+      }
+    },
+    "The sections turned on and off will be replaced by the file's." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valet av delar på och av ersätts med filens."
+          }
+        }
+      }
+    },
+    "Attack %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
+          }
+        }
+      }
+    },
+    "Defense %lld won, %lld lost, %lld no action" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense: vunna %1$lld, förlorade %2$lld, utan strid %3$lld"
+          }
+        }
+      }
+    },
+    "Leading %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leder med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Level %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lika %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "Trailing %lld – %lld when read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ligger under med %1$lld – %2$lld vid läsningen"
+          }
+        }
+      }
+    },
+    "%lld of %lld %@ on this piece, for the whole armor." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@ på den här delen, för hela rustningen."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "At least %lld of %lld %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minst %1$lld av %2$lld %3$@."
+          }
+        }
+      }
+    },
+    "%lld of %lld %@, %lld missing." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld %3$@, %4$lld saknas."
+          }
+        }
+      }
+    },
+    "%lld adornments were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
+    "%@ or %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ eller %2$@"
           }
         }
       }
@@ -3436,6 +3856,876 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kalibreringen är borttagen."
+          }
+        }
+      }
+    },
+    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, önskelistorna, namnmallen, delarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+          }
+        }
+      }
+    },
+    "The banner on the record page will be replaced by the file's." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bannern på statistiksidan ersätts med filens."
+          }
+        }
+      }
+    },
+    "Scanned %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %@"
+          }
+        }
+      }
+    },
+    "Scanned %@, %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, %2$@"
+          }
+        }
+      }
+    },
+    "Scanned %@, %@, best %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, %2$@, bäst %3$@"
+          }
+        }
+      }
+    },
+    "Scanned %@, best %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannat %1$@, bäst %2$@"
+          }
+        }
+      }
+    },
+    "Clear scans" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa skanningarna"
+          }
+        }
+      }
+    },
+    "Clear the scans?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rensa skanningarna?"
+          }
+        }
+      }
+    },
+    "What has been scanned of the items on this list is forgotten." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som skannats av föremålen i listan glöms."
+          }
+        }
+      }
+    },
+    "Share as a Markdown table" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela som Markdown-tabell"
+          }
+        }
+      }
+    },
+    "Kingdom war updated" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rikets krig uppdaterat"
+          }
+        }
+      }
+    },
+    "1 duel has a new outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 duell har ett nytt utfall."
+          }
+        }
+      }
+    },
+    "%lld duels have a new outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dueller har ett nytt utfall."
+          }
+        }
+      }
+    },
+    "The war is already read. %lld pairs seen, nothing new." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är redan läst. %lld par sedda, inget nytt."
+          }
+        }
+      }
+    },
+    "%lld pairs seen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld par sedda."
+          }
+        }
+      }
+    },
+    "Every look" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje gång"
+          }
+        }
+      }
+    },
+    "1 duel still has no outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 duell har fortfarande inget utfall."
+          }
+        }
+      }
+    },
+    "%lld duels still have no outcome." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dueller har fortfarande inget utfall."
+          }
+        }
+      }
+    },
+    "The app scans for" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen skannar efter"
+          }
+        }
+      }
+    },
+    "Stop signal" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stoppsignal"
+          }
+        }
+      }
+    },
+    "The app tells what it finds during a capture in notifications." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen meddelar i notiser vad den hittar under en avläsning."
+          }
+        }
+      }
+    },
+    "On your lists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På dina listor"
+          }
+        }
+      }
+    },
+    "%@: low %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: lågt %2$@."
+          }
+        }
+      }
+    },
+    "Scan screenshots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna skärmbilder"
+          }
+        }
+      }
+    },
+    "Scan this war again from the start?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna om kriget från början?"
+          }
+        }
+      }
+    },
+    "Scanning the kingdom war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannar Kingdom War"
+          }
+        }
+      }
+    },
+    "Scan the war stop by stop" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna kriget stopp för stopp"
+          }
+        }
+      }
+    },
+    "The scanning of the war has caught up." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanningen av kriget har hunnit ikapp."
+          }
+        }
+      }
+    },
+    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Det gäller inget annat, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+          }
+        }
+      }
+    },
+    "Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget har lästs än. Starta en avläsning och öppna rikets sida War i spelet, eller skanna skärmbilder av den. Öppna både Attack och Defense och bläddra till slutet av varje lista."
+          }
+        }
+      }
+    },
+    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+          }
+        }
+      }
+    },
+    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att skanna en skärmbild av sidan."
+          }
+        }
+      }
+    },
+    "A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avstängd del har ingen flik och skannar inte efter något. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+          }
+        }
+      }
+    },
+    "Several screenshots of one item, from the top down to its slots, are scanned as one scroll." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, skannas som en enda bläddring."
+          }
+        }
+      }
+    },
+    "No item has been read yet. Start a capture or scan a screenshot on Start." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget föremål har lästs än. Starta en avläsning eller skanna en skärmbild på Start."
+          }
+        }
+      }
+    },
+    "%@: none seen, 1 adornment not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: ingen sedd, 1 adornment blev inte läst."
+          }
+        }
+      }
+    },
+    "%@: none seen, %lld adornments not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: ingen sedd, %2$lld adornments blev inte lästa."
+          }
+        }
+      }
+    },
+    "1 adornment was not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 adornment blev inte läst."
+          }
+        }
+      }
+    },
+    "Victory" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seger"
+          }
+        }
+      }
+    },
+    "Defeat" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förlust"
+          }
+        }
+      }
+    },
+    "Muted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystad"
+          }
+        }
+      }
+    },
+    "Mute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tysta"
+          }
+        }
+      }
+    },
+    "Unmute" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slå på notiser"
+          }
+        }
+      }
+    },
+    "Found-it emoji" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Emoji vid träff"
+          }
+        }
+      }
+    },
+    "Last scan" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste skanningen"
+          }
+        }
+      }
+    },
+    "Reset war" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nollställ kriget"
+          }
+        }
+      }
+    },
+    "Stillness limit" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stillhetsgräns"
+          }
+        }
+      }
+    },
+    "Quiet time for nothing new" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tystnad när inget är nytt"
+          }
+        }
+      }
+    },
+    "%lld of %lld pairs seen so far." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld av %2$lld par sedda hittills."
+          }
+        }
+      }
+    },
+    "Scroll Attack as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Attack också."
+          }
+        }
+      }
+    },
+    "Scroll Defense as well." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Defense också."
+          }
+        }
+      }
+    },
+    "Kingdom war seen in part" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delar av kriget sedda"
+          }
+        }
+      }
+    },
+    "Seen %lld times, first %@, last %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd %1$lld gånger, första %2$@, senast %3$@"
+          }
+        }
+      }
+    },
+    "Seen once, %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedd en gång, %@"
+          }
+        }
+      }
+    },
+    "level %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nivå %lld"
+          }
+        }
+      }
+    },
+    "Copies kept" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade exemplar"
+          }
+        }
+      }
+    },
+    "Best quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bästa kvalitet"
+          }
+        }
+      }
+    },
+    "Worst quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sämsta kvalitet"
+          }
+        }
+      }
+    },
+    "Last seen" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senast sedda"
+          }
+        }
+      }
+    },
+    "Remove this copy?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort exemplaret?"
+          }
+        }
+      }
+    },
+    "What was scanned of it is forgotten. The count of times seen stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det som skannats av det glöms. Räknaren för hur ofta det setts står kvar."
+          }
+        }
+      }
+    },
+    "Time every reading" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta tid på varje avläsning"
+          }
+        }
+      }
+    },
+    "Read on the processor only" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs enbart på processorn"
+          }
+        }
+      }
+    },
+    "Read at a higher priority" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs med högre prioritet"
+          }
+        }
+      }
+    },
+    "Read the frame as captured" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läs bildrutan som den fångas"
+          }
+        }
+      }
+    },
+    "Reading speed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsningens fart"
+          }
+        }
+      }
+    },
+    "For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "För provkörningar. Spara diagnostik måste vara på. En avläsning som tar över en sekund skrivs alltid i loggen; det första reglaget skriver alla. De tre andra ändrar hur texten läses, för att jämföra."
+          }
+        }
+      }
+    },
+    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+          }
+        }
+      }
+    },
+    "Assessed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedömt"
+          }
+        }
+      }
+    },
+    "Celestial, no quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celestial, ingen kvalitet"
+          }
+        }
+      }
+    },
+    "Scroll down to Slots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra ned till Slots"
+          }
+        }
+      }
+    },
+    "Quality not found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvaliteten hittades inte"
+          }
+        }
+      }
+    },
+    "Randomly generated" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slumpgenererat"
+          }
+        }
+      }
+    },
+    "Nothing to assess" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget att bedöma"
+          }
+        }
+      }
+    },
+    "Item not read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålet lästes inte"
+          }
+        }
+      }
+    },
+    "Not in the catalog." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i katalogen."
+          }
+        }
+      }
+    },
+    "The catalog has no stats for this item." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Katalogen har inga värden för föremålet."
+          }
+        }
+      }
+    },
+    "No stat on the screen gives a quality." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget värde på skärmen ger någon kvalitet."
+          }
+        }
+      }
+    },
+    "Kept wars" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade krig"
+          }
+        }
+      }
+    },
+    "Removed: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Borttaget: %@."
+          }
+        }
+      }
+    },
+    "Shown now: %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visas nu: %@."
+          }
+        }
+      }
+    },
+    "No war is kept." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget krig är sparat."
+          }
+        }
+      }
+    },
+    "No pairs of this war are read. Scroll Attack and Defense in the game to their ends." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga par i det här kriget är lästa. Bläddra igenom Attack och Defense i spelet till slutet."
+          }
+        }
+      }
+    },
+    "The war is emptied." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är tömt."
+          }
+        }
+      }
+    },
+    "Scroll Attack and Defense in the game to read it again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Attack och Defense i spelet för att läsa det igen."
+          }
+        }
+      }
+    },
+    "Close the keyboard on return (test)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng tangentbordet vid återkomst (prov)"
+          }
+        }
+      }
+    },
+    "On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
           }
         }
       }

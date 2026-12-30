@@ -25,15 +25,16 @@ struct Calibration: View {
                     if !run.saved.offsets.isEmpty { CalibrationSummary(saved: run.saved) }
                     HStack {
                         if run.at > 0 { Button(run.at == run.text.count ? "Another round" : "Start over") { run.restart() }.secondaryButton() }
-                        if !run.saved.offsets.isEmpty { Button("Remove calibration", role: .destructive) { asksRemoval = true }
-                            .secondaryButton()
+                        Button("Done") { dismiss() }.prominentButton()
+                    }
+                    // On a row of its own, away from the ones used every time.
+                    if !run.saved.offsets.isEmpty {
+                        DestructiveButton("Remove calibration") { asksRemoval = true }
                             .confirmationDialog("Remove calibration?", isPresented: $asksRemoval, titleVisibility: .visible) {
                                 Button("Remove", role: .destructive) { run.remove() }
                             } message: {
                                 Text("The calibration on this phone will be removed.")
                             }
-                        }
-                        Button("Done") { dismiss() }.prominentButton()
                     }
                 }
                 .padding()
@@ -77,7 +78,7 @@ final class CalibrationRun: ObservableObject {
         TouchModel.removeTouchesFile(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
         let (touches, rounds) = (SharedStore.calibrationTouches.count, SharedStore.calibrationRounds)
         (SharedStore.calibration, SharedStore.calibrationTouches, SharedStore.calibrationRounds) = ([:], [], 0)
-        FrameSink.note("calibration removed: \(touches) touches, \(rounds) rounds")
+        FrameSink.note("calibration removed: \(Int(touches)) touches, \(Int(rounds)) rounds")
         restart()
         result = String(localized: "The calibration is removed.")
     }
@@ -107,7 +108,7 @@ final class CalibrationRun: ObservableObject {
         let mean = fitted[TouchModel.every] ?? .init(dx: 0, dy: 0)
         // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
         guard checked <= plain else {
-            FrameSink.note("calibration not saved: \(all.count) touches, wrong keys \(plain) without it and \(checked) with it")
+            FrameSink.note("calibration not saved: \(all.count) touches, wrong keys \(Int(plain)) without it and \(Int(checked)) with it")
             result = String(localized: "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.")
                 + (earlier.isEmpty ? "" : " " + String(localized: "The calibration from before is unchanged. If you now hold the phone in another way, remove it first."))
             return
@@ -116,7 +117,7 @@ final class CalibrationRun: ObservableObject {
         SharedStore.calibrationLayout = SharedStore.layout
         SharedStore.calibrationTouches = earlier + touches.compactMap { touch in keys[touch.aimed].map { TouchModel.Touch(aimed: touch.aimed, x: touch.x - $0.x, y: touch.y - $0.y) } }
         SharedStore.calibrationRounds = (same ? saved.rounds : 0) + 1
-        FrameSink.note("calibration saved: \(all.count) touches, round \(SharedStore.calibrationRounds), wrong keys \(plain) without it and \(checked) with it")
+        FrameSink.note("calibration saved: \(all.count) touches, round \(Int(SharedStore.calibrationRounds)), wrong keys \(Int(plain)) without it and \(Int(checked)) with it")
         saved = SavedCalibration()
         let lift = SharedStore.touchLift == 0 ? "" : String(localized: ", \(lifted) with the fixed \(SharedStore.touchLift) pt")
         let x = Int(abs(mean.dx).rounded()), y = Int(abs(mean.dy).rounded())

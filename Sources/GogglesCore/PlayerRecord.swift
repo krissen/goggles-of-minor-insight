@@ -34,7 +34,9 @@ public struct PlayerScreen: Equatable {
                 .map { String($0.text.drop { !$0.isLetter }) }.max { $0.count < $1.count }
             // While the record slides in or out, the screen behind it shows through. Its labels are in capitals
             // (ATTACK, DEFENSE), which no label of the record is.
-            if let label, label.count > 2, label != label.uppercased() {
+            // An item's STATS box has two columns too, "Def: 1 001" beside "Dex: 40": no line of the record reads so.
+            if let label, label.count > 2, label != label.uppercased(),
+               ItemScreen.statPattern.firstMatch(in: label, range: NSRange(label.startIndex..., in: label)) == nil {
                 // A row half hidden at the edge of the list is read as nonsense, "Rank 1.I.".
                 guard RankLog.number(text) != nil || player?.contains(value.y) == true else {
                     unread.append(label)

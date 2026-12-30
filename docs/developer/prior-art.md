@@ -63,6 +63,46 @@ The assessor of Orna Fight Tracker (`ItemAssessor.kt`) differs from ours in thre
 
 The capture also sees notifications, the rename dialog and the keyboard. So the item name is taken from the body of the screen, the last valid scan is kept, and only a frame that parses as an item screen, with the name repeated under the picture, updates the result. Recordings and logs are replayed through the same code as the app (`Tracker`), and past misreadings are kept as tests.
 
+## Capture by stops
+
+The app reads the War page at each place where the player stops scrolling. Frames marked [idle](https://developer.apple.com/documentation/screencapturekit/scframestatus/idle) and [redrawn areas](https://developer.apple.com/documentation/screencapturekit/scstreamframeinfo/dirtyrects) are not enough to find a stop, since figures move while the list stands still. The app compares shrunken grey frames against a limit, as freezedetect does.
+
+The signal to the player comes from an app in the background. A local notification is the documented route, with a [sound](https://developer.apple.com/documentation/usernotifications/unmutablenotificationcontent/sound) only if one is set. [AudioServicesPlayAlertSound](https://developer.apple.com/documentation/audiotoolbox/audioservicesplayalertsound(_:)) with [kSystemSoundID_Vibrate](https://developer.apple.com/documentation/audiotoolbox/ksystemsoundid_vibrate) vibrates the phone. Haptics are not counted on, since nothing documents them for a background app ([UIFeedbackGenerator](https://developer.apple.com/documentation/uikit/uifeedbackgenerator), [Core Haptics](https://developer.apple.com/documentation/corehaptics/chhapticengine/stoppedreason/applicationsuspended)). Whether the app can vibrate the phone while the game is in front is not known.
+
+## Reading speed
+
+A reading normally takes under half a second, and single ones take seconds or more than a minute.
+
+- iOS 27 restricts background access to the Neural Engine behind an entitlement ([release notes](https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27-release-notes), [entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.background-tasks.continued-processing.inference)) that is [not offered to a free account](https://developer.apple.com/help/account/reference/supported-capabilities-ios/). How a restricted Vision request behaves is not documented.
+- On macOS the first `.accurate` reading compiles its models, which takes up to 100 seconds ([Snapzy 842](https://github.com/duongductrong/Snapzy/issues/842), [local-operator-ui 2725](https://github.com/damianvtran/local-operator-ui/pull/2725), [iphone-use 550](https://github.com/leeguooooo/iphone-use/pull/550)). Whether iOS does the same is not known.
+- The processor can be chosen with [`setComputeDevice(_:for:)`](https://developer.apple.com/documentation/vision/vnrequest/setcomputedevice(_:for:)), Apple's way to [read in the background](https://developer.apple.com/videos/play/wwdc2019/234/). `.fast` [handles stylized type worse](https://developer.apple.com/documentation/vision/recognizing-text-in-images).
+
+The app times its readings in the diagnostics log, and test settings change the processor, the priority and the frame handed to Vision. Which of these causes is at work on a given phone is not known.
+
+## Diagnostics and sharing a log
+
+The diagnostics are files in the app's Documents folder, namely `log.txt`, `screen.txt`, pictures `frame-N.jpg` and crash and hang reports `report-*.json`. The keyboard keeps `keyboard-log.txt` in the shared folder, or in its own without Full Access. The text of the screen and the pictures are written only with the second switch on.
+
+Files are used because system logging does not give the app its log back. [Logger](https://developer.apple.com/documentation/os/logging) [keeps messages only in part](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code) and [redacts strings](https://developer.apple.com/documentation/os/oslogprivacy), and on iOS [OSLogStore](https://developer.apple.com/documentation/oslog/oslogstore) reads only [the current process](https://developer.apple.com/documentation/oslog/oslogstore/scope/currentprocessidentifier). Whether a crashed run's messages and the keyboard's can be read back is not known.
+
+Crash and hang reports come from [MetricKit](https://developer.apple.com/documentation/metrickit), from iOS 27 through [MetricManager](https://developer.apple.com/documentation/metrickit/metricmanager) as [DiagnosticReport](https://developer.apple.com/documentation/metrickit/diagnosticreport). Whether they reach a build installed from Xcode is not known. A user can also [send a crash report from the phone](https://developer.apple.com/documentation/xcode/diagnosing-issues-using-crash-reports-and-device-logs).
+
+Ways to hand over a file:
+
+- The share sheet ([ShareLink](https://developer.apple.com/documentation/swiftui/sharelink)) sends only what the app gives it, and a folder read [for uploading](https://developer.apple.com/documentation/foundation/nsfilecoordinator/readingoptions/foruploading) comes out as a zip.
+- [UIFileSharingEnabled](https://developer.apple.com/documentation/bundleresources/information-property-list/uifilesharingenabled) shares the whole Documents folder, where the wars and lists also are.
+- The [mail composer](https://developer.apple.com/documentation/messageui/mfmailcomposeviewcontroller) shows the developer the sender's address.
+- [TestFlight](https://testflight.apple.com/) feedback takes [screenshots and comments](https://developer.apple.com/help/app-store-connect/test-a-beta-version/view-tester-feedback).
+- A GitHub issue takes [text files up to 25 MB](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/attaching-files), readable by anyone in a public repository.
+
+Other apps: [Signal](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/Debugging/DebugLogs.swift#L372) (AGPL) zips its logs, warns that the upload [stays online for 30 days](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/translations/en.lproj/Localizable.strings) and [scrubs lines as they are written](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Debugging/ScrubbingLogFormatter.swift#L9). [Element X](https://github.com/element-hq/element-x-ios/blob/de931f543aa1b80bf00e5e6ff780af7939d247a0/ElementX/Sources/Services/BugReport/BugReportService.swift#L87) (AGPL) uploads from a report form with an ["Allow logs" switch](https://github.com/element-hq/element-x-ios/blob/de931f543aa1b80bf00e5e6ff780af7939d247a0/ElementX/Sources/Screens/BugReportScreen/BugReportScreenViewModel.swift#L38). [Pocket Casts](https://github.com/Automattic/pocket-casts-ios/blob/e3d163a1ccf920b16998713aee89c67dbdc8ce58/podcasts/LogsView.swift#L108) (MPL) and [WordPress](https://github.com/wordpress-mobile/WordPress-iOS/blob/4a9153e06d15a307aa272c286c1ff77e0d997e46/Modules/Sources/Support/UI/Application%20Logs/ActivityLogDetailView.swift#L34) (GPL) offer the file with ShareLink. [Pulse](https://github.com/kean/Pulse/blob/37b4702fced8a829d5af29a13f9e48666885ea52/Sources/PulseUI/Views/ShareStoreViewModel.swift#L109) (MIT, a library) exports to the share sheet and can [redact chosen fields](https://github.com/kean/Pulse/blob/37b4702fced8a829d5af29a13f9e48666885ea52/Sources/Pulse/NetworkLogger/NetworkLogger.swift#L81).
+
+A keyboard must [work without full access and collect user activity only to improve the keyboard](https://developer.apple.com/app-store/review/guidelines/) (guideline 4.4.1). Ours logs when it is shown and what kind of thing its bar holds, and records nothing that is typed and no name. `screen.txt` and the pictures can hold other players' names, chat and notices from other apps. The guidelines ask for consent when an app records user activity (2.5.14), and for the App Store label [data counts as collected when it leaves the phone and the developer can keep it](https://developer.apple.com/app-store/app-privacy-details/).
+
+## Notices in the app
+
+Apple advises against [alerts that only inform](https://developer.apple.com/design/human-interface-guidelines/alerts), against [telling by colour alone](https://developer.apple.com/design/human-interface-guidelines/accessibility) and against views that go away on a timer, and asks that [VoiceOver](https://developer.apple.com/design/human-interface-guidelines/voiceover) be [told of visible changes](https://developer.apple.com/documentation/accessibility/accessibilitynotification/announcement). Open libraries include [SwiftMessages](https://github.com/SwiftKickMobile/SwiftMessages), [swiftui-toasts](https://github.com/sunghyun-k/swiftui-toasts), [Drops](https://github.com/omaralbeik/Drops), [PopupView](https://github.com/exyte/PopupView), [AlertToast](https://github.com/elai950/AlertToast), [Popups](https://github.com/Mijick/Popups) and [SimpleToast](https://github.com/sanzaru/SimpleToast). We built our own, since it is one view and the app has no interface dependencies. A success goes away after about five seconds, against Apple's advice. A failure stays until closed, and nothing goes away while VoiceOver is on.
+
 ## Northern Forge's terms
 
 From [the terms](https://playorna.com/terms) (read 2026-12-26).
@@ -84,7 +124,7 @@ Guideline 5.2.1 covers third-party trademarks in names, and forum threads report
 
 ## Keyboard
 
-The keyboard is our own. Orna accepts a third-party keyboard in its rename dialog. Without Full Access a keyboard has [no network and only reads the app's shared container](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard), so it can show the latest scan and cannot write anything back. Ours writes no log and records nothing that is typed.
+The keyboard is our own. Orna accepts a third-party keyboard in its rename dialog. Without Full Access a keyboard has [no network and only reads the app's shared container](https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard), so it can show the latest scan and cannot write anything back. Ours records nothing that is typed; its own log holds no name.
 
 Candidates were [KeyboardKit](https://github.com/KeyboardKit/KeyboardKit) (maintained, but closed source with paid features), [TastyImitationKeyboard](https://github.com/archagon/tasty-imitation-keyboard) (from iOS 8, unmaintained) and [Keymochi BaseKeyboard](https://github.com/Keymochi/BaseKeyboard) (not maintained as a framework). A closed-source dependency fits badly in an MIT repository that others should be able to build, and what we need is small. Apple gives no way to reuse the system keyboard's keys, and developers report a glass container around custom keyboards on iOS 26 and later (Apple's forums, threads 800971 and 800838).
 
@@ -99,6 +139,14 @@ It lacks word suggestions, swipe typing, an emoji layer and a landscape layout. 
 - The offset between aimed and reported point differs between people, and a model per person cuts errors (Weir et al., "A User-Specific Machine Learning Approach for Improving Touch Accuracy on Mobile Devices", 2012, and arXiv 2410.02264, 2024).
 
 We therefore take the nearest key, use no letter probabilities and let the player calibrate an offset for each key by typing a known text, or set a fixed lift. Touches far from their key's median are left out.
+
+### An empty keyboard after a screenshot
+
+On iOS 27.3 the keyboard's area can stay empty when the field is tapped after a screenshot, and be whole again after the next one. The system's own keyboard does not do it. Testers of another keyboard, [EFKey](https://feedback.efkey.app/r/B1554), report the same on iOS 27.3, one of them also [with SwiftKey](https://feedback.efkey.app/r/B1193), and its developer's answer is that a keyboard cannot fix it. We found no published workaround and nothing in Apple's release notes up to the iOS 27.4 beta.
+
+Our logs and the system's show the keyboard's process alive and its view whole and in a window. At the tap after the screenshot the host releases the controller it still holds and asks for no new one. That this is why the area is empty is an inference from two occurrences.
+
+The one thing tried is a switch under Diagnostics, off by default: the keyboard closes itself with [`dismissKeyboard()`](https://developer.apple.com/documentation/uikit/uiinputviewcontroller/dismisskeyboard()) when its host comes back and it was not told it went away, so that the next tap asks for a new one. Whether it helps is not known. Closing the keyboard and tapping the field again brings it back.
 
 ## Player record
 

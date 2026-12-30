@@ -58,10 +58,12 @@ private struct Page: ViewModifier {
     @Environment(\.look) private var look
 
     func body(content: Content) -> some View {
+        // Air under the last row, so that the foot of a page does not sit against the tab bar.
+        let page = content.contentMargins(.bottom, 20, for: .scrollContent)
         if look == .system {
-            content
+            page
         } else {
-            content.listStyle(.plain).scrollContentBackground(.hidden).background(.black)
+            page.listStyle(.plain).scrollContentBackground(.hidden).background(.black)
         }
     }
 }
@@ -118,7 +120,8 @@ private struct Pressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
-            .frame(maxWidth: .infinity, alignment: .leading)
+            // The style book: only a row action has its text at the leading edge.
+            .frame(maxWidth: .infinity, alignment: configuration.role == .destructive ? .center : .leading)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.25 : 1)
     }
@@ -165,13 +168,27 @@ private struct Secondary: ViewModifier {
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .padding(.vertical, 12).padding(.horizontal, 16)
-                .foregroundStyle(.tint)
-                .background(Capsule().strokeBorder(.tint))
+                .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
+                .background(Capsule().strokeBorder(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint)))
                 .contentShape(Capsule())
                 .opacity(configuration.isPressed ? 0.45 : 1)
                 .scaleEffect(configuration.isPressed ? 0.93 : 1)
                 .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
         }
+    }
+}
+
+/// A page's destructive action: the second button, in red and as wide as the main one.
+struct DestructiveButton: View {
+    private let title: LocalizedStringKey
+    private let action: () -> Void
+    @Environment(\.look) private var look
+
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) { (self.title, self.action) = (title, action) }
+
+    var body: some View {
+        Button(role: .destructive, action: action) { Text(title).frame(maxWidth: .infinity) }
+            .secondaryButton().controlSize(.large).buttonRow(look)
     }
 }
 
@@ -182,7 +199,7 @@ struct ThemedForm<Content: View>: View {
 
     var body: some View {
         if look == .system {
-            Form { content }.scrollDismissesKeyboard(.immediately)
+            Form { content }.themedPage().scrollDismissesKeyboard(.immediately)
         } else {
             List { content }.themedPage().buttonStyle(Pressed()).scrollDismissesKeyboard(.immediately)
         }
@@ -213,6 +230,17 @@ struct Heading: View {
     }
 }
 
+/// The heading of a part of a section, a level under `Heading`.
+struct SubHeading: View {
+    private let title: LocalizedStringKey
+
+    init(_ title: LocalizedStringKey) { self.title = title }
+
+    var body: some View {
+        Text(title).lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+    }
+}
+
 private struct LookFont: ViewModifier {
     @Environment(\.look) private var look
     let style: Font.TextStyle
@@ -240,8 +268,16 @@ extension View {
     func footerFont() -> some View { modifier(FooterFont()) }
     func prominentButton() -> some View { modifier(Prominent()) }
     func secondaryButton() -> some View { modifier(Secondary()) }
+    /// A button as a row of its own, without the row's ground and separator.
+    func buttonRow(_ look: Look) -> some View {
+        listRowInsets(look == .system ? EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0) : EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
     /// A small choice among several in a row, such as the chart's presets.
     func chipButton() -> some View { buttonStyle(.bordered).controlSize(.small) }
+    /// A button drawn by what it holds, as the parts of the notice are.
+    func bareButton() -> some View { buttonStyle(.plain) }
     func themed() -> some View {
         #if DEBUG
         // A misnamed font is replaced without a word, so a debug build says so.

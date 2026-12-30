@@ -1,0 +1,349 @@
+# A finished war read whole is scrolled on, faster than the frames are read: nothing is missed, and the frames that wait
+# are dropped, since there is nothing more in them. Names are invented.
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen further ocr=400
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+screen defence ocr=400
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+screen f0 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.860 0.90 Page 0
+screen f1 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.870 0.90 Page 1
+screen f2 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.880 0.90 Page 2
+screen f3 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.890 0.90 Page 3
+screen f4 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.900 0.90 Page 4
+screen f5 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.910 0.90 Page 5
+screen f6 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.920 0.90 Page 6
+screen f7 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.860 0.90 Page 7
+screen f8 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.870 0.90 Page 8
+screen f9 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.880 0.90 Page 9
+screen f10 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.890 0.90 Page 10
+screen f11 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.900 0.90 Page 11
+screen f12 ocr=3000
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+0.50 0.910 0.90 Page 12
+screen f13 ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+0.50 0.920 0.90 Page 13
+at 0.5 top
+at 3 further
+at 5.5 defence
+at 20.0 f0
+at 20.6 f1
+at 21.2 f2
+at 21.8 f3
+at 22.4 f4
+at 23.0 f5
+at 23.6 f6
+at 24.2 f7
+at 24.8 f8
+at 25.4 f9
+at 26.0 f10
+at 26.6 f11
+at 27.2 f12
+at 27.8 f13
+end 70
+once 0 20 pairs in each list.
+expect 20 end stop dropped: the war is read
+expect 20 end reading caught up
+never 0 end TOLD  Some stops were missed

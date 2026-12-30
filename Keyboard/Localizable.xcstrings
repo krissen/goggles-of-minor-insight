@@ -41,6 +41,16 @@
         }
       }
     },
+    "Log not written:" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Loggen skrivs inte:"
+          }
+        }
+      }
+    },
     "No item seen yet" : {
       "localizations" : {
         "sv" : {
@@ -167,6 +177,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mellanslag"
+          }
+        }
+      }
+    },
+    "Assessed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bedömt"
+          }
+        }
+      }
+    },
+    "Celestial, no quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Celestial, ingen kvalitet"
+          }
+        }
+      }
+    },
+    "Scroll down to Slots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra ned till Slots"
+          }
+        }
+      }
+    },
+    "Quality not found" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvaliteten hittades inte"
+          }
+        }
+      }
+    },
+    "Randomly generated" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slumpgenererat"
+          }
+        }
+      }
+    },
+    "Not in the catalog" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finns inte i katalogen"
+          }
+        }
+      }
+    },
+    "Nothing to assess" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget att bedöma"
+          }
+        }
+      }
+    },
+    "Item not read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålet lästes inte"
           }
         }
       }

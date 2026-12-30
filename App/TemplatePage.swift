@@ -73,13 +73,7 @@ struct TemplatePage: View {
             } header: {
                 Heading("Start from")
             }
-            Section(header: Heading("Add a block")) {
-                // A new text has to be typed, which is done in the list.
-                Button("Text of your own") { name.add("", as: .text); editing = .active }
-                Button("A space") { name.add(" ", as: .space) }
-                // The two separators found in players' own names; any other is typed as a text.
-                Button("A slash") { name.add(" / ", as: .text) }
-                Button("A hyphen") { name.add(" - ", as: .text) }
+            Section(header: Heading("Add a value")) {
                 ForEach(NameTemplate.variables, id: \.name) { variable in
                     Button {
                         name.add("{\(variable.name)}", as: .variable)
@@ -90,6 +84,14 @@ struct TemplatePage: View {
                         }
                     }
                 }
+            }
+            Section(header: Heading("Add text")) {
+                Button("A space") { name.add(" ", as: .space) }
+                // The two separators found in players' own names; any other is typed as a text.
+                Button("A slash") { name.add(" / ", as: .text) }
+                Button("A hyphen") { name.add(" - ", as: .text) }
+                // A new text has to be typed, which is done in the list.
+                Button("Text of your own") { name.add("", as: .text); editing = .active }
             }
         }
         .themedTitle("Name template")

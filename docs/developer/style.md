@@ -16,11 +16,11 @@ A button has one of five roles. The role decides how it looks, and the text of a
 | Second button | Another action of the page, beside or under the main button. Same shape and centred text, outlined and not filled. | `.secondaryButton()` |
 | Row action | An action that belongs to a list of settings, such as Import data. A row of the list, with the text at the leading edge in the tint colour, as in iOS Settings. | a plain `Button` in a `ThemedForm` |
 | Chip | One choice among several in a row, such as the presets of the chart. | `.chipButton()` |
-| Destructive | Something that removes or replaces what the player has. Red. | `Button(role: .destructive)` |
+| Destructive | Something that removes or replaces what the player has. A second button in red. In a dialog or a menu it is the system's own. | `DestructiveButton`, in a dialog `Button(role: .destructive)` |
 
 Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
 
-`tools/check_style.sh` fails when a page under `App/` sets a button style itself.
+`tools/check_style.sh` fails when a page under `App/` sets a button style itself, or opens a confirmation from a red row instead of a `DestructiveButton`.
 
 ## Type
 
@@ -28,7 +28,7 @@ The heading typeface, Cinzel Decorative, is for short headings in the game's loo
 
 ## Lists
 
-A page is a `ThemedForm`. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
+A page is a `ThemedForm`, or a list with `.themedPage()`; both leave 20 points of air under the last row. A section that has parts heads each with a `SubHeading`, not with a section of its own. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
 
 ## Words
 

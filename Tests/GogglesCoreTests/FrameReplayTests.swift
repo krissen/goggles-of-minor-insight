@@ -21,7 +21,7 @@ final class FrameReplayTests: XCTestCase {
             }
             let reading = tracker.read(lines: lines, whole: whole)
             let held = tracker.held.map {
-                "\($0.displayName), level \($0.level), \(tracker.adornments.kinds.count) kinds, slots \(tracker.adornments.used.map(String.init) ?? "unread")\(tracker.adornments.gap ? ", gap" : "")"
+                "\($0.displayName), level \($0.level), \(tracker.adornments.kinds.count) kinds, slots \(tracker.adornments.used.map(String.init) ?? "unread")\(tracker.adornments.gap ? ", gap" : "")\(tracker.adornments.wearing(sum: nil).map { on in ", on: " + on.worn.map { "\($0.count) \($0.quality ?? "") \($0.name)" }.joined(separator: ", ") + ", \(on.unread) unread" } ?? "")"
             }
             print("\((frame.prefix { $0 != "\n" } as Substring).split(separator: "/").last ?? ""): \(held ?? "no item")\(reading.scan.map { " -> \($0.generatedName)" } ?? "")")
         }

@@ -38,7 +38,7 @@ STILL = 0.25
 
 def track(log):
     with open(log) as lines:
-        rows = [re.match(r" *(\d+\.\d+)  (attack|defence)  (-?\d+)  ", line) for line in lines]
+        rows = [re.match(r" *(\d+\.\d+)  (attack|defence|item)  (-?\d+)  ", line) for line in lines]
     return [(float(m[1]), m[2], int(m[3])) for m in rows if m]
 
 
@@ -81,7 +81,7 @@ def height(recording):
 def coverage(rows, middles, high):
     """For each list, the gaps between the parts of the page the frames at these moments show, and how far they end short."""
     said = []
-    for name in ("attack", "defence"):
+    for name in ("attack", "defence", "item"):
         lowest = max((row[2] for row in rows if row[1] == name), default=None)
         if lowest is None:
             continue

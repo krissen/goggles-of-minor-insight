@@ -2,12 +2,46 @@
 // It needs no Full Access: it only reads the App Group container. Full Access is asked for so that those
 // who want haptics can turn it on; iOS gives a keyboard no haptics without it.
 
+import os
 import UIKit
 
+/// Every text on the keyboard goes through this.
+private func keyboardText(_ key: String) -> String { KeyboardText.of(key, in: SharedStore.language) }
+
+/// What the keyboard did, one line each, never anything typed or any name: in the shared folder with Full Access,
+/// and in the extension's own Documents without it, where the app cannot read them (see docs/developer).
+private enum KeyboardLog {
+    private static let logger = Logger(subsystem: "io.github.krissen.ornagoggles.keyboard", category: "keyboard")
+    /// The copy of the keys inside the app, for calibration, writes nothing.
+    private static let on = Bundle.main.bundlePath.hasSuffix(".appex")
+    /// Why the last line was not written, for the bar; nil when it was.
+    private(set) static var failure: String?
+    private static var files: [URL] {
+        [FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup).map(KeyboardLogFile.shared),
+         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appending(path: KeyboardLogFile.name)].compactMap { $0 }
+    }
+
+    static func note(_ line: String) {
+        guard on, SharedStore.diagnostics else { return failure = nil }
+        logger.notice("\(line, privacy: .public)")
+        let text = "\(Date().formatted(.iso8601)) \(ProcessInfo.processInfo.processIdentifier) \(line)\n"
+        failure = KeyboardLogFile.append(text, to: files)
+        if let failure { logger.error("the log is not written: \(failure, privacy: .public)") }
+    }
+}
+
 final class KeyboardViewController: UIInputViewController {
+    /// Tells the controllers of one process apart in the log.
+    private static var made = 0
+    private var number = 0
+    private var probe = DismissProbe()
+    /// The controllers of the process not yet let go: an empty keyboard has come after one that was never hidden.
+    private static let alive = NSHashTable<KeyboardViewController>.weakObjects()
     private var timer: Timer?
     private var insert = UIButton()
     private weak var clear: UIButton?
+    /// The field left of the name key that says what became of the item.
+    private weak var icon: UIImageView?
     private var shift = UIButton()
     private var letterKeys: [(key: UIButton, letter: Character)] = []
     private let haptic = UIImpactFeedbackGenerator(style: .light)
@@ -45,6 +79,8 @@ final class KeyboardViewController: UIInputViewController {
     private var corrected: (from: String, to: String, after: String)?
     private var typedCapital = false
     private var built: KeyboardLayout?
+    private var barShown: String?
+    private var builtLanguage: String?
     /// The game's own words, which autocorrection leaves alone.
     private var names: Set<String> = []
     private var lastSpace = Date.distantPast
@@ -83,10 +119,19 @@ final class KeyboardViewController: UIInputViewController {
         }
         insert.configuration?.titleLineBreakMode = .byTruncatingMiddle
         // A keyboard cannot select text in the app it types into, so the field is emptied instead.
-        let clear = button(String(localized: "Clear"), acting: true) { [weak self] in self?.clearField() }
+        let clear = button(keyboardText("Clear"), acting: true) { [weak self] in self?.clearField() }
         clear.widthAnchor.constraint(equalToConstant: 70).isActive = true
-        let top = UIStackView(arrangedSubviews: [clear, insert])
+        // VoiceOver says the outcome with the name (see `refresh`), so the picture itself is not read.
+        let icon = UIImageView()
+        icon.contentMode = .center
+        icon.tintColor = .label
+        icon.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17)
+        icon.widthAnchor.constraint(equalToConstant: 30).isActive = true
+        // In the order of `KeyboardBar.Part`.
+        let top = UIStackView(arrangedSubviews: [clear, icon, insert])
         self.clear = clear
+        self.icon = icon
+        stack.inert = icon
         top.spacing = 6
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
@@ -127,12 +172,12 @@ final class KeyboardViewController: UIInputViewController {
         }
         func delete() -> UIButton {
             // Deletes when the finger lands and, held, keeps deleting (see the stack's held below).
-            let made = button("Delete", label: String(localized: "Delete"), symbol: "delete.left", acting: true) {}
+            let made = button("Delete", label: keyboardText("Delete"), symbol: "delete.left", acting: true) {}
             made.addAction(UIAction { [weak self] _ in self?.deleteOnce() }, for: .touchDown)
             made.addAction(UIAction { [weak self] _ in self?.deleting?.invalidate() }, for: [.touchUpInside, .touchCancel])
             return made
         }
-        shift = button("Shift", label: String(localized: "Shift"), symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
+        shift = button("Shift", label: keyboardText("Shift"), symbol: "shift", acting: true) { [weak self] in self?.tapShift() }
         shift.changesSelectionAsPrimaryAction = false
         let middle = row(each(letterRows[1]))
         // A middle row with fewer keys than the top one is set in by half a key, as on the system keyboard.
@@ -168,14 +213,14 @@ final class KeyboardViewController: UIInputViewController {
             self?.bubble.isHidden = true
             for (index, panel) in panels.enumerated() { panel.isHidden = index != shown }
             other?.configuration?.title = shown == 0 ? "123" : "ABC"
-            other?.accessibilityLabel = shown == 0 ? String(localized: "Numbers") : String(localized: "Letters")
+            other?.accessibilityLabel = shown == 0 ? keyboardText("Numbers") : keyboardText("Letters")
             // The keys of the layer now showing must be in place before the next touch looks for its key.
             self?.stack.layoutIfNeeded()
         }
         showLayer(0)
         // The space bar has no word on it, as on the system keyboard.
-        let space = button("space", label: String(localized: "space"), symbol: "", acting: false) { [weak self] in self?.typeSpace() }
-        enter = button("Return", label: String(localized: "Return"), symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
+        let space = button("space", label: keyboardText("space"), symbol: "", acting: false) { [weak self] in self?.typeSpace() }
+        enter = button("Return", label: keyboardText("Return"), symbol: "return", acting: true) { [weak self] in self?.textDocumentProxy.insertText("\n") }
         returnName = nil
         let bottom = UIStackView(arrangedSubviews: [other, space, enter])
         bottom.spacing = 6
@@ -258,12 +303,78 @@ final class KeyboardViewController: UIInputViewController {
         view.addSubview(picker)
     }
 
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        Self.made += 1
+        number = Self.made
+        let others = Self.alive.allObjects.map(\.number).sorted()
+        Self.alive.add(self)
+        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1), closes on return \(SharedStore.closesOnReturn)")
+        if !others.isEmpty { KeyboardLog.note("keyboard \(number) starts while \(others) live") }
+        for name: Notification.Name in [.NSExtensionHostWillResignActive, .NSExtensionHostDidBecomeActive,
+                                        .NSExtensionHostDidEnterBackground, .NSExtensionHostWillEnterForeground] {
+            NotificationCenter.default.addObserver(self, selector: #selector(hostChanged), name: name, object: nil)
+        }
+    }
+
+    deinit { KeyboardLog.note("keyboard \(number) deinit") }
+
+    @objc private func hostChanged(_ notification: Notification) {
+        KeyboardLog.note("keyboard \(number) \(notification.name.rawValue), \(state), \(drawing)")
+        switch notification.name {
+        case .NSExtensionHostWillResignActive: probe.hostResigns()
+        case .NSExtensionHostDidBecomeActive:
+            if let kept = probe.hostReturns(on: SharedStore.closesOnReturn, inWindow: view.window != nil) {
+                KeyboardLog.note("keyboard \(number) not closed on return: \(kept)")
+            } else {
+                KeyboardLog.note("keyboard \(number) closes itself on return")
+                dismissKeyboard()
+            }
+        default: break
+        }
+    }
+
+    /// What can keep keys that are all there from being seen: the views up to the window, the layer and the place on screen.
+    private var drawing: String {
+        var chain: [String] = []
+        var next: UIView? = view
+        while let one = next {
+            chain.append("\(type(of: one)) \(one.alpha)" + (one.isHidden ? " hidden" : ""))
+            next = one.superview
+        }
+        let frame = view.convert(view.bounds, to: nil)
+        let picture = stack.snapshotView(afterScreenUpdates: false)?.bounds.size
+        return "window \(view.window.map { "\(type(of: $0))" } ?? "none"), chain \(chain.joined(separator: " < ")), "
+            + "layer \(Int(view.layer.bounds.width))x\(Int(view.layer.bounds.height)), presentation layer \(view.layer.presentation() != nil), "
+            + "in the window at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height)), "
+            + "picture of the keys \(picture.map { "\(Int($0.width))x\(Int($0.height))" } ?? "none")"
+    }
+
+    /// Where the keys are, for the log: a keyboard that came up empty shows here which part is missing.
+    private var state: String {
+        "view \(Int(view.bounds.width))x\(Int(view.bounds.height)), in a window \(view.window != nil), hidden \(view.isHidden), "
+            + "keys in the view \(stack.superview === view), stack \(Int(stack.frame.width))x\(Int(stack.frame.height)), keys \(stack.frames().count)"
+    }
+
+    override func didReceiveMemoryWarning() {
+        super.didReceiveMemoryWarning()
+        KeyboardLog.note("keyboard \(number) memory warning, \(state)")
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // No switch key of our own: the system shows one, and asking whether it does (needsInputModeSwitchKey)
         // crashed the keyboard here every second time it came up, leaving it empty.
         let layout = KeyboardLayout.named(SharedStore.layout)
-        if layout != built { build(layout); built = layout }
+        let language = SharedStore.language
+        // Keys that are not in the view any more, should the system have given it a new one, are built again.
+        if layout != built || language != builtLanguage || stack.superview !== view {
+            build(layout)
+            (built, builtLanguage) = (layout, language)
+            KeyboardLog.note("keyboard \(number) built \(layout.name)")
+        }
+        KeyboardLog.note("keyboard \(number) will appear, \(state)")
+        barShown = nil
         stack.typesOnTouch = SharedStore.typesOnTouch
         stack.lift = CGFloat(SharedStore.touchLift)
         // A calibration belongs to the layout it was typed on: the keys of another are elsewhere.
@@ -295,13 +406,31 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        probe.appeared()
         // The system holds back touches near the screen's edges to tell them from its own gestures,
         // which makes the outer keys slow. A keyboard has no use for that wait.
         view.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+        KeyboardLog.note("keyboard \(number) appeared, \(state)")
+        // Once more when the showing is over: the view can get its size late.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in
+            guard let self else { return }
+            KeyboardLog.note("keyboard \(number) a second on, \(state), \(drawing)")
+            // The screen may show an earlier one's keys, or nothing of them: each says where it stands.
+            for other in Self.alive.allObjects where other !== self {
+                KeyboardLog.note("keyboard \(other.number) live beside \(number), \(other.state), \(other.drawing)")
+            }
+        }
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        probe.willDisappear()
+        KeyboardLog.note("keyboard \(number) will hide, \(state), \(drawing)")
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        KeyboardLog.note("keyboard \(number) hidden")
         timer?.invalidate()
         deleting?.invalidate()
         clearing?.cancel()
@@ -318,7 +447,7 @@ final class KeyboardViewController: UIInputViewController {
         shiftImage = image
         shift.isSelected = on
         shift.configuration?.image = UIImage(systemName: image)
-        shift.accessibilityLabel = capsLock ? String(localized: "Caps lock") : String(localized: "Shift")
+        shift.accessibilityLabel = capsLock ? keyboardText("Caps lock") : keyboardText("Shift")
         // Without this the keys fade to their new case one after another, which shows as a mix of cases and as lag.
         UIView.performWithoutAnimation {
             for (key, letter) in letterKeys {
@@ -416,11 +545,11 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The return key says what it does where the field tells, and is blue then, as on the system keyboard.
     private func updateReturn() {
-        let search = String(localized: "search")
+        let search = keyboardText("search")
         let names: [UIReturnKeyType: String] = [
-            .go: String(localized: "go"), .search: search, .google: search, .yahoo: search, .send: String(localized: "send"),
-            .done: String(localized: "done"), .next: String(localized: "next"), .join: String(localized: "join"),
-            .route: String(localized: "route"), .continue: String(localized: "continue"),
+            .go: keyboardText("go"), .search: search, .google: search, .yahoo: search, .send: keyboardText("send"),
+            .done: keyboardText("done"), .next: keyboardText("next"), .join: keyboardText("join"),
+            .route: keyboardText("route"), .continue: keyboardText("continue"),
         ]
         let name = textDocumentProxy.returnKeyType.flatMap { names[$0] }
         guard name != returnName || (name == nil && enter.configuration?.image == nil) else { return }
@@ -428,7 +557,7 @@ final class KeyboardViewController: UIInputViewController {
         enter.tag = name == nil ? 0 : KeyStack.prominent
         enter.configuration?.image = name == nil ? UIImage(systemName: "return") : nil
         enter.configuration?.title = name
-        enter.accessibilityLabel = name ?? String(localized: "Return")
+        enter.accessibilityLabel = name ?? keyboardText("Return")
         enter.setNeedsUpdateConfiguration()
     }
 
@@ -504,14 +633,34 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func refresh() {
-        // The name key empties the field itself when the player has asked for that, so Clear gives its room to the name.
-        clear?.isHidden = SharedStore.clearsBeforeInsert
         let latest = SharedStore.read()
         // No file yet means the app has not seen an item, which is no fault.
-        let name = latest.flatMap { $0.name.isEmpty ? nil : $0.name } ?? String(localized: "No item seen yet")
-        guard insert.configuration?.title != name else { return }
+        let bar = KeyboardBar(name: latest?.name, status: latest?.status)
+        var (name, kind, outcome): (String, String, ItemOutcome?) = switch bar {
+        case let .item(name, outcome): (name, outcome?.rawValue ?? "a name", outcome)
+        case .unread: (keyboardText("Item not read"), ItemOutcome.unread.rawValue, .unread)
+        case .nothing: (keyboardText("No item seen yet"), "nothing seen", nil)
+        }
+        if barShown != kind {
+            barShown = kind
+            KeyboardLog.note("keyboard \(number) bar shows \(kind), icon \(bar.outcome?.symbol ?? "none")")
+        }
+        // Only where no name stands to be tapped, and only with diagnostics on: the phone then shows it without a cable.
+        var small = false
+        if case .item = bar {} else if let failure = KeyboardLog.failure {
+            (name, small, outcome) = (keyboardText("Log not written:") + " " + failure, true, nil)
+        }
+        // The name key empties the field itself when the player has asked for that, so Clear gives its room to the name.
+        let parts = KeyboardBar.parts(clearsBeforeInsert: SharedStore.clearsBeforeInsert, outcome: outcome)
+        clear?.isHidden = !parts.contains(.clear)
+        icon?.isHidden = !parts.contains(.icon)
+        let spoken = outcome.map { bar == .unread ? name : keyboardText($0.spoken) + ", " + name } ?? name
+        guard insert.configuration?.title != name || insert.accessibilityLabel != spoken else { return }
+        // The sentence is longer than a name usually is, and the bar is one line.
+        insert.configuration?.titleTextAttributesTransformer = .init { var text = $0; text.font = .systemFont(ofSize: small ? 13 : 16); return text }
         insert.configuration?.title = name
-        insert.accessibilityLabel = name
+        icon?.image = outcome.flatMap { UIImage(systemName: $0.symbol) }
+        insert.accessibilityLabel = spoken
     }
 
     private func button(_ title: String, label: String? = nil, symbol: String? = nil, acting: Bool = false, action: @escaping () -> Void) -> UIButton {
@@ -570,6 +719,8 @@ final class KeyStack: UIStackView {
     /// Where the player's touches land on each key, by the key's identifier, from the calibration; it replaces `lift`.
     var offsets: [String: CGPoint] = [:]
     var landed: (CGPoint) -> Void = { _ in }
+    /// A part that is no key and takes no touch: the nearest key would else act, and Clear empties the field.
+    weak var inert: UIView?
 
     /// The keys now showing, by identifier.
     func frames() -> [String: CGRect] {
@@ -643,6 +794,7 @@ final class KeyStack: UIStackView {
                 if fromLayer.remove(other) != nil, owner[other]?.tag == Self.typing { back = true }
                 release(other, sending: .touchUpInside)
             }
+            if let inert, !inert.isHidden, inert.bounds.contains(touch.location(in: inert)) { continue }
             landed(touch.location(in: self))
             if let key = key(at: touch.location(in: self)) {
                 if key.tag == Self.layer { fromLayer.insert(touch) }

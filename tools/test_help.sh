@@ -20,6 +20,12 @@ for name in war_count war_lines; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/../Sources/GogglesCore/War.swift" "$tools/$name.swift"
 done
 swiftc -parse-as-library -o "$tmp/built/measure_raid" "$tmp/repo/tools/measure_raid.swift"
+for name in war_names measure_tabs; do
+    swiftc -parse-as-library -o "$tmp/built/$name" "$tools/../Sources/GogglesCore/War.swift" "$tools/$name.swift"
+done
+swiftc -parse-as-library -o "$tmp/built/bar_icons" "$tools/../Sources/GogglesCore/KeyboardText.swift" "$tools/bar_icons.swift"
+swiftc -parse-as-library -o "$tmp/built/replay_stops" "$tools/../Sources/GogglesCore/Stops.swift" "$tools/replay_stops.swift"
+swiftc -parse-as-library -o "$tmp/built/read_item" "$tools"/../Sources/GogglesCore/*.swift "$tools/read_item.swift"
 export PATH="$tmp/bin:$PATH"
 cd "$tmp/run"
 files() { find "$tmp/repo" "$tmp/run" | sort; }
@@ -39,8 +45,12 @@ try() { # wanted exit status, argument, command...
         [ "$(files)" = "$before" ] || { echo "  it wrote a file"; before=$(files); }
     fi
 }
-for tool in "$tmp"/repo/tools/*; do
+for tool in "$tmp"/repo/tools/* "$tmp"/repo/tools/replay/*; do
     case ${tool##*/} in
+        # The replay runner's folder, scenarios and the two sources run.py builds into it; a table of data; what
+        # measure_assessment.sh and check_notices_sv.py build; and those tried below, built as their heads say.
+        replay | scenarios | Main.swift | Shim.swift | specializations.json | measure_assessment.swift | notices_sv.swift) continue ;;
+        bar_icons.swift | measure_tabs.swift | read_item.swift | replay_stops.swift | war_names.swift) continue ;;
         # Not run by themselves: a module, the sourced lines, and the part of measure_assess.py that it builds.
         guard_write.py | usage.py | usage.sh | measure_assess.swift | war_count.swift | war_lines.swift | measure_raid.swift) continue ;;
         *.py) set -- python3 -I "$tool" ;;
@@ -54,7 +64,7 @@ for tool in "$tmp"/repo/tools/*; do
     # test_local.sh hands its arguments to swift test.
     [ "${tool##*/}" = test_local.sh ] || try 2 --no-such-option "$@"
 done
-for name in war_count war_lines measure_raid; do
+for name in war_count war_lines measure_raid war_names measure_tabs replay_stops read_item bar_icons; do
     try 0 --help "$tmp/built/$name"
     try 0 -h "$tmp/built/$name"
     try 2 --no-such-option "$tmp/built/$name"

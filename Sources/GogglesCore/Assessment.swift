@@ -24,6 +24,16 @@ public enum Assessment {
         return Int((Double(grown * (quality + forgeBonus(level: level, celestial: celestial))) / 100).rounded(.up))
     }
 
+    /// What the screen shows for the stat of this name. `stat` is the scaling the assessment fits a quality to;
+    /// the two stats it skips take no quality, and crit no level either.
+    public static func value(of key: String, base: Int, level: Int, quality: Int, bossScaling: Bool, celestial: Bool = false) -> Int {
+        switch key {
+        case "crit": base
+        case "dexterity": base + (level == 1 ? 0 : level * levelIncrement(base: base, bossScaling: bossScaling))
+        default: stat(base: base, level: level, quality: quality, bossScaling: bossScaling, celestial: celestial)
+        }
+    }
+
     public struct Result: Equatable {
         /// The quality to show. For a positive stat this is the top of `range`, as in YACO.
         public let quality: Int

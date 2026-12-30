@@ -1,0 +1,2171 @@
+# A scroll too fast past the adornments is told to be scrolled again, and only the second pass gives a quality.
+# The item is the game's, the readings those of a phone on 2026-12-29 (tools/replay/from_log.py).
+screen t10 ocr=515
+0.50 0.0100 0.95 17:091
+0.50 0.1000 0.95 45 736 480 979
+0.50 0.4700 0.95 87 513 980
+0.50 0.8600 0.95 654
+0.50 0.8619 0.95 766
+0.50 0.8638 0.95 INBOX
+0.50 0.8657 0.95 Status
+0.50 0.8676 0.95 Search….
+0.50 0.8696 0.95 Inventory
+0.50 0.8715 0.95 Runeshop
+0.50 0.8734 0.95 Archpaths
+0.50 0.8753 0.95 Default
+0.50 0.8772 0.95 Arena
+0.50 0.8791 0.95 Dungeon
+0.50 0.8810 0.95 MORE
+0.50 0.8829 0.95 New
+0.50 0.8849 0.95 Curatives
+0.50 0.8868 0.95 Items
+0.50 0.8887 0.95 Weapons
+0.50 0.8906 0.95 Head
+0.50 0.8925 0.95 Armor
+0.50 0.8944 0.95 Off-hand
+0.50 0.8963 0.95 Legs
+0.50 0.8982 0.95 Accessories
+0.50 0.9001 0.95 Amities
+0.50 0.9021 0.95 Materials
+0.50 0.9040 0.95 Adornments
+0.50 0.9059 0.95 Currencies
+0.50 0.9078 0.95 Fish
+0.50 0.9097 0.95 Other
+0.50 0.9116 0.95 Junk
+0.50 0.9135 0.95 193% Swansong
+0.50 0.9154 0.95 Level 13
+0.50 0.9174 0.95 Anguished 3
+0.50 0.9193 0.95 190% Angelic Arisen
+0.50 0.9212 0.95 Qatvanga
+0.50 0.9231 0.95 Level 13
+0.50 0.9250 0.95 189% Crook and Flail
+0.50 0.9269 0.95 Level 10
+0.50 0.9288 0.95 Celestial Lute
+0.50 0.9307 0.95 Level 20
+0.50 0.9326 0.95 169% Eastern Regalia
+0.50 0.9346 0.95 Level 10
+0.50 0.9365 0.95 129% Icy Swansong
+0.50 0.9384 0.95 Level 13
+0.50 0.9403 0.95 Anguished 1
+0.50 0.9422 0.95 193% Fey Gerd's Bullwhip
+0.50 0.9441 0.95 Level 12
+0.50 0.9460 0.95 Demonforged Chimeric
+0.50 0.9479 0.95 Ymir Brilliant Feathers
+0.50 0.9499 0.95 Level 12
+0.50 0.9518 0.95 195% Realmspikes
+0.50 0.9537 0.95 Level 12
+0.50 0.9556 0.95 Ornate Arisen Labrys
+0.50 0.9575 0.95 Level 10
+0.50 0.9594 0.95 Ce
+0.50 0.9613 0.95 Pro
+0.50 0.9632 0.95 Level
+0.50 0.9651 0.95 ute of
+0.50 0.9671 0.95 us
+0.50 0.9690 0.95 VIEW
+0.50 0.9709 0.95 VIEW
+0.50 0.9728 0.95 VIEW
+0.50 0.9747 0.95 VIEW
+0.50 0.9766 0.95 VIEW
+0.50 0.9785 0.95 VIEW
+0.50 0.9804 0.95 VIEW
+0.50 0.9824 0.95 VIEW
+0.50 0.9843 0.95 VIEW
+0.50 0.9862 0.95 VIEW
+0.50 0.9881 0.95 VIEW
+screen t11 ocr=496
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 •1. 654.
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Inventory
+0.50 0.1548 0.95 20 0 0 ฿ #
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t12 ocr=707
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 •11. 654.
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Inventory
+0.50 0.1529 0.95 •*******
+0.50 0.1793 0.95 000 # #
+0.50 0.2057 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2321 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2586 0.95 Level 13
+0.50 0.2850 0.95 Locked
+0.50 0.3114 0.95 * 10
+0.50 0.3379 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3643 0.95 STATS
+0.50 0.3907 0.95 Mana: 918 (+ 918)
+0.50 0.4171 0.95 Def: 99 (+99)
+0.50 0.4436 0.95 Ward: 169% (+169)
+0.50 0.4700 0.95 Att: 166 (-122)
+0.50 0.4964 0.95 Mag: 1 822 (+1 534)
+0.50 0.5229 0.95 Res: 99 (+99)
+0.50 0.5493 0.95 Dex: 140 (+140)
+0.50 0.5757 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.6021 0.95 Two handed
+0.50 0.6286 0.95 HOLY
+0.50 0.6550 0.95 ABILITY
+0.50 0.6814 0.95 Despair
+0.50 0.7079 0.95 Deals great arcane damage to all opponents.
+0.50 0.7343 0.95 ADORNMENTS
+0.50 0.7607 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7871 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8136 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t13 ocr=489
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 01 ÷ 654
+0.50 0.1000 0.95 Godforged Ang
+0.50 0.1274 0.95 Inventory
+0.50 0.1548 0.95 0 0 0 #
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t14 ocr=684
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 • 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1529 0.95 nu
+0.50 0.1793 0.95 • . . . . .
+0.50 0.2057 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2321 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2586 0.95 Level 13
+0.50 0.2850 0.95 Locked
+0.50 0.3114 0.95 * 10
+0.50 0.3379 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3643 0.95 STATS
+0.50 0.3907 0.95 Mana: 918 (+ 918)
+0.50 0.4171 0.95 Def: 99 (+99)
+0.50 0.4436 0.95 Ward: 169% (+169)
+0.50 0.4700 0.95 Att: 166 (-122)
+0.50 0.4964 0.95 Mag: 1 822 (+1 534)
+0.50 0.5229 0.95 Res: 99 (+99)
+0.50 0.5493 0.95 Dex: 140 (+140)
+0.50 0.5757 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.6021 0.95 Two handed
+0.50 0.6286 0.95 HOLY
+0.50 0.6550 0.95 ABILITY
+0.50 0.6814 0.95 Despair
+0.50 0.7079 0.95 Deals great arcane damage to all opponents.
+0.50 0.7343 0.95 ADORNMENTS
+0.50 0.7607 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7871 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8136 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t15 ocr=623
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 •11 → 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1548 0.95 nu
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t16 ocr=803
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 •11 → 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1529 0.95 nu
+0.50 0.1793 0.95 • An A mo
+0.50 0.2057 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2321 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2586 0.95 Level 13
+0.50 0.2850 0.95 Locked
+0.50 0.3114 0.95 * 10
+0.50 0.3379 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3643 0.95 STATS
+0.50 0.3907 0.95 Mana: 918 (+ 918)
+0.50 0.4171 0.95 Def: 99 (+99)
+0.50 0.4436 0.95 Ward: 169% (+169)
+0.50 0.4700 0.95 Att: 166 (-122)
+0.50 0.4964 0.95 Mag: 1 822 (+1 534)
+0.50 0.5229 0.95 Res: 99 (+99)
+0.50 0.5493 0.95 Dex: 140 (+140)
+0.50 0.5757 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.6021 0.95 Two handed
+0.50 0.6286 0.95 HOLY
+0.50 0.6550 0.95 ABILITY
+0.50 0.6814 0.95 Despair
+0.50 0.7079 0.95 Deals great arcane damage to all opponents.
+0.50 0.7343 0.95 ADORNMENTS
+0.50 0.7607 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7871 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8136 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t17 ocr=665
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 •11 → 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1548 0.95 nu
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t18 ocr=832
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 •11 → 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1548 0.95 nu
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t19 ocr=600
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1529 0.95 Level 13
+0.50 0.1793 0.95 Locked
+0.50 0.2057 0.95 * 10
+0.50 0.2321 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.2586 0.95 inu
+0.50 0.2850 0.95 STATS
+0.50 0.3114 0.95 Mana: 918 (+ 918)
+0.50 0.3379 0.95 Att: 166 (-122)
+0.50 0.3643 0.95 Mag: 1 822 (+1 534)
+0.50 0.3907 0.95 Def: 99 (+99)
+0.50 0.4171 0.95 Res: 99 (+99) Dex: 140 (+140)
+0.50 0.4436 0.95 Ward: 169% (+169) Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.4700 0.95 Two handed
+0.50 0.4964 0.95 HOLY
+0.50 0.5229 0.95 ABILITY
+0.50 0.5493 0.95 Despair
+0.50 0.5757 0.95 Deals great arcane damage to all opponents.
+0.50 0.6021 0.95 ADORNMENTS
+0.50 0.6286 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.6550 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.6814 0.95 additional properties when adorned upon it.
+0.50 0.7079 0.95 Att: 16 Mag: 16 Det: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.7343 0.95 Legendary Arisen Teardrop
+0.50 0.7607 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7871 0.95 equipment additional power while occasionally
+0.50 0.8136 0.95 lowering an opponent's attack or magical power.
+0.50 0.8600 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.9033 0.95 Superio
+0.50 0.9467 0.95 h Teardrop
+screen t20 ocr=693
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 •111 → 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1592 0.95 HOLY
+0.50 0.1888 0.95 i nu
+0.50 0.2184 0.95 ABILITY
+0.50 0.2480 0.95 Despair
+0.50 0.2776 0.95 Deals great arcane damage to all opponents.
+0.50 0.3072 0.95 ADORNMENTS
+0.50 0.3368 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.3664 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.3960 0.95 additional properties when adorned upon it.
+0.50 0.4256 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.4552 0.95 Legendary Arisen Teardrop
+0.50 0.4848 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5144 0.95 equipment additional power while occasionally
+0.50 0.5440 0.95 lowering an opponent's attack or magical power.
+0.50 0.5736 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.6032 0.95 Crit: 1%
+0.50 0.6328 0.95 • Superior Arisen Teardrop
+0.50 0.6624 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6920 0.95 equipment additional power while occasionally
+0.50 0.7216 0.95 lowering an opponent's attack or magical power.
+0.50 0.7512 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.7808 0.95 Crit: 1%
+0.50 0.8104 0.95 Superior Arisen Teardrop
+0.50 0.8600 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.8817 0.95 equipment addition
+0.50 0.9033 0.95 or while occasionally
+0.50 0.9250 0.95 lowering an opponen
+0.50 0.9467 0.95 ¿k or magical power.
+0.50 0.9683 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+screen t21 ocr=613
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1285 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1569 0.95 nu
+0.50 0.1854 0.95 Despair
+0.50 0.2138 0.95 Deals great arcane damage to all opponents.
+0.50 0.2423 0.95 ADORNMENTS
+0.50 0.2708 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.2992 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.3277 0.95 additional properties when adorned upon it.
+0.50 0.3562 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.3846 0.95 Legendary Arisen Teardrop
+0.50 0.4131 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4415 0.95 equipment additional power while occasionally
+0.50 0.4700 0.95 lowering an opponent's attack or magical power.
+0.50 0.4985 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.5269 0.95 Crit: 1%
+0.50 0.5554 0.95 Superior Arisen Teardrop
+0.50 0.5838 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6123 0.95 equipment additional power while occasionally
+0.50 0.6408 0.95 lowering an opponent's attack or magical power.
+0.50 0.6692 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.6977 0.95 Crit: 1%
+0.50 0.7262 0.95 Superior Arisen Teardrop
+0.50 0.7546 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7831 0.95 equipment additional power while occasionally
+0.50 0.8115 0.95 lowering an opponent's attack or magical power.
+0.50 0.8600 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.9033 0.95 Superio
+0.50 0.9467 0.95 n Teardrop
+screen t22 ocr=656
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1592 0.95 nu
+0.50 0.1888 0.95 Deals great arcane damage to all opponents.
+0.50 0.2184 0.95 ADORNMENTS
+0.50 0.2480 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.2776 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.3072 0.95 additional properties when adorned upon it.
+0.50 0.3368 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.3664 0.95 Legendary Arisen Teardrop
+0.50 0.3960 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4256 0.95 equipment additional power while occasionally
+0.50 0.4552 0.95 lowering an opponent's attack or magical power.
+0.50 0.4848 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 Crit: 1%
+0.50 0.5440 0.95 Superior Arisen Teardrop
+0.50 0.5736 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6032 0.95 equipment additional power while occasionally
+0.50 0.6328 0.95 lowering an opponent's attack or magical power.
+0.50 0.6624 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.6920 0.95 Crit: 1%
+0.50 0.7216 0.95 Superior Arisen Teardrop
+0.50 0.7512 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7808 0.95 equipment additional power while occasionally
+0.50 0.8104 0.95 lowering an opponent's attack or magical power.
+0.50 0.8600 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.8860 0.95 Crit: 1%
+0.50 0.9120 0.95 Superid
+0.50 0.9380 0.95 h Teardrop
+0.50 0.9640 0.95 A relic of Mammon capable of granting a piece of
+screen t23 ocr=684
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 Scroll slowly down to Slots under DETAILS.
+0.50 0.1592 0.95 nu
+0.50 0.1888 0.95 Deals great arcane damage to all opponents.
+0.50 0.2184 0.95 ADORNMENTS
+0.50 0.2480 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.2776 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.3072 0.95 additional properties when adorned upon it.
+0.50 0.3368 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.3664 0.95 Legendary Arisen Teardrop
+0.50 0.3960 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4256 0.95 equipment additional power while occasionally
+0.50 0.4552 0.95 lowering an opponent's attack or magical power.
+0.50 0.4848 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 Crit: 1%
+0.50 0.5440 0.95 Superior Arisen Teardrop
+0.50 0.5736 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6032 0.95 equipment additional power while occasionally
+0.50 0.6328 0.95 lowering an opponent's attack or magical power.
+0.50 0.6624 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.6920 0.95 Crit: 1%
+0.50 0.7216 0.95 Superior Arisen Teardrop
+0.50 0.7512 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7808 0.95 equipment additional power while occasionally
+0.50 0.8104 0.95 lowering an opponent's attack or magical power.
+0.50 0.8600 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.8860 0.95 Crit: 1%
+0.50 0.9120 0.95 Superid
+0.50 0.9380 0.95 1 Teardrop
+0.50 0.9640 0.95 A relic of Mammon capable of granting a piece of
+screen t24 ocr=589
+0.50 0.0100 0.95 17:09 1
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8925 0.95 attributes of a piece of
+0.50 0.9250 0.95 ent when adorned upon
+0.50 0.9575 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+screen t25 ocr=673
+0.50 0.0100 0.95 17:09 1
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8925 0.95 attributes of a piece of
+0.50 0.9250 0.95 ent when adorned upon
+0.50 0.9575 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+screen t26 ocr=624
+0.50 0.0100 0.95 17:09 1
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1308 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1617 0.95 equipment additional power while occasionally
+0.50 0.1925 0.95 lowering an opponent's attack or magical power.
+0.50 0.2233 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2542 0.95 Crit: 1%
+0.50 0.2850 0.95 Superior Arisen Teardrop
+0.50 0.3158 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3467 0.95 equipment additional power while occasionally
+0.50 0.3775 0.95 lowering an opponent's attack or magical power.
+0.50 0.4083 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4392 0.95 Crit: 1%
+0.50 0.4700 0.95 if Superior Arisen Teardrop
+0.50 0.5008 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5317 0.95 equipment additional power while occasionally
+0.50 0.5625 0.95 lowering an opponent's attack or magical power.
+0.50 0.5933 0.95 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.6242 0.95 Crit: 1%
+0.50 0.6550 0.95 Superior Eye of the Morrigan
+0.50 0.6858 0.95 A decaying adornment capable of increasing many
+0.50 0.7167 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.7475 0.95 It.
+0.50 0.7783 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.8092 0.95 • Legendary Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of eg
+0.50 0.9120 0.95 ment when adorned upon
+0.50 0.9380 0.95 Att: 20 Mag: 20 Def:
+0.50 0.9640 0.95 S: 13 Dex: 8 Crit: 2%
+screen t27 ocr=659
+0.50 0.0100 0.95 17:091
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 lowering an opponent's attack or magical power.
+0.50 0.1000 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.1296 0.95 Crit: 1%
+0.50 0.1592 0.95 Superior Arisen Teardrop
+0.50 0.1888 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.2184 0.95 equipment additional power while occasionally
+0.50 0.2480 0.95 lowering an opponent's attack or magical power.
+0.50 0.2776 0.95 Att: 10 Mag: 10
+0.50 0.3072 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.3368 0.95 Crit: 1%
+0.50 0.3664 0.95 Superior Eye of the Morrigan
+0.50 0.3960 0.95 A decaying adornment capable of increasing many
+0.50 0.4256 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4552 0.95 it.
+0.50 0.4848 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.5144 0.95 * Legendary Eye of the Morrigan
+0.50 0.5440 0.95 A decaying adornment capable of increasing many
+0.50 0.5736 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6032 0.95 it.
+0.50 0.6328 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.6624 0.95 • Superior Ferocious Bull's Eye
+0.50 0.6920 0.95 A celestial adornment capable of increasing many
+0.50 0.7216 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.7512 0.95 It.
+0.50 0.7808 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.8104 0.95 Ferocious Bull's Eye
+0.50 0.8600 0.95 A celestial adornment capable of increasing many
+0.50 0.8925 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.9250 0.95 Mana: 60 Att:
+0.50 0.9575 0.95 3: 12 Crit: 4%
+screen t28 ocr=679
+0.50 0.0100 0.95 17:091
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 lowering an opponent's attack or magical power.
+0.50 0.1000 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.1296 0.95 Crit: 1%
+0.50 0.1592 0.95 Superior Arisen Teardrop
+0.50 0.1888 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.2184 0.95 equipment additional power while occasionally
+0.50 0.2480 0.95 lowering an opponent's attack or magical power.
+0.50 0.2776 0.95 Att: 10 Mag: 10
+0.50 0.3072 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.3368 0.95 Crit: 1%
+0.50 0.3664 0.95 Superior Eye of the Morrigan
+0.50 0.3960 0.95 A decaying adornment capable of increasing many
+0.50 0.4256 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4552 0.95 it.
+0.50 0.4848 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.5144 0.95 * Legendary Eye of the Morrigan
+0.50 0.5440 0.95 A decaying adornment capable of increasing many
+0.50 0.5736 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6032 0.95 it.
+0.50 0.6328 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.6624 0.95 • Superior Ferocious Bull's Eye
+0.50 0.6920 0.95 A celestial adornment capable of increasing many
+0.50 0.7216 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.7512 0.95 It.
+0.50 0.7808 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.8104 0.95 Ferocious Bull's Eye
+0.50 0.8600 0.95 A celestial adornment capable of increasing many
+0.50 0.8925 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.9250 0.95 Mana: 60 Att:
+0.50 0.9575 0.95 3: 12 Crit: 4%
+screen t29 ocr=599
+0.50 0.0100 0.95 17:091
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 lowering an opponent's attack or magical power.
+0.50 0.1000 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.1296 0.95 Crit: 1%
+0.50 0.1592 0.95 Superior Arisen Teardrop
+0.50 0.1888 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.2184 0.95 equipment additional power while occasionally
+0.50 0.2480 0.95 lowering an opponent's attack or magical power.
+0.50 0.2776 0.95 Att: 10 Mag: 10
+0.50 0.3072 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.3368 0.95 Crit: 1%
+0.50 0.3664 0.95 Superior Eye of the Morrigan
+0.50 0.3960 0.95 A decaying adornment capable of increasing many
+0.50 0.4256 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4552 0.95 it.
+0.50 0.4848 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.5144 0.95 * Legendary Eye of the Morrigan
+0.50 0.5440 0.95 A decaying adornment capable of increasing many
+0.50 0.5736 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6032 0.95 it.
+0.50 0.6328 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.6624 0.95 • Superior Ferocious Bull's Eye
+0.50 0.6920 0.95 A celestial adornment capable of increasing many
+0.50 0.7216 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.7512 0.95 It.
+0.50 0.7808 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.8104 0.95 Ferocious Bull's Eye
+0.50 0.8600 0.95 A celestial adornment capable of increasing many
+0.50 0.8925 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.9250 0.95 Mana: 60 Att:
+0.50 0.9575 0.95 3: 12 Crit: 4%
+screen t30 ocr=650
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.1000 0.95 * Legendary Eye of the Morrigan
+0.50 0.1308 0.95 A decaying adornment capable of increasing many
+0.50 0.1617 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1925 0.95 it.
+0.50 0.2233 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.2542 0.95 • Superior Ferocious Bull's Eye
+0.50 0.2850 0.95 A celestial adornment capable of increasing many
+0.50 0.3158 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3467 0.95 it.
+0.50 0.3775 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.4083 0.95 Ferocious Bull's Eye
+0.50 0.4392 0.95 A celestial adornment capable of increasing many
+0.50 0.4700 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.5008 0.95 it.
+0.50 0.5317 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.5625 0.95 Gorgon's Eye
+0.50 0.5933 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.6242 0.95 critical strike and your ability to resist negative status
+0.50 0.6550 0.95 effects.
+0.50 0.6858 0.95 Mana: -30 Crit: 4%
+0.50 0.7167 0.95 • Famed Jewel of Avalon
+0.50 0.7475 0.95 A small adornment of Avalon capable of increasing
+0.50 0.7783 0.95 many attributes of a piece of equipment when adorned
+0.50 0.8092 0.95 upon it.
+0.50 0.8600 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.8817 0.95 if Famed M
+0.50 0.9033 0.95 n's Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t31 ocr=518
+0.50 0.0100 0.95 17:09 1
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 ALL. LU VIag. LU DEl. 13 nES. 13 DEx. O cIL. 270
+0.50 0.1000 0.95 • Superior Ferocious Bull's Eye
+0.50 0.1296 0.95 A celestial adornment capable of increasing many
+0.50 0.1592 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1888 0.95 it.
+0.50 0.2184 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.2480 0.95 Ferocious Bull's Eye
+0.50 0.2776 0.95 A celestial adornment capable of increasing many
+0.50 0.3072 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3368 0.95 it.
+0.50 0.3664 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.3960 0.95 Gorgon's Eye
+0.50 0.4256 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.4552 0.95 critical strike and your ability to resist negative status
+0.50 0.4848 0.95 effects.
+0.50 0.5144 0.95 Mana: -30 Crit: 4%
+0.50 0.5440 0.95 Famed Jewel of Avalon
+0.50 0.5736 0.95 A small adornment of Avalon capable of increasing
+0.50 0.6032 0.95 many attributes of a piece of equipment when adorned
+0.50 0.6328 0.95 upon it.
+0.50 0.6624 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.6920 0.95 if Famed Mammon's Teardrop
+0.50 0.7216 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7512 0.95 equipment additional power while occasionally
+0.50 0.7808 0.95 lowering an opponent's attack or magical power.
+0.50 0.8104 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.8600 0.95 DETAILS
+0.50 0.9033 0.95 Equip pi
+0.50 0.9467 0.95 apon
+screen t32 ocr=696
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 • Superior Ferocious Bull's Eye
+0.50 0.1296 0.95 A celestial adornment capable of increasing many
+0.50 0.1592 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1888 0.95 it.
+0.50 0.2184 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.2480 0.95 Ferocious Bull's Eye
+0.50 0.2776 0.95 A celestial adornment capable of increasing many
+0.50 0.3072 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3368 0.95 it.
+0.50 0.3664 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.3960 0.95 Gorgon's Eye
+0.50 0.4256 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.4552 0.95 critical strike and your ability to resist negative status
+0.50 0.4848 0.95 effects.
+0.50 0.5144 0.95 Mana: -30 Crit: 4%
+0.50 0.5440 0.95 * Famed Jewel of Avalon
+0.50 0.5736 0.95 A small adornment of Avalon capable of increasing
+0.50 0.6032 0.95 many attributes of a piece of equipment when adorned
+0.50 0.6328 0.95 upon it.
+0.50 0.6624 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.6920 0.95 i Famed Mammon's Teardrop
+0.50 0.7216 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7512 0.95 equipment additional power while occasionally
+0.50 0.7808 0.95 lowering an opponent's attack or magical power.
+0.50 0.8104 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.8600 0.95 DETAILS
+0.50 0.8925 0.95 Equip p
+0.50 0.9250 0.95 ypon
+0.50 0.9575 0.95 Acquired 2024-04-22
+screen t33 ocr=788
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 • Superior Ferocious Bull's Eye
+0.50 0.1296 0.95 A celestial adornment capable of increasing many
+0.50 0.1592 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1888 0.95 it.
+0.50 0.2184 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.2480 0.95 Ferocious Bull's Eye
+0.50 0.2776 0.95 A celestial adornment capable of increasing many
+0.50 0.3072 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3368 0.95 it.
+0.50 0.3664 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.3960 0.95 Gorgon's Eye
+0.50 0.4256 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.4552 0.95 critical strike and your ability to resist negative status
+0.50 0.4848 0.95 effects.
+0.50 0.5144 0.95 Mana: -30 Crit: 4%
+0.50 0.5440 0.95 * Famed Jewel of Avalon
+0.50 0.5736 0.95 A small adornment of Avalon capable of increasing
+0.50 0.6032 0.95 many attributes of a piece of equipment when adorned
+0.50 0.6328 0.95 upon it.
+0.50 0.6624 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.6920 0.95 i Famed Mammon's Teardrop
+0.50 0.7216 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7512 0.95 equipment additional power while occasionally
+0.50 0.7808 0.95 lowering an opponent's attack or magical power.
+0.50 0.8104 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.8600 0.95 DETAILS
+0.50 0.8925 0.95 Equip p
+0.50 0.9250 0.95 ypon
+0.50 0.9575 0.95 Acquired 2024-04-22
+screen t34 ocr=618
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0333 0.95 654
+0.50 0.0567 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.1000 0.95 Ferocious Bull's Eye
+0.50 0.1322 0.95 A celestial adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 it.
+0.50 0.2287 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.2609 0.95 Gorgon's Eye
+0.50 0.2930 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.3252 0.95 critical strike and your ability to resist negative status
+0.50 0.3574 0.95 effects.
+0.50 0.3896 0.95 Mana: -30 Crit: 4%
+0.50 0.4217 0.95 * Famed Jewel of Avalon
+0.50 0.4539 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4861 0.95 many attributes of a piece of equipment when adorned
+0.50 0.5183 0.95 upon it.
+0.50 0.5504 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5826 0.95 # Famed Mammon's Teardrop
+0.50 0.6148 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6470 0.95 equipment additional power while occasionally
+0.50 0.6791 0.95 lowering an opponent's attack or magical power.
+0.50 0.7113 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.7435 0.95 DETAILS
+0.50 0.7757 0.95 Equip place Weapon
+0.50 0.8078 0.95 Acquired 2024-04-22
+0.50 0.8600 0.95 Category Archistaffs
+0.50 0.8860 0.95 Slo*
+0.50 0.9120 0.95 14
+0.50 0.9380 0.95 14
+0.50 0.9640 0.95 Causes Blind, T. Mag V, T. Att
+screen t35 ocr=686
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1322 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.1643 0.95 Gorgon's Eye
+0.50 0.1965 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2287 0.95 critical strike and your ability to resist negative status
+0.50 0.2609 0.95 effects.
+0.50 0.2930 0.95 Mana: -30 Crit: 4%
+0.50 0.3252 0.95 # Famed Jewel of Avalon
+0.50 0.3574 0.95 A small adornment of Avalon capable of increasing
+0.50 0.3896 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4217 0.95 upon it.
+0.50 0.4539 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.4861 0.95 if Famed Mammon's Teardrop
+0.50 0.5183 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5504 0.95 equipment additional power while occasionally
+0.50 0.5826 0.95 lowering an opponent's attack or magical power.
+0.50 0.6148 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6470 0.95 DETAILS
+0.50 0.6791 0.95 Equip place Weapon
+0.50 0.7113 0.95 Acquired 2024-04-22
+0.50 0.7435 0.95 Category Archistaffs
+0.50 0.7757 0.95 Slots 14/14
+0.50 0.8078 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t36 ocr=940
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1322 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.1643 0.95 Gorgon's Eye
+0.50 0.1965 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2287 0.95 critical strike and your ability to resist negative status
+0.50 0.2609 0.95 effects.
+0.50 0.2930 0.95 Mana: -30 Crit: 4%
+0.50 0.3252 0.95 # Famed Jewel of Avalon
+0.50 0.3574 0.95 A small adornment of Avalon capable of increasing
+0.50 0.3896 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4217 0.95 upon it.
+0.50 0.4539 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.4861 0.95 if Famed Mammon's Teardrop
+0.50 0.5183 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5504 0.95 equipment additional power while occasionally
+0.50 0.5826 0.95 lowering an opponent's attack or magical power.
+0.50 0.6148 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6470 0.95 DETAILS
+0.50 0.6791 0.95 Equip place Weapon
+0.50 0.7113 0.95 Acquired 2024-04-22
+0.50 0.7435 0.95 Category Archistaffs
+0.50 0.7757 0.95 Slots 14/14
+0.50 0.8078 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t37 ocr=977
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 654
+0.50 0.1000 0.95 atti
+0.50 0.1274 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1548 0.95 The adornments were read. The stats give
+0.50 0.1822 0.95 209%, more than any item has, so it is ado...
+0.50 0.2096 0.95 nu
+0.50 0.2370 0.95 • Don
+0.50 0.2644 0.95 Gorgon's Eye
+0.50 0.2919 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.3193 0.95 critical strike and your ability to resist negative status
+0.50 0.3467 0.95 effects.
+0.50 0.3741 0.95 Mana: -30 Crit: 4%
+0.50 0.4015 0.95 # Famed Jewel of Avalon
+0.50 0.4289 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4563 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4837 0.95 upon it.
+0.50 0.5111 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5385 0.95 if Famed Mammon's Teardrop
+0.50 0.5659 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5933 0.95 equipment additional power while occasionally
+0.50 0.6207 0.95 lowering an opponent's attack or magical power.
+0.50 0.6481 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6756 0.95 DETAILS
+0.50 0.7030 0.95 Equip place Weapon
+0.50 0.7304 0.95 Acquired 2024-04-22
+0.50 0.7578 0.95 Category Archistaffs
+0.50 0.7852 0.95 Slots 14/14
+0.50 0.8126 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t38 ocr=737
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 nu
+0.50 0.1592 0.95 The adornments were read. The stats give
+0.50 0.1888 0.95 209%, more than any item has, so it is ado...
+0.50 0.2184 0.95 Gorgon's Eye
+0.50 0.2480 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 # Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 if Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t39 ocr=729
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 nu
+0.50 0.1592 0.95 The adornments were read. The stats give
+0.50 0.1888 0.95 209%, more than any item has, so it is ado...
+0.50 0.2184 0.95 Gorgon's Eye
+0.50 0.2480 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 # Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 if Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t40 ocr=807
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 nu
+0.50 0.1592 0.95 The adornments were read. The stats give
+0.50 0.1888 0.95 209%, more than any item has, so it is ado...
+0.50 0.2184 0.95 Gorgon's Eye
+0.50 0.2480 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 # Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 if Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t41 ocr=981
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 nu
+0.50 0.1592 0.95 The adornments were read. The stats give
+0.50 0.1888 0.95 209%, more than any item has, so it is ado...
+0.50 0.2184 0.95 Gorgon's Eye
+0.50 0.2480 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 # Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 if Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t42 ocr=810
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 inu
+0.50 0.1592 0.95 The adornments were read. The stats give
+0.50 0.1888 0.95 209%, more than any item has, so it is ado...
+0.50 0.2184 0.95 Gorgon's Eye
+0.50 0.2480 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 # Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 if Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t43 ocr=802
+0.50 0.0100 0.95 17:09
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1296 0.95 The adornments were read. The stats give
+0.50 0.1592 0.95 209%, more than any item has, so it is
+0.50 0.1888 0.95 adorned. A row may have been missed:
+0.50 0.2184 0.95 scroll through them again, slowly.
+0.50 0.2480 0.95 nu
+0.50 0.2776 0.95 critical strike and your ability to resist negative status
+0.50 0.3072 0.95 effects.
+0.50 0.3368 0.95 Mana: -30 Crit: 4%
+0.50 0.3664 0.95 I Famed Jewel of Avalon
+0.50 0.3960 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4256 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4552 0.95 upon it.
+0.50 0.4848 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5144 0.95 # Famed Mammon's Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6624 0.95 DETAILS
+0.50 0.6920 0.95 Equip place Weapon
+0.50 0.7216 0.95 Acquired 2024-04-22
+0.50 0.7512 0.95 Category Archistaffs
+0.50 0.7808 0.95 Slots 14/14
+0.50 0.8104 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V V, T. Att
+0.50 0.8925 0.95 T. Mag + V, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V V, T. Att
+screen t44 ocr=782
+0.50 0.0100 0.95 17:09 •
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1322 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.1643 0.95 Gorgon's Eye
+0.50 0.1965 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2287 0.95 critical strike and your ability to resist negative status
+0.50 0.2609 0.95 effects.
+0.50 0.2930 0.95 Mana: -30 Crit: 4%
+0.50 0.3252 0.95 # Famed Jewel of Avalon
+0.50 0.3574 0.95 A small adornment of Avalon capable of increasing
+0.50 0.3896 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4217 0.95 upon it.
+0.50 0.4539 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.4861 0.95 if Famed Mammon's Teardrop
+0.50 0.5183 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5504 0.95 equipment additional power while occasionally
+0.50 0.5826 0.95 lowering an opponent's attack or magical power.
+0.50 0.6148 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6470 0.95 DETAILS
+0.50 0.6791 0.95 Equip place Weapon
+0.50 0.7113 0.95 Acquired 2024-04-22
+0.50 0.7435 0.95 Category Archistaffs
+0.50 0.7757 0.95 Slots 14/14
+0.50 0.8078 0.95 Max: 14
+0.50 0.8600 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.8925 0.95 , T. Mag Vv, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 V, T. Mag V v, T. Att
+screen t45 ocr=723
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 I → 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Inventory
+0.50 0.1548 0.95 •*******
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t46 ocr=900
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 I → 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Inventory
+0.50 0.1548 0.95 000 # #
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t47 ocr=711
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 I → 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Inventory
+0.50 0.1529 0.95 •*****A*
+0.50 0.1793 0.95 000 # #
+0.50 0.2057 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2321 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2586 0.95 Level 13
+0.50 0.2850 0.95 Locked
+0.50 0.3114 0.95 * 10
+0.50 0.3379 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3643 0.95 STATS
+0.50 0.3907 0.95 Mana: 918 (+ 918)
+0.50 0.4171 0.95 Def: 99 (+99)
+0.50 0.4436 0.95 Ward: 169% (+169)
+0.50 0.4700 0.95 Att: 166 (-122)
+0.50 0.4964 0.95 Mag: 1 822 (+1 534)
+0.50 0.5229 0.95 Res: 99 (+99)
+0.50 0.5493 0.95 Dex: 140 (+140)
+0.50 0.5757 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.6021 0.95 Two handed
+0.50 0.6286 0.95 HOLY
+0.50 0.6550 0.95 ABILITY
+0.50 0.6814 0.95 Despair
+0.50 0.7079 0.95 Deals great arcane damage to all opponents.
+0.50 0.7343 0.95 ADORNMENTS
+0.50 0.7607 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7871 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8136 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t48 ocr=733
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 I → 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1274 0.95 Inventory
+0.50 0.1548 0.95 000 # #
+0.50 0.1822 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2096 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2370 0.95 Level 13
+0.50 0.2644 0.95 Locked
+0.50 0.2919 0.95 * 10
+0.50 0.3193 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3467 0.95 STATS
+0.50 0.3741 0.95 Mana: 918 (+ 918)
+0.50 0.4015 0.95 Def: 99 (+99)
+0.50 0.4289 0.95 Ward: 169% (+169)
+0.50 0.4563 0.95 Att: 166 (-122)
+0.50 0.4837 0.95 Mag: 1 822 (+1 534)
+0.50 0.5111 0.95 Res: 99 (+99)
+0.50 0.5385 0.95 Dex: 140 (+140)
+0.50 0.5659 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.5933 0.95 Two handed
+0.50 0.6207 0.95 HOLY
+0.50 0.6481 0.95 ABILITY
+0.50 0.6756 0.95 Despair
+0.50 0.7030 0.95 Deals great arcane damage to all opponents.
+0.50 0.7304 0.95 ADORNMENTS
+0.50 0.7578 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7852 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8126 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t49 ocr=890
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 I → 664
+0.50 0.1000 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.1264 0.95 Inventory
+0.50 0.1529 0.95 •*******
+0.50 0.1793 0.95 000 # #
+0.50 0.2057 0.95 Godforged Angelic Arisen Qatvanga
+0.50 0.2321 0.95 190% Angelic Arisen Qatvanga
+0.50 0.2586 0.95 Level 13
+0.50 0.2850 0.95 Locked
+0.50 0.3114 0.95 * 10
+0.50 0.3379 0.95 Archistaff of Mammon, the demon of hubris.
+0.50 0.3643 0.95 STATS
+0.50 0.3907 0.95 Mana: 918 (+ 918)
+0.50 0.4171 0.95 Def: 99 (+99)
+0.50 0.4436 0.95 Ward: 169% (+169)
+0.50 0.4700 0.95 Att: 166 (-122)
+0.50 0.4964 0.95 Mag: 1 822 (+1 534)
+0.50 0.5229 0.95 Res: 99 (+99)
+0.50 0.5493 0.95 Dex: 140 (+140)
+0.50 0.5757 0.95 Foresight: 7 (+7) Crit: 23% (+23)
+0.50 0.6021 0.95 Two handed
+0.50 0.6286 0.95 HOLY
+0.50 0.6550 0.95 ABILITY
+0.50 0.6814 0.95 Despair
+0.50 0.7079 0.95 Deals great arcane damage to all opponents.
+0.50 0.7343 0.95 ADORNMENTS
+0.50 0.7607 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.7871 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.8136 0.95 additional properties when adorned upon it.
+0.50 0.8600 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.8817 0.95 if Legendar
+0.50 0.9033 0.95 en Teardrop
+0.50 0.9250 0.95 A relic of Mammon d
+0.50 0.9467 0.95 f granting a piece of
+0.50 0.9683 0.95 equipment additional power while occasionally
+screen t50 ocr=1258
+0.50 0.0100 0.95 17:091
+0.50 0.0450 0.95 Mana: 918 (+ 918)
+0.50 0.1000 0.95 Def: 99 (+99)
+0.50 0.4700 0.95 Ward: 169% (+169)
+0.50 0.8600 0.95 664
+0.50 0.8637 0.95 Att: 166 (-122)
+0.50 0.8674 0.95 Mag: 1 822 (+1 534)
+0.50 0.8711 0.95 Res: 99 (+99)
+0.50 0.8749 0.95 Dex: 140 (+140)
+0.50 0.8786 0.95 Foresight: 7 (+7)
+0.50 0.8823 0.95 Crit: 23% (+23)
+0.50 0.8860 0.95 Two handed
+0.50 0.8897 0.95 HOLY
+0.50 0.8934 0.95 ABILITY
+0.50 0.8971 0.95 Despair
+0.50 0.9009 0.95 Deals great arcane damage to all opponents.
+0.50 0.9046 0.95 ADORNMENTS
+0.50 0.9083 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.9120 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.9157 0.95 additional properties when adorned upon it.
+0.50 0.9194 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.9231 0.95 Legendary Arisen Teardrop
+0.50 0.9269 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.9306 0.95 equipment additional power while occasionally
+0.50 0.9343 0.95 lowering an opponent's attack or magical power.
+0.50 0.9380 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.9417 0.95 Crit: 1%
+0.50 0.9454 0.95 Superior Arisen Teardrop
+0.50 0.9491 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.9529 0.95 equipment additional power while occasionally
+0.50 0.9566 0.95 lowering an opponent's attack or magical power.
+0.50 0.9603 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.9640 0.95 Crit: 1%
+0.50 0.9677 0.95 • Superior Arisen Teardrop
+0.50 0.9714 0.95 A relic of Mammon c
+0.50 0.9751 0.95 f granting a piece of
+0.50 0.9789 0.95 equipment additior
+0.50 0.9826 0.95 while occasionally
+0.50 0.9863 0.95 lowering an opponent's attack or magical power.
+screen t51 ocr=1319
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 ADORNMENTS
+0.50 0.1296 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.1592 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.1888 0.95 additional properties when adorned upon it.
+0.50 0.2184 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.2480 0.95 Legendary Arisen Teardrop
+0.50 0.2776 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3072 0.95 equipment additional power while occasionally
+0.50 0.3368 0.95 lowering an opponent's attack or magical power.
+0.50 0.3664 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.3960 0.95 Crit: 1%
+0.50 0.4256 0.95 • Superior Arisen Teardrop
+0.50 0.4552 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4848 0.95 equipment additional power while occasionally
+0.50 0.5144 0.95 lowering an opponent's attack or magical power.
+0.50 0.5440 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.5736 0.95 Crit: 1%
+0.50 0.6032 0.95 i Superior Arisen Teardrop
+0.50 0.6328 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6624 0.95 equipment additional power while occasionally
+0.50 0.6920 0.95 lowering an opponent's attack or magical power.
+0.50 0.7216 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7512 0.95 Crit: 1%
+0.50 0.7808 0.95 Superior Arisen Teardrop
+0.50 0.8104 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.8600 0.95 equipment additional power while occasionally
+0.50 0.8817 0.95 lowering an opponer
+0.50 0.9033 0.95 ck or magical power.
+0.50 0.9250 0.95 Att: 11 Mag: 11 Def:
+0.50 0.9467 0.95 Dex: 16 Ward: 2%
+0.50 0.9683 0.95 Crit: 1%
+screen t52 ocr=1014
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 ADORNMENTS
+0.50 0.1296 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.1592 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.1888 0.95 additional properties when adorned upon it.
+0.50 0.2184 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.2480 0.95 Legendary Arisen Teardrop
+0.50 0.2776 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3072 0.95 equipment additional power while occasionally
+0.50 0.3368 0.95 lowering an opponent's attack or magical power.
+0.50 0.3664 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.3960 0.95 Crit: 1%
+0.50 0.4256 0.95 • Superior Arisen Teardrop
+0.50 0.4552 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4848 0.95 equipment additional power while occasionally
+0.50 0.5144 0.95 lowering an opponent's attack or magical power.
+0.50 0.5440 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.5736 0.95 Crit: 1%
+0.50 0.6032 0.95 i Superior Arisen Teardrop
+0.50 0.6328 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6624 0.95 equipment additional power while occasionally
+0.50 0.6920 0.95 lowering an opponent's attack or magical power.
+0.50 0.7216 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7512 0.95 Crit: 1%
+0.50 0.7808 0.95 Superior Arisen Teardrop
+0.50 0.8104 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.8600 0.95 equipment additional power while occasionally
+0.50 0.8817 0.95 lowering an opponer
+0.50 0.9033 0.95 ck or magical power.
+0.50 0.9250 0.95 Att: 11 Mag: 11 Def:
+0.50 0.9467 0.95 Dex: 16 Ward: 2%
+0.50 0.9683 0.95 Crit: 1%
+screen t53 ocr=1008
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 ADORNMENTS
+0.50 0.1296 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.1592 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.1888 0.95 additional properties when adorned upon it.
+0.50 0.2184 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.2480 0.95 Legendary Arisen Teardrop
+0.50 0.2776 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3072 0.95 equipment additional power while occasionally
+0.50 0.3368 0.95 lowering an opponent's attack or magical power.
+0.50 0.3664 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.3960 0.95 Crit: 1%
+0.50 0.4256 0.95 • Superior Arisen Teardrop
+0.50 0.4552 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4848 0.95 equipment additional power while occasionally
+0.50 0.5144 0.95 lowering an opponent's attack or magical power.
+0.50 0.5440 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.5736 0.95 Crit: 1%
+0.50 0.6032 0.95 i Superior Arisen Teardrop
+0.50 0.6328 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6624 0.95 equipment additional power while occasionally
+0.50 0.6920 0.95 lowering an opponent's attack or magical power.
+0.50 0.7216 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7512 0.95 Crit: 1%
+0.50 0.7808 0.95 Superior Arisen Teardrop
+0.50 0.8104 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.8600 0.95 equipment additional power while occasionally
+0.50 0.8817 0.95 lowering an opponer
+0.50 0.9033 0.95 ck or magical power.
+0.50 0.9250 0.95 Att: 11 Mag: 11 Def:
+0.50 0.9467 0.95 Dex: 16 Ward: 2%
+0.50 0.9683 0.95 Crit: 1%
+screen t54 ocr=1094
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 ADORNMENTS
+0.50 0.1296 0.95 • Legendary Blackened Eye of Kerberos
+0.50 0.1592 0.95 Crystallized eye of the Kerberos. It can grant a weapon
+0.50 0.1888 0.95 additional properties when adorned upon it.
+0.50 0.2184 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.2480 0.95 Legendary Arisen Teardrop
+0.50 0.2776 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3072 0.95 equipment additional power while occasionally
+0.50 0.3368 0.95 lowering an opponent's attack or magical power.
+0.50 0.3664 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.3960 0.95 Crit: 1%
+0.50 0.4256 0.95 • Superior Arisen Teardrop
+0.50 0.4552 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4848 0.95 equipment additional power while occasionally
+0.50 0.5144 0.95 lowering an opponent's attack or magical power.
+0.50 0.5440 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.5736 0.95 Crit: 1%
+0.50 0.6032 0.95 i Superior Arisen Teardrop
+0.50 0.6328 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6624 0.95 equipment additional power while occasionally
+0.50 0.6920 0.95 lowering an opponent's attack or magical power.
+0.50 0.7216 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7512 0.95 Crit: 1%
+0.50 0.7808 0.95 Superior Arisen Teardrop
+0.50 0.8104 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.8600 0.95 equipment additional power while occasionally
+0.50 0.8817 0.95 lowering an opponer
+0.50 0.9033 0.95 ck or magical power.
+0.50 0.9250 0.95 Att: 11 Mag: 11 Def:
+0.50 0.9467 0.95 Dex: 16 Ward: 2%
+0.50 0.9683 0.95 Crit: 1%
+screen t55 ocr=890
+0.50 0.0100 0.95 17:09 zł
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.50 0.1296 0.95 Legendary Arisen Teardrop
+0.50 0.1592 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1888 0.95 equipment additional power while occasionally
+0.50 0.2184 0.95 lowering an opponent's attack or magical power.
+0.50 0.2480 0.95 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.50 0.2776 0.95 Crit: 1%
+0.50 0.3072 0.95 Superior Arisen Teardrop
+0.50 0.3368 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3664 0.95 equipment additional power while occasionally
+0.50 0.3960 0.95 lowering an opponent's attack or magical power.
+0.50 0.4256 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.4552 0.95 Crit: 1%
+0.50 0.4848 0.95 * Superior Arisen Teardrop
+0.50 0.5144 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5440 0.95 equipment additional power while occasionally
+0.50 0.5736 0.95 lowering an opponent's attack or magical power.
+0.50 0.6032 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.6328 0.95 Crit: 1%
+0.50 0.6624 0.95 Superior Arisen Teardrop
+0.50 0.6920 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7216 0.95 equipment additional power while occasionally
+0.50 0.7512 0.95 lowering an opponent's attack or magical power.
+0.50 0.7808 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.8104 0.95 Crit: 1%
+0.50 0.8600 0.95 Superior Arisen Teardrop
+0.50 0.8786 0.95 A relic of Mammon car
+0.50 0.8971 0.95 of granting a piece of
+0.50 0.9157 0.95 equipment additior
+0.50 0.9343 0.95 while occasionally
+0.50 0.9529 0.95 lowering an opponent
+0.50 0.9714 0.95 ack or magical power.
+screen t56 ocr=1092
+0.50 0.0100 0.95 17:09 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 lowering an opponent's attack or magical power.
+0.50 0.1000 0.95 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.50 0.1296 0.95 Crit: 1%
+0.50 0.1592 0.95 Superior Arisen Teardrop
+0.50 0.1888 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.2184 0.95 equipment additional power while occasionally
+0.50 0.2480 0.95 lowering an opponent's attack or magical power.
+0.50 0.2776 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.3072 0.95 Crit: 1%
+0.50 0.3368 0.95 Superior Arisen Teardrop
+0.50 0.3664 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3960 0.95 equipment additional power while occasionally
+0.50 0.4256 0.95 lowering an opponent's attack or magical power.
+0.50 0.4552 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4848 0.95 Crit: 1%
+0.50 0.5144 0.95 * Superior Arisen Teardrop
+0.50 0.5440 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5736 0.95 equipment additional power while occasionally
+0.50 0.6032 0.95 lowering an opponent's attack or magical power.
+0.50 0.6328 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.6624 0.95 Crit: 1%
+0.50 0.6920 0.95 Superior Arisen Teardrop
+0.50 0.7216 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.7512 0.95 equipment additional power while occasionally
+0.50 0.7808 0.95 lowering an opponent's attack or magical power.
+0.50 0.8104 0.95 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.8600 0.95 Crit: 1%
+0.50 0.8817 0.95 Superior
+0.50 0.9033 0.95 the Morrigan
+0.50 0.9250 0.95 A decaying adornmen
+0.50 0.9467 0.95 le of increasing many
+0.50 0.9683 0.95 attrihutec of a niare of aguinmant when adorned unon
+screen t57 ocr=1187
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t58 ocr=1213
+0.50 0.0100 0.95 17:09 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t59 ocr=998
+0.50 0.0100 0.95 17:101
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t60 ocr=1185
+0.50 0.0100 0.95 17:101
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t61 ocr=1188
+0.50 0.0100 0.95 17:101
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t62 ocr=1534
+0.50 0.0100 0.95 17:101
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Superior Arisen Teardrop
+0.50 0.1285 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.1569 0.95 equipment additional power while occasionally
+0.50 0.1854 0.95 lowering an opponent's attack or magical power.
+0.50 0.2138 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.2423 0.95 Crit: 1%
+0.50 0.2708 0.95 Superior Arisen Teardrop
+0.50 0.2992 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.3277 0.95 equipment additional power while occasionally
+0.50 0.3562 0.95 lowering an opponent's attack or magical power.
+0.50 0.3846 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.4131 0.95 Crit: 1%
+0.50 0.4415 0.95 Superior Arisen Teardrop
+0.50 0.4700 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4985 0.95 equipment additional power while occasionally
+0.50 0.5269 0.95 lowering an opponent's attack or magical power.
+0.50 0.5554 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.5838 0.95 Crit: 1%
+0.50 0.6123 0.95 Superior Arisen Teardrop
+0.50 0.6408 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.6692 0.95 equipment additional power while occasionally
+0.50 0.6977 0.95 lowering an opponent's attack or magical power.
+0.50 0.7262 0.95 Att: 10 Mag: 10
+0.50 0.7546 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.7831 0.95 Crit: 1%
+0.50 0.8115 0.95 Superior Eye of the Morrigan
+0.50 0.8600 0.95 A decaying adornment capable of increasing many
+0.50 0.8860 0.95 attributes of a piece of e
+0.50 0.9120 0.95 nent when adorned upon
+0.50 0.9380 0.95 Att: 15 Mag: 15 Def: 10
+0.50 0.9640 0.95 es: 10 Dex: 8 Crit: 2%
+screen t63 ocr=1096
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 lowering an opponent's attack or magical power.
+0.50 0.1000 0.95 Att: 10 Mag: 10
+0.50 0.1322 0.95 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.50 0.1643 0.95 Crit: 1%
+0.50 0.1965 0.95 * Superior Eye of the Morrigan
+0.50 0.2287 0.95 A decaying adornment capable of increasing many
+0.50 0.2609 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.2930 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.3252 0.95 * Legendary Eye of the Morrigan
+0.50 0.3574 0.95 A decaying adornment capable of increasing many
+0.50 0.3896 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4217 0.95 it.
+0.50 0.4539 0.95 Att: 20 Mag: 20 Det: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.4861 0.95 • Superior Ferocious Bull's Eye
+0.50 0.5183 0.95 A celestial adornment capable of increasing many
+0.50 0.5504 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.5826 0.95 it.
+0.50 0.6148 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.6470 0.95 Ferocious Bull's Eye
+0.50 0.6791 0.95 A celestial adornment capable of increasing many
+0.50 0.7113 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.7435 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7757 0.95 Gorgon's Eye
+0.50 0.8078 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.8600 0.95 critical strike and your ability to resist negative status
+0.50 0.8860 0.95 ffect
+0.50 0.9120 0.95 Mana:
+0.50 0.9380 0.95 : 4%
+0.50 0.9640 0.95 Famed Jewel of Avalon
+screen t64 ocr=1185
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Eye of the Morrigan
+0.50 0.1322 0.95 A decaying adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.2287 0.95 * Legendary Eye of the Morrigan
+0.50 0.2609 0.95 A decaying adornment capable of increasing many
+0.50 0.2930 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3252 0.95 it.
+0.50 0.3574 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.3896 0.95 • Superior Ferocious Bull's Eye
+0.50 0.4217 0.95 A celestial adornment capable of increasing many
+0.50 0.4539 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4861 0.95 it.
+0.50 0.5183 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.5504 0.95 • Ferocious Bull's Eye
+0.50 0.5826 0.95 A celestial adornment capable of increasing many
+0.50 0.6148 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6470 0.95 it.
+0.50 0.6791 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7113 0.95 Gorgon's Eye
+0.50 0.7435 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.7757 0.95 critical strike and your ability to resist negative status
+0.50 0.8078 0.95 effects.
+0.50 0.8600 0.95 Mana: -30 Crit: 4%
+0.50 0.8786 0.95 Famer
+0.50 0.8971 0.95 pf Avalon
+0.50 0.9157 0.95 A small adornment o
+0.50 0.9343 0.95 attrihutac
+0.50 0.9529 0.95 capable of increasing
+0.50 0.9714 0.95 mant when adarnad
+screen t65 ocr=1126
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Eye of the Morrigan
+0.50 0.1322 0.95 A decaying adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.2287 0.95 * Legendary Eye of the Morrigan
+0.50 0.2609 0.95 A decaying adornment capable of increasing many
+0.50 0.2930 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3252 0.95 it.
+0.50 0.3574 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.3896 0.95 • Superior Ferocious Bull's Eye
+0.50 0.4217 0.95 A celestial adornment capable of increasing many
+0.50 0.4539 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4861 0.95 it.
+0.50 0.5183 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.5504 0.95 • Ferocious Bull's Eye
+0.50 0.5826 0.95 A celestial adornment capable of increasing many
+0.50 0.6148 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6470 0.95 it.
+0.50 0.6791 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7113 0.95 Gorgon's Eye
+0.50 0.7435 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.7757 0.95 critical strike and your ability to resist negative status
+0.50 0.8078 0.95 effects.
+0.50 0.8600 0.95 Mana: -30 Crit: 4%
+0.50 0.8786 0.95 Famer
+0.50 0.8971 0.95 pf Avalon
+0.50 0.9157 0.95 A small adornment o
+0.50 0.9343 0.95 attrihutac
+0.50 0.9529 0.95 capable of increasing
+0.50 0.9714 0.95 mant when adarnad
+screen t66 ocr=1292
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Eye of the Morrigan
+0.50 0.1322 0.95 A decaying adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.2287 0.95 * Legendary Eye of the Morrigan
+0.50 0.2609 0.95 A decaying adornment capable of increasing many
+0.50 0.2930 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3252 0.95 it.
+0.50 0.3574 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.3896 0.95 • Superior Ferocious Bull's Eye
+0.50 0.4217 0.95 A celestial adornment capable of increasing many
+0.50 0.4539 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4861 0.95 it.
+0.50 0.5183 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.5504 0.95 • Ferocious Bull's Eye
+0.50 0.5826 0.95 A celestial adornment capable of increasing many
+0.50 0.6148 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6470 0.95 it.
+0.50 0.6791 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7113 0.95 Gorgon's Eye
+0.50 0.7435 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.7757 0.95 critical strike and your ability to resist negative status
+0.50 0.8078 0.95 effects.
+0.50 0.8600 0.95 Mana: -30 Crit: 4%
+0.50 0.8786 0.95 Famer
+0.50 0.8971 0.95 pf Avalon
+0.50 0.9157 0.95 A small adornment o
+0.50 0.9343 0.95 attrihutac
+0.50 0.9529 0.95 capable of increasing
+0.50 0.9714 0.95 mant when adarnad
+screen t67 ocr=1214
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Eye of the Morrigan
+0.50 0.1322 0.95 A decaying adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.2287 0.95 * Legendary Eye of the Morrigan
+0.50 0.2609 0.95 A decaying adornment capable of increasing many
+0.50 0.2930 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3252 0.95 it.
+0.50 0.3574 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.3896 0.95 • Superior Ferocious Bull's Eye
+0.50 0.4217 0.95 A celestial adornment capable of increasing many
+0.50 0.4539 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4861 0.95 it.
+0.50 0.5183 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.5504 0.95 • Ferocious Bull's Eye
+0.50 0.5826 0.95 A celestial adornment capable of increasing many
+0.50 0.6148 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6470 0.95 it.
+0.50 0.6791 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7113 0.95 Gorgon's Eye
+0.50 0.7435 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.7757 0.95 critical strike and your ability to resist negative status
+0.50 0.8078 0.95 effects.
+0.50 0.8600 0.95 Mana: -30 Crit: 4%
+0.50 0.8786 0.95 Famer
+0.50 0.8971 0.95 pf Avalon
+0.50 0.9157 0.95 A small adornment o
+0.50 0.9343 0.95 attrihutac
+0.50 0.9529 0.95 capable of increasing
+0.50 0.9714 0.95 mant when adarnad
+screen t68 ocr=1400
+0.50 0.0100 0.95 17:10 1
+0.50 0.0333 0.95 664
+0.50 0.0567 0.95 Crit: 1%
+0.50 0.1000 0.95 Superior Eye of the Morrigan
+0.50 0.1322 0.95 A decaying adornment capable of increasing many
+0.50 0.1643 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1965 0.95 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.50 0.2287 0.95 * Legendary Eye of the Morrigan
+0.50 0.2609 0.95 A decaying adornment capable of increasing many
+0.50 0.2930 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.3252 0.95 it.
+0.50 0.3574 0.95 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.50 0.3896 0.95 • Superior Ferocious Bull's Eye
+0.50 0.4217 0.95 A celestial adornment capable of increasing many
+0.50 0.4539 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.4861 0.95 it.
+0.50 0.5183 0.95 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.50 0.5504 0.95 • Ferocious Bull's Eye
+0.50 0.5826 0.95 A celestial adornment capable of increasing many
+0.50 0.6148 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.6470 0.95 it.
+0.50 0.6791 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.7113 0.95 Gorgon's Eye
+0.50 0.7435 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.7757 0.95 critical strike and your ability to resist negative status
+0.50 0.8078 0.95 effects.
+0.50 0.8600 0.95 Mana: -30 Crit: 4%
+0.50 0.8786 0.95 Famer
+0.50 0.8971 0.95 pf Avalon
+0.50 0.9157 0.95 A small adornment o
+0.50 0.9343 0.95 attrihutac
+0.50 0.9529 0.95 capable of increasing
+0.50 0.9714 0.95 mant when adarnad
+screen t69 ocr=1120
+0.50 0.0100 0.95 17:10 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 A celestial adornment capable of increasing many
+0.50 0.1322 0.95 attributes of a piece of equipment when adorned upon
+0.50 0.1643 0.95 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.50 0.1965 0.95 Gorgon's Eye
+0.50 0.2287 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.2609 0.95 critical strike and your ability to resist negative status
+0.50 0.2930 0.95 effects.
+0.50 0.3252 0.95 Mana: -30 Crit: 4%
+0.50 0.3574 0.95 Famed Jewel of Avalon
+0.50 0.3896 0.95 A small adornment of Avalon capable of increasing
+0.50 0.4217 0.95 many attributes of a piece of equipment when adorned
+0.50 0.4539 0.95 upon it.
+0.50 0.4861 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.5183 0.95 # Famed Mammon's Teardrop
+0.50 0.5504 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.5826 0.95 equipment additional power while occasionally
+0.50 0.6148 0.95 lowering an opponent's attack or magical power.
+0.50 0.6470 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.6791 0.95 DETAILS
+0.50 0.7113 0.95 Equip place Weapon
+0.50 0.7435 0.95 Acquired 2024-04-22
+0.50 0.7757 0.95 Category Archistaffs
+0.50 0.8078 0.95 Slots 14/14 3
+0.50 0.8600 0.95 Max: 14
+0.50 0.8925 0.95 Cause lind, T. Mag V, T. Att
+0.50 0.9250 0.95 ), T. Mag v v, T. Att
+0.50 0.9575 0.95 v, T. Mag v v, T. Att
+screen t70 ocr=1517
+0.50 0.0100 0.95 17:10 1
+0.50 0.0450 0.95 664
+0.50 0.1000 0.95 Gorgon's Eye
+0.50 0.1308 0.95 Eye of a gorgon. It increases both your chance to land a
+0.50 0.1617 0.95 critical strike and your ability to resist negative status
+0.50 0.1925 0.95 effects.
+0.50 0.2233 0.95 Mana: -30 Crit: 4%
+0.50 0.2542 0.95 Famed Jewel of Avalon
+0.50 0.2850 0.95 A small adornment of Avalon capable of increasing
+0.50 0.3158 0.95 many attributes of a piece of equipment when adorned
+0.50 0.3467 0.95 upon it.
+0.50 0.3775 0.95 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.50 0.4083 0.95 # Famed Mammon's Teardrop
+0.50 0.4392 0.95 A relic of Mammon capable of granting a piece of
+0.50 0.4700 0.95 equipment additional power while occasionally
+0.50 0.5008 0.95 lowering an opponent's attack or magical power.
+0.50 0.5317 0.95 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.50 0.5625 0.95 DETAILS
+0.50 0.5933 0.95 Equip place Weapon
+0.50 0.6242 0.95 Acquired 2024-04-22
+0.50 0.6550 0.95 Category Archistaffs
+0.50 0.6858 0.95 Slots 14/14
+0.50 0.7167 0.95 Max: 14
+0.50 0.7475 0.95 Causes Blind, T. Mag V, T. Att
+0.50 0.7783 0.95 vv, T. Mag v v, T. Att
+0.50 0.8092 0.95 vv, T. Mag Vv, T. Att
+0.50 0.8600 0.95 Vv, T. Mag V, T. Att
+0.50 0.8925 0.95 Vv, T. Mag tV, T. Att
+0.50 0.9250 0.95 , T. Mag v v, T. Att
+0.50 0.9575 0.95 , T. Att v, T. Mag v
+at 0.5 t10
+at 1.73 t11
+at 2.922 t12
+at 4.536 t13
+at 5.714 t14
+at 7.282 t15
+at 8.728 t16
+at 10.534 t17
+at 12.064 t18
+at 13.928 t19
+at 15.328 t20
+at 16.914 t21
+at 18.34 t22
+at 19.852 t23
+at 21.42 t24
+at 22.798 t25
+at 24.344 t26
+at 25.792 t27
+at 27.31 t28
+at 28.868 t29
+at 30.266 t30
+at 31.766 t31
+at 33.002 t32
+at 34.594 t33
+at 36.37 t34
+at 37.806 t35
+at 39.378 t36
+at 41.458 t37
+at 43.612 t38
+at 45.286 t39
+at 46.944 t40
+at 48.758 t41
+at 50.92 t42
+at 52.74 t43
+at 54.544 t44
+at 56.308 t45
+at 57.954 t46
+at 59.954 t47
+at 61.576 t48
+at 63.242 t49
+at 65.222 t50
+at 67.938 t51
+at 70.776 t52
+at 73.004 t53
+at 75.22 t54
+at 77.608 t55
+at 79.588 t56
+at 81.972 t57
+at 84.546 t58
+at 87.172 t59
+at 89.368 t60
+at 91.938 t61
+at 94.514 t62
+at 97.782 t63
+at 100.174 t64
+at 102.744 t65
+at 105.196 t66
+at 107.98 t67
+at 110.608 t68
+at 113.608 t69
+at 116.048 t70
+end 125
+expect 0 6 Scroll slowly down to Slots under DETAILS.
+expect 30 50 A row may have been missed
+never 0 100 [assessed]
+expect 100 end TOLD  190% Arisen Qatvanga:
+once 0 end [assessed]

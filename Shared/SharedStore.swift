@@ -12,9 +12,35 @@ enum SharedStore {
         get { setting("haptics") == "on" }
         set { set(newValue ? "on" : "off", for: "haptics") }
     }
-    /// Whether a key types when the finger lands (the default) or, as on the system keyboard, when it lifts.
+    /// The app's "Save diagnostics" switch, which the keyboard's log follows.
+    static var diagnostics: Bool {
+        get { KeyboardLogFile.wanted(stored: setting("diagnostics")) }
+        set { set(newValue ? "on" : "off", for: "diagnostics") }
+    }
+    /// The keyboard's log in the shared container, where it writes with Full Access.
+    static var keyboardLogShared: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup).map(KeyboardLogFile.shared)
+    }
+    /// Only those in the shared container, the second where builds before 2026-12-29 wrote it: the app cannot reach
+    /// the extension's own Documents.
+    static func removeKeyboardLog() {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup).map { group in
+            for file in [KeyboardLogFile.shared(group), group.appendingPathComponent(KeyboardLogFile.name)] { try? FileManager.default.removeItem(at: file) }
+        }
+    }
+    /// Whether the keyboard closes itself when its host comes back, a try at the empty keyboard after a screenshot.
+    static var closesOnReturn: Bool {
+        get { setting("closesOnReturn") == "on" }
+        set { set(newValue ? "on" : "off", for: "closesOnReturn") }
+    }
+    /// The language the app runs in, written by the app; the keyboard's texts follow it.
+    static var language: String? {
+        get { setting("language") }
+        set { newValue.map { set($0, for: "language") } }
+    }
+    /// Whether a key types when the finger lands or, as on the system keyboard, when it lifts (the default).
     static var typesOnTouch: Bool {
-        get { setting("typesOnTouch") != "off" }
+        get { Typing.typesOnTouch(stored: setting("typesOnTouch"), usedBefore: usedBefore) }
         set { set(newValue ? "on" : "off", for: "typesOnTouch") }
     }
     /// How many points above the reported touch the finger is taken to aim. Fingers land below where they aim,
@@ -69,6 +95,10 @@ enum SharedStore {
         get { KeyboardLayout.named(setting("layout") ?? "").name }
         set { set(newValue, for: "layout") }
     }
+
+    /// The app has run here: it shares the words of the item names at launch, and a scan in a capture. Asked until
+    /// the app has saved how the keys type, which the keyboard may be opened before.
+    private static var usedBefore: Bool { setting("names") != nil || setting("latest") != nil }
 
     private static func file(_ name: String) -> URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?.appendingPathComponent(name + ".txt")

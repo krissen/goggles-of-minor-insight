@@ -8,26 +8,49 @@ struct SettingsView: View {
     @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
     @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @State private var importing = false
-    @State private var message = ""
-    @State private var messageFailed = false
-    /// Counts the imports done, so that each is felt, also one with the same words as the last.
-    @State private var imports = 0
+    @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
+    @AppStorage(Part.record.key) private var record = Part.record.onByDefault
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
     @AppStorage(Appearance.key) private var appearance = Appearance.game
+    @AppStorage(FrameSink.stopsKey) private var byStops = true
+    @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.sound
+    @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
+    @AppStorage(FrameSink.stopHoldKey) private var stopHold = StopDetector().hold
+    @AppStorage(FrameSink.stopLimitKey) private var stopLimit = StopDetector().limit
 
     var body: some View {
         ThemedForm {
+            Section {
+                Toggle("Inventory", isOn: $inventory)
+                    .onChange(of: inventory) {
+                        // Off, no name goes to the keyboard: the one there now goes too.
+                        if !inventory { SharedStore.write(name: "", status: "") }
+                        FrameSink.note("setting section inventory: \(inventory ? "on" : "off")")
+                    }
+                Toggle("Record", isOn: $record)
+                    .onChange(of: record) { FrameSink.note("setting section record: \(record ? "on" : "off")") }
+                Toggle("Kingdom", isOn: $kingdom)
+                    .onChange(of: kingdom) { FrameSink.note("setting section kingdom: \(kingdom ? "on" : "off")") }
+            } header: {
+                Heading("Sections")
+            } footer: {
+                Text("A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+            }
+            Section {
+                NavigationLink("Keyboard") { KeyboardSettings() }
+            } footer: {
+                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.").footerFont()
+            }
             Section {
                 Picker("Appearance", selection: $appearance) {
                     Text("Game").tag(Appearance.game)
                     Text("System").tag(Appearance.system)
                 }
                 .onChange(of: appearance) { FrameSink.note("setting appearance: \(appearance)") }
-            }
-            // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
-            Section {
+                // The app follows the phone's language; iOS Settings is where it is chosen, for this app alone too.
                 Button("Language") {
                     FrameSink.note("language: iOS Settings opened")
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
@@ -35,10 +58,47 @@ struct SettingsView: View {
             } footer: {
                 Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
             }
-            Section {
-                NavigationLink("Keyboard") { KeyboardSettings() }
-            } footer: {
-                Text("Enable the keyboard under Settings › General › Keyboard › Keyboards.").footerFont()
+            if kingdom {
+                Section {
+                    Toggle("Scan the war stop by stop", isOn: $byStops)
+                        .onChange(of: byStops) { FrameSink.note("setting read the war stop by stop: \(byStops ? "on" : "off")") }
+                    if byStops {
+                        Picker("Stop signal", selection: $stopSignal) {
+                            Text("Nothing").tag(StopSignal.none)
+                            Text("Silent notice").tag(StopSignal.silent)
+                            Text("Notice with sound").tag(StopSignal.sound)
+                            Text("Vibration").tag(StopSignal.vibration)
+                        }
+                        .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
+                        Picker("Still for", selection: $stopHold) {
+                            ForEach([0.2, 0.3, 0.5], id: \.self) {
+                                Text(Measurement(value: $0, unit: UnitDuration.seconds), format: .measurement(width: .abbreviated, usage: .asProvided)).tag($0)
+                            }
+                        }
+                        .onChange(of: stopHold) { FrameSink.note("setting still for: \(Double(stopHold)) s") }
+                        Picker("Stillness limit", selection: $stopLimit) {
+                            ForEach([0.003, 0.005, 0.01], id: \.self) { Text($0, format: .percent).tag($0) }
+                        }
+                        .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
+                    }
+                    Picker("Quiet time for nothing new", selection: $warQuiet) {
+                        Text("Every look").tag(0.0)
+                        ForEach([900, 3600, 14400], id: \.self) {
+                            Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag(Double($0))
+                        }
+                    }
+                    .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have.")
+                        .lookFont(.footnote).foregroundStyle(.secondary)
+                    Toggle("Share the CSV as a file", isOn: $tableAsFile)
+                        .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
+                    Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
+                        .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
+                } header: {
+                    Heading("Kingdom war")
+                } footer: {
+                    Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
+                }
             }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
@@ -51,7 +111,7 @@ struct SettingsView: View {
                    case let unplaced = capture.rank.measurements.filter({ $0.region == nil }).count, unplaced > 0 {
                     Button("Set \(unplaced) measurements without a region to \(region)") {
                         capture.rank = RankStore.update { $0.placeUnplaced() }
-                        FrameSink.note("record: region set on \(unplaced) measurements")
+                        FrameSink.note("record: region set on \(Int(unplaced)) measurements")
                     }
                 }
             } header: {
@@ -60,25 +120,12 @@ struct SettingsView: View {
                 Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
             }
             Section {
-                Toggle("Share the CSV as a file", isOn: $tableAsFile)
-                    .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
-                Toggle("Share the Markdown table as a file", isOn: $markdownAsFile)
-                    .onChange(of: markdownAsFile) { FrameSink.note("setting share the Markdown table as a file: \(markdownAsFile ? "on" : "off")") }
-            } header: {
-                Heading("Kingdom war")
-            } footer: {
-                Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
-            }
-            Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))
                 Button("Import data") { importing = true }
-                    // A file that could not be read, or was read in part, is felt as a failure.
-                    .sensoryFeedback(trigger: imports) { _, _ in messageFailed ? .error : .success }
-                if !message.isEmpty { Text(message).lookFont(.footnote) }
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record, the wars, the wishlists, the name template, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -91,9 +138,7 @@ struct SettingsView: View {
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
             guard let data = try? Data(contentsOf: url) else {
                 FrameSink.note("import: the file could not be read")
-                (message, messageFailed) = (String(localized: "The file could not be read."), true)
-                imports += 1
-                return
+                return Notices.shared.show(Notice(String(localized: "The file could not be read."), failed: true))
             }
             let file = Import(data)
             let losses = file.losses
@@ -114,17 +159,18 @@ struct SettingsView: View {
         file.run()
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
+        Part.adopt(hasWars: !capture.wars.wars.isEmpty)
+        capture.banners += 1 // the record page reads the picture again
         let added = capture.rank.measurements.count - before
-        FrameSink.note("import done: \(added) days added")
+        FrameSink.note("import done: \(Int(added)) days added")
         if file.backup != nil {
-            (message, messageFailed) = (String(localized: "Settings restored, \(added) days added."), false)
+            Notices.shared.show(Notice(String(localized: "Settings restored, \(added) days added.")))
         } else {
-            messageFailed = !file.unread.isEmpty
-            message = String(localized: "\(added) days added.") + " "
+            let message = String(localized: "\(added) days added.") + " "
                 + String(localized: "\(file.unread.count) lines not read.")
                 + (file.unread.isEmpty ? "" : " " + String(localized: "First: \(file.unread[0])"))
+            Notices.shared.show(Notice(message, failed: !file.unread.isEmpty))
         }
-        imports += 1
     }
 }
 
@@ -132,21 +178,95 @@ struct SettingsView: View {
 struct DiagnosticsPage: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.diagnosticsKey) private var saveDiagnostics = false
+    @AppStorage(FrameSink.screenTextKey) private var saveScreenText = false
+    @AppStorage(TextReading.everyKey) private var timeEvery = false
+    @AppStorage(TextReading.cpuKey) private var onCPU = false
+    @AppStorage(TextReading.priorityKey) private var userPriority = false
+    @AppStorage(TextReading.bufferKey) private var pixelBuffer = false
+    @State private var asksRemoval = false
+    @State private var removed = false
+    @State private var removedScreenText = false
+    @State private var hasSaved = false
+    @State private var zipping = false
+    @State private var closesOnReturn = SharedStore.closesOnReturn
+    @Environment(\.look) private var look
 
     var body: some View {
         ThemedForm {
             Section {
                 Toggle("Save diagnostics", isOn: $saveDiagnostics)
-                    .onChange(of: saveDiagnostics) { FrameSink.note("setting save diagnostics: \(saveDiagnostics ? "on" : "off")") }
+                    // The line that says the switch went off is written although it is off.
+                    .onChange(of: saveDiagnostics) {
+                        SharedStore.diagnostics = saveDiagnostics
+                        FrameSink.note("save diagnostics \(saveDiagnostics ? "on, \(BuildInfo.identity)" : "off")", evenWhenOff: true)
+                        hasSaved = FrameSink.hasSavedDiagnostics
+                    }
+                Toggle("Also save the text of the screen", isOn: $saveScreenText)
+                    .disabled(!saveDiagnostics)
+                    .onChange(of: saveScreenText) {
+                        removedScreenText = !saveScreenText
+                        if saveScreenText { FrameSink.note("save screen text on") } else { FrameSink.removeScreenText() }
+                        hasSaved = FrameSink.hasSavedDiagnostics
+                    }
+                Toggle("Close the keyboard on return (test)", isOn: $closesOnReturn)
+                    .onChange(of: closesOnReturn) {
+                        SharedStore.closesOnReturn = closesOnReturn
+                        FrameSink.note("setting close the keyboard on return: \(closesOnReturn ? "on" : "off")")
+                    }
+                Text("On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
+                if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
+                DestructiveButton("Remove the log and the frames") { asksRemoval = true }
+                    .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
+                        Button("Remove", role: .destructive) {
+                            FrameSink.removeDiagnostics()
+                            SharedStore.removeKeyboardLog()
+                            removed = true
+                            hasSaved = FrameSink.hasSavedDiagnostics
+                        }
+                    }
+                if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
+                Button {
+                    FrameSink.note("share debug log: tapped")
+                    zipping = true
+                    Task {
+                        await ShareDebugLog.run()
+                        zipping = false
+                    }
+                } label: {
+                    Text("Share the debug log").frame(maxWidth: .infinity)
+                }
+                // What most visits to the page are for.
+                .prominentButton().controlSize(.large).buttonRow(look)
+                .disabled(!hasSaved || zipping)
+                Text("The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
+                if !hasSaved { Text("Nothing is saved to share. Turn on Save diagnostics first.").lookFont(.footnote) }
             } footer: {
-                Text("Writes all text on screen, from any app, and the latest frames to the app's Documents folder while capture runs.")
+                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
                     .footerFont()
+            }
+            Section {
+                Toggle("Time every reading", isOn: $timeEvery)
+                    .onChange(of: timeEvery) { FrameSink.note("setting time every reading: \(timeEvery ? "on" : "off")") }
+                Toggle("Read on the processor only", isOn: $onCPU)
+                    .onChange(of: onCPU) { FrameSink.note("setting read on the processor: \(onCPU ? "on" : "off")") }
+                Toggle("Read at a higher priority", isOn: $userPriority)
+                    .onChange(of: userPriority) { FrameSink.note("setting read at a higher priority: \(userPriority ? "on" : "off")") }
+                Toggle("Read the frame as captured", isOn: $pixelBuffer)
+                    .onChange(of: pixelBuffer) { FrameSink.note("setting read the frame as captured: \(pixelBuffer ? "on" : "off")") }
+            } header: {
+                Heading("Reading speed")
+            } footer: {
+                Text("For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare.").footerFont()
             }
             Section {
                 LabeledContent("Status", value: capture.status)
                 LabeledContent("Notifications", value: capture.notifications)
                 LabeledContent("Frames", value: "\(capture.frames)").monospacedDigit()
                 LabeledContent("Last item", value: capture.lastItem)
+                VStack(alignment: .leading) {
+                    Text("Text last read")
+                    Text(capture.seen).font(.footnote.monospaced())
+                }
             } header: {
                 Heading("Now")
             }
@@ -155,12 +275,8 @@ struct DiagnosticsPage: View {
             } header: {
                 Heading("Build")
             }
-            Section {
-                Text(capture.seen).font(.footnote.monospaced())
-            } header: {
-                Heading("Text last read")
-            }
         }
+        .onAppear { hasSaved = FrameSink.hasSavedDiagnostics }
         // The title is inside the terminal, so that it is drawn as the rest of it.
         .themedTitle("Diagnostics")
         .terminalPage()

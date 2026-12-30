@@ -1,0 +1,144 @@
+import GogglesCore
+import PhotosUI
+import SwiftUI
+
+/// Where the app opens: the capture, the screenshots and what is read from them.
+struct StartView: View {
+    @ObservedObject var capture: Capture
+    @State private var screenshots: [PhotosPickerItem] = []
+    @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
+    @AppStorage(Part.record.key) private var record = Part.record.onByDefault
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @Environment(\.look) private var look
+
+    var body: some View {
+        List {
+            Section {
+                HStack(spacing: 12) {
+                    // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
+                    Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                    VStack(alignment: .leading) {
+                        Text("Orna Goggles").lookFont(.title2, heading: true)
+                        Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
+                    }
+                }
+                .listRowBackground(Color.clear)
+            }
+            Section {
+                // The one thing most visits are for, so the one prominent button of the page.
+                Button {
+                    capture.isCapturing ? capture.stop() : capture.start()
+                } label: {
+                    Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
+                }
+                .prominentButton().controlSize(.large)
+                // What the press led to is felt as well as read; a failure is told and felt by the notice.
+                .sensoryFeedback(trigger: capture.isCapturing) { _, on in on ? .success : .impact }
+                // A card gives the button its margin; without cards the row has to.
+                .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .listRowBackground(Color.clear)
+                .listRowSeparator(.hidden)
+                // For the player who would not have the screen recorded: the same reading, from pictures they choose.
+                PhotosPicker(selection: $screenshots, matching: .images) {
+                    Text("Scan screenshots").frame(maxWidth: .infinity)
+                }
+                    .secondaryButton().controlSize(.large)
+                    .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                    .onChange(of: screenshots) { _, chosen in
+                        guard !chosen.isEmpty else { return }
+                        Task {
+                            await capture.read(screenshots: chosen)
+                            screenshots = []
+                        }
+                    }
+            } footer: {
+                Text("Several screenshots of one item, from the top down to its slots, are scanned as one scroll.")
+                    .footerFont()
+            }
+            if !capture.notificationsAllowed {
+                Section {
+                    LabeledContent("Notifications", value: capture.notifications)
+                } footer: {
+                    Text("The app tells what it finds during a capture in notifications.").footerFont()
+                }
+            }
+            Section {
+                part("Items", inventory, "Open an item in your inventory.")
+                part("Player record", record, "Open Player Record in the game, under Achievements, and scroll to the end.")
+                part("Kingdom war", kingdom, "Open your kingdom's War page and scroll Attack and Defense to their ends.")
+            } header: {
+                Heading("The app scans for")
+            }
+        }
+        .themedPage()
+    }
+
+    private func part(_ name: LocalizedStringKey, _ on: Bool, _ how: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading) {
+            Text(name).foregroundStyle(on ? .primary : .secondary)
+            Text(on ? how : "Off. Turn it on behind the gear, under Sections.").lookFont(.footnote).foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Items: the one last read, the lists it is looked up in and the name it gets.
+struct InventoryView: View {
+    @ObservedObject var capture: Capture
+    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
+    @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
+
+    var body: some View {
+        List {
+            Section {
+                if capture.lastScan == nil && capture.lastItem == "–" {
+                    Text("No item has been read yet. Start a capture or scan a screenshot on Start.").foregroundStyle(.secondary)
+                } else {
+                    if let scan = capture.lastScan, let list = WishlistStore.load().first(where: { !$0.entries(for: scan.item.id).isEmpty }) {
+                        NavigationLink { WishlistPage(list: list, focus: scan.item.id) } label: {
+                            LabeledContent("Item", value: capture.lastItem)
+                        }
+                    } else {
+                        LabeledContent("Item", value: capture.lastItem)
+                    }
+                    if let scan = capture.lastScan {
+                        LabeledContent("Name", value: NameTemplate.render(template, scan: scan))
+                        if scan.dropped != nil { Text("Assessed as \(scan.item.name).").lookFont(.footnote).foregroundStyle(.secondary) }
+                        ItemLinesRows(item: scan.item.id, wearing: scan.wearing)
+                    }
+                }
+            } header: {
+                Heading("Latest item")
+            }
+            Section {
+                NavigationLink("Your lists") { WishlistsPage() }
+            } header: {
+                Heading("Wishlists")
+            }
+            Section {
+                Text(template).monospaced()
+                // What the template does to the player's own item; before one is read, to an example.
+                if capture.lastScan == nil {
+                    LabeledContent("Name, for an example", value: NameTemplate.render(template, scan: .sample))
+                }
+                NavigationLink("Change the template") { TemplatePage(capture: capture) }
+                Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
+                    .onChange(of: clearsBeforeInsert) {
+                        SharedStore.clearsBeforeInsert = clearsBeforeInsert
+                        FrameSink.note("setting empty the field before the name: \(clearsBeforeInsert ? "on" : "off")")
+                    }
+                    // An import behind the gear may have changed it while this page was underneath.
+                    .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
+            } header: {
+                Heading("Name template")
+            } footer: {
+                Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
+            }
+        }
+        .themedPage()
+        .themedTitle("Inventory")
+    }
+}

@@ -3,19 +3,23 @@
 
 A build grid is a block with slot labels (WEAPON, HEAD, ...) in one of the first three columns and one column per build. Unlabelled rows under a label hold alternatives for the same slot.
 
-Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N] [--adornments]
+Usage: python3 -I tools/build_grid_match.py CATALOG.json FILE.xlsx... [--unmatched N] [--skip-hidden] [--column SHEET:LETTERS] [--matched N] [--adornments [--short-forms FILE]]
        python3 -I tools/build_grid_match.py --self-test
 
 With --adornments it instead counts how the adornment rows write what they name: the forms, the slot each is for, and with --unmatched the names that are not exactly an adornment of the catalog.
 
+--short-forms writes the names in other words as a table. A short form with several candidates gets one "by context", with the reason, when only one can go on the slot it stands on, or else when the build grids write one of them in full and never another. A name the player wrote in the table is kept.
+
 Prints per sheet with a "class" row: builds (class cells), gear entries (a cell split on commas, slashes, line breaks and "or"), entries whose name is exactly a catalog name, entries that contain a catalog name among other words, and the rest. CATALOG.json is the file tools/import_yaco.py writes. Adornment rows are not counted here, only with --adornments.
 """
 import argparse
+import itertools
 import json
 import pathlib
 import re
 import sys
-from collections import Counter
+import tempfile
+from collections import Counter, defaultdict
 
 sys.path.append(str(pathlib.Path(__file__).resolve().parent))  # -I leaves the script's directory out
 sys.dont_write_bytecode = True
@@ -105,7 +109,7 @@ def adornments(value):
     """What an adornment cell names, one dict each: name, and when told count, quality, note and the slot it is for.
 
     "5x X" is a count, "2-3 X" the lower one with the range as a note, "Superior+ X" the lowest quality wanted,
-    "(opt: X)" and "(or X)" an alternative, "Offhand: X" another slot's. Anything else stays in the name, as written.
+    "X/Y", "X or Y" and "(opt: Y)" a choice, "Offhand: X" another slot's. Anything else stays in the name, as written.
     """
     before, *named = SLOT_PREFIX.split(value)
     out = adornments_of(before)
@@ -115,25 +119,52 @@ def adornments(value):
 
 
 def adornments_of(value):
-    """The adornments of a cell, or of the part of one that is for a single slot."""
-    alternatives = re.findall(r"\(\s*(?:opt\w*\s*:|or\b)\s*([^()]*)\)?", value, re.IGNORECASE)
-    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*[^()]*\)?", " ", value, flags=re.IGNORECASE)
+    """The adornments of a cell, or of the part of one that is for a single slot.
+
+    What is written as one or the other ("A/B", "A or B", "A (or B)", "A (opt: B)") is one adornment with the
+    others under "or". Count and quality are the choice's, whichever of them they are written at.
+    """
+    # A bracket is read as "or ...", and what it joins with "+" is one choice, not two adornments.
+    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASEGNORECASE)
     # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
     value = re.sub(r"(^|[,\n+]\s*)((?:\d+x\s+)?[A-Za-z']+)/(?=[A-Za-z']+\s*(?:$|[,\n+]))", r"\1\2 ", value)
-    parts = [(p, None) for p in re.split(r"[,\n/]|\s\+\s(?!stats\b)|\s(?=\d+x\s)|\bthen\b", value)] + [(p, "alternative") for a in alternatives for p in a.split("/")]
-    out = []
-    for part, note in parts:
-        part = " ".join(part.split()).strip(" .")
+    # "ashen/crimson pinions" is Ashen Pinions or Crimson Pinions.
+    value = re.sub(r"\b(ashen)/(?=[A-Za-z']+ ([A-Za-z']+))", r"\1 \2/", value, flags=re.IGNORECASE)
+    out, either = [], False
+    for at, part in enumerate(re.split(r"(,|\n|/|\s\+\s(?!stats\b)|\s(?=\d+x\s)|\bthen\b|\bor\b)", value)):
+        if at % 2:  # a separator
+            either = either or part in ("/", "or")
+            continue
+        part = " ".join(part.replace(chr(0), " + ").split()).strip(" .")
         found = {}
+        note = None
         if count := re.match(r"(\d+)(\s*-\s*\d+)?\s*(?:x\+?\s*|\s+)", part, re.IGNORECASE):
             found["count"], part = int(count[1]), part[count.end():]
             if count[2]:
                 note = f"{count[1]}-{count[2].strip(' -')}"
         if quality := re.match(rf"(?:full\s+)?({'|'.join(QUALITIES)})\+?\s+", part, re.IGNORECASE):
             found["quality"], part = quality[1].lower(), part[quality.end():]
-        if norm(part):
-            out.append({"name": part, **found, **({"note": note} if note else {})})
+        if not norm(part):
+            continue
+        found = {"name": part, **found, **({"note": note} if note else {})}
+        if either and out:
+            for key in ("count", "quality"):
+                if key in found:
+                    out[-1].setdefault(key, found.pop(key))
+            out[-1].setdefault("or", []).append(found)
+        else:
+            out.append(found)
+        either = False
     return out
+
+
+def flat(found):
+    """Every name of a list of adornments, the alternatives too, each with what it shares with its choice."""
+    for entry in found:
+        shared = {key: entry[key] for key in ("count", "quality", "slot") if key in entry}
+        yield {key: value for key, value in entry.items() if key != "or"}
+        for other in entry.get("or", []):
+            yield {**shared, **other, "alternative": True}
 
 
 def forms(entry, names):
@@ -142,7 +173,7 @@ def forms(entry, names):
     found = catalog_name(name, names)
     kind = "catalog name" if found == name else "plural or possessive of a catalog name" if found else \
         "a condition or advice" if re.search(r"\b(any|best|anything|that|if|or|etc|needed|preferred)\b|%", name) else "other words"
-    return [kind] + [f"with a {key}" for key in ("count", "quality", "slot") if key in entry] + (["alternative"] if entry.get("note") == "alternative" else [])
+    return [kind] + [f"with a {key}" for key in ("count", "quality", "slot") if key in entry] + (["alternative"] if entry.get("alternative") else [])
 
 
 def catalog_name(name, names):
@@ -160,29 +191,111 @@ def is_adornment(item):
     return "adornment" in item.get("place", "") or "augment" in item.get("place", "")
 
 
-def adornment_report(files, items, skip_hidden, unmatched):
+def words(name):
+    return {w.removesuffix("'s").removesuffix("'").removesuffix("s") for w in norm(name).split() if w not in ("of", "the")}
+
+
+def candidates(short, names):
+    """The catalog names a sheet's short form may stand for: those with all its words, or else those it is the initials of.
+
+    When there are none, "Ashen" or a quality before the name is taken apart from it and the rest is tried.
+    """
+    bare = re.sub(rf"^(ashen|{'|'.join(QUALITIES)}) ", "", short)
+    for form in dict.fromkeys((short, bare)):
+        wanted = words(form)
+        found = [n for n in names if wanted and wanted <= words(n)]
+        if not found and " " not in form:
+            found = [n for n in names if " " in n and "".join(w[0] for w in n.split()) in (form, form.removesuffix("s").removesuffix("'"))]
+        if found:
+            return sorted(found)
+    return []
+
+
+# The catalog's place for what goes on a slot. A slot not listed rules nothing out.
+FITS = {"weapon": "augment__for_celestial_weapons_", **dict.fromkeys(("armor", "head", "torso", "legs"), "armor__for_adornments_")}
+# The candidates chosen so far are written 9 and 17 times and their rivals never, so any limit up to 9 chooses the same.
+WRITTEN = 3
+
+
+def by_context(found, slots, places, full):
+    """The one candidate that the sheets' own context points to, and why, or (None, "")."""
+    fits = [n for n in found if all(FITS.get(s, places[n]) == places[n] for s in slots)]
+    if len(fits) == 1:
+        return fits[0], f"the only one that can go on {', '.join(sorted(slots))}"
+    written = [n for n in fits if full[n]]
+    if len(written) == 1 and full[written[0]] >= WRITTEN:
+        return written[0], f"written in full {full[written[0]]} times in the builds, the others never"
+    return None, ""
+
+
+def read_short_forms(path):
+    """short form: chosen name, for the lines of the table that have one."""
+    if not path.exists():
+        return {}
+    rows = (line.split("\t") for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#"))
+    return {row[0]: row[1].strip() for row in rows if len(row) > 1 and row[1].strip()}
+
+
+def propose_short_forms(path, counts, names, slots, places, full):
+    """Writes the table of short forms, ambiguous first, and returns the entries of each status.
+
+    A name already in the table is kept: it is the player's own choice, and so is an emptied one in a row chosen by context.
+    """
+    kept, rows, totals = read_short_forms(path), [], Counter()
+    if path.exists():
+        kept.update((r[0], "") for line in path.read_text(encoding="utf-8").splitlines() if not line.startswith("#")
+                    if len(r := line.split("\t")) > 3 and not r[1].strip() and r[3] in ("by context", "chosen"))
+    for short, n in counts.items():
+        found = candidates(short, names)
+        best, why = (found[0], "") if len(found) == 1 else by_context(found, slots[short], places, full)
+        proposed = names[best] if best else ""
+        choice = kept.get(short, proposed)
+        status = "chosen" if choice != proposed else "by context" if why else "mapped" if proposed else "ambiguous" if found else "missing"
+        totals[status] += n
+        order = ("ambiguous", "missing", "by context", "chosen", "mapped").index(status)
+        row = (short, choice, str(n), status, "; ".join(names[f] for f in found), *([why] if status == "by context" else []))
+        rows.append((order, -n, short, "\t".join(row)))
+    head = ("# Write the name meant in the second column; an empty one leaves the short form as the sheet has it.\n"
+            "# \"by context\" was chosen for you, for the reason in the last column: write another name, or none, to overrule it.\n"
+            "# short form\tname\tentries\tstatus\tcandidates\treason\n")
+    path.write_text(head + "".join(row[-1] + "\n" for row in sorted(rows)), encoding="utf-8")
+    return totals
+
+
+def adornment_report(files, items, skip_hidden, unmatched, short_forms=None):
     """Prints how often each form of writing an adornment occurs in the build grids."""
-    names = {norm(i["name"]) for i in items if is_adornment(i)}
-    cells, total, written, rest = 0, 0, Counter(), Counter()
+    names = {norm(i["name"]): i["name"] for i in items if is_adornment(i)}
+    places = {norm(i["name"]): i["place"] for i in items if is_adornment(i)}
+    by_words = {frozenset(words(n)): n for n in names}
+    slots, full = defaultdict(set), Counter()
+    cells, total, written, rest, short = 0, 0, Counter(), Counter(), Counter()
     for path in files:
         for sheet in xlsx_dump.read(path):
             if skip_hidden and sheet["hidden"] or not grid(sheet)[0]:
                 continue
             for _, _, slot, value in adornment_cells(sheet):
-                found = adornments(value)
+                found = list(flat(adornments(value)))
                 cells += bool(found)
                 written["cells with several"] += len(found) > 1
                 for entry in found:
                     total += 1
                     kind = forms(entry, names)
                     written.update(kind + [f"for {entry.get('slot', slot)}"])
+                    if name := by_words.get(frozenset(words(entry["name"]))):
+                        full[name] += 1
                     if kind[0] != "catalog name":
                         rest[norm(entry["name"])] += 1
+                    if kind[0] == "other words":
+                        short[norm(entry["name"])] += 1
+                        slots[norm(entry["name"])].add(entry.get("slot", slot))
     print(f"adornment cells {cells}, entries {total}, {len(names)} adornments in the catalog")
     for form, n in sorted(written.items(), key=lambda pair: (-pair[1], pair[0])):
         print(f"{n:5} {form}")
     for name, n in rest.most_common(unmatched):
         print(f"      not exact: {n:3} {name}")
+    if short_forms:
+        totals = propose_short_forms(short_forms, short, names, slots, places, full)
+        print(f"{sum(short.values())} entries in other words, {len(short)} short forms: " + ", ".join(f"{totals[s]} {s}" for s in ("mapped", "by context", "chosen", "ambiguous", "missing")))
 
 
 def grid(sheet):
@@ -204,20 +317,29 @@ def self_test():
     builds, found = grid({"cells": {(r, c): ("", v) for r, c, v in cells}})
     assert builds == 1 and found == ["iron bow", "any lute", "best iron bow you have"], found
     assert [classify(e, {"iron bow"}, ["iron bow"]) for e in found] == ["exact", "other", "contains"]
-    assert adornments("5x Steady Hands of Selene\n(or Arms)") == [{"name": "Steady Hands of Selene", "count": 5}, {"name": "Arms", "note": "alternative"}]
-    assert adornments("1x Ruby + 2-3 Oak Gem (opt: Elm Gem)") == [{"name": "Ruby", "count": 1}, {"name": "Oak Gem", "count": 2, "note": "2-3"}, {"name": "Elm Gem", "note": "alternative"}]
+    assert adornments("5x Steady Hands of Selene\n(or Arms)") == [{"name": "Steady Hands of Selene", "count": 5, "or": [{"name": "Arms"}]}]
+    assert adornments("1x Ruby + 2-3 Oak Gem (opt: Elm Gem)") == [{"name": "Ruby", "count": 1}, {"name": "Oak Gem", "count": 2, "note": "2-3", "or": [{"name": "Elm Gem"}]}]
     assert adornments("Full Superior+ Gems, Offhand: Oak Soul") == [{"name": "Gems", "quality": "superior"}, {"name": "Oak Soul", "slot": "off_hand"}]
     # The slot a cell names holds however what follows is written.
     forms_of = {"Oak Soul": ["Oak Soul"], "5x Oak Soul": ["Oak Soul"], "Oak Soul (or Elm Gem)": ["Oak Soul", "Elm Gem"],
                 "Superior+ Oak Soul": ["Oak Soul"], "Oak Soul, 2x Elm Gem\nAsh Gem": ["Oak Soul", "Elm Gem", "Ash Gem"]}
     for prefix, slot in (("", None), ("Offhand: ", "off_hand"), ("Head: ", "head")):
         for form, names in forms_of.items():
-            found = adornments(prefix + form)
+            found = list(flat(adornments(prefix + form)))
             assert [(a["name"], a.get("slot")) for a in found] == [(n, slot) for n in names], (prefix + form, found)
-            later = adornments(prefix + form + ", Legs: 3x Fir Gem (or Yew Gem)")
+            later = list(flat(adornments(prefix + form + ", Legs: 3x Fir Gem (or Yew Gem)")))
             assert [(a["name"], a.get("slot")) for a in later] == [(n, slot) for n in names] + [("Fir Gem", "legs"), ("Yew Gem", "legs")], later
-    assert [a["name"] for a in adornments("3x Ashen/Ruby, Souls of Oak/Elm Eyes")] == ["Ashen Ruby", "Souls of Oak", "Elm Eyes"]
+    assert [a["name"] for a in flat(adornments("3x Ashen/Ruby, Souls of Oak/Elm Eyes"))] == ["Ashen Ruby", "Souls of Oak", "Elm Eyes"]
     assert [a["name"] for a in adornments("Oak Gem 6x Elm Gem + Ash Gem, any gem + stats")] == ["Oak Gem", "Elm Gem", "Ash Gem", "any gem + stats"]
+    # Every way to write a choice, with everything a choice can carry: one adornment, the other under "or".
+    for one in ("{a}/{b}", "{a} / {b}", "{a} or {b}", "{a}, or {b}", "{a}\nor {b}", "{a} (or {b})", "{a}\n(opt: {b})"):
+        for count, quality, note, slot in itertools.product(("", "3x "), ("", "Superior+ "), ("", " (Ashen)"), ("", "Offhand: ")):
+            written = slot + one.format(a=count + quality + "Oak Gem", b="Elm Gem" + note)
+            shared = {**({"count": 3} if count else {}), **({"quality": "superior"} if quality else {})}
+            assert adornments(written) == [{"name": "Oak Gem", **shared, "or": [{"name": "Elm Gem" + note}], **({"slot": "off_hand"} if slot else {})}], (written, adornments(written))
+    assert adornments("Oak Gem / 2x Elm Gem") == [{"name": "Oak Gem", "count": 2, "or": [{"name": "Elm Gem"}]}]
+    assert adornments("7x Oak Gem + 1x Ash Gem (or Fir + Yew)")[1] == {"name": "Ash Gem", "count": 1, "or": [{"name": "Fir + Yew"}]}
+    assert adornments("ashen/crimson pinions") == [{"name": "ashen pinions", "or": [{"name": "crimson pinions"}]}]
     assert forms({"name": "Oak Eyes", "count": 2}, {"oak eye"}) == ["plural or possessive of a catalog name", "with a count"]
     assert forms({"name": "any ward gem"}, set()) == ["a condition or advice"]
     rows = {(1, 1): "CLASS", (1, 5): "Mage", (2, 1): "WEAPON", (2, 5): "Iron Bow", (3, 1): "Adorns", (3, 5): "Ruby", (4, 5): "Opal",
@@ -226,6 +348,29 @@ def self_test():
     assert [n for _, n in entries("(Arisen) Iron Bow / (Oak Bow)")] == ["iron bow", "arisen iron bow", "oak bow"]
     assert [n for _, n in entries("Ymir/Vritra Charm")] == ["ymir vritra charm"]
     assert [n for _, n in entries("Fire Essence/Vritra Charm, Oak Bow/Elm Bow")] == ["fire essence", "vritra charm", "oak bow", "elm bow"]
+    names = {norm(n): n for n in ("Steady Hands of Selene", "Jewel of Creation", "Lyncus' Bristle", "Beard Bristle", "Arms of Selene")}
+    assert candidates("hand of selene", names) == ["steady hands of selene"]
+    assert candidates("jocs", names) == candidates("ashen joc", names) == ["jewel of creation"]
+    assert candidates("bristles", names) == ["beard bristle", "lyncus' bristle"] and candidates("opal", names) == []
+    with tempfile.TemporaryDirectory() as folder:
+        table = pathlib.Path(folder) / "short.tsv"
+        counts = Counter({"jocs": 3, "bristles": 2, "opal": 1})
+        slots, places, full = defaultdict(set, bristles={"head"}), dict.fromkeys(names, FITS["head"]), Counter()
+        propose = lambda: propose_short_forms(table, counts, names, slots, places, full)
+        assert propose() == {"mapped": 3, "ambiguous": 2, "missing": 1}
+        table.write_text(table.read_text().replace("bristles\t\t", "bristles\tBeard Bristle\t"))
+        full["lyncus' bristle"] = WRITTEN
+        assert propose() == {"mapped": 3, "chosen": 2, "missing": 1}
+        assert read_short_forms(table) == {"jocs": "Jewel of Creation", "bristles": "Beard Bristle"}
+        table.unlink()
+        assert propose() == {"mapped": 3, "by context": 2, "missing": 1} and "\tLyncus' Bristle\t2\tby context\t" in table.read_text()
+        assert propose()["by context"] == 2
+        table.write_text(table.read_text().replace("bristles\tLyncus' Bristle", "bristles\t"))
+        assert propose()["chosen"] == 2 and "bristles" not in read_short_forms(table)
+    both = ["beard bristle", "lyncus' bristle"]
+    assert by_context(both, {"head"}, places, Counter(dict.fromkeys(both, WRITTEN))) == (None, "")
+    assert by_context(both, {"head"}, places, Counter({both[0]: WRITTEN - 1})) == (None, "")
+    assert by_context(both, {"head"}, {**places, both[0]: FITS["weapon"]}, Counter())[0] == both[1]
     print("ok")
 
 
@@ -238,6 +383,7 @@ def main():
     ap.add_argument("--skip-hidden", action="store_true")
     ap.add_argument("--column", metavar="SHEET:LETTERS", help="match one column of one sheet (a table of items) instead of build grids")
     ap.add_argument("--adornments", action="store_true", help="count the ways the adornment rows of the build grids are written")
+    ap.add_argument("--short-forms", type=pathlib.Path, help="with --adornments: write the table of names in other words, for wishlist_draft.py to read")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args()
     if a.self_test:
@@ -247,7 +393,7 @@ def main():
     with open(a.catalog, encoding="utf-8") as f:
         items = json.load(f)["items"]
     if a.adornments:
-        return adornment_report(a.files, items, a.skip_hidden, a.unmatched)
+        return adornment_report(a.files, items, a.skip_hidden, a.unmatched, a.short_forms)
     names = {norm(i["name"]) for i in items}
     longest = sorted((n for n in names if n), key=len, reverse=True)
     total, rest, hits = Counter(), Counter(), Counter()

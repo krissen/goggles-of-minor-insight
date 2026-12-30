@@ -16,6 +16,12 @@ public struct ItemScreen: Equatable {
     public let stats: [String: Int]
     /// The game's own rating out of 100, shown on an item that the Appraiser's Loupe has been used on.
     public let rating: Double?
+    /// The page says the item is randomly generated: it has no base to assess it against.
+    public internal(set) var random = false
+
+    /// The item's own stats: those shown less what its adornments add. A stat that the page leaves out, being zero,
+    /// is what the adornments add taken from nothing.
+    func stats(without sum: [String: Int]) -> [String: Int] { stats.merging(sum.mapValues { -$0 }, uniquingKeysWith: +) }
 
     static let statKeys = [
         "Att": "attack", "Mag": "magic", "Def": "defense", "Res": "resistance", "Dex": "dexterity",
@@ -24,14 +30,14 @@ public struct ItemScreen: Equatable {
     /// The qualities that the word in front of the name allows, as YACO's getQualityCode maps them.
     /// The forge words name the level and not the quality, and what a bare name means above level 10 is
     /// not known, so those two only get the game's cap of 200.
-    /// True when `other` is a reading of this item's screen with at most one value missing or different. A rating or a level line that was read before and not now is such a value; one that turns up is news.
+    /// True when `other` is a reading of this item's screen with at most one value missing or different. A level line that was read before and not now is such a value, as is a rating gone or changed; a rating that turns up is news.
     func differsInOneValue(from other: ItemScreen) -> Bool {
         // A level line that went unread leaves the level of a forge word, uncertain, or else level 1.
         let lostLevel = (level != other.level || levelCertain != other.levelCertain)
             && (other.level == 1 || (other.level == level && !other.levelCertain))
         guard name == other.name, qualityWord == other.qualityWord,
               lostLevel || (level == other.level && levelCertain == other.levelCertain),
-              rating == other.rating || other.rating == nil else { return false }
+              rating != nil || other.rating == nil else { return false }
         let stats = Set(stats.keys).union(other.stats.keys).filter { self.stats[$0] != other.stats[$0] }.count
         return stats + (lostLevel ? 1 : 0) + (rating != other.rating ? 1 : 0) <= 1
     }
@@ -56,12 +62,13 @@ public struct ItemScreen: Equatable {
     ]
     /// What may stand for the space between thousands, on a phone that writes numbers in another form.
     static let separators = ",.'’\u{00A0}\u{202F}"
-    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands separators. OCR reads a lone 0 as "o".
+    /// "Att: 1 654 (+1 641)": a label, then a number with optional thousands separators. OCR reads a lone 0 as "o",
+    /// and can put a space after a minus sign: "Mag: - 62".
     /// The game writes them as the phone is set, so a comma, full stop or apostrophe before exactly three digits
     /// is one too. Only in a stat line: the rating has a real decimal.
-    /// The parenthesis is the difference to the equipped item and is not matched.
+    /// The parenthesis is the difference to the equipped item and is not matched. "Damage to Ward" and "Def/Res" are bonuses, not stats.
     static let statPattern = try! NSRegularExpression(
-        pattern: #"\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*(-?\d{1,3}(?:[ \#(separators)]\d{3})*|-?\d+|[oO])(?![\d.])"#)
+        pattern: #"(?<!to |/)\b(Att|Mag|Def|Res|Dex|Ward|Crit|HP|Mana|Foresight):\s*((?:- ?)?\d{1,3}(?:[ \#(separators)]\d{3})*|(?:- ?)?\d+|[oO])(?![\d.])"#)
 
     /// The value of a number that `statPattern` matched. A lone 0 misread as "o" is zero.
     static func statNumber(_ text: Substring) -> Int { Int(text.filter { $0.isNumber || $0 == "-" }) ?? 0 }
@@ -84,8 +91,25 @@ public struct ItemScreen: Equatable {
         }
     }
 
+    /// An item's screen scrolled past "Inventory", which gives no item: the header is what anchors the name.
+    public static func isHeadless(_ lines: [String]) -> Bool {
+        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    }
+
+    /// An item's screen with its header in view that all the same gives no item, its name read two ways.
+    public static func isUnread(_ lines: [String]) -> Bool {
+        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    }
+
+    /// The lines without an "ABILITY" read right under "STATS": it is the heading of the box further down, read ahead
+    /// of the stat rows, and would end the Stats box before its first row.
+    static func inOrder(_ lines: [String]) -> [String] {
+        lines.indices.filter { lines[$0] != "ABILITY" || $0 == 0 || !lines[$0 - 1].hasPrefix("STATS") }.map { lines[$0] }
+    }
+
     /// The stats in the STATS box, or nil when the box is not on screen. OCR also reads the header as "STATS-".
     public static func statBlock(_ lines: [String]) -> [String: Int]? {
+        let lines = inOrder(lines)
         guard let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
         // The stat block ends where the next section starts; the anguished block repeats the labels.
         // OCR also reads that header as "ANGUISIED STATS-".
@@ -104,31 +128,76 @@ public struct ItemScreen: Equatable {
         return stats.isEmpty ? nil : stats
     }
 
+    /// True when one is the other with one character changed, added or lost. Short lines are too alike for this to say anything.
+    static func oneApart(_ a: String, _ b: String) -> Bool {
+        let (long, short) = a.count >= b.count ? (Array(a), Array(b)) : (Array(b), Array(a))
+        guard short.count >= 8, long.count - short.count <= 1, long != short else { return false }
+        let same = zip(long, short).prefix { $0 == $1 }.count
+        return long.dropFirst(same + 1).elementsEqual(short.dropFirst(same + (long.count == short.count ? 1 : 0)))
+    }
+
+    /// Whether the catalogue has the name, with its quality word and element words in front or not.
+    private static func isListed(_ name: String) -> Bool {
+        let words = name.split(separator: " ")
+        return words.indices.contains { !Catalog.bundled.matches(name: words[$0...].joined(separator: " ")).isEmpty }
+    }
+
+    /// The game's toast over the top of the screen, "Renamed: …" or "Used: …": it hides the name and "Inventory"
+    /// above the picture. OCR may run the status bar's numbers into it.
+    private static func isToast(_ line: String) -> Bool { line.contains(#/^[^A-Za-z]*[A-Z][a-z]+ed: /#) }
+
+    /// Where the name under the picture stands when a toast hides the header. It must look like an item's name:
+    /// on a page scrolled past it, something else stands under the toast.
+    private static func nameUnderToast(_ lines: [String], before end: Int) -> Int? {
+        guard let toast = lines[..<end].firstIndex(where: isToast),
+              let at = lines[(toast + 1)..<end].firstIndex(where: { $0 != "Inventory" && $0.contains(where: \.isLetter) })
+        else { return nil }
+        let name = lines[at], first = name.prefix { $0 != " " }.lowercased()
+        return !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name)) ? at : nil
+    }
+
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
     /// a covered header or another app must not replace the last good scan.
     public init?(lines: [String]) {
         guard !Self.isRenaming(lines),
-              let header = lines.firstIndex(of: "Inventory"), header > 0,
-              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }), statsStart > header
+              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }
+        // The name stands above "Inventory" and again under the picture; a toast leaves only the second.
+        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) ? $0 : nil }
+        let covered = inventory == nil ? Self.nameUnderToast(lines, before: statsStart) : nil
+        guard let header = inventory ?? covered else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
         // The rating shares a row with "Locked" on screen, and OCR may read the two as one line.
-        rating = lines[header..<statsStart].lazy.compactMap { line in
-            line.range(of: "Rating: ").flatMap { Double(line[$0.upperBound...].prefix { $0.isNumber || $0 == "." || $0 == "," }.replacingOccurrences(of: ",", with: ".")) }
+        // The decimal point is also read as ",", "•", "-" or a space. The game writes one decimal, 0 or 5, except on
+        // "100/100": without it the point or the decimal was lost, and the number is not the rating.
+        rating = lines[header..<statsStart].lazy.compactMap { line -> Double? in
+            guard let read = line.firstMatch(of: #/Rating: (\d{1,3})(?:[.,•·\- ]+([05])(?!\d)|(?=/100))/#) else { return nil }
+            guard let decimal = read.2 else { return read.1 == "100" ? 100 : nil }
+            return Double("\(read.1).\(decimal)")
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
         let between = lines[header..<statsStart]
+        random = between.joined(separator: " ").contains("randomly generated")
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
-        var shown = lines[header - 1]
-        if !between.dropFirst().contains(shown), header > 1 {
-            let joined = lines[header - 2] + " " + shown
-            guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
-            shown = joined
+        var shown = lines[covered ?? header - 1]
+        if covered == nil {
+            // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
+            // is taken, unless only the header's is a name in the catalogue.
+            if !between.dropFirst().contains(where: { $0.hasSuffix(shown) }),
+               let copy = between.dropFirst().first(where: { Self.oneApart($0, shown) }) {
+                if !Self.isListed(shown) || Self.isListed(copy) { shown = copy }
+            } else {
+                if !between.dropFirst().contains(shown), header > 1 {
+                    let joined = lines[header - 2] + " " + shown
+                    guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
+                    shown = joined
+                }
+                guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
+            }
         }
-        guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
         // OCR reads "Demonforged" as "Demontorged": one wrong letter in the first word is still the quality word.
         let first = shown.prefix { $0 != " " }
         let word = Self.qualityWords.first { word in

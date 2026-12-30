@@ -1,5 +1,6 @@
 // The app: starts the screen capture, reads each frame, assesses the item and shares its name with the keyboard.
 
+import AudioToolbox
 import CoreImage
 import GogglesCore
 @preconcurrency import ScreenCaptureKit
@@ -12,38 +13,95 @@ import Vision
 struct GogglesApp: App {
     /// Gives the keyboard the words of the game's item names, which its autocorrection must leave alone.
     init() {
+        NoticeActions.shared.register()
+        SystemReports.start()
+        // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
+        SharedStore.typesOnTouch = SharedStore.typesOnTouch
+        SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
+        Self.shareLanguage()
+        Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
-        if words != SharedStore.names { SharedStore.names = words }
+        if words != SharedStore.names {
+            SharedStore.names = words
+            FrameSink.note("keyboard: \(words.count) words of item names shared")
+        }
         #if DEBUG
         // For tools/icon_probe.sh: a notification a few seconds after launch, to see the icon it is shown with.
         if CommandLine.arguments.contains("-testNotification") {
             let content = UNMutableNotificationContent()
             content.title = "Icon test"
-            UNUserNotificationCenter.current().add(UNNotificationRequest(
-                identifier: "icon-test", content: content, trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false)))
+            FrameSink.send(content, id: "icon-test", trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false))
         }
         #endif
     }
+    /// Tells the keyboard which language the app runs in, which the extension is not told by iOS.
+    private static func shareLanguage() {
+        guard let language = Bundle.main.preferredLocalizations.first, language != SharedStore.language else { return }
+        SharedStore.language = language
+        FrameSink.note("keyboard: texts in \(language)")
+    }
+
     @StateObject private var capture = Capture()
+    @Environment(\.scenePhase) private var scenePhase
+    @ObservedObject private var actions = NoticeActions.shared
+    @State private var open = Part.start
+    // Named here so that the tabs follow the switches.
+    @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
+    @AppStorage(Part.record.key) private var record = Part.record.onByDefault
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
 
     var body: some Scene {
         WindowGroup {
             // The things the app does are its tabs. The settings are behind the gear on each.
-            TabView {
-                Tab("Assess", systemImage: "eyeglasses") {
-                    NavigationStack { AssessView(capture: capture).toolbar { gear } }
-                }
-                Tab("Record", systemImage: "chart.line.uptrend.xyaxis") {
-                    NavigationStack { RankView(capture: capture).toolbar { gear } }
-                }
-                Tab("War", systemImage: "shield.lefthalf.filled") {
-                    NavigationStack { WarView(capture: capture).toolbar { gear } }
+            TabView(selection: $open) {
+                let _ = (inventory, record, kingdom)
+                ForEach(Part.tabs(open: open), id: \.self) { part in
+                    Tab(Self.title(part), systemImage: Self.image(part), value: part) {
+                        NavigationStack {
+                            page(part).toolbar { gear }
+                                // Turned off behind this tab's own gear: left as soon as the settings are.
+                                .onAppear { if !part.isOn() { open = .start } }
+                        }
+                    }
                 }
             }
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
+            .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
+            // On the way in or out, "inactive", it stays as it was.
+            .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
+            .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }
+            .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
             .screenshotResult(capture)
+            .modifier(NoticeBar())
             .themed()
+        }
+    }
+
+    private static func title(_ part: Part) -> LocalizedStringKey {
+        switch part {
+        case .start: "Start"
+        case .inventory: "Inventory"
+        case .record: "Record"
+        case .kingdom: "Kingdom"
+        }
+    }
+
+    private static func image(_ part: Part) -> String {
+        switch part {
+        case .start: "eyeglasses"
+        case .inventory: "backpack"
+        case .record: "chart.line.uptrend.xyaxis"
+        case .kingdom: "shield.lefthalf.filled"
+        }
+    }
+
+    @ViewBuilder private func page(_ part: Part) -> some View {
+        switch part {
+        case .start: StartView(capture: capture)
+        case .inventory: InventoryView(capture: capture)
+        case .record: RankView(capture: capture) { open = .start }
+        case .kingdom: WarView(capture: capture)
         }
     }
 
@@ -54,110 +112,12 @@ struct GogglesApp: App {
     }
 }
 
-/// Assessing items: the capture, the item last read and the name it gets.
-struct AssessView: View {
-    @ObservedObject var capture: Capture
-    @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
-    @State private var screenshots: [PhotosPickerItem] = []
-    @State private var clearsBeforeInsert = SharedStore.clearsBeforeInsert
-    @Environment(\.look) private var look
-
-    var body: some View {
-        List {
-            Section {
-                HStack(spacing: 12) {
-                    // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
-                    Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    VStack(alignment: .leading) {
-                        Text("Orna Goggles").lookFont(.title2, heading: true)
-                        Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
-                    }
-                }
-                .listRowBackground(Color.clear)
-            }
-            Section {
-                // The one thing most visits are for, so the one prominent button of the page.
-                Button {
-                    capture.isCapturing ? capture.stop() : capture.start()
-                } label: {
-                    Text(capture.isCapturing ? "Stop capture" : "Start capture").frame(maxWidth: .infinity)
-                }
-                .prominentButton().controlSize(.large)
-                // What the press led to is felt as well as read: a tap for started and stopped, a buzz for failed.
-                .sensoryFeedback(trigger: capture.isCapturing) { _, on in on ? .success : .impact }
-                .sensoryFeedback(.error, trigger: capture.failed) { _, failed in failed }
-                // A card gives the button its margin; without cards the row has to.
-                .listRowInsets(look == .system ? EdgeInsets() : EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                // For the player who would not have the screen recorded: the same reading, from pictures they choose.
-                PhotosPicker(selection: $screenshots, matching: .screenshots) {
-                    Text("Read screenshots").frame(maxWidth: .infinity)
-                }
-                    .secondaryButton().controlSize(.large)
-                    .listRowInsets(look == .system ? EdgeInsets(top: 8, leading: 0, bottom: 0, trailing: 0) : EdgeInsets(top: 0, leading: 16, bottom: 8, trailing: 16))
-                    .listRowBackground(Color.clear)
-                    .listRowSeparator(.hidden)
-                    .onChange(of: screenshots) { _, chosen in
-                        guard !chosen.isEmpty else { return }
-                        Task {
-                            await capture.read(screenshots: chosen)
-                            screenshots = []
-                        }
-                    }
-            } footer: {
-                Text("Several screenshots of one item, from the top down to its slots, are read as one scroll. Screenshots of the player record are saved under Record.")
-                    .footerFont()
-            }
-            Section {
-                LabeledContent("Item", value: capture.lastItem)
-                // The item last scanned shows what the template does to the player's own item; before that, an example.
-                LabeledContent(capture.lastScan == nil ? "Name, for an example" : "Name",
-                               value: NameTemplate.render(template, scan: capture.lastScan ?? .sample))
-            } header: {
-                Heading("Latest item")
-            }
-            Section {
-                Text(template).monospaced()
-                NavigationLink("Change the template") { TemplatePage(capture: capture) }
-                Toggle("Empty the field before the name is inserted", isOn: $clearsBeforeInsert)
-                    .onChange(of: clearsBeforeInsert) { SharedStore.clearsBeforeInsert = clearsBeforeInsert }
-                    // An import behind the gear may have changed it while this page was underneath.
-                    .onAppear { clearsBeforeInsert = SharedStore.clearsBeforeInsert }
-            } header: {
-                Heading("Name template")
-            } footer: {
-                Text("With this on, the key with the name on the keyboard replaces what is in the field, and the Clear key is left out to give the name more room.").footerFont()
-            }
-            Section {
-                NavigationLink("Your lists") { WishlistsPage() }
-            } header: {
-                Heading("Wishlists")
-            }
-            if !capture.notificationsAllowed {
-                Section {
-                    LabeledContent("Notifications", value: capture.notifications)
-                } footer: {
-                    Text("The quality of an item is told in a notification.").footerFont()
-                }
-            }
-        }
-        .themedPage()
-    }
-}
-
 extension View {
-    /// Tells what reading the chosen screenshots gave.
+    /// Asks for the day of screenshots of the record that carry none.
     func screenshotResult(_ capture: Capture) -> some View {
         sheet(isPresented: Binding(get: { capture.asksDay }, set: { capture.asksDay = $0 }),
               onDismiss: { let day = capture.chosenDay; Task { await capture.finishScreenshots(day: day) } }) {
             DayQuestion { capture.chosenDay = $0; capture.asksDay = false }
-        }
-        .alert("Screenshots read", isPresented: Binding(get: { capture.screenshotResult != nil }, set: { if !$0 { capture.screenshotResult = nil } })) {
-            Button("OK") {}
-        } message: {
-            Text(capture.screenshotResult ?? "")
         }
     }
 }
@@ -213,13 +173,11 @@ final class Capture: NSObject, ObservableObject {
     @Published var wars = WarStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
     @Published var banners = 0
-    /// What reading the chosen screenshots gave, for the dialog shown afterwards.
-    @Published var screenshotResult: String?
     /// Screenshots of the record without a date wait for the player to say their day.
     @Published var asksDay = false
     var chosenDay: String?
     /// What has been read from the screenshots chosen last, until it is told.
-    private var told: (opened: Int, chosen: Int, names: [String], pairs: Int)?
+    private var told: (opened: Int, chosen: Int, names: [String], pairs: Int, headless: Bool)?
 
     override init() {
         super.init()
@@ -242,22 +200,28 @@ final class Capture: NSObject, ObservableObject {
         for item in screenshots {
             if let data = try? await item.loadTransferable(type: Data.self), let image = CIImage(data: data) { images.append(image) }
         }
+        FrameSink.note("screenshots: \(images.count) of \(screenshots.count) opened")
         let found = await sink.read(screenshots: images)
+        FrameSink.note("screenshots read: \(found.names.count) items, \(Int(found.pairs)) war pairs, \(found.days.count) days of the record, \(Int(found.undated)) without a date")
         rank = RankStore.load()
         wars = WarStore.load()
-        told = (images.count, screenshots.count, found.names, found.pairs)
+        told = (images.count, screenshots.count, found.names, found.pairs, found.headless)
         chosenDay = nil
-        if found.undated > 0 { asksDay = true } else { tell(days: found.days, notSaved: 0) }
+        if found.undated > 0 {
+            FrameSink.note("screenshots: asks which day")
+            asksDay = true
+        } else { tell(days: found.days, notSaved: 0) }
     }
 
     /// Saves the screenshots that waited for a day, or with nil leaves them unsaved, and tells what was read.
     func finishScreenshots(day: String?) async {
         let done = await sink.finishUndated(day: day)
+        FrameSink.note("screenshots without a date: \(day == nil ? "no day given" : "day given"), \(Int(done.notSaved)) not saved")
         rank = RankStore.load()
         tell(days: done.days, notSaved: done.notSaved)
     }
 
-    /// Said in a dialog: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
+    /// Said in the app's notice: nothing else on the page changes when pictures are read, and a notification is not shown while the app is open.
     private func tell(days: [String], notSaved: Int) {
         guard let told else { return }
         self.told = nil
@@ -268,9 +232,13 @@ final class Capture: NSObject, ObservableObject {
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
         if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
-        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under War.")) }
-        if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
-        screenshotResult = lines.joined(separator: "\n")
+        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under Kingdom.")) }
+        if told.names.isEmpty, told.headless {
+            lines.append(String(localized: "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing."))
+        } else if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
+        let nothing = told.names.isEmpty && days.isEmpty && notSaved == 0 && told.pairs == 0
+        Notices.shared.show(Notice(nothing ? String(localized: "Nothing was found in the screenshots.") : String(localized: "Screenshots read"),
+                                   detail: lines.joined(separator: "\n"), failed: nothing || told.opened < told.chosen || notSaved > 0))
         status = lines.dropFirst().joined(separator: " ")
     }
 
@@ -279,16 +247,22 @@ final class Capture: NSObject, ObservableObject {
             let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
             notificationsAllowed = granted
             notifications = granted ? String(localized: "allowed") : String(localized: "denied")
+            FrameSink.note("notifications \(granted ? "allowed" : "denied")")
         } catch {
             notifications = String(localized: "error: \(error.localizedDescription)")
+            FrameSink.note("notifications request failed: \(FrameSink.code(error))")
         }
     }
 
     private let picker = SCContentSharingPicker.shared
     private let sink = FrameSink()
+
+    func inFront(_ on: Bool) { sink.inFront(on) }
+    func app(_ state: String) { sink.app(state) }
     private var stream: SCStream?
 
     func start() {
+        FrameSink.note("capture: start pressed")
         Place.shared.refresh()
         if !picker.isActive {
             picker.add(self)
@@ -302,25 +276,35 @@ final class Capture: NSObject, ObservableObject {
             try? await stream?.stopCapture()
             stream = nil
             isCapturing = false
+            FrameSink.note("capture stopped")
             status = String(localized: "Stopped")
             sink.end(status: "capture stopped")
         }
     }
 
     fileprivate func begin(with filter: SCContentFilter) async {
+        if stream != nil { FrameSink.note("capture: replaces the one running") }
         try? await stream?.stopCapture()
         sink.reset()
         let config = SCStreamConfiguration()
         do {
             let new = SCStream(filter: filter, configuration: config, delegate: self)
-            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.queue)
+            try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.looks)
             try await new.startCapture()
+            FrameSink.note("capture started")
             stream = new
             isCapturing = true
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // Saying no to the system's question is not a failure.
+            if (error as? SCStreamError)?.code == .userDeclined {
+                status = String(localized: "Stopped")
+                return FrameSink.note("capture: the player declined: \(FrameSink.code(error))")
+            }
             status = String(localized: "Start failed: \(error.localizedDescription)")
+            FrameSink.note("capture start failed: \(FrameSink.code(error))")
+            Notices.shared.show(Notice(status, failed: true))
             failed = true
         }
     }
@@ -333,11 +317,15 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in await begin(with: filter) }
     }
 
-    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {}
+    nonisolated func contentSharingPicker(_ picker: SCContentSharingPicker, didCancelFor stream: SCStream?) {
+        FrameSink.note("capture: the system's picker was cancelled")
+    }
 
     nonisolated func contentSharingPickerStartDidFailWithError(_ error: Error) {
         Task { @MainActor in
             status = String(localized: "Picker failed: \(error.localizedDescription)")
+            FrameSink.note("capture: the system's picker failed: \(FrameSink.code(error))")
+            Notices.shared.show(Notice(status, failed: true))
             failed = true
         }
     }
@@ -346,12 +334,20 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            sink.end(status: "capture stopped: \(error.localizedDescription)")
+            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            let byPlayer = (error as? SCStreamError)?.code == .userStopped
+            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
-            status = String(localized: "Stopped by system: \(error.localizedDescription)")
+            status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
         }
     }
+}
+
+/// How a stop is told to the player while the game is in front. Which ways get through is found out on the phone.
+enum StopSignal: String, CaseIterable {
+    case none, silent, sound, vibration
 }
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
@@ -360,7 +356,52 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
+    /// Off unless chosen: the text of the screen holds whatever is shown, from any app.
+    static let screenTextKey = "saveScreenText"
+    private static var savesScreen: Bool {
+        UserDefaults.standard.bool(forKey: diagnosticsKey) && UserDefaults.standard.bool(forKey: screenTextKey)
+    }
+    static let stopsKey = "captureByStops"
+    static let stopSignalKey = "stopSignal"
+    /// How long a notice of the war waits for a newer one.
+    private static let warSettles = 2.0
+    static let warQuietKey = "warQuiet"
+    /// A look at a war is over when no more of it has been read for this long: between two readings of one look
+    /// the phone's log showed at most 13 s with nothing waiting.
+    private static let lookOver: TimeInterval = 20
+    static let stopHoldKey = "stopHold"
+    static let stopLimitKey = "stopLimit"
+    static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) as? Bool ?? true }
+    /// Where the pictures are read.
     let queue = DispatchQueue(label: "goggles.frames")
+    /// Where the frames arrive and are looked at for stops, which a reading under way must not hold up.
+    let looks = DispatchQueue(label: "goggles.looks")
+    /// Hands the kept stops to `queue` one at a time, so that the screen as it is now is read between two of them.
+    private let stops = DispatchQueue(label: "goggles.stops")
+    // Touched only on `looks`: the newest frame, whether the reading queue is about to take it, and the stops.
+    private var latest: CMSampleBuffer?
+    private var arrived = Date.distantPast
+    private var delivered = 0
+    /// Samples without a picture, and when the last picture came: whether a still page sends anything is not known.
+    private var idle = 0
+    private var lastFrame: Date?
+    /// Whether the app itself is in front: its own pages show the headings and names the reading looks for.
+    private var front = false
+    private var handed = false
+    private var timer: DispatchSourceTimer?
+    private var reader = StopReader()
+    /// Touched only on the main thread.
+    private var background = UIBackgroundTaskIdentifier.invalid
+    /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
+    private var warSeen: Date?
+    /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
+    private var warDone = false
+    /// The war is read and over, or every duel has its outcome: a kept frame of it can add nothing. Set on `looks`.
+    private var warClosed = false
+    /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
+    private var leftAtEnd = 0
+    /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
+    private var lastWarStop = Date.distantPast
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
     var onScan: ((Scan) -> Void)?
     var onRank: ((RankLog) -> Void)?
@@ -370,62 +411,323 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var frames = 0
     private var lastOCR = Date.distantPast
     private var announcer = Announcer()
+    /// The outcome last written to the log. The core's type: the app compiles the keyboard's copy of the file too.
+    private var barOutcome: GogglesCore.ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
-    private var waiting: CMSampleBuffer?
+    private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
-    /// values the player has been told are saved.
+    /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
     private var lastRecord = Date.distantPast
     private var recordEnd = false
     private var recordTold = 0
+    private var recordLook = 0
+    /// The day of the look under way, and whether it has read a value that is not written yet.
+    private var recordDay: String?
+    private var recordUnsaved = false
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
+    private var bannerNoted = false
+    /// The record of the reading under way, the times of the capture's readings and what they are counted from.
+    /// Touched only on `queue`.
+    private var reading: (record: ReadingRecord, recognised: Date)?
+    private var parts: [(name: String, seconds: Double)] = []
+    private var slowReadings = SlowReadings()
+    private var readingTimes = ReadingTimes()
+    private var readings = 0
+    private var lastReadingEnded: Date?
+    private var captureBegan = Date()
+    /// What iOS calls the app's state. Touched only on `looks`.
+    private var appState = "active"
+    static let launched = Date()
+    /// When this build was first started: a model cache is at its coldest then.
+    static let installed: Date = {
+        let key = "firstStart \(BuildInfo.identity)"
+        if let date = UserDefaults.standard.object(forKey: key) as? Date { return date }
+        UserDefaults.standard.set(Date(), forKey: key)
+        return Date()
+    }()
     /// The days whose record was read from the screenshots chosen last.
     private var recordDays: [String] = []
     /// Screenshots with values of the record and no date of their own, until the player says the day.
     private var undated: [(found: [(box: CGRect, text: String)], image: CIImage)] = []
+    /// Whether one of the screenshots being read shows an item's stats without its header.
+    private var headless = false
     /// The war screens among the screenshots being read. They are filed when all are read, so that those before the
     /// first one that names the kingdoms go to its war. Nil during a capture, when each screen is filed as it comes.
     private var warScreens: [War.Screen]?
     private var warTeller = WarTeller()
+    /// Touched only on `queue`: the number of the newest reading of a war that is read.
+    private var lookReading = 0
     private var scheduled = false
     private var ticks = 0
-    /// Whether this run of the app has named its build in the log.
-    private static var named = false
     private let ciContext = CIContext()
     private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
-    /// A new capture starts with nothing held, so that the item on screen is announced again, and with a new log.
+    /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
+        looks.async { [self] in
+            (latest, warSeen, warDone, warClosed) = (nil, nil, false, false)
+            (idle, lastFrame) = (0, nil)
+            reader.restart()
+            timer?.cancel()
+            let timer = DispatchSource.makeTimerSource(queue: looks)
+            timer.schedule(deadline: .now() + 0.1, repeating: 0.1)
+            timer.setEventHandler { [weak self] in self?.look() }
+            timer.resume()
+            self.timer = timer
+            Self.noteStopSettings()
+        }
         queue.async { [self] in
+            lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
-            try? FileManager.default.removeItem(at: documents.appendingPathComponent("log.txt"))
+            (recordDay, recordUnsaved) = (nil, false)
+            recordLook += 1
+            lookReading += 1
+            bannerNoted = false
+            FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
+            (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
+            Self.note(TextReading.setup())
+            Self.note(TextReading.modelCache())
+            readOnceForNothing()
         }
     }
 
     /// Nothing is on screen to name any more. A frame still waiting to be read is dropped, or it would write the last name back.
     func end(status: String) {
-        queue.async { [self] in
-            waiting = nil
-            SharedStore.write(name: "", status: status)
+        looks.async { [self] in
+            timer?.cancel()
+            (timer, latest) = (nil, nil)
+            if let lastFrame {
+                FrameSink.note("frames: \(Int(delivered)) delivered, the last \(Int(Date().timeIntervalSince(lastFrame))) s before the end, \(Int(idle)) samples without a picture since")
+            }
+            if reader.waiting > 0 {
+                leftAtEnd = reader.waiting
+                FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
+                holdBackground()
+            }
+        }
+        queue.async { [self] in waiting = nil }
+        // After the kept frames that still wait.
+        stops.async { [self] in
+            queue.sync {
+                finishLook()
+                finishRecordLook()
+                if let open = slowReadings.open(at: Date()) { FrameSink.note("readings still slow at the end, for \(Int(open.seconds)) s, \(Int(open.slow)) slow readings") }
+                for line in readingTimes.lines { FrameSink.note(line) }
+                readingTimes = ReadingTimes()
+                SharedStore.write(name: "", status: status)
+                FrameSink.note("capture ended")
+            }
+        }
+    }
+
+    /// Without the capture the system suspends the app, and the frames that wait would stay unread.
+    private func holdBackground() {
+        DispatchQueue.main.async { [self] in
+            MainActor.assumeIsolated {
+                guard background == .invalid else { return }
+                FrameSink.note("stops: background time asked for")
+                background = UIApplication.shared.beginBackgroundTask { [weak self] in
+                    let left = self.map { sink in sink.looks.sync { sink.reader.waiting } } ?? 0
+                    FrameSink.note("stops: background time ran out, \(Int(left)) frames not read")
+                    self?.releaseBackground()
+                }
+            }
+        }
+    }
+
+    private func releaseBackground() {
+        DispatchQueue.main.async { [self] in
+            MainActor.assumeIsolated {
+                guard background != .invalid else { return }
+                UIApplication.shared.endBackgroundTask(background)
+                background = .invalid
+            }
+        }
+    }
+
+    func inFront(_ on: Bool) {
+        looks.async { [self] in
+            front = on
+            if on { (latest, warSeen) = (nil, nil) }
         }
     }
 
     func stream(_ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer, of type: SCStreamOutputType) {
-        guard type == .screen, sampleBuffer.imageBuffer != nil else { return }
-        frames += 1
-        consider(sampleBuffer)
+        guard type == .screen, sampleBuffer.imageBuffer != nil else { idle += 1; return }
+        delivered += 1
+        if let lastFrame, Date().timeIntervalSince(lastFrame) >= 10 {
+            FrameSink.note("frames: none for \(Int(Date().timeIntervalSince(lastFrame))) s before frame \(Int(delivered)), \(Int(idle)) samples without a picture")
+        }
+        (lastFrame, idle) = (Date(), 0)
+        guard !front else { return }
+        (latest, arrived) = (sampleBuffer, Date())
+        // Only the newest frame is handed on, so that none pile up behind a reading.
+        guard !handed else { return }
+        handed = true
+        queue.async { [self] in
+            let (frame, at, count) = looks.sync {
+                handed = false
+                return (latest, arrived, delivered)
+            }
+            frames = count
+            if let frame { consider(frame, at: at) }
+        }
     }
 
+    /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
+    /// frames, so the newest one is looked at again.
+    private func look() {
+        guard Self.byStops, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
+        let image = CIImage(cvPixelBuffer: pixels)
+        reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
+        reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
+        switch reader.look(small(image), at: ProcessInfo.processInfo.systemUptime) {
+        case .nothing: return
+        case .passed: return FrameSink.note("stop passed over: \(Int(reader.waiting)) frames wait to be read")
+        case .keep: break
+        }
+        // The first still frame, copied before anything is told, so that the stop's own banner is not in it.
+        guard let kept = ciContext.createCGImage(image, from: image.extent) else {
+            reader.lose()
+            return FrameSink.note("stop dropped: the frame could not be copied")
+        }
+        FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
+        // What the frame shows was on screen now, whenever it is read.
+        let seen = Date()
+        let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
+        if told { signalStop() }
+        stops.async { [self] in
+            // The newest frame is read all the same: it says whether this is still the war that is closed.
+            if looks.sync(execute: { warClosed && reader.waiting > 1 }) {
+                FrameSink.note("stop dropped: the war is read, and nothing in it can change")
+                return looks.async { [self] in stopDone(counted: false) }
+            }
+            let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
+            looks.async { [self] in
+                warSeen = war ? Date() : nil
+                // Read late, with a later stop already waiting, it is not told: the player has scrolled on.
+                if war, !told, reader.waiting == 1 { signalStop() }
+                stopDone(counted: war)
+            }
+        }
+    }
+
+    /// One kept frame is done with, read or dropped. Runs on `looks`.
+    private func stopDone(counted: Bool) {
+        let caught = reader.read(counted: counted)
+        if reader.waiting == 0 {
+            releaseBackground()
+            if leftAtEnd > 0 { FrameSink.note("stops: the \(Int(leftAtEnd)) frames left at the end of the capture are done") }
+            leftAtEnd = 0
+        }
+        guard let caught else { return }
+        FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
+        if caught.missed == 0, warDone {
+            // That the war is read is the last word on it: a second notice would take its place on the screen.
+            FrameSink.note("no notice of the reading caught up: the war is read")
+        } else if caught.missed == 0 {
+            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
+        } else if !warDone, caught.stops > 0 || warSeen != nil {
+            notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
+                   logged: "that \(Int(caught.missed)) stops were missed")
+        } else {
+            FrameSink.note("no notice of stops passed over: \(warDone ? "the war is read" : "no war page was read")")
+        }
+    }
+
+    /// The picture as the stop detector compares it: small, grey, without the top, where banners and the status
+    /// bar are, and the foot with its round buttons.
+    private func small(_ image: CIImage) -> [UInt8] {
+        let (width, height) = (150, 326)
+        let scaled = image.transformed(by: CGAffineTransform(scaleX: Double(width) / image.extent.width, y: Double(height) / image.extent.height),
+                                       highQualityDownsample: true)
+        // Rows from the top 0.18 to 0.875; Core Image counts from the foot.
+        let part = CGRect(x: 0, y: height / 8, width: width, height: 227)
+        var grey = [UInt8](repeating: 0, count: width * Int(part.height))
+        ciContext.render(scaled, toBitmap: &grey, rowBytes: width, bounds: part, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        return grey
+    }
+
+    /// Reads the kept frame of a stop, and says whether it shows the War page.
+    private func readStop(_ image: CIImage, seen: Date) -> Bool {
+        let started = Date()
+        var found: [(box: CGRect, text: String)] = []
+        var took = 0.0
+        let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
+            found = recognise(image, kind: "stop", seen: seen)
+            took = Date().timeIntervalSince(started)
+            return found
+        }, page: {
+            war($0, in: image, seen: seen)
+        }, other: {
+            // The page is left, or never was: the text is the item reading's, with no second look at the screen.
+            lastWarStop = .distantPast
+            read(image, from: nil, stop: (found: $0, seen: seen, took: took))
+        })
+        finishReading(found, war: onPage)
+        if onPage {
+            lastWarStop = seen
+            if Self.savesScreen {
+                diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
+            }
+        }
+        return onPage
+    }
+
+    /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
+    private func signalStop() {
+        guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
+        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .sound {
+        case .none:
+            FrameSink.note("stop signal: none")
+        case .vibration:
+            FrameSink.note("stop signal: vibration asked")
+            // The call says when it is done, not whether the phone moved.
+            AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate) { FrameSink.note("stop signal: vibration call returned") }
+        case let way:
+            let content = UNMutableNotificationContent()
+            content.title = String(localized: "Stop taken")
+            content.body = String(localized: "Scroll on.")
+            content.sound = way == .sound ? .default : nil
+            let sound = way == .sound
+            // The same identifier for every stop: one banner is replaced and none pile up.
+            Self.send(content, id: "stop") { error in
+                if let error {
+                    FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
+                } else {
+                    FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound accepted")
+                }
+            }
+        }
+    }
+
+    /// What the phone lets the app's notices do, and the settings of the capture by stops.
+    private static func noteStopSettings() {
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)")
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
+        }
+    }
+
+    /// The titles of the app's notices that can lie over the War page.
+    private static let banners = [
+        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Scanning the kingdom war"),
+        String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
+        String(localized: "Scroll Attack again"), String(localized: "Scroll Defense again"),
+    ]
+
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
-    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int) {
+    func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int, headless: Bool) {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-                (recordEnd, recordTold, ranksTold) = (false, 0, false)
+                (recordEnd, recordTold, ranksTold, bannerNoted) = (false, 0, false, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []
+                headless = false
                 let names: [String] = screenshots.compactMap { image in
                     // A screenshot says when it was taken, and its record belongs to that day.
                     let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
@@ -436,7 +738,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
                 let pairs = file(War.filingOrder(warScreens ?? [])).pairs
                 warScreens = nil
-                done.resume(returning: (names, recordDays, undated.count, pairs))
+                done.resume(returning: (names, recordDays, undated.count, pairs, headless))
             }
         }
     }
@@ -459,45 +761,54 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
-    private func consider(_ frame: CMSampleBuffer) {
+    private func consider(_ frame: CMSampleBuffer, at arrival: Date) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
         // The player record is a long list scrolled past, and is read at the fast pace too.
         let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
         let pace: TimeInterval = scrolling ? 0.5 : 2
-        let wait = pace - Date().timeIntervalSince(lastOCR)
+        // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
+        // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
+        if Self.byStops, arrival < lastWarStop { waiting = nil; return }
+        let held = Self.byStops ? lastWarStop.addingTimeInterval(10).timeIntervalSinceNow : 0
+        let wait = max(pace - Date().timeIntervalSince(lastOCR), held)
         guard wait > 0 else { read(frame); return }
-        waiting = frame
+        waiting = (frame, arrival)
         guard !scheduled else { return }
         scheduled = true
         queue.asyncAfter(deadline: .now() + wait) { [weak self] in
             guard let self else { return }
             scheduled = false
-            if let frame = waiting { consider(frame) }
+            if let (frame, at) = waiting { consider(frame, at: at) }
         }
     }
 
     private func read(_ sampleBuffer: CMSampleBuffer) {
         guard let pixels = sampleBuffer.imageBuffer else { return }
-        read(CIImage(cvPixelBuffer: pixels), from: sampleBuffer)
+        let began = Date()
+        let image = CIImage(cvPixelBuffer: pixels)
+        read(image, from: sampleBuffer, imageMs: Int(Date().timeIntervalSince(began) * 1000))
     }
 
     /// Returns the name given to the item in the picture, when the picture brought a new one.
     @discardableResult
-    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil) -> String? {
-        waiting = nil
+    private func read(_ image: CIImage, from sampleBuffer: CMSampleBuffer?, day: String? = nil,
+                      stop: (found: [(box: CGRect, text: String)], seen: Date, took: TimeInterval)? = nil, imageMs: Int = 0) -> String? {
+        // A kept stop is older than a frame that waits, which is still to be read.
+        if stop == nil { waiting = nil }
         lastOCR = Date()
 
-        let started = Date()
-        let request = VNRecognizeTextRequest()
-        request.recognitionLevel = .accurate
-        try? VNImageRequestHandler(ciImage: image).perform([request])
-        let found = (request.results ?? []).compactMap { result in
-            result.topCandidates(1).first.map { (box: result.boundingBox, text: $0.string) }
-        }
+        // A stop's reading was made before this call, and counts in the time of the pass.
+        let started = Date() - (stop?.took ?? 0)
+        let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live", buffer: sampleBuffer?.imageBuffer,
+                                             seen: sampleBuffer.flatMap(Self.shown), imageMs: imageMs)
         let read = found.map { (1 - $0.box.midY, $0.text) }
-        war(found, in: image)
-        if sampleBuffer != nil {
-            record(found, in: image, day: Date().formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true)
+        // A stop's text has been looked at for the war already.
+        // Nor is a live frame filed ahead of kept frames of the war, which were seen before it.
+        var isWar = false
+        if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
+        if !Part.record.isOn() {
+        } else if sampleBuffer != nil || stop != nil {
+            timed("record") { record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true) }
         } else if let day {
             record(found, in: image, day: day, live: false)
         } else if Self.screen(found).stats.isEmpty {
@@ -507,115 +818,328 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
+        // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
+        if warScreens == nil || !Part.inventory.isOn() {
+        } else if ItemScreen.isHeadless(lines) {
+            headless = true
+            Self.note("item screenshot without its header")
+        } else if ItemScreen.isUnread(lines) {
+            Self.note("item screenshot with a header that did not read as an item's")
+        }
+        // A stop's record is completed where its war is read.
         let ocrSeconds = Date().timeIntervalSince(started)
 
         // The last valid item stays when the item screen is no longer visible (rename dialog, keyboard).
         // The item stays held while its screen is scrolled, and the adornment rows that pass are collected.
         var changed: String?
-        let reading = tracker.read(lines: lines, whole: read.filter { Adornments.readable.contains($0.0) }.map(\.1))
-        if reading.scan != nil { lastSeen = Date() }
+        let assesses = Part.inventory.isOn()
+        let band = Adornments.readable(width: image.extent.width, height: image.extent.height)
+        let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))) : nil
+        if reading?.scan != nil { lastSeen = Date() }
+        if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
-        if let notice = announcer.take(reading, items: tracker.items, template: template) {
-            var told = notice
-            if let scan = reading.scan {
-                changed = notice.title
-                onScan?(scan)
-                told = WishlistStore.load().marked(notice, item: scan.item.id,
-                                                   mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark)
+        // The slot count ends a scroll through the adornments: what is missing is told then, also when the
+        // item's quality was known before and there is nothing else new.
+        var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template) }
+        if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
+            let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
+            if !compared.isEmpty {
+                Self.note("adornments compared, \(Int(compared.count)) lines, \(Int(wearing.worn.reduce(0) { $0 + $1.count })) named, \(Int(wearing.unread)) unread")
             }
-            notify(told.title, detail: told.detail)
+            if !wearing.qualityLines.isEmpty {
+                Self.note("adornment qualities told, \(Int(wearing.pieces.reduce(0) { $0 + $1.count })) pieces, \(Int(wearing.pieces.filter { $0.percent != nil }.reduce(0) { $0 + $1.count })) with a per cent")
+            }
+            if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.insert, detail: "") }
         }
-        if let separator = reading.separator { Self.note("thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'") }
-        if UserDefaults.standard.bool(forKey: Self.diagnosticsKey) {
+        if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
+        if let notice {
+            var told = notice
+            var logged = announcer.outcome == .unassessable ? "of an item with nothing to assess" : "of an item that is not in the catalog"
+            if let screen = reading?.screen, reading?.scan == nil, screen.random {
+                Self.note("randomly generated item, not assessed")
+                logged = "of a randomly generated item"
+            }
+            if let screen = reading?.screen, reading?.scan == nil, let near = Scan.unlisted(screen: screen, adornments: tracker.adornments), let failed = near.failed {
+                Self.note("unlisted name not taken for \(near.base.name) without \(near.word): condition \(failed) failed")
+            }
+            if let scan = reading?.scan {
+                if let word = scan.dropped {
+                    Self.note("unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%")
+                }
+                changed = notice.title
+                let lists = WishlistStore.load().heard
+                let low = lists.wants(item: scan.item.id).count
+                if low > 0 { Self.note("wishlist notice, \(Int(low)) lists want a stat low") }
+                let fitted = lists.marked(notice, item: scan.item.id,
+                                          mark: UserDefaults.standard.string(forKey: WishlistStore.markKey) ?? WishlistStore.standardMark,
+                                          wearing: scan.wearing, qualities: reading?.slotsRead == true)
+                if fitted.listsLeft > 0 { Self.note("notice shortened, \(Int(fitted.listsLeft)) list names left out") }
+                if fitted.linesLeft > 0 { Self.note("notice shortened, \(Int(fitted.linesLeft)) lines left to the app") }
+                told = fitted.notice
+                // A celestial item has no quality; the numbers are its stats read as if it had one.
+                let none = !scan.item.celestial && scan.result.range.lowerBound < 0
+                if none { Self.note("quality below zero not told, found \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%") }
+                let quality = scan.item.celestial ? "celestial" : none ? "quality untold" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
+                logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"
+            }
+            notify(told.title, detail: told.detail, logged: logged)
+        }
+        // Kept in muted lists too, and also when no notice goes out.
+        if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
+            let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+            let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
+            let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, level: scan.screen.levelCertain ? scan.screen.level : nil,
+                                    name: NameTemplate.render(template, scan: scan), wearing: reading.slotsRead ? scan.wearing : nil)
+            var (kept, counted) = (0, false)
+            WishlistStore.update { lists in
+                func seen() -> Int { lists.reduce(0) { $0 + ($1.scans?[scan.item.id]?.seen ?? 0) } }
+                let before = seen()
+                kept = lists.keep(sighting, of: scan.item.id)
+                counted = seen() > before
+            }
+            if counted { Self.note("wishlist: a copy counted as seen") }
+            if kept > 0 { Self.note("wishlist: scan kept on \(Int(kept)) lists, \(range == nil ? "without" : "with") a quality") }
+        }
+        if let separator = reading?.separator { Self.note("thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'") }
+        if Self.savesScreen {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
-            diagnose(image, lines: read.map { Adornments.readable.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
-                     outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+            timed("screen text") {
+                diagnose(image, lines: read.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+                         outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
+            }
+        }
+        if assesses, announcer.outcome != barOutcome {
+            barOutcome = announcer.outcome
+            if let barOutcome { Self.note("keyboard is given the outcome \(barOutcome.rawValue)") }
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: announcer.name,
-            status: "frame \(frames) at \(time), \(lines.count) text lines"
+            name: assesses ? announcer.insert : "",
+            status: (assesses ? announcer.outcome?.rawValue ?? "" : "") + ", frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
-        if tracker.doubtful, waiting == nil, let sampleBuffer { consider(sampleBuffer) }
+        // Before another frame is taken up, which begins a record of its own.
+        finishReading(found, war: isWar)
+        if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
+    }
+
+    /// From when a frame was on screen, by its own stamp on the host's clock.
+    private static func shown(_ frame: CMSampleBuffer) -> Date? {
+        let age = CMTimeGetSeconds(CMTimeSubtract(CMClockGetTime(CMClockGetHostTimeClock()), CMSampleBufferGetPresentationTimeStamp(frame)))
+        return age.isFinite && age >= 0 && age < 3600 ? Date(timeIntervalSinceNow: -age) : nil
+    }
+
+    override init() {
+        super.init()
+        _ = (Self.launched, Self.installed)
+    }
+
+    func app(_ state: String) { looks.async { [self] in appState = state } }
+
+    /// A reading of a picture of two words before the first real one: whether it is the first that stalls.
+    private func readOnceForNothing() {
+        guard let words = CIFilter(name: "CITextImageGenerator", parameters: ["inputText": "Kingdom War", "inputFontSize": 48])?.outputImage else { return }
+        _ = recognise(words.composited(over: CIImage(color: .white).cropped(to: words.extent.insetBy(dx: -20, dy: -20))), kind: "warm-up")
+        finishReading([], war: false)
+    }
+
+    /// Runs a part of the work on a reading's text and counts its time to it, for the reading's line.
+    private func timed<T>(_ name: String, _ work: () -> T) -> T {
+        let started = Date()
+        defer {
+            let seconds = Date().timeIntervalSince(started)
+            if let at = parts.firstIndex(where: { $0.name == name }) { parts[at].seconds += seconds } else { parts.append((name, seconds)) }
+        }
+        return work()
+    }
+
+    /// Reads the text and begins the record of the reading, which `finishReading` completes.
+    private func recognise(_ image: CIImage, kind: String, buffer: CVPixelBuffer? = nil, seen: Date? = nil, imageMs: Int = 0) -> [(box: CGRect, text: String)] {
+        var record = ReadingRecord(kind: kind)
+        let began = Date()
+        func seconds(since: Date) -> Int { Int(began.timeIntervalSince(since)) }
+        readings += 1
+        record.number = readings
+        record.ageMs = seen.map { Int(began.timeIntervalSince($0) * 1000) }
+        (record.waiting, record.app) = looks.sync { (reader.waiting, appState) }
+        record.sinceReadingMs = lastReadingEnded.map { Int(began.timeIntervalSince($0) * 1000) }
+        (record.sinceInstall, record.sinceLaunch, record.sinceCapture) = (seconds(since: Self.installed), seconds(since: Self.launched), seconds(since: captureBegan))
+        let result = TextReading.perform(image, buffer: buffer)
+        (record.imageMs, record.performMs, record.cpuMs, record.input, record.queue, record.variations)
+            = (imageMs, result.performMs, result.cpuMs, result.input, result.queue, result.variations)
+        (record.width, record.height) = (Int(image.extent.width), Int(image.extent.height))
+        record.error = result.error.map { Self.code($0) }
+        record.firstProgressMs = result.firstProgressMs
+        parts = []
+        (record.availableMB, record.footprintMB) = TextReading.memory()
+        (record.thermal, record.lowPower) = (ProcessInfo.processInfo.thermalState.rawValue, ProcessInfo.processInfo.isLowPowerModeEnabled)
+        reading = (record, Date())
+        return result.found
+    }
+
+    /// `war` says whether the text was taken as the War page's.
+    private func finishReading(_ found: [(box: CGRect, text: String)], war: Bool) {
+        guard let pending = reading else { return }
+        var record = pending.record
+        reading = nil
+        record.afterMs = Int(Date().timeIntervalSince(pending.recognised) * 1000)
+        record.parts = parts.map { "\($0.name) \(Int($0.seconds * 1000))" }
+        record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text)) != nil ? "item" : "other"
+        lastReadingEnded = Date()
+        readingTimes.add(record)
+        if record.totalMs > 1000 || record.error != nil || record.kind == "warm-up" || UserDefaults.standard.bool(forKey: TextReading.everyKey) {
+            Self.note(record.line)
+        }
+        if record.kind == "stop" || record.kind == "live" {
+            let change = slowReadings.take(record, at: Date())
+            if change == .slow {
+                Self.note("readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)")
+            } else if case let .back(seconds, slow) = change {
+                Self.note("readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)")
+            }
+        }
+        // Where a long one could be a model compiled anew.
+        if record.totalMs > 3000 { Self.note(TextReading.modelCache()) }
     }
 
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
-    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage) {
+    @discardableResult
+    private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
-        guard heading || found.filter({ $0.text == "VS" }).count > 1 else { return }
-        var rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: lightness(of: $0.box, in: image), text: $0.text) }
-        rows += frameLines(in: image).map(War.frameLine)
+        guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return false }
+        let page = timed("render") { grey(image) }
+        var rows: [War.Row] = timed("lightness") {
+            found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: War.lightness(of: $0.box, in: page.pixels, width: page.width, height: page.height), text: $0.text) }
+        }
+        // The frame lines and the tabs, which text recognition does not see.
+        rows += timed("marks") { War.marks(rows, in: page.pixels, width: page.width, height: page.height) }
+        rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
-            return
+            return true
         }
-        let (pairs, log) = file([(rows, Date())])
+        let (pairs, log, before) = timed("store") { file([(rows, Date())], seen: seen) }
+        // Other pages have two "VS" too, the Gauntlet's for one: with no pair and no heading this is not the war page.
+        guard pairs > 0 || heading else { return false }
         // The top of the page may show no pair yet, and the reading has begun all the same.
-        guard pairs > 0 || heading, let entry = log.wars.last else { return }
+        guard let entry = log.wars.last else { return true }
         lastRecord = Date()
-        if let notice = warTeller.notice(for: entry, end: log.end(of: rows)) { tell(notice) }
+        let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
+                                                        seen: log.places(on: rows, notices: Self.banners)) }
+        if let notice { timed("tell") { tell(notice, war: entry.id) } }
+        if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
+        // A stop needs no receipt once the war is read, in this capture or an earlier one.
+        let done = entry.isRead
+        let closed = done && (entry.war.outcome != nil || entry.war.battles.allSatisfy { $0.winner != nil })
+        looks.async { [self] in (warDone, warClosed) = (done, closed) }
+        return true
     }
 
-    private func tell(_ notice: WarNotice) {
-        let title, detail: String
+    private func awaitLookOver(of war: UUID) {
+        lookReading += 1
+        let reading = lookReading
+        queue.asyncAfter(deadline: .now() + Self.lookOver) { [weak self] in
+            guard let self, reading == lookReading else { return }
+            // Frames that wait to be read may be of the same look.
+            if looks.sync(execute: { self.reader.waiting }) > 0 { return awaitLookOver(of: war) }
+            finishLook(war)
+        }
+    }
+
+    private func finishLook(_ war: UUID? = nil) {
+        let quiet = UserDefaults.standard.object(forKey: Self.warQuietKey) as? Double ?? 3600
+        var notice: WarNotice?
+        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet, note: { FrameSink.note($0) }) }
+        lookReading += 1
+        guard let notice else { return }
+        Self.note("war: a look is over")
+        tell(notice, war: war ?? log.wars.last?.id)
+    }
+
+    private func tell(_ notice: WarNotice, war: UUID?) {
+        let title, detail, logged: String
         switch notice {
+        case let .known(seen, of, open, _):
+            logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
+            title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
+            detail = notice.lookDetail ?? ""
+        case let .changed(duels, seen, of, open, _):
+            logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
+            title = String(localized: "Kingdom war updated")
+            detail = notice.lookDetail ?? ""
         case .begun:
-            title = String(localized: "Reading the kingdom war")
+            logged = "that the reading of the war has begun"
+            title = String(localized: "Scanning the kingdom war")
             detail = String(localized: "Scroll on to the end of both Attack and Defense.")
         case .ended(.attack):
+            logged = "that Attack is read"
             title = String(localized: "Attack is read")
             detail = String(localized: "Go on with Defense.")
         case .ended(.defence):
+            logged = "that Defense is read"
             title = String(localized: "Defense is read")
             detail = String(localized: "Go on with Attack.")
         case .read(let pairs):
+            logged = "that the war is read, \(Int(pairs)) pairs in each list"
             title = String(localized: "Kingdom war read")
             detail = String(localized: "\(pairs) pairs in each list.")
         case .short(let list, let attack, let defence):
+            logged = "to scroll a list again, \(Int(attack)) pairs in Attack and \(Int(defence)) in Defense"
             title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
             detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
+        case let .unplaced(pairs, list):
+            logged = "that \(Int(pairs)) pairs have no list"
+            title = switch list {
+            case .attack: String(localized: "Scroll Attack again")
+            case .defence: String(localized: "Scroll Defense again")
+            case nil: String(localized: "Scroll both lists again")
+            }
+            detail = String(localized: "Pairs without a list: \(pairs). Scroll slower, so that each screen overlaps the one before.")
         }
-        notify(title, detail: detail, id: "war")
+        // A war read before may be read anew, from the notice itself.
+        let again = switch notice {
+        case .known, .changed: war
+        default: UUID?.none
+        }
+        notify(title, detail: detail, id: "war", readAgain: again, logged: logged)
     }
 
-    /// The frame lines of the page, which text recognition does not see.
-    private func frameLines(in image: CIImage) -> [Double] {
+    /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
+    private func grey(_ image: CIImage) -> (pixels: [UInt8], width: Int, height: Int) {
         let (width, height) = (Int(image.extent.width), Int(image.extent.height))
-        var grey = [UInt8](repeating: 0, count: width * height)
-        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
-        return War.lines(in: grey, width: width, height: height)
+        var pixels = [UInt8](repeating: 0, count: width * height)
+        ciContext.render(image, toBitmap: &pixels, rowBytes: width, bounds: image.extent, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
+        return (pixels, width, height)
     }
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
-    private func file(_ screens: [War.Screen]) -> (pairs: Int, log: WarLog) {
+    private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog, before: [WarLog.Entry]) {
         let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
-        var (pairs, changed) = (0, false)
+        var (pairs, changed, before) = (0, false, [WarLog.Entry]())
         let log = WarStore.update { log in
-            let before = log.wars.map(\.war)
-            for screen in screens { pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken) }
-            changed = log.wars.map(\.war) != before
+            before = log.wars
+            for screen in screens {
+                // What lies under the app's own banner is left unread in every mode and on chosen screenshots too: a
+                // class line left in view below it would be taken for a name.
+                // A kept frame is filed by when it was seen, and a chosen screenshot by when it is read.
+                if let seen {
+                    pairs += log.read(screen.rows, seen: seen, notices: Self.banners, note: { FrameSink.note($0) })
+                } else {
+                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, notices: Self.banners, note: { FrameSink.note($0) })
+                }
+            }
+            changed = log.wars.map(\.war) != before.map(\.war)
         }
-        if changed { onWar?(log) }
-        return (pairs, log)
-    }
-
-    /// How light the text in a box is, 0 to 1: the mean of the lightest tenth of its pixels, so that the dark ground does not count.
-    private func lightness(of box: CGRect, in image: CIImage) -> Double {
-        let extent = image.extent
-        let rect = CGRect(x: extent.minX + box.minX * extent.width, y: extent.minY + box.minY * extent.height,
-                          width: box.width * extent.width, height: box.height * extent.height).integral.intersection(extent)
-        let (width, height) = (Int(rect.width), Int(rect.height))
-        guard width > 0, height > 0 else { return 0 }
-        var grey = [UInt8](repeating: 0, count: width * height)
-        ciContext.render(image, toBitmap: &grey, rowBytes: width, bounds: rect, format: .L8, colorSpace: CGColorSpaceCreateDeviceGray())
-        let top = grey.sorted().suffix(max(grey.count / 10, 1))
-        return Double(top.reduce(0) { $0 + Int($1) }) / Double(top.count) / 255
+        if changed {
+            FrameSink.note("war: \(Int(pairs)) pairs read, saved")
+            onWar?(log)
+        }
+        return (pairs, log, before)
     }
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
@@ -625,36 +1149,41 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             for label in RankStore.load().unread(screen) { Self.note("no number read for '\(label)'") }
         }
         if !screen.stats.isEmpty {
-            if !recordDays.contains(day) { recordDays.append(day) }
             let ranks = [RankLog.global, RankLog.regional, RankLog.competitive]
             // To a hundredth of a degree, about a kilometre: enough for a region, and not an address.
             // The place is where the phone is now, which says nothing about where a screenshot was taken.
             let place = (live ? Place.shared.last : nil).map { (($0.latitude * 100).rounded() / 100, ($0.longitude * 100).rounded() / 100) }
             var (changed, news) = (false, [Int]())
-            let log = RankStore.update { log in
+            let log = RankStore.update(later: live) { log in
                 let before = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) }
                 changed = log.take(screen, day: day, latitude: place?.0, longitude: place?.1)
                 let after = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) } ?? []
                 if after != before { news = after.compactMap { $0 } }
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
-            if changed { onRank?(log) }
+            if changed {
+                if live { recordUnsaved = true } else { FrameSink.note("record: saved, \(Int(count)) values for the day") }
+                onRank?(log)
+            }
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
+                // Only these count as a day read: other screens have two columns too.
+                if !recordDays.contains(day) { recordDays.append(day) }
                 lastRecord = Date()
                 recordEnd = recordEnd || screen.sections.contains("STATISTICS")
+                if live {
+                    recordDay = day
+                    awaitRecordLookOver()
+                }
             }
             let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
-                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank")
-            } else if !changed, recordEnd, count != recordTold {
-                // The last section has been in view and this look brought nothing new: the scroll is over.
-                recordTold = count
-                notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank")
+                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
+                       logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
             }
         }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -666,20 +1195,54 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                                 width: 0.934 * width, height: 0.370 * width)
             if image.extent.contains(banner),
                (try? ciContext.writeJPEGRepresentation(of: image.cropped(to: banner), to: RankStore.banner, colorSpace: space)) != nil {
+                if !bannerNoted { FrameSink.note("record: banner picture saved") }
+                bannerNoted = true
                 onBanner?()
             }
         }
     }
 
-    /// Diagnostics, off unless switched on in the app. Pulled from the device with `devicectl device copy from`:
-    /// a log line per OCR pass and the five most recent frames as JPEG.
+    private func tellRecordSaved(values count: Int) {
+        guard count != recordTold else { return }
+        recordTold = count
+        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+    }
+
+    private func awaitRecordLookOver() {
+        recordLook += 1
+        let look = recordLook
+        queue.asyncAfter(deadline: .now() + Self.lookOver) { [weak self] in
+            guard let self, look == recordLook else { return }
+            // Frames that wait to be read may be of the same look.
+            if looks.sync(execute: { self.reader.waiting }) > 0 { return awaitRecordLookOver() }
+            finishRecordLook()
+        }
+    }
+
+    /// Writes what the look read, and tells once that the record is saved if it came to its last section.
+    private func finishRecordLook() {
+        recordLook += 1
+        RankStore.save()
+        guard let day = recordDay else { return }
+        let count = RankStore.load().measurements.last { $0.day == day }?.stats.count ?? 0
+        if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
+        if recordEnd { tellRecordSaved(values: count) }
+        (recordDay, recordUnsaved, recordEnd) = (nil, false, false)
+    }
+
+    /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.
+    /// Shared from the Diagnostics page.
     private func diagnose(_ image: CIImage, lines: [String], ocrSeconds: Double, outcome: String) {
         ticks += 1
         let time = Date().formatted(date: .omitted, time: .standard)
         let size = "\(Int(image.extent.width))x\(Int(image.extent.height))"
         let line = "\(time) tick \(ticks) frame \(frames) \(size) ocr \(Int(ocrSeconds * 1000)) ms [\(outcome)]: "
             + lines.joined(separator: " | ") + "\n"
-        Self.log(line)
+        // Asked again under the lock, so that nothing is written after a removal.
+        Self.logLock.lock()
+        defer { Self.logLock.unlock() }
+        guard Self.savesScreen else { return }
+        Self.log(line, to: DiagnosticsLog.screenFile)
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
@@ -688,10 +1251,45 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     private static let logLock = NSLock()
+    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+
+    /// Whether there is anything to share.
+    static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }
+
+    /// Copies what diagnostics saved, while no line is being written.
+    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return try DiagnosticsLog.stage(from: folder, into: scratch, also: also)
+    }
+
+    /// Keeps one of the system's reports, and says how many old ones went; nil when diagnostics are off.
+    static func keepReport(_ report: Data) -> Int? {
+        logLock.lock()
+        defer { logLock.unlock() }
+        return DiagnosticsLog.keep(report: report, in: folder, enabled: UserDefaults.standard.bool(forKey: diagnosticsKey))
+    }
+
+    /// Writes no line: it would begin the log that was to be removed.
+    static func removeDiagnostics() {
+        logLock.lock()
+        defer { logLock.unlock() }
+        DiagnosticsLog.remove(in: folder)
+        named = []
+    }
+
+    /// Removes the text of the screen and the frames, and leaves the log of what the app did.
+    static func removeScreenText() {
+        logLock.lock()
+        let removed = DiagnosticsLog.removeScreenText(in: folder)
+        named.remove(DiagnosticsLog.screenFile)
+        logLock.unlock()
+        note("save screen text off: \(Int(removed.lines)) lines and \(Int(removed.frames)) frames removed")
+    }
 
     /// A line in the diagnostics log with its time, when diagnostics are on.
-    static func note(_ line: String) {
-        guard UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
+    static func note(_ line: String, evenWhenOff: Bool = false) {
+        guard evenWhenOff || UserDefaults.standard.bool(forKey: diagnosticsKey) else { return }
         log("\(Date().formatted(date: .omitted, time: .standard)) \(line)\n")
     }
 
@@ -699,26 +1297,45 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private static func log(_ line: String) {
         logLock.lock()
         defer { logLock.unlock() }
-        let log = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("log.txt")
-        // A new file names its build, and so does a run that adds to a file that an earlier build may have begun.
-        let head = "\(Date().formatted(date: .omitted, time: .standard)) \(BuildInfo.identity)\n"
-        if let handle = try? FileHandle(forWritingTo: log) {
-            handle.seekToEndOfFile()
-            handle.write(Data((named ? line : head + line).utf8))
-            try? handle.close()
-        } else {
-            try? Data((head + line).utf8).write(to: log)
-        }
-        named = true
+        log(line, to: DiagnosticsLog.file)
     }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan") {
-        // The log shows what the player was told, not only what was read.
-        Self.note("notice '\(item)': \(detail)")
+    private static var named: Set<String> = []
+
+    /// Called with the lock held. A run names its build before its first line in a file: an earlier build may have begun it.
+    private static func log(_ line: String, to file: String) {
+        let head = "\(Date().formatted(date: .numeric, time: .standard)) \(BuildInfo.identity)\n"
+        DiagnosticsLog.append(named.contains(file) ? line : head + line, to: folder.appendingPathComponent(file))
+        named.insert(file)
+    }
+
+    /// An error by its domain and number: a description can carry an address or a name.
+    static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
+
+    private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
+        // The kind of notice in words of the log's own; send() adds the text itself.
+        Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
         content.title = item
         content.body = detail
-        UNUserNotificationCenter.current().add(
-            UNNotificationRequest(identifier: id, content: content, trigger: nil))
+        if let readAgain {
+            content.categoryIdentifier = NoticeActions.category
+            content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
+        }
+        // Frames that waited are read within a second or two, and each may call for a notice of the war: the system
+        // replaces a waiting one by its identifier, so only the last is shown.
+        let trigger = id == "war" ? UNTimeIntervalNotificationTrigger(timeInterval: Self.warSettles, repeats: false) : nil
+        if trigger != nil { Self.note("notice held, a newer one of the war takes its place") }
+        Self.send(content, id: id, trigger: trigger) { error in
+            if let error { Self.note("notice refused: \(FrameSink.code(error))") }
+        }
+    }
+
+    /// Every notice goes to the system here, and its words go to the log as they are sent: without them nobody can
+    /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
+    static func send(_ content: UNMutableNotificationContent, id: String, trigger: UNNotificationTrigger? = nil,
+                     done: (@Sendable (Error?) -> Void)? = nil) {
+        note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: done)
     }
 }

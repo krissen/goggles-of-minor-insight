@@ -2,38 +2,207 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
-# APP_LANGUAGE=sv renders in that language (default en).
-# The pictures are named <look>-<page>.png. Needs xcodegen and an iOS simulator runtime.
-# shellcheck source=/dev/null
-. "$(dirname "$0")/usage.sh"
+# APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
+# The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
+#
+# A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
+# also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
+# the next. One run at a time, and none while another simulator is booted.
+# It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
+# up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
+# PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
+# where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
+# Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
+# as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
+# A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
+# APP_LANGUAGE set the names end in the language.
+# tools/preview_pages.sh --self-test-gates tries the lock, the swap limit and both load limits without a simulator; --self-test
+# does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
+for argument; do
+    case $argument in
+        -h | --help) /usr/bin/sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 0 ;;
+        --wait | --self-test | --self-test-gates) ;;
+        -*) echo "unknown argument $argument" >&2; /usr/bin/sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
+    esac
+done
+# A folder that may not be written is refused before the lock is waited for.
+asked=${1:-}
+[ "$asked" != --wait ] || asked=${3:-}
+case $asked in --*) ;; *) "$(dirname "$0")/guard_write.sh" "${asked:-$(cd "$(dirname "$0")/.." && pwd)/build/preview}" >/dev/null ;; esac
+lock=/tmp/goggles-preview.lock
+load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
+above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
+swap_now() { LC_ALL=C sysctl -n vm.swapusage | sed -n 's/.*used = \([0-9]*\).*/\1/p'; }
+devices() { xcrun simctl list devices | sed -n 's/^ *goggles-preview (\([0-9A-F-]*\)).*/\1/p'; }
+if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
+    log=$(mktemp)
+    fake=$(mktemp)
+    trap 'rm -f "$log" "$fake" "$fake.args"' EXIT
+    check() { # name, the status it got, the status it should, a line the log should hold
+        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e $lock ]; then
+            echo "ok   $1: exit $2"
+        else
+            echo "FAIL $1: exit $2, $(cat "$log")" >&2
+            exit 1
+        fi
+    }
+    run_gate() { status=0; env PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_SWAP=-1
+    check "swap before the start" $status 1 '^swap in use .* MB is above the limit -1'
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
+    check "load before the start" $status 1 '^load .* is above the limit 0'
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
+    check "load during the run" $status 143 '^stopped: load .* above 0 during hold'
+    printf '#!/bin/sh\necho "$1 $2" >"%s.args"\nshift 2\nexec "$@"\n' "$fake" >"$fake"
+    chmod +x "$fake"
+    run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
+    check "under the lock" $status 1 '^load .* is above the limit 0'
+    grep -qx -- '--kind capture' "$fake.args" || { echo "FAIL lock: called as $(cat "$fake.args")" >&2; exit 1; }
+    printf '#!/bin/sh\nexit 75\n' >"$fake"
+    run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
+    if [ $status != 75 ] || [ -s "$log" ]; then echo "FAIL lock not had: exit $status, $(cat "$log")" >&2; exit 1; fi
+    echo "ok   lock not had: exit 75, nothing run"
+    [ "$1" = --self-test ] || exit 0
+    export PREVIEW_HEAVY_LOCK=
+    set -m # each run in a process group of its own, so that it can be interrupted as from a terminal
+    run=""
+    # A run has a process group of its own, so a signal to the self-test has to be passed on.
+    trap '[ -z "$run" ] || kill -- "-$run" 2>/dev/null || true; rm -f "$log"' EXIT
+    trap 'exit 130' INT
+    trap 'exit 143' TERM HUP
+    for how in failure limit interrupt; do
+        case $how in
+        failure) PREVIEW_HOLD=fail bash "$0" >"$log" 2>&1 & ;;
+        limit) PREVIEW_HOLD=wait PREVIEW_LIMIT=180 bash "$0" >"$log" 2>&1 & ;;
+        interrupt) PREVIEW_HOLD=wait PREVIEW_LIMIT=600 bash "$0" >"$log" 2>&1 & ;;
+        esac
+        run=$!
+        if [ $how = interrupt ]; then
+            for _ in $(seq 150); do grep -q '^booted' "$log" && break; sleep 2; done
+            kill -INT -- "-$run"
+        fi
+        status=0
+        wait $run || status=$?
+        cat "$log"
+        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e $lock ]; then
+            echo "ok   $how: exit $status, no device and no lock left"
+        else
+            echo "FAIL $how: exit $status, devices left: $(devices)" >&2
+            exit 1
+        fi
+    done
+    exit 0
+fi
+heavy=${PREVIEW_HEAVY_LOCK-${XDG_CONFIG_HOME:-$HOME/.config}/orna-goggles/heavy-lock}
+if [ -z "${PREVIEW_LOCKED:-}" ] && [ -x "$heavy" ]; then
+    PREVIEW_LOCKED=1 exec "$heavy" --kind capture bash "$0" "$@"
+fi
+wait=0
+if [ "${1:-}" = --wait ]; then
+    wait=${2:?"--wait needs a number of seconds"}
+    shift 2
+fi
+# A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
+if [ -z "${PREVIEW_LIMITED:-}" ]; then
+    limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+    swap=$(swap_now) swap_limit=${PREVIEW_SWAP:-4096}
+    if above "$swap" "$swap_limit"; then
+        echo "swap in use $swap MB is above the limit $swap_limit: not starting" >&2
+        exit 1
+    fi
+    deadline=$((SECONDS + (wait < 300 ? wait : 300)))
+    while load=$(load_now); above "$load" "$limit"; do
+        if [ $SECONDS -ge $deadline ]; then
+            echo "load $load is above the limit $limit: not starting" >&2
+            exit 1
+        fi
+        sleep $((deadline - SECONDS < 15 ? deadline - SECONDS : 15))
+    done
+fi
+[ -n "${PREVIEW_LIMITED:-}" ] || PREVIEW_LIMITED=1 exec timeout --kill-after=180 "${PREVIEW_LIMIT:-1200}" bash "$0" "$@"
 root=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$root/build/preview}
 out=$("$root/tools/guard_write.sh" "$out")
+remove_devices() {
+    devices | while read -r id; do
+        xcrun simctl shutdown "$id" 2>/dev/null || true
+        xcrun simctl delete "$id" && echo "removed goggles-preview $id"
+    done
+}
+shlock -f $lock -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
 work=$(mktemp -d)
-device=""
-trap 'rm -rf "$work"; [ -z "$device" ] || xcrun simctl delete "$device"' EXIT
+step() {
+    echo "$1" >"$work/step"
+    echo "$(date +%T) load $(load_now): $1"
+}
+# $PPID is the run's `timeout`, which passes the signal to every process of the run, the build included.
+watch() {
+    local load stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))}
+    while sleep "${PREVIEW_STOP_EVERY:-5}"; do
+        load=$(load_now)
+        if above "$load" "$stop"; then
+            echo "stopped: load $load is above $stop during $(cat "$work/step")" >&2
+            kill -TERM $PPID
+            return
+        fi
+    done
+}
+if [ "${PREVIEW_HOLD:-}" = nosim ]; then # the self-test: no simulator at all
+    trap 'rm -rf "$work" $lock' EXIT
+    trap 'exit 143' TERM
+    step hold
+    watch &
+    sleep 60
+    exit 1
+fi
+# By name, not by the id of this run: a signal can fall between the device being made and its id being kept.
+# Holding the lock, every such device is this run's or one left behind.
+trap 'trap "" INT TERM HUP; remove_devices; rm -rf "$work" $lock' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+remove_devices
+if xcrun simctl list devices booted | grep -v 'goggles-preview (' | grep '(Booted)' >&2; then
+    echo "another simulator is booted: not starting beside it" >&2
+    exit 1
+fi
+boot() {
+    runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
+    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
+    xcrun simctl boot "$device"
+    xcrun simctl bootstatus "$device" >/dev/null
+}
+if [ -n "${PREVIEW_HOLD:-}" ]; then # the self-test: a booted device and no build
+    boot
+    echo "booted $device"
+    [ "$PREVIEW_HOLD" = fail ] || sleep 600
+    exit 1
+fi
 mkdir -p "$out" "$work/Sources"
+step "preparing the build"
+watch &
+watcher=$!
+trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
-   "$root"/Sources/GogglesCore/{Typing,TouchModel}.swift "$work/Sources/"
+   "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
 # The app's first page and template page, without the capture that follows them in the file.
-sed -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
+sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
 cat > "$work/Sources/Stand.swift" <<'SWIFT'
 import GogglesCore
 import SwiftUI
 
 @MainActor final class Capture: ObservableObject {
-    var status = String(localized: "Idle"), lastItem = "–", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
-    var lastScan: Scan?
+    static let noCatalog = ""
+    var status = String(localized: "Idle"), lastItem = "Celestial Lute", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
+    var lastScan: Scan? = lute
     var isCapturing = false
     var failed = false
     var frames = 42, banners = 0
-    var screenshotResult: String?
     @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }
     // Invented kingdoms and players: the top of a finished war with three pairs of its Attack list, and two of its Defense list.
     @Published var wars = WarStore.update { log in
@@ -52,16 +221,59 @@ import SwiftUI
     func start() {}
     func stop() {}
     func requestNotifications() async {}
+    func inFront(_ on: Bool) {}
     func read(screenshots: [Any]) async {}
     var asksDay = false
     var chosenDay: String?
     func finishScreenshots(day: String?) async {}
 }
 
+// A lute as the game shows one, read in two screens: stats and the first piece, then the rest and the slot count.
+let lute: Scan? = {
+    var tracker = Tracker()
+    func read(_ text: String) -> Scan? {
+        let lines = text.components(separatedBy: " | ")
+        return tracker.read(lines: lines, whole: lines).scan
+    }
+    _ = read("Celestial Lute | Inventory | Celestial Lute | Celestial Lute of Prometheus | Level 20 | Equipped | STATS | HP: 180 (+180) Att: 1 567 (+1 554) Mag: 1 287 (+608) | Def: 210 (+201) Res: -345 (-354) Dex: 0 (-13) | Ward: 22% (+2) Crit: 32% (+31) | Follower Stats: +7% | ADORNMENTS | Legendary Steady Hands of Prometheus | Att: 65 Res: -129 Crit: 8%")
+    return read("Att: 65 Res: -129 Crit: 8% | Legendary Steady Hands of Prometheus | Att: 75 Res: -148 Crit: 8% | Legendary Steady Hands of Selene | Att: 147 Mag: 147 | Att: 69 Res: -137 Crit: 8% | Att: 71 Res: -141 Crit: 8% | DETAILS | Slots 5/5")
+}()
+
+@MainActor func scrollToFoot(_ view: UIView) {
+    guard let scroll = view as? UIScrollView else { return view.subviews.forEach(scrollToFoot) }
+    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+    scroll.setContentOffset(CGPoint(x: 0, y: max(-scroll.adjustedContentInset.top, foot)), animated: false)
+}
+
 enum FrameSink {
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
-    static func note(_ line: String) {}
+    static let screenTextKey = "saveScreenText"
+    static let stopsKey = "captureByStops"
+    static let stopSignalKey = "stopSignal"
+    static let stopHoldKey = "stopHold"
+    static let stopLimitKey = "stopLimit"
+    static let warQuietKey = "warQuiet"
+    static func note(_ line: String, evenWhenOff: Bool = false) {}
+    static func removeDiagnostics() {}
+    static func removeScreenText() {}
+}
+
+enum StopSignal: String { case none, silent, sound, vibration }
+
+// An outcome that arrives under a sheet, which closes after longer than the notice lives.
+struct SheetPage: View {
+    let capture: Capture
+    @State private var up = true
+    var body: some View {
+        StartView(capture: capture).sheet(isPresented: $up) { DayQuestion { _ in } }
+            .task {
+                try? await Task.sleep(for: .seconds(1))
+                Notices.shared.show(Notice("Screenshots read", detail: "2"))
+                try? await Task.sleep(for: .seconds(6))
+                up = false
+            }
+    }
 }
 
 @main struct Preview: App {
@@ -74,6 +286,21 @@ enum FrameSink {
                 {"slot": "head", "item": "moss-hat", "name": "Moss Hat"}]}
             """
         WishlistStore.update { $0.add(Wishlist.read(Data(file.utf8)).map { [$0] } ?? []) }
+        WishlistStore.update {
+            $0.keep(Sighting(day: "2026-12-01", quality: 188...188), of: "ash-wand")
+            $0.keep(Sighting(day: "2026-12-20", quality: 170...171), of: "ash-wand")
+            $0.keep(Sighting(day: "2026-12-20"), of: "oak-rod")
+        }
+        if let item = lute?.item.id {
+            let entry = #"{"slot": "weapon", "item": "\#(item)", "name": "Celestial Lute""#
+            for file in [
+                #"{"format": 1, "name": "Verse build", "entries": [\#(entry), "adornments": [{"name": "Steady Hands of Selene", "count": 2}, {"name": "Crimson Pinion", "count": 8}]}]}"#,
+                #"{"format": 1, "name": "Glass build", "statPriority": ["defense:low"], "entries": [\#(entry)}]}"#,
+                #"{"format": 1, "name": "Spare build", "entries": [\#(entry)}]}"#,
+            ] {
+                WishlistStore.update { $0.add(Wishlist.read(Data(file.utf8)).map { [$0] } ?? []) }
+            }
+        }
     }
     var body: some Scene {
         WindowGroup {
@@ -83,6 +310,8 @@ enum FrameSink {
                 // Invented items, one of them in no catalog.
                 case "wishlist": WishlistPage(list: WishlistStore.load()[0])
                 case "record": RankView(capture: capture)
+                case "inventory": InventoryView(capture: capture)
+                case "names": TrackerNamesPage(capture: capture)
                 case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
                 case "keyboard": KeyboardSettings()
@@ -90,10 +319,23 @@ enum FrameSink {
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
                 case "war": WarView(capture: capture)
-                default: AssessView(capture: capture)
+                // The notice over a page and over a sheet, to see where it shows.
+                case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
+                case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
+                case "sheet": SheetPage(capture: capture)
+                default: StartView(capture: capture)
                 }
             }
+            .modifier(NoticeBar())
             .themed()
+            .task {
+                guard UserDefaults.standard.string(forKey: "scroll") == "end" else { return }
+                // Twice: a list learns how long it is as its rows come into view.
+                for _ in 0..<2 {
+                    try? await Task.sleep(for: .seconds(0.5))
+                    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).forEach(scrollToFoot)
+                }
+            }
         }
     }
 }
@@ -112,26 +354,33 @@ targets:
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
 (cd "$work" && xcodegen generate >/dev/null)
-xcodebuild -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
+step "building"
+# Half the cores: a build on all of them alone drives the load towards the limit.
+xcodebuild -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
     grep -E 'error:|BUILD' | tee "$work/build.log"
 grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build" >&2; exit 1; }
 
-runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
-device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
-xcrun simctl boot "$device"
-xcrun simctl bootstatus "$device" >/dev/null
+step "booting the simulator"
+boot
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
+step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
-language=(-AppleLanguages "(${APP_LANGUAGE:-en})")
-xcrun simctl launch "$device" preview.goggles "${language[@]}" >/dev/null
+step "first launch"
+xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
-for look in game system; do
-    for page in assess wishlists wishlist record war settings keyboard calibration diagnostics template day; do
-        xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$page" -appearance "$look" "${language[@]}" >/dev/null
-        sleep 3
-        shot=$("$root/tools/guard_write.sh" "$out/$look-$page.png")
-        xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
+for language in ${APP_LANGUAGE:-en}; do
+    for look in game system; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+            scroll=top
+            [ "${page%-end}" = "$page" ] || scroll=end
+            step "page $language $look $page"
+            xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
+            sleep 3
+            shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
+            xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
+        done
     done
 done
+step done
 echo "$out"

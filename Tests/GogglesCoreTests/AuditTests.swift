@@ -78,6 +78,29 @@ final class AuditTests: XCTestCase {
         XCTAssertEqual(read(&tracker, top).scan?.generatedName, "187% Axe")
     }
 
+    /// The game writes a rating with one decimal, 0 or 5. A reading without that is not the rating.
+    func testARatingThatLostItsPointIsReadRightOrNotAtAll() {
+        func rating(_ read: String) -> Double? {
+            ItemScreen(lines: lines("Ornate Axe | Inventory | Ornate Axe | Rating: \(read) | STATS | Att: 136 | DETAILS"))?.rating
+        }
+        for read in ["39.5/100", "39,5/100", "39·5/100", "39•5/100", "39-5/100", "39 5/100", "39. 5/100", "39.5/100 Locked", "39.5"] {
+            XCTAssertEqual(rating(read), 39.5, read)
+        }
+        XCTAssertEqual(rating("46.0/100"), 46)
+        XCTAssertEqual(rating("100.0/100"), 100)
+        for read in ["395/100", "39/100", "39 /100", "39.3/100", "39 57100", "39.o/100", "3 95/100", "101.5/100"] {
+            XCTAssertNil(rating(read), read)
+        }
+    }
+
+    /// From the phone: the point of "39.5" read as a space gave 39, and with it another quality than the game shows.
+    func testARatingWithItsPointReadAsASpaceGivesTheSameQuality() {
+        func quality(_ rating: String) -> Int? {
+            Scan(lines: lines("Ornate Axe | Inventory | Ornate Axe | Rating: \(rating)/100 | STATS | Att: 136 | DETAILS"), catalog: catalog)?.result.quality
+        }
+        XCTAssertEqual(quality("93 5"), 187)
+    }
+
     func testARatingOutsideTheShownClassIsNotUsed() {
         func quality(_ rating: String) -> Int? {
             Scan(lines: lines("Ornate Axe | Inventory | Ornate Axe | Rating: \(rating)/100 | STATS | Att: 136 | DETAILS"), catalog: catalog)?.result.quality
