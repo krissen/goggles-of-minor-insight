@@ -375,6 +375,18 @@ enum StopSignal: String, CaseIterable {
     static let standard = StopSignal.none
 }
 
+/// When a stop is told.
+enum StopSignalTime: String {
+    /// As its picture is taken, while the War page has been seen within `recent` seconds; else once it is read.
+    case atOnce
+    case whenRead
+
+    static let standard = StopSignalTime.atOnce
+    /// Measured with tools/measure_stop_signals.py: 161 of 193 stops of the page come this soon after it was seen, 160 of
+    /// them within 10 s, and no later one does. The other 32 have another screen or nothing read before them.
+    static let recent = 20.0
+}
+
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 /// While the item on screen has no exact quality it may be adorned, and OCR runs twice a second
 /// so that no adornment row scrolls past unread.
@@ -388,6 +400,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
     static let stopsKey = "captureByStops"
     static let stopSignalKey = NoticeKind.stopSignalKey
+    static let stopSignalTimeKey = "stopSignalTime"
+    private static var stopSignalTime: StopSignalTime {
+        UserDefaults.standard.string(forKey: stopSignalTimeKey).flatMap(StopSignalTime.init) ?? .standard
+    }
     /// The longest a notice of the war is held while frames wait to be read, which may call for a newer one.
     private static let warSettles = 2.0
     static let warQuietKey = "warQuiet"
@@ -420,7 +436,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var reader = StopReader()
     /// Touched only on the main thread.
     private var background = UIBackgroundTaskIdentifier.invalid
-    /// When a kept frame last proved to be of the War page: its next stop is told at once, before it is read.
+    /// When a reading last found the War page, and nil once one finds another screen: a stop soon after is told before it is read.
     private var warSeen: Date?
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
     private var warDone = false
@@ -637,7 +653,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
-        let told = warSeen.map { Date().timeIntervalSince($0) < 30 } ?? false
+        let told = Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
         if told { signalStop() }
         stops.async { [self] in
             // The newest frame is read all the same: it says whether this is still the war that is closed.
@@ -750,7 +766,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// What the phone lets the app's notices do, and the settings of the capture by stops.
     private static func noteStopSettings() {
-        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard)")
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read")")
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
         }
@@ -1090,6 +1106,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func watchForStops(_ there: Bool, seen: Date) {
         // A kept frame from before the page was last seen says nothing about where the player is now.
         if there { warSighted = max(warSighted, seen) } else if seen < warSighted { return }
+        looks.async { [self] in warSeen = there ? Date() : nil }
         let before = awayFromWar < 2
         awayFromWar = there ? 0 : min(awayFromWar + 1, 2)
         let now = awayFromWar < 2

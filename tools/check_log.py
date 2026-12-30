@@ -108,7 +108,7 @@ VALUES = {
         r'"unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"': "the catalog's name of an item and the game's word before it",
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
         r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
-        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard)"': "one of the app's signals",
+        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read")"': "one of the app's signals",
         r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue);"': "a reading's times, the phone's state and a queue's class, none from the screen",
         r'"\(line) battery \(Int(device.batteryLevel * 100))%, \(how)"': "the caller's words, the battery's level and whether it charges",
         r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
