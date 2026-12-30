@@ -1036,12 +1036,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
     @discardableResult
+    /// The app's own War page has the game's heading too, and a capture sees it while the app is switched to or
+    /// from. Its list of saved wars is what the game's page does not have.
+    private static func isOwnWarPage(_ texts: [String]) -> Bool {
+        let own = String(localized: "Kept wars")
+        return texts.contains { $0.localizedCaseInsensitiveCompare(own) == .orderedSame }
+    }
+
     /// Looks for the War page in a reading of the capture, before anything is filed: its heading says that the
     /// player is there, and they are told at once, also when the frame waits for older kept ones to be filed.
     private func sight(_ found: [(box: CGRect, text: String)], seen: Date) {
         guard Part.kingdom.isOn() else { return }
         let texts = found.map(\.text)
-        guard texts.contains("KINGDOM WAR") else {
+        guard !Self.isOwnWarPage(texts), texts.contains("KINGDOM WAR"), texts.contains("VS") else {
             // Scrolled below the heading, the page is still known by its pairs.
             if texts.count(where: { $0 == "VS" }) > 1, !War.isGauntlet(texts) { warVisit.there(seen: seen) } else if warVisit.away(seen: seen) { Self.note("war: the page is left") }
             return
@@ -1056,7 +1063,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
         let heading = found.contains { $0.text == "KINGDOM WAR" }
-        guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)) else { return false }
+        guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)),
+              !Self.isOwnWarPage(found.map(\.text)) else { return false }
         let page = timed("render") { grey(image) }
         var rows: [War.Row] = timed("lightness") {
             found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: War.lightness(of: $0.box, in: page.pixels, width: page.width, height: page.height), text: $0.text) }
