@@ -368,9 +368,11 @@ public struct War: Equatable, Codable {
                 title = list.filter { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }.min { $0.y < $1.y }?.text
             }
             var battle = Battle(attacker: name.text, defender: other.text)
-            if name.light < other.light * Self.dimmed { battle.winner = .defender }
-            if other.light < name.light * Self.dimmed { battle.winner = .attacker }
-            battle.fought = battle.winner != nil || list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            // Only a fought pair has a winner, and only the button says that it was fought: something over the screen
+            // can darken a name, and a winner once taken is never unsaid.
+            battle.fought = list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            if battle.fought, name.light < other.light * Self.dimmed { battle.winner = .defender }
+            if battle.fought, other.light < name.light * Self.dimmed { battle.winner = .attacker }
             // Measured from a name down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
             pairs.append(battle)

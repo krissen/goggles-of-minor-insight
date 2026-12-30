@@ -147,7 +147,7 @@ final class WarTests: XCTestCase {
         further.map { row in
             let light = ["Cedar": 0.20, "Dogwood": 0.90, "Elm": 0.20, "Fir": 0.90][row.text]
             return (row.x, row.y, light ?? row.light, row.text)
-        }
+        } + [(0.53, 0.366, 0.85, "REPLAY")]
     }
 
     func testAWarReadWholeIsNotWalkedThroughAgain() {
@@ -161,6 +161,14 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
+    }
+
+    /// Seen on the phone: a duel nobody had fought got a winner from one reading, and a winner is never unsaid.
+    func testADarkenedNameIsNoWinnerWithoutAReplayButton() {
+        var war = War()
+        // Both pairs darkened, and only Elm's has the button.
+        war.read(Array(turned.dropLast()))
+        XCTAssertEqual(war.battles.map { "\($0.attacker) \($0.winner != nil) \($0.fought)" }, ["Cedar false false", "Elm true true"])
     }
 
     /// Frames that waited are read after the war is told as read: what they add is part of that look, not news.
