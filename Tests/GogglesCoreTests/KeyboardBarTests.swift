@@ -32,25 +32,21 @@ final class KeyboardBarTests: XCTestCase {
         XCTAssertNil(KeyboardBar(name: "Thing", status: "frame 3").outcome)
     }
 
-    func testTheProbeClosesOnlyAKeyboardThatWasUpAllAlong() {
-        func returns(_ events: (inout DismissProbe) -> Void, on: Bool = true, inWindow: Bool = true) -> String? {
-            var probe = DismissProbe()
-            events(&probe)
-            return probe.hostReturns(on: on, inWindow: inWindow)
-        }
-        let left: (inout DismissProbe) -> Void = { $0.appeared(); $0.hostResigns() }
-        XCTAssertNil(returns(left))
-        XCTAssertEqual(returns(left, on: false), "the switch is off")
-        XCTAssertEqual(returns(left, inWindow: false), "in no window")
-        XCTAssertEqual(returns { $0.appeared() }, "the host was not seen to leave")
-        XCTAssertEqual(returns { $0.hostResigns() }, "not up when the host left")
-        XCTAssertEqual(returns { $0.appeared(); $0.willDisappear(); $0.hostResigns() }, "not up when the host left")
-        XCTAssertEqual(returns { $0.appeared(); $0.hostResigns(); $0.willDisappear() }, "told it was going in between")
-        // One return uses up one leaving.
-        var probe = DismissProbe()
-        left(&probe)
-        _ = probe.hostReturns(on: true, inWindow: true)
-        XCTAssertNotNil(probe.hostReturns(on: true, inWindow: true))
+    func testAHideThatNeverEndsWhileTheHostIsInFrontIsAHang() throws {
+        var probe = HangProbe()
+        probe.appeared()
+        let hide = try XCTUnwrap(probe.willHide(inWindow: true))
+        XCTAssertTrue(probe.hung(hide))
+        probe.hidden()
+        XCTAssertFalse(probe.hung(hide))
+        XCTAssertNil(probe.willHide(inWindow: false))
+        // Left behind by its host, it may be told nothing more.
+        let left = try XCTUnwrap(probe.willHide(inWindow: true))
+        probe.host(active: false)
+        XCTAssertFalse(probe.hung(left))
+        probe.host(active: true)
+        probe.appeared()
+        XCTAssertFalse(probe.hung(left))
     }
 
     func testARandomItemGivesItsNameAndOutcomeUntilAnotherItemIsRead() {

@@ -4920,22 +4920,22 @@
         }
       }
     },
-    "Close the keyboard on return (test)" : {
+    "Restart a stuck keyboard (test)" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stäng tangentbordet vid återkomst (prov)"
+            "value" : "Starta om ett tangentbord som fastnat (prov)"
           }
         }
       }
     },
-    "On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot." : {
+    "On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+            "value" : "På: ett tangentbord som börjar stängas och aldrig blir klart avslutar sin egen process, så att ett nytt kan starta. Provet visar om tangentbordet då slutar komma upp tomt efter en skärmbild."
           }
         }
       }
