@@ -82,6 +82,8 @@ import UserNotifications
 struct NoticeBar: ViewModifier {
     @ObservedObject private var notices = Notices.shared
     @State private var whole: Notice?
+    /// How long the notice has been in sight, in seconds.
+    @State private var seen = 0.0
     @Environment(\.look) private var look
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -93,17 +95,23 @@ struct NoticeBar: ViewModifier {
                         .id(notice.id)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                         .task {
-                            guard var left = notice.lifetime(voiceOver: false) else { return }
+                            seen = 0
+                            guard let lifetime = notice.lifetime(voiceOver: false) else { return }
                             // Only the time it can be seen counts: under a sheet it waits for the sheet to close.
-                            while left > 0 {
+                            while seen < lifetime {
                                 try? await Task.sleep(for: .seconds(0.5))
                                 if Task.isCancelled { return }
-                                if !Notices.covered { left -= 0.5 }
+                                if !Notices.covered { seen += 0.5 }
                             }
                             // Asked as the time is up: VoiceOver may have been turned on meanwhile.
                             if notice.lifetime(voiceOver: UIAccessibility.isVoiceOverRunning) != nil { notices.close() }
                         }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                guard notices.queue.current?.goesWhenLeft(seen: seen, voiceOver: UIAccessibility.isVoiceOverRunning) == true else { return }
+                notices.close()
+                FrameSink.note("notice in the app closed, the app is left")
             }
             .animation(.default, value: notices.queue.current)
             .sensoryFeedback(trigger: notices.queue.current) { _, new in new.map { $0.failed ? .error : .success } }
