@@ -1394,6 +1394,26 @@ final class WarScoreTests: XCTestCase {
         XCTAssertNotEqual(WarLog.Entry.Table.csv.key, WarLog.Entry.Table.markdown.key)
     }
 
+    func testAMisreadBracketOfATagIsMended() {
+        func mended(_ name: String, beside other: String, keeping kept: Set<String> = []) -> String {
+            var war = War(of: [War.Battle(attacker: name, defender: other)])
+            war.mendTags(keeping: kept)
+            XCTAssertEqual(war.battles[0].defender, other)
+            return war.battles[0].attacker
+        }
+        for read in ["INR] Cedar", "NR] Cedar", "(NR] Cedar", "[NR) Cedar", "[NR Cedar", "[NR] Cedar"] {
+            XCTAssertEqual(mended(read, beside: "[NR] Dogwood"), "[NR] Cedar", read)
+        }
+        for read in ["Cedar ICZ]", "Cedar [CZ", "Cedar [CZ.", "Cedar (CZ]", "Cedar [CZ]|", "Cedar [CZ]"] {
+            XCTAssertEqual(mended(read, beside: "Dogwood [CZ]"), "Cedar [CZ]", read)
+        }
+        // No bracket is read, no other player has the tag, the letters go on, or the player has written the name so.
+        XCTAssertEqual(mended("NR Cedar", beside: "[NR] Dogwood"), "NR Cedar")
+        XCTAssertEqual(mended("INR] Cedar", beside: "Dogwood"), "INR] Cedar")
+        XCTAssertEqual(mended("[NRA Cedar", beside: "[NR] Dogwood"), "[NRA Cedar")
+        XCTAssertEqual(mended("INR] Cedar", beside: "[NR] Dogwood", keeping: ["INR] Cedar"]), "INR] Cedar")
+    }
+
     func testAKingdomScoresItsAttacks() throws {
         let score = try scored(attack: "wwlif", defence: "wlli").score
         XCTAssertEqual(score.attack, War.Tally(won: 2, lost: 1, idle: 1))

@@ -506,6 +506,33 @@ public struct War: Equatable, Codable {
         }
     }
 
+    /// The names that carry a tag in brackets which another player of the war has too, with the brackets as they are there:
+    /// "INR] Cedar" beside "[NR] Dogwood" is "[NR] Cedar". Both lists can have the one misreading, and no count tells it then.
+    /// One of the two brackets has to be read as one, or a name that only begins with the letters would get them.
+    mutating func mendTags(keeping kept: Set<String> = []) {
+        let names = Set(battles.flatMap { [$0.attacker, $0.defender] })
+        let tags = Set(names.compactMap { name in
+            name.firstMatch(of: #/^\[([^\[\]]{2,})\]|\[([^\[\]]{2,})\]$/#).flatMap { ($0.1 ?? $0.2).map(String.init) }
+        }).sorted()
+        guard !tags.isEmpty else { return }
+        for at in battles.indices {
+            for side in [\Battle.attacker, \Battle.defender] where !kept.contains(battles[at][keyPath: side]) {
+                for tag in tags { battles[at][keyPath: side] = Self.mended(battles[at][keyPath: side], tag: tag) }
+            }
+        }
+    }
+
+    private static func mended(_ name: String, tag: String) -> String {
+        let word = NSRegularExpression.escapedPattern(for: tag)
+        for pattern in ["^([\\[({|Il1]?)\(word)([\\])}|.]{0,2})(?![A-Za-z0-9])", "(?<![A-Za-z0-9])([\\[({|Il1]?)\(word)([\\])}|.]{0,2})$"] {
+            guard let match = try? NSRegularExpression(pattern: pattern).firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+                  let all = Range(match.range, in: name), let open = Range(match.range(at: 1), in: name), let close = Range(match.range(at: 2), in: name),
+                  name[open] == "[" || name[open] == "(" || name[close].contains("]") || name[close].contains(")") else { continue }
+            return name.replacingCharacters(in: all, with: "[\(tag)]")
+        }
+        return name
+    }
+
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
     /// defends once, so a pair that shares one name with an earlier one is that pair with the other name misread.
     /// The readings of the names are counted here, and `agree` chooses among them.
@@ -1007,6 +1034,7 @@ public struct WarLog: Equatable, Codable {
     private func spell(_ war: inout War) {
         war.spell(by: rosters, keeping: Set(corrections.values))
         if !corrections.isEmpty { war.rename(spelt) }
+        war.mendTags(keeping: Set(corrections.values))
     }
 
     private func corrected(_ rows: [War.Row]) -> [War.Row] {

@@ -45,6 +45,10 @@
 // --doubles shows what joining the wars that a saved file holds twice makes of it; the file is not changed:
 //
 //   local/war_names --doubles $(find local -name wars.json)
+//
+// --tags lists the readings of names in saved wars that mending a misread bracket of a tag changes:
+//
+//   local/war_names --tags $(find local -name wars.json)
 
 import Foundation
 import ImageIO
@@ -465,11 +469,35 @@ func guarded(_ path: String) throws -> URL {
         }
     }
 
+    /// Every reading of a name in saved wars that mending the tags changes, by the names of its own war.
+    static func tags(_ files: [String]) throws {
+        var changed: [String: Int] = [:], names = Set<String>()
+        for file in files {
+            for entry in try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file))).wars {
+                for (at, battle) in entry.war.battles.enumerated() {
+                    for (side, readings) in [(\War.Battle.attacker, battle.seen?.attacker), (\War.Battle.defender, battle.seen?.defender)] {
+                        for reading in Set((readings ?? [:]).keys).union([battle[keyPath: side]]) {
+                            var battles = entry.war.battles
+                            battles[at][keyPath: side] = reading
+                            var war = War(of: battles)
+                            war.mendTags()
+                            names.insert(reading)
+                            let mended = war.battles[at][keyPath: side]
+                            if mended != reading { changed["\(reading) -> \(mended)", default: 0] += 1 }
+                        }
+                    }
+                }
+            }
+        }
+        print("\(names.count) readings of names, \(changed.count) changed")
+        for (line, times) in changed.sorted(by: { $0.key < $1.key }) { print("   \(line) (\(times))") }
+    }
+
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -481,6 +509,7 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
         if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
         if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
+        if arguments.first == "--tags" { return try tags(Array(arguments.dropFirst())) }
         if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
