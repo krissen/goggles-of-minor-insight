@@ -179,6 +179,13 @@ public struct ItemScreen: Equatable {
         return name.first?.isLowercase == false && !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name))
     }
 
+    /// What lies over the top of an item screen, in words for the log: one of the app's own notices or the game's toast.
+    public static func cover(of lines: [String], notices: [(title: String, body: String)]) -> String? {
+        guard let end = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
+        if endOfNotice(lines, before: end, notices: notices) != nil { return "the app's own notice" }
+        return lines[..<end].contains(where: isToast) ? "the game's toast" : nil
+    }
+
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
     /// a covered header or another app must not replace the last good scan.
     public init?(lines: [String], notices: [(title: String, body: String)] = []) {

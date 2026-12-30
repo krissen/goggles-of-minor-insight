@@ -16,6 +16,16 @@ final class ToastTests: XCTestCase {
         }
     }
 
+    func testSaysForTheLogWhatLayOverAnItem() {
+        func cover(_ top: String) -> String? {
+            ItemScreen.cover(of: "\(top) | Poor Viper Mage's Boots | \(boots)".components(separatedBy: " | "),
+                             notices: [(title: "91% Crystal Eye", body: "Poor Crystal Eye, level 1.")])
+        }
+        XCTAssertEqual(cover("Renamed: Superior Crooked Shotel"), "the game's toast")
+        XCTAssertEqual(cover("91% Crystal Eye | nu | Poor Crystal Eye, level 1."), "the app's own notice")
+        XCTAssertNil(cover("Poor Viper Mage's Boots | Inventory"))
+    }
+
     func testTheNameIsTheLineUnderTheToastAndNotTheOneInIt() throws {
         let read = try XCTUnwrap(screen("Renamed: Ornate Arisen Sea Axe | Famed Annwn Rapier | * 9 | Sparring sword of Gwyn | STATS | Att: 268 (-20) | DETAILS"))
         XCTAssertEqual(read.displayName, "Famed Annwn Rapier")

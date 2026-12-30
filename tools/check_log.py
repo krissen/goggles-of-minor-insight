@@ -99,6 +99,7 @@ VALUES = {
         r'''"vibration test: step \(step.name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")"''': "the step's own name and the app's state",
     },
     "App/GogglesApp.swift": {
+        r'"item read under \(cover)"': "one of the app's two names for what lay over the screen",
         r'"notice accepted by the system [\(id)]"': "one of the app's own words for the kind of notice",
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",

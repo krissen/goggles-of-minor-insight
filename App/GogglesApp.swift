@@ -875,6 +875,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         tracker.notices = Self.itemNotices.withLock { $0 }
         let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))) : nil
         if reading?.scan != nil { lastSeen = Date() }
+        if reading?.screen != nil, let cover = ItemScreen.cover(of: lines, notices: tracker.notices) { Self.note("item read under \(cover)") }
         if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         let choice = QualityChoice.current()
