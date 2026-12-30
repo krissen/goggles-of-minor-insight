@@ -4905,7 +4905,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Perioden nu"
+            "value" : "Pågående period"
           }
         }
       }
@@ -5210,12 +5210,12 @@
         }
       }
     },
-    "Off: a new raid counts as Alone, with its whole cost. On: as Duo, with half, for a raid whose cost you share with another player." : {
+    "Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: som Duo, med halva, för en raid där du delar kostnaden med en annan spelare."
+            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: en ny raid räknas som Duo, med halva kostnaden, som när du delar den med en annan spelare."
           }
         }
       }

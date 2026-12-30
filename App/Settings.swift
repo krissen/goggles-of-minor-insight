@@ -141,7 +141,7 @@ struct SettingsView: View {
                     explained("Off: hidden. On: a count that goes on until you start a new period, and the earlier periods.")
                     Toggle("New raids as Duo", isOn: $raidsDuo)
                         .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
-                    explained("Off: a new raid counts as Alone, with its whole cost. On: as Duo, with half, for a raid whose cost you share with another player.")
+                    explained("Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
                 } header: {
                     Heading("Raids")
                 }
