@@ -1,0 +1,39 @@
+# A hold let go early starts nothing, and a raid of the same name that another member started is not the player's.
+# Raid names are the game's; the player in the battle log is invented. Places and times are from recordings of 2026-12-28 and 29.
+setting part-kingdom false
+screen list ocr=400
+0.14 0.038 0.90 06:34
+0.5 0.113 0.90 KINGDOM RAIDS
+0.5 0.2 0.90 ACTIVE RAIDS
+0.3 0.26 0.90 SCRUUG
+0.5 0.5 0.90 SUMMON A RAID
+0.3 0.56 0.90 DRACON
+screen cost ocr=400
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: % 1 300 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
+screen started ocr=400
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.52 0.396 0.90 Difficulty: Easy Started: 2026-12-29
+0.59 0.435 0.90 + Raid options
+0.60 0.526 0.90 HOLD TO BATTLE
+0.40 0.595 0.90 Battle alone
+0.74 0.596 0.90 Battle with Kingdom
+at 0.5 cost
+moving 3 5 cost
+at 6 list
+at 9 started
+end 13
+expect 0 end log   raid: cost page of SCRUUG, 1300 orns
+once 0 end log   raid: SCRUUG not counted: no cost page read before it
+never 0 end raid: counted
+never 0 end RAID  SCRUUG
