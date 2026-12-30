@@ -341,7 +341,13 @@ final class AdornmentTests: XCTestCase {
         let cuirass = lines("Ornate Arisen Deathbringer | Inventory | Ornate Arisen Deathbringer | Anguished 4 | STATS- | Att: 391 (+378) | Mag: 120 (-559) | Dex: 15 (+2)")
         XCTAssertEqual(tracker.read(lines: cuirass, whole: cuirass).scan?.generatedName, "181% Arisen Deathbringer")
         let hidden = lines("Renamed: Ornate Arisen Deathbringer | Godforged Fey Yeti Coat | Level 13 | STATS | HP: 537 (+478) | Mag: 11 (-12) | Att: 11 (-12) | ADORNMENTS | Def: 18 Res: 18 Ward: 2%")
-        XCTAssertTrue(tracker.read(lines: hidden, whole: hidden).lost)
+        // The name under the picture is read under the banner, so the new item takes the old one's place.
+        XCTAssertEqual(tracker.read(lines: hidden, whole: hidden).screen?.displayName, "Godforged Fey Yeti Coat")
+        XCTAssertEqual(tracker.held?.displayName, "Godforged Fey Yeti Coat")
+        // With no name to read, another item's stats leave nothing held.
+        _ = tracker.read(lines: cuirass, whole: cuirass)
+        let nameless = lines("Renamed: Ornate Arisen Deathbringer | STATS | HP: 537 (+478) | Mag: 11 (-12) | Att: 11 (-12) | DETAILS")
+        XCTAssertTrue(tracker.read(lines: nameless, whole: nameless).lost)
         XCTAssertNil(tracker.held)
         // An accessory with an empty STATS box must not leave the previous item's name to insert.
         _ = tracker.read(lines: cuirass, whole: cuirass)

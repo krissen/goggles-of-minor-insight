@@ -1,0 +1,318 @@
+# A screen opened under the game's "Renamed:" toast is read while the toast still covers its header.
+# The readings are a phone's of 2026-12-30 (tools/replay/from_log.py); the items are the game's.
+screen t10 ocr=454
+0.50 0.0100 0.95 05:25
+0.50 0.1000 0.95 45 829 3 Renamed: Ornate Arisen Sea Axe
+0.50 0.1322 0.95 catus
+0.50 0.1643 0.95 Search...
+0.50 0.1965 0.95 Inventory
+0.50 0.2287 0.95 Runeshop
+0.50 0.2609 0.95 Default
+0.50 0.2930 0.95 Arena
+0.50 0.3252 0.95 MORE
+0.50 0.3574 0.95 New
+0.50 0.3896 0.95 Curatives
+0.50 0.4217 0.95 Items
+0.50 0.4539 0.95 Weapons
+0.50 0.4861 0.95 Head
+0.50 0.5183 0.95 Armor
+0.50 0.5504 0.95 Off-hand
+0.50 0.5826 0.95 Legs
+0.50 0.6148 0.95 Accessories
+0.50 0.6470 0.95 Amities
+0.50 0.6791 0.95 Materials
+0.50 0.7113 0.95 Adornments
+0.50 0.7435 0.95 Currencies
+0.50 0.7757 0.95 - Fish
+0.50 0.8078 0.95 Other
+0.50 0.8600 0.95 sa Junk
+0.50 0.8643 0.95 Ornate Arisen Sea Axe
+0.50 0.8687 0.95 Anguished 4
+0.50 0.8730 0.95 Famed Annwn Rapier
+0.50 0.8773 0.95 RENAME ITEM
+0.50 0.8817 0.95 Superior Crooked Shotel
+0.50 0.8860 0.95 Please enter a new name for this item:
+0.50 0.8903 0.95 Poor Viper Mage's Boots
+0.50 0.8947 0.95 181% Arisen Sea Axe
+0.50 0.8990 0.95 Poor Frilled Naga Halberd
+0.50 0.9033 0.95 Gnome's Hat
+0.50 0.9077 0.95 SAVE
+0.50 0.9120 0.95 Ornate Red Dagger
+0.50 0.9163 0.95 Anguished 4
+0.50 0.9207 0.95 Superior Jewel of the
+0.50 0.9250 0.95 Deep
+0.50 0.9293 0.95 Poor Crystal Eye
+0.50 0.9337 0.95 29
+0.50 0.9380 0.95 060
+0.50 0.9423 0.95 INBOX
+0.50 0.9467 0.95 Dungeon
+0.50 0.9510 0.95 VIEW
+0.50 0.9553 0.95 VIEW
+0.50 0.9597 0.95 VIEW
+0.50 0.9640 0.95 VIEW
+0.50 0.9683 0.95 VIEW
+0.50 0.9727 0.95 VIEW
+0.50 0.9770 0.95 VIEW
+0.50 0.9813 0.95 VIEW
+0.50 0.9857 0.95 VIEW
+screen t11 ocr=475
+0.50 0.0100 0.95 05:25
+0.50 0.1000 0.95 Renamed: Ornate Arisen Sea Axe
+0.50 0.1322 0.95 atus
+0.50 0.1643 0.95 Search….
+0.50 0.1965 0.95 Inventory
+0.50 0.2287 0.95 Runeshop
+0.50 0.2609 0.95 Default •
+0.50 0.2930 0.95 Arena
+0.50 0.3252 0.95 MORE
+0.50 0.3574 0.95 New
+0.50 0.3896 0.95 Curatives
+0.50 0.4217 0.95 Items
+0.50 0.4539 0.95 Weapons
+0.50 0.4861 0.95 Head
+0.50 0.5183 0.95 Armor
+0.50 0.5504 0.95 Off-hand
+0.50 0.5826 0.95 Legs
+0.50 0.6148 0.95 Accessories
+0.50 0.6470 0.95 Amities
+0.50 0.6791 0.95 Materials
+0.50 0.7113 0.95 Adornments
+0.50 0.7435 0.95 Currencies
+0.50 0.7757 0.95 * Fish
+0.50 0.8078 0.95 Other
+0.50 0.8600 0.95 s Junk
+0.50 0.8654 0.95 Ornate Arisen Sea Axe
+0.50 0.8708 0.95 Anguished 4
+0.50 0.8762 0.95 Famed Annwn Rapier
+0.50 0.8817 0.95 Superior Crooked Shotel
+0.50 0.8871 0.95 Poor Viper Mage's Boots
+0.50 0.8925 0.95 Poor Frilled Naga Halberd
+0.50 0.8979 0.95 Gnome's Hat
+0.50 0.9033 0.95 Ornate Red Dagger
+0.50 0.9087 0.95 Anguished 4
+0.50 0.9142 0.95 Superior Jewel of the
+0.50 0.9196 0.95 Deep
+0.50 0.9250 0.95 Poor Crystal Eye
+0.50 0.9304 0.95 29
+0.50 0.9358 0.95 Dungeon
+0.50 0.9413 0.95 VIEW
+0.50 0.9467 0.95 VIEW
+0.50 0.9521 0.95 VIEW
+0.50 0.9575 0.95 VIEW
+0.50 0.9629 0.95 VIEW
+0.50 0.9683 0.95 VIEW
+0.50 0.9738 0.95 VIEW
+0.50 0.9792 0.95 VIEW
+0.50 0.9846 0.95 VIEW
+screen t12 ocr=424
+0.50 0.0100 0.95 05:25
+0.50 0.0450 0.95 29
+0.50 0.1000 0.95 Renamed: Ornate Arisen Sea Axe
+0.50 0.1370 0.95 Famed Annwn Rapier
+0.50 0.1740 0.95 * 9
+0.50 0.2110 0.95 Sparring sword of Gwyn, the former King of Annwn. This
+0.50 0.2480 0.95 weapon can temporarily weaken opponents with ease.
+0.50 0.2850 0.95 This item will not protect you from status effects caused by your
+0.50 0.3220 0.95 follower or some equipment.
+0.50 0.3590 0.95 STATS
+0.50 0.3960 0.95 Att: 268 (-20)
+0.50 0.4330 0.95 Mag: 0 (-288) Dex: 30 (+30)
+0.50 0.4700 0.95 ARCANE
+0.50 0.5070 0.95 DETAILS
+0.50 0.5440 0.95 Equip place Weapon
+0.50 0.5810 0.95 Acquired 2026-12-30
+0.50 0.6180 0.95 Category Swords
+0.50 0.6550 0.95 Slots 0/0
+0.50 0.6920 0.95 Max: 3
+0.50 0.7290 0.95 Causes T. Def v, T. Att v, T. Mag
+0.50 0.7660 0.95 v, T. Res v, Burning,
+0.50 0.8030 0.95 Frozen, Paralyzed, Rot
+0.50 0.8600 0.95 Immunities Stunned
+0.50 0.8925 0.95 Useable by Melee classes
+0.50 0.9250 0.95 Mate
+0.50 0.9575 0.95 Adamantine
+screen t13 ocr=399
+0.50 0.0100 0.95 05:25
+0.50 0.0450 0.95 29
+0.50 0.1000 0.95 Renamed: Ornate Arisen Sea Axe
+0.50 0.1370 0.95 Famed Annwn Rapier
+0.50 0.1740 0.95 * 9
+0.50 0.2110 0.95 Sparring sword of Gwyn, the former King of Annwn. This
+0.50 0.2480 0.95 weapon can temporarily weaken opponents with ease.
+0.50 0.2850 0.95 This item will not protect you from status effects caused by your
+0.50 0.3220 0.95 follower or some equipment.
+0.50 0.3590 0.95 STATS
+0.50 0.3960 0.95 Att: 268 (-20)
+0.50 0.4330 0.95 Mag: 0 (-288) Dex: 30 (+30)
+0.50 0.4700 0.95 ARCANE
+0.50 0.5070 0.95 DETAILS
+0.50 0.5440 0.95 Equip place Weapon
+0.50 0.5810 0.95 Acquired 2026-12-30
+0.50 0.6180 0.95 Category Swords
+0.50 0.6550 0.95 Slots 0/0
+0.50 0.6920 0.95 Max: 3
+0.50 0.7290 0.95 Causes T. Def v, T. Att v, T. Mag
+0.50 0.7660 0.95 v, T. Res v, Burning,
+0.50 0.8030 0.95 Frozen, Paralyzed, Rot
+0.50 0.8600 0.95 Immunities Stunned
+0.50 0.8925 0.95 Useable by Melee classes
+0.50 0.9250 0.95 Mate
+0.50 0.9575 0.95 Adamantine
+screen t14 ocr=257
+0.50 0.0100 0.95 05:25
+0.50 0.0275 0.95 DIAIS
+0.50 0.0450 0.95 •
+0.50 0.0625 0.95 29
+0.50 0.1000 0.95 Att: 268 (-20)
+0.50 0.1296 0.95 Mag: 0 (-288)
+0.50 0.1592 0.95 ARCANE
+0.50 0.1888 0.95 Dex: 30 (+30)
+0.50 0.2184 0.95 DETAILS
+0.50 0.2480 0.95 Equip place Weapon
+0.50 0.2776 0.95 Acquired 2026-12-30
+0.50 0.3072 0.95 Category Swords
+0.50 0.3368 0.95 Slots 0/0 ?
+0.50 0.3664 0.95 Max: 3
+0.50 0.3960 0.95 Causes T. Def d, T. Att v, T. Mag
+0.50 0.4256 0.95 v, T. Res v, Burning,
+0.50 0.4552 0.95 Frozen, Paralyzed, Rot
+0.50 0.4848 0.95 Immunities Stunned
+0.50 0.5144 0.95 Useable by Melee classes
+0.50 0.5440 0.95 Materials
+0.50 0.5736 0.95 Adamantine
+0.50 0.6032 0.95 APPRAISER'S LOUPE
+0.50 0.6328 0.95 WHETSTONE
+0.50 0.6624 0.95 RENAME
+0.50 0.6920 0.95 TO LOCK
+0.50 0.7216 0.95 MARK AS JUNK
+0.50 0.7512 0.95 SEND TO STORAGE
+0.50 0.7808 0.95 DROP
+0.50 0.8104 0.95 DISMANTLE
+screen t15 ocr=425
+0.50 0.0100 0.95 05:25
+0.50 0.0450 0.95 29
+0.50 0.1000 0.95 Att: 268 (-20)
+0.50 0.1274 0.95 Mag: 0 (-288)
+0.50 0.1548 0.95 Dex: 30 (+30)
+0.50 0.1822 0.95 ARCANE
+0.50 0.2096 0.95 DETAILS
+0.50 0.2370 0.95 Equip place Weapon
+0.50 0.2644 0.95 Acquired 2026-12-30
+0.50 0.2919 0.95 Category Swords
+0.50 0.3193 0.95 Slots 0/0
+0.50 0.3467 0.95 Max: 3
+0.50 0.3741 0.95 RENAME ITEM
+0.50 0.4015 0.95 T. Mag
+0.50 0.4289 0.95 Res v, Burning,
+0.50 0.4563 0.95 RO
+0.50 0.4837 0.95 Please enter a new name for this item:
+0.50 0.5111 0.95 Famed Annwn Rapier
+0.50 0.5385 0.95 Materials
+0.50 0.5659 0.95 Adamantine
+0.50 0.5933 0.95 CANCEL
+0.50 0.6207 0.95 SAVE
+0.50 0.6481 0.95 APP
+0.50 0.6756 0.95 E RENAME
+0.50 0.7030 0.95 -O LOCK
+0.50 0.7304 0.95 MARK AS JUNK
+0.50 0.7578 0.95 SEND TO STORAGE
+0.50 0.7852 0.95 DROP
+0.50 0.8126 0.95 DISMANTLE
+screen t16 ocr=342
+0.50 0.0100 0.95 05:25
+0.50 0.0333 0.95 29
+0.50 0.0567 0.95 Category Swords
+0.50 0.1000 0.95 Slots 0/0
+0.50 0.1336 0.95 Max: 3
+0.50 0.1673 0.95 RENAME ITEM
+0.50 0.2009 0.95 1. T. Mag
+0.50 0.2345 0.95 Res V, Burning,
+0.50 0.2682 0.95 Rot
+0.50 0.3018 0.95 Please enter a new name for this item:
+0.50 0.3355 0.95 Famed Annwn Rapier
+0.50 0.3691 0.95 Materials
+0.50 0.4027 0.95 Adamantine
+0.50 0.4364 0.95 CANCEL
+0.50 0.4700 0.95 SAVE
+0.50 0.5036 0.95 APP
+0.50 0.5373 0.95 RENAME
+0.50 0.5709 0.95 TO LOCK
+0.50 0.6045 0.95 MARK AS JUNK
+0.50 0.6382 0.95 SEND TO STORAGE
+0.50 0.6718 0.95 Item not read
+0.50 0.7055 0.95 W
+0.50 0.7391 0.95 S
+0.50 0.7727 0.95 Z
+0.50 0.8064 0.95 m
+0.50 0.8600 0.95 123
+screen t17 ocr=362
+0.50 0.0100 0.95 05:25
+0.50 0.0275 0.95 SIAIS
+0.50 0.0450 0.95 •
+0.50 0.0625 0.95 29
+0.50 0.1000 0.95 Att: 268 (-20)
+0.50 0.1296 0.95 Mag: 0 (-288)
+0.50 0.1592 0.95 ARCANE
+0.50 0.1888 0.95 Dex: 30 (+30)
+0.50 0.2184 0.95 DETAILS
+0.50 0.2480 0.95 Equip place Weapon
+0.50 0.2776 0.95 Acquired 2026-12-30
+0.50 0.3072 0.95 Category Swords
+0.50 0.3368 0.95 Slots 0/0
+0.50 0.3664 0.95 Max: 3
+0.50 0.3960 0.95 Causes T. Def 4, T. Att v, T. Mag
+0.50 0.4256 0.95 v, T. Res v, Burning,
+0.50 0.4552 0.95 Frozen, Paralyzed, Rot
+0.50 0.4848 0.95 Immunities Stunned
+0.50 0.5144 0.95 Useable by Melee classes
+0.50 0.5440 0.95 Materials
+0.50 0.5736 0.95 Adamantine
+0.50 0.6032 0.95 APPRAISER'S LOUPE
+0.50 0.6328 0.95 WHETSTONE
+0.50 0.6624 0.95 RENAME
+0.50 0.6920 0.95 TO LOCK
+0.50 0.7216 0.95 MARK AS JUNK
+0.50 0.7512 0.95 SEND TO STORAGE
+0.50 0.7808 0.95 DROP
+0.50 0.8104 0.95 DISMANTLE
+screen t18 ocr=431
+0.50 0.0100 0.95 05:25
+0.50 0.0450 0.95 29
+0.50 0.1000 0.95 Famed Annwn Rapier
+0.50 0.1352 0.95 Inventory
+0.50 0.1705 0.95 Famed Annwn Rapier
+0.50 0.2057 0.95 *9
+0.50 0.2410 0.95 Sparring sword of Gwyn, the former King of Annwn. This
+0.50 0.2762 0.95 weapon can temporarily weaken opponents with ease.
+0.50 0.3114 0.95 This item will not protect you from status effects caused by your
+0.50 0.3467 0.95 follower or some equipment.
+0.50 0.3819 0.95 STATS
+0.50 0.4171 0.95 Att: 268 (-20)
+0.50 0.4524 0.95 Mag: 0 (-288) Dex: 30 (+30)
+0.50 0.4876 0.95 ARCANE
+0.50 0.5229 0.95 DETAILS
+0.50 0.5581 0.95 Equip place Weapon
+0.50 0.5933 0.95 Acquired 2026-12-30
+0.50 0.6286 0.95 Category Swords
+0.50 0.6638 0.95 Slots 0/0
+0.50 0.6990 0.95 Max: 3
+0.50 0.7343 0.95 Causes T. Def v, T. Att v, T. Mag
+0.50 0.7695 0.95 v, T. Res v, Burning,
+0.50 0.8048 0.95 Frozen, Paralyzed, Rot
+0.50 0.8600 0.95 Immunities Stunned
+0.50 0.8925 0.95 Useable by Melee classes
+0.50 0.9250 0.95 Mate
+0.50 0.9575 0.95 Adamantine
+at 0.5 t10
+at 1.608 t11
+at 2.758 t12
+at 4.5 t13
+at 5.5 t14
+at 6.5 t15
+at 7.55 t16
+at 10.5 t17
+at 11.5 t18
+end 15
+expect 2 9 TOLD  125% Annwn Rapier
+once 0 end TOLD  125% Annwn Rapier
+never 0 end [unread]

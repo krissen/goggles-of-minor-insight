@@ -93,7 +93,7 @@ public struct ItemScreen: Equatable {
 
     /// An item's screen scrolled past "Inventory", which gives no item: the header is what anchors the name.
     public static func isHeadless(_ lines: [String]) -> Bool {
-        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil
+        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
     }
 
     /// An item's screen with its header in view that all the same gives no item, its name read two ways.
@@ -142,13 +142,30 @@ public struct ItemScreen: Equatable {
         return words.indices.contains { !Catalog.bundled.matches(name: words[$0...].joined(separator: " ")).isEmpty }
     }
 
+    /// The game's toast over the top of the screen, "Renamed: …" or "Used: …": it hides the name and "Inventory"
+    /// above the picture. OCR may run the status bar's numbers into it.
+    private static func isToast(_ line: String) -> Bool { line.contains(#/^[^A-Za-z]*[A-Z][a-z]+ed: /#) }
+
+    /// Where the name under the picture stands when a toast hides the header. It must look like an item's name:
+    /// on a page scrolled past it, something else stands under the toast.
+    private static func nameUnderToast(_ lines: [String], before end: Int) -> Int? {
+        guard let toast = lines[..<end].firstIndex(where: isToast),
+              let at = lines[(toast + 1)..<end].firstIndex(where: { $0 != "Inventory" && $0.contains(where: \.isLetter) })
+        else { return nil }
+        let name = lines[at], first = name.prefix { $0 != " " }.lowercased()
+        return !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name)) ? at : nil
+    }
+
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
     /// a covered header or another app must not replace the last good scan.
     public init?(lines: [String]) {
         guard !Self.isRenaming(lines),
-              let header = lines.firstIndex(of: "Inventory"), header > 0,
-              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") }), statsStart > header
+              let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }
+        // The name stands above "Inventory" and again under the picture; a toast leaves only the second.
+        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) ? $0 : nil }
+        let covered = inventory == nil ? Self.nameUnderToast(lines, before: statsStart) : nil
+        guard let header = inventory ?? covered else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
         // The rating shares a row with "Locked" on screen, and OCR may read the two as one line.
@@ -165,19 +182,21 @@ public struct ItemScreen: Equatable {
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
-        var shown = lines[header - 1]
-        // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
-        // is taken, unless only the header's is a name in the catalogue.
-        if !between.dropFirst().contains(where: { $0.hasSuffix(shown) }),
-           let copy = between.dropFirst().first(where: { Self.oneApart($0, shown) }) {
-            if !Self.isListed(shown) || Self.isListed(copy) { shown = copy }
-        } else {
-            if !between.dropFirst().contains(shown), header > 1 {
-                let joined = lines[header - 2] + " " + shown
-                guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
-                shown = joined
+        var shown = lines[covered ?? header - 1]
+        if covered == nil {
+            // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
+            // is taken, unless only the header's is a name in the catalogue.
+            if !between.dropFirst().contains(where: { $0.hasSuffix(shown) }),
+               let copy = between.dropFirst().first(where: { Self.oneApart($0, shown) }) {
+                if !Self.isListed(shown) || Self.isListed(copy) { shown = copy }
+            } else {
+                if !between.dropFirst().contains(shown), header > 1 {
+                    let joined = lines[header - 2] + " " + shown
+                    guard between.dropFirst().contains(where: { $0.count == joined.count && $0.hasSuffix(shown) }) else { return nil }
+                    shown = joined
+                }
+                guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
             }
-            guard between.dropFirst().contains(where: { $0.hasSuffix(lines[header - 1]) }) else { return nil }
         }
         // OCR reads "Demonforged" as "Demontorged": one wrong letter in the first word is still the quality word.
         let first = shown.prefix { $0 != " " }
