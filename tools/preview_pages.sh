@@ -222,6 +222,7 @@ import SwiftUI
     func stop() {}
     func requestNotifications() async {}
     func inFront(_ on: Bool) {}
+    func app(_ state: String) {}
     func read(screenshots: [Any]) async {}
     var asksDay = false
     var chosenDay: String?
@@ -255,7 +256,11 @@ enum FrameSink {
     static let stopLimitKey = "stopLimit"
     static let warQuietKey = "warQuiet"
     static func note(_ line: String, evenWhenOff: Bool = false) {}
+    static func code(_ error: Error) -> String { "" }
     static func removeDiagnostics() {}
+    static func keepReport(_ report: Data) -> Int? { nil }
+    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) { (scratch, 0) }
+    static let hasSavedDiagnostics = false
     static func removeScreenText() {}
 }
 
