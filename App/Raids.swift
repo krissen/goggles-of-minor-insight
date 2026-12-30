@@ -154,7 +154,11 @@ struct RaidsView: View {
     }
 
     private func step(_ count: Int, _ label: LocalizedStringKey, _ image: String, from start: Date) -> some View {
-        Button { day = length.step(count, from: start, calendar: .current) } label: {
+        Button {
+            let to = length.step(count, from: start, calendar: .current)
+            // Back at the one going on, the page follows the date again.
+            day = length.interval(of: to, calendar: .current).contains(.now) ? nil : to
+        } label: {
             Label(label, systemImage: image).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
         }
         .bareButton()
