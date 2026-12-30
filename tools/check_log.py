@@ -95,6 +95,12 @@ NOT_LOGGED = {
 # Lines that are let through although the form does not show what they take in, by file and the line as written, with
 # what that is. A line that changes is asked about again.
 VALUES = {
+    "App/VibrationTest.swift": {
+        r'''"vibration test: step \(name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")"''': "the step's own name and the app's state",
+        r'"vibration test: step \(name) returned"': "the step's own name",
+        r'"vibration test: step \(name) failed: \(FrameSink.code(error))"': "the step's own name and the error's domain and code",
+        r'"vibration test: the haptic engine stopped, reason \(reason.rawValue)"': "the engine's number for why it stopped",
+    },
     "App/GogglesApp.swift": {
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",

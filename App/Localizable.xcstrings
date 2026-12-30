@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Test vibration (test)" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prova vibrationen (prov)"
+          }
+        }
+      }
+    },
+    "Tap, switch to the game with a capture running, and note which of the five steps you feel. The first comes after 5 seconds, then one every 3." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck, byt till spelet med en fångst igång och lägg märke till vilka av de fem stegen du känner. Det första kommer efter 5 sekunder, sedan ett var tredje."
+          }
+        }
+      }
+    },
     "A list is read" : {
       "localizations" : {
         "sv" : {
