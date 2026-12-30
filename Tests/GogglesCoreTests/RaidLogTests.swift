@@ -76,10 +76,28 @@ final class RaidLogTests: XCTestCase {
     func testAResetKeepsTheEntriesAndCountsFromThere() {
         var log = log([entry("2026-12-29", "10:00")])
         log.reset(at: at("2026-12-29", "11:00"))
-        XCTAssertEqual(sums(log, "2026-12-29"), [0, 0, 0])
-        _ = log.add(entry("2026-12-29", "12:00"), calendar: calendar)
+        // The calendar and the periods are shown at the same time, so a new period changes nothing in the calendar.
         XCTAssertEqual(sums(log, "2026-12-29"), [650, 650, 650])
+        _ = log.add(entry("2026-12-29", "12:00"), calendar: calendar)
+        XCTAssertEqual(sums(log, "2026-12-29"), [1300, 1300, 1300])
+        XCTAssertEqual(log.spans.map { RaidLog.orns($0.entries) }, [650, 650])
         XCTAssertEqual(log.entries.count, 2)
+    }
+
+    func testTheDaysOfAPeriodAreTheNewestFirst() {
+        var log = log([entry("2026-12-27"), entry("2026-12-28", "10:00"), entry("2026-12-28", "20:00"), entry("2026-12-30")])
+        // Monday 28 December to Sunday 3 January.
+        let week = log.days(.week, of: at("2026-12-30"), calendar: calendar)
+        XCTAssertEqual(week.map(\.day), ["2026-12-30", "2026-12-28"].map { calendar.startOfDay(for: at($0)) })
+        XCTAssertEqual(week.map { $0.entries.map(\.date) }, [[at("2026-12-30")], [at("2026-12-28", "20:00"), at("2026-12-28", "10:00")]])
+        XCTAssertEqual(log.days(.day, of: at("2026-12-29"), calendar: calendar).count, 0)
+        log.remove(week[0].entries[0].id)
+        XCTAssertEqual(log.days(.week, of: at("2026-12-30"), calendar: calendar).count, 1)
+    }
+
+    func testAStepFromTheEndOfAMonthSkipsNoMonth() {
+        XCTAssertEqual(RaidLog.Period.month.step(-1, from: at("2027-03-31"), calendar: calendar), at("2027-02-01", "00:00"))
+        XCTAssertEqual(RaidLog.Period.month.step(1, from: at("2027-01-31"), calendar: calendar), at("2027-02-01", "00:00"))
     }
 
     func testTheResetsPartThePeriods() {

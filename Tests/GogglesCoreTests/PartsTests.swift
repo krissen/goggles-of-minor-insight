@@ -18,6 +18,13 @@ final class PartsTests: XCTestCase {
         XCTAssertEqual(Part.tabs(open: .start, in: defaults), [.start])
     }
 
+    func testTheRaidsAloneGiveKingdomItsTab() {
+        defaults.set(true, forKey: RaidLog.key)
+        XCTAssertEqual(Part.tabs(open: .start, in: defaults), [.start, .inventory, .record, .kingdom])
+        // The war is still not scanned.
+        XCTAssertFalse(Part.kingdom.isOn(in: defaults))
+    }
+
     func testTheOpenTabStaysUntilItIsLeft() {
         defaults.set(false, forKey: Part.record.key)
         XCTAssertEqual(Part.tabs(open: .record, in: defaults), [.start, .inventory, .record])
