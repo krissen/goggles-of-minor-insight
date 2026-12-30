@@ -5,6 +5,8 @@ public struct Choices: Codable, Equatable {
     public var inventory, record, kingdom, captureByStops: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
+    /// The switches of the Notices page, by name.
+    public var notices: [String: Bool]?
 
     public static func current(in defaults: UserDefaults = .standard) -> Choices {
         // Kingdom only where it has been chosen: otherwise the wars of the file turn it on.
@@ -16,6 +18,7 @@ public struct Choices: Codable, Equatable {
                 chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
                 warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
+        chosen.notices = Dictionary(uniqueKeysWithValues: NoticeChoice.allCases.map { ($0.rawValue, $0.isOn(in: defaults)) })
         return chosen
     }
 
@@ -32,5 +35,6 @@ public struct Choices: Codable, Equatable {
                                       "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
                                       QualityChoice.key: qualityChoice]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
+        for choice in NoticeChoice.allCases { if let on = notices?[choice.rawValue] { defaults.set(on, forKey: choice.key) } }
     }
 }

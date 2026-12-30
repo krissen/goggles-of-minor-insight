@@ -1,0 +1,73 @@
+import Foundation
+
+/// The switches of the Notices page. Each is on until the player turns it off.
+public enum NoticeChoice: String, CaseIterable {
+    case item, record, war, warStart, warList, warRead, warAgain, raid, captureStopped
+
+    public var key: String { "notice-\(rawValue)" }
+    /// Read so that a switch given as text, as a launch argument or a replay scenario gives it, counts too.
+    public func isOn(in defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: key) == nil || defaults.bool(forKey: key) }
+}
+
+/// What a notice of the system, or a stop's signal, is about.
+public enum NoticeKind: String, CaseIterable {
+    case item, record, warStart, warList, warRead, warAgain, warScrollAgain, stop, raid, captureStopped
+
+    /// The switches that all have to be on for it: the war's own switch covers every notice of the war.
+    public var choices: [NoticeChoice] {
+        switch self {
+        case .item: [.item]
+        case .record: [.record]
+        case .warStart: [.war, .warStart]
+        case .warList: [.war, .warList]
+        case .warRead: [.war, .warRead]
+        case .warAgain: [.war, .warAgain]
+        case .warScrollAgain, .stop: [.war]
+        case .raid: [.raid]
+        case .captureStopped: [.captureStopped]
+        }
+    }
+
+    public func isSent(in defaults: UserDefaults = .standard) -> Bool { choices.allSatisfy { $0.isOn(in: defaults) } }
+}
+
+extension WarNotice {
+    public var kind: NoticeKind {
+        switch self {
+        case .begun: .warStart
+        case .ended: .warList
+        case .read: .warRead
+        case .known, .changed: .warAgain
+        case .short, .unplaced: .warScrollAgain
+        }
+    }
+
+    /// What asks for a list to be scrolled again, in the notice and on the War page; nil for the others.
+    public var scrollAgain: (title: String, detail: String)? {
+        switch self {
+        case let .short(list, attack, defence):
+            (list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again"),
+             String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each."))
+        case let .unplaced(pairs, list):
+            (list.map { $0 == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again") }
+                ?? String(localized: "Scroll both lists again"),
+             String(localized: "Pairs without a list: \(pairs). Scroll slower, so that each screen overlaps the one before."))
+        default: nil
+        }
+    }
+}
+
+extension WarLog.Entry {
+    /// What the war still lacks that only another scroll gives, as the notice of it would say it.
+    public var scrollAgain: WarNotice? {
+        let lists = war.lines.map(\.list)
+        let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
+        if war.unplaced > 0 {
+            // Nothing can change in a war that is read and whose result the page gives.
+            if isRead, war.outcome != nil { return nil }
+            return .unplaced(war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
+        }
+        guard !isRead, war.ended.count == 2, attack != defence else { return nil }
+        return .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
+    }
+}
