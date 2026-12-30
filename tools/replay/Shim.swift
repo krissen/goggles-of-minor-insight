@@ -114,6 +114,13 @@ struct UIBackgroundTaskIdentifier: Equatable {
     let raw: Int
     static let invalid = UIBackgroundTaskIdentifier(raw: 0)
 }
+@MainActor final class UIDevice {
+    enum BatteryState { case unknown, unplugged, charging, full }
+    static let current = UIDevice()
+    var isBatteryMonitoringEnabled = false
+    var batteryLevel: Float { 0.5 }
+    var batteryState: BatteryState { .unplugged }
+}
 @MainActor final class UIApplication {
     static let shared = UIApplication()
     func beginBackgroundTask(expirationHandler: @escaping @Sendable () -> Void) -> UIBackgroundTaskIdentifier { .init(raw: 1) }

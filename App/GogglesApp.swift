@@ -521,6 +521,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
             Self.note(TextReading.setup())
             Self.note(TextReading.modelCache())
+            Self.noteWithBattery("capture started with")
             readOnceForNothing()
         }
     }
@@ -1031,7 +1032,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if record.kind == "stop" || record.kind == "live" {
             let change = slowReadings.take(record, at: Date())
             if change == .slow {
-                Self.note("readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)")
+                Self.noteWithBattery("readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue);")
             } else if case let .back(seconds, slow) = change {
                 Self.note("readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)")
             }
@@ -1047,6 +1048,22 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private static func isOwnWarPage(_ texts: [String]) -> Bool {
         let own = String(localized: "Kept wars")
         return texts.contains { $0.localizedCaseInsensitiveCompare(own) == .orderedSame }
+    }
+
+    /// Writes the line with the battery's level and whether it charges after it: a phone low on power may read slowly.
+    private static func noteWithBattery(_ line: String) {
+        // The battery is told on the main thread only.
+        DispatchQueue.main.async {
+            let device = UIDevice.current
+            device.isBatteryMonitoringEnabled = true
+            let how = switch device.batteryState {
+            case .charging: "charging"
+            case .full: "full"
+            case .unplugged: "not charging"
+            default: "state unknown"
+            }
+            note("\(line) battery \(Int(device.batteryLevel * 100))%, \(how)")
+        }
     }
 
     /// Stops are of use on the War page only, and reading them on other pages holds up the screen as it is now.
