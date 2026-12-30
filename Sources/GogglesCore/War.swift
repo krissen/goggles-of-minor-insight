@@ -635,7 +635,7 @@ public struct War: Equatable, Codable {
             guard !mirrored.contains(at) else { return false }
             let (one, other) = names[at]
             return kingdoms.contains(one) && kingdoms.contains(other) || mirrored.contains { duel in
-                OwnNotices.run(one, names[duel].one) >= least && OwnNotices.run(other, names[duel].other) >= least
+                Self.run(one, names[duel].one) >= least && Self.run(other, names[duel].other) >= least
             }
         }
     }
@@ -695,6 +695,18 @@ public struct War: Equatable, Codable {
             }
         }
         return row[b.count] <= longest / 6
+    }
+
+    /// The most letters in a row that both have.
+    static func run(_ a: [Character], _ b: [Character]) -> Int {
+        var most = 0, row = [Int](repeating: 0, count: b.count + 1)
+        for letter in a {
+            for at in stride(from: b.count, to: 0, by: -1) {
+                row[at] = letter == b[at - 1] ? row[at - 1] + 1 : 0
+                most = max(most, row[at])
+            }
+        }
+        return most
     }
 
     /// Whether two readings are of one kingdom's name, for wars of one day against one own kingdom: as `same`,

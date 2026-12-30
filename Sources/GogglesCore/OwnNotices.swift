@@ -29,14 +29,14 @@ public struct OwnNotices: Codable, Equatable {
             for notice in sent {
                 let title = Self.letters(notice.title), body = Self.letters(notice.body)
                 // The time beside the title and what shines through can be read as parts of it, and a long title is cut off.
-                guard Self.alike(row.letters, title) || Self.run(row.letters, title) == title.count && (title.count >= 8 || row.letters.starts(with: title))
+                guard Self.alike(row.letters, title) || War.run(row.letters, title) == title.count && (title.count >= 8 || row.letters.starts(with: title))
                         || row.cut && row.letters.count >= 6 && title.starts(with: row.letters) else { continue }
                 if body.isEmpty { return row.y + Self.edge }
                 var last = row.y
                 for next in top[(at + 1)...] {
                     guard next.y - last < Self.line else { break }
                     // A line is the notice's by a few letters in a row: "Scroll on.ter Dorado", and one read wrong in the middle.
-                    if Self.run(next.letters, body) >= min(6, body.count, max(next.letters.count, 4)) { last = next.y }
+                    if War.run(next.letters, body) >= min(6, body.count, max(next.letters.count, 4)) { last = next.y }
                 }
                 if last > row.y { return last + Self.edge }
             }
@@ -45,17 +45,6 @@ public struct OwnNotices: Codable, Equatable {
     }
 
     private static func letters(_ text: String) -> [Character] { Array(War.letters(text)) }
-    /// The most letters in a row that both have.
-    static func run(_ a: [Character], _ b: [Character]) -> Int {
-        var most = 0, row = [Int](repeating: 0, count: b.count + 1)
-        for letter in a {
-            for at in stride(from: b.count, to: 0, by: -1) {
-                row[at] = letter == b[at - 1] ? row[at - 1] + 1 : 0
-                most = max(most, row[at])
-            }
-        }
-        return most
-    }
     /// One letter in six misread.
     private static func alike(_ a: [Character], _ b: [Character]) -> Bool {
         a.count == b.count && a.count >= 6 && zip(a, b).filter { $0 != $1 }.count <= a.count / 6

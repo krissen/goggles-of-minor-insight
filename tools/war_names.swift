@@ -3,7 +3,7 @@
 // how many readings one player gets, and what rules for bringing the two lists into agreement would give.
 // Each folder is one recording's frames, or the screenshots of one war. The app's own reading is compiled in:
 //
-//   swiftc -O -parse-as-library Sources/GogglesCore/{War,OwnNotices}.swift tools/war_names.swift -o local/war_names
+//   swiftc -O -parse-as-library Sources/GogglesCore/War.swift tools/war_names.swift -o local/war_names
 //   local/war_names wars.json local/war/ongoing local/war/shots
 //
 // wars.json is the app's saved file (or an export), which holds the rosters and the name of the own kingdom.
