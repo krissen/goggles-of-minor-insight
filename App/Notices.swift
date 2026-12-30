@@ -48,13 +48,14 @@ import UserNotifications
         DispatchQueue.main.async { MainActor.assumeIsolated { self.showsSettings = true } }
     }
 
-    /// Asked only while the app is in front, where the system shows no notice unless told to. None is asked for, as
-    /// before; the line says why the player saw none.
+    /// Asked only while the app is in front, where the system shows no notice unless told to. The war's is asked
+    /// for: it can come seconds after the player has switched here, and it is how they learn that the war is read.
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
                                             withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        FrameSink.note("notice not shown, the app is in front: \(notification.request.identifier)")
+        let war = notification.request.identifier == "war"
+        FrameSink.note("notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)")
         nonisolated(unsafe) let done = completionHandler
-        DispatchQueue.main.async { done([]) }
+        DispatchQueue.main.async { done(war ? [.banner, .list, .sound] : []) }
     }
 
     // The system's completion takes a snapshot of the app and has to be called on the main thread. The async form of
