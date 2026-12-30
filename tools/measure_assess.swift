@@ -158,15 +158,22 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
                 .compactMap { ItemScreen(lines: ["Renamed: x"] + lines[$0...].filter { $0 != "Inventory" }) }.first
         }
         // "toast" is the rule without the app's own notices, "own notice" as built.
-        var sent: [(title: String, body: String)] = []
+        // The lines of a log have no places: they are given those of lines of text under each other.
+        var sent = OwnNotices()
+        func built(_ lines: [String]) -> ItemScreen? {
+            let rows = lines.enumerated().map { (y: 0.04 + 0.031 * Double($0.offset), text: $0.element) }
+            guard let end = sent.reach(rows) else { return ItemScreen(lines: lines) }
+            return ItemScreen(lines: rows.filter { $0.y >= end }.map(\.text), underNotice: true)
+        }
         let rules: [(String, ([String]) -> ItemScreen?)] = [("header", strict), ("toast", { ItemScreen(lines: $0) }),
-                                                            ("own notice", { ItemScreen(lines: $0, notices: sent) }), ("name only", nameOnly)]
+                                                            ("own notice", built), ("name only", nameOnly)]
         print("header rule, \(frames.reduce(0) { $0 + $1.1.count }) frames")
         for (rule, read) in rules {
             var (count, right, missed) = (0, 0, 0)
             var wrong: [String: Int] = [:], unchecked: [String: Int] = [:]
             for (source, frames) in frames {
-                sent = notices[source] ?? []
+                sent = OwnNotices()
+                for notice in notices[source] ?? [] { sent.add(title: notice.title, body: notice.body) }
                 var truth: [String: Set<String>] = [:]
                 for lines in frames where !key(lines).isEmpty {
                     if let screen = strict(lines) { truth[key(lines), default: []].insert(screen.displayName) }

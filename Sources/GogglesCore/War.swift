@@ -154,20 +154,18 @@ public struct War: Equatable, Codable {
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
 
-    /// The lines of a screen without those under a banner of the app's own, known by the title of one of its notices
-    /// near the top. A pair that reaches under the banner is left out whole, to be read at a later stop.
-    public static func uncovered(_ rows: [Row], notices: [String]) -> [Row] {
-        func isNotice(_ row: Row) -> Bool { row.y < 0.2 && notices.contains { same($0, row.text, cut: false) } }
-        guard let title = rows.first(where: isNotice) else { return rows }
-        // The text under a title reaches 0.04 below it, not measured on a phone; lines of one player are closer than 0.03.
-        var end = title.y + 0.07
+    /// The lines of a screen that the app's own notice covers down to `end`, without a pair that reaches under it: its name
+    /// may be hidden, and its class would be taken for one. It is left out whole, to be read at a later stop.
+    public static func uncovered(_ rows: [Row], below end: Double) -> [Row] {
+        var end = end
         var covered = Set<Int>()
         for (at, row) in rows.enumerated().sorted(by: { $0.element.y < $1.element.y }) {
-            let player = (row.x < 0.4 || row.x > 0.6) && row.text != frameLine && !["Attack", "Defense"].contains(row.text)
+            // The lines of one player are closer than this, and the two players' at one height closer still.
+            let player = (row.x < 0.4 || row.x > 0.6) && ![frameLine, heightLine, "KINGDOM WAR"].contains(row.text) && !isTab(row)
             if row.y < end { covered.insert(at) } else if player, row.y - end < 0.03 { covered.insert(at) } else { continue }
             if player { end = max(end, row.y) }
         }
-        return rows.enumerated().filter { !covered.contains($0.offset) || $0.element.text == frameLine || marked([$0.element]) != nil || ["KINGDOM WAR", "Attack", "Defense"].contains($0.element.text) }.map(\.element)
+        return rows.enumerated().filter { !covered.contains($0.offset) || marked([$0.element]) != nil }.map(\.element)
     }
 
     /// How light a tab's button is (0 to 255) beside its word at `x`, `y` (0 to 1 from the left and from the top):
@@ -912,8 +910,8 @@ public struct WarLog: Equatable, Codable {
     /// the same kingdom and was read within three days, and one that does not if that was read within the hour
     /// (or minutes, see `betweenWars`), unless the ends are far apart or its players meet others there. Any other screen begins a new war. A screen that is not of the page changes nothing.
     /// `note` gets a line for the diagnostics when names changed, with counts and no names.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
-        var rows = corrected(War.uncovered(rows, notices: notices))
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, note: (String) -> Void = { _ in }) -> Int {
+        var rows = corrected(rows)
         var probe = War()
         let pairs = probe.read(rows)
         spell(&probe)
@@ -993,10 +991,10 @@ public struct WarLog: Equatable, Codable {
     /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
     /// Files a screen as it was seen at `seen`, however much later it is read: that moment is its day, its time left
     /// counts from it, and it is what the screen's war is found by.
-    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
+    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, note: (String) -> Void = { _ in }) -> Int {
         var day = Date.ISO8601FormatStyle(timeZone: zone).year().month().day().dateSeparator(.dash)
         day.timeZone = zone
-        return read(rows, at: seen, day: seen.formatted(day), taken: seen, notices: notices, note: note)
+        return read(rows, at: seen, day: seen.formatted(day), taken: seen, note: note)
     }
 
     public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
@@ -1016,11 +1014,11 @@ public struct WarLog: Equatable, Codable {
     }
 
     /// The list of the newest war whose end a screen shows, for a screen that has been read into it.
-    public func end(of rows: [War.Row], notices: [String] = []) -> War.List? { wars.last?.war.end(of: corrected(War.uncovered(rows, notices: notices))) }
+    public func end(of rows: [War.Row]) -> War.List? { wars.last?.war.end(of: corrected(rows)) }
 
     /// The places in the newest war of the pairs a screen shows, for a screen that has been read into it.
-    public func places(on rows: [War.Row], notices: [String] = []) -> Set<Int> {
-        wars.last?.war.places(on: corrected(War.uncovered(rows, notices: notices))) ?? []
+    public func places(on rows: [War.Row]) -> Set<Int> {
+        wars.last?.war.places(on: corrected(rows)) ?? []
     }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }

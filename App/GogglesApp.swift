@@ -714,7 +714,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if onPage {
             lastWarStop = seen
             if Self.savesScreen {
-                diagnose(image, lines: found.map(\.text), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
+                diagnose(image, lines: seenLines.map(\.1), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
             }
         }
         return onPage
@@ -756,14 +756,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    /// The titles of the app's notices that can lie over the War page.
-    private static let itemNotices = OSAllocatedUnfairLock(initialState: [(title: String, body: String)]())
-
-    private static let banners = [
-        String(localized: "Stop taken"), String(localized: "All stops are read"), String(localized: "Some stops were missed"), String(localized: "Scanning the kingdom war"),
-        String(localized: "Attack is read"), String(localized: "Defense is read"), String(localized: "Kingdom war read"),
-        String(localized: "Scroll Attack again"), String(localized: "Scroll Defense again"),
-    ]
+    /// What the app has sent, kept between runs: a picture chosen later can show a notice of an earlier one.
+    private static let ownNotices = OSAllocatedUnfairLock(initialState: UserDefaults.standard.data(forKey: ownNoticesKey)
+        .flatMap { try? JSONDecoder().decode(OwnNotices.self, from: $0) } ?? OwnNotices())
+    private static let ownNoticesKey = "ownNotices"
 
     /// Reads pictures the player chose, with nothing held from before, and returns the names it gave.
     func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int, headless: Bool) {
@@ -867,10 +863,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let lines = read.map(\.1)
         // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
         if warScreens == nil || !Part.inventory.isOn() {
-        } else if ItemScreen.isHeadless(lines) {
+        } else if ItemScreen.isHeadless(lines, underNotice: covered != nil) {
             headless = true
             Self.note("item screenshot without its header")
-        } else if ItemScreen.isUnread(lines) {
+        } else if ItemScreen.isUnread(lines, underNotice: covered != nil) {
             Self.note("item screenshot with a header that did not read as an item's")
         }
         // A stop's record is completed where its war is read.
@@ -881,10 +877,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var changed: String?
         let assesses = Part.inventory.isOn()
         let band = Adornments.readable(width: image.extent.width, height: image.extent.height)
-        tracker.notices = Self.itemNotices.withLock { $0 }
-        let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1))) : nil
+        let reading = assesses ? Optional(tracker.read(lines: lines, whole: read.filter { band.contains($0.0) }.map(\.1), underNotice: covered != nil)) : nil
         if reading?.scan != nil { lastSeen = Date() }
-        if reading?.screen != nil, let cover = ItemScreen.cover(of: lines, notices: tracker.notices) { Self.note("item read under \(cover)") }
+        if reading?.screen != nil, let cover = ItemScreen.cover(of: lines, underNotice: covered != nil) { Self.note("item read under \(cover)") }
         if let doubt = reading?.rating { Self.note("rating \(doubt.rawValue)") }
         let template = UserDefaults.standard.string(forKey: Self.templateKey) ?? NameTemplate.standard
         let choice = QualityChoice.current()
@@ -955,7 +950,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let held = tracker.held.map { "\($0.displayName), \(tracker.adornments.kinds.count) kinds of adornment, slots \(tracker.adornments.used.map(String.init) ?? "unread")" }
             // "~" marks a line outside the band that adornment rows are read from, so that a log can be replayed.
             timed("screen text") {
-                diagnose(image, lines: read.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
+                diagnose(image, lines: seenLines.map { band.contains($0.0) ? $0.1 : "~" + $0.1 }, ocrSeconds: ocrSeconds,
                          outcome: "name '\(announcer.name)', holding \(held ?? "nothing")\(changed == nil ? "" : ", notified")\(reading?.scan?.ratingAgrees.map { $0 ? ", rating agrees" : ", RATING DISAGREES" } ?? "")")
             }
         }
@@ -1006,6 +1001,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         return work()
     }
 
+    /// All that the last reading saw, for the diagnostics, and how far down one of the app's own notices reached in it.
+    /// Touched only on `queue`, like the readings.
+    private var seenLines: [(Double, String)] = []
+    private var covered: Double?
+
     /// Reads the text and begins the record of the reading, which `finishReading` completes.
     private func recognise(_ image: CIImage, kind: String, buffer: CVPixelBuffer? = nil, seen: Date? = nil, imageMs: Int = 0) -> [(box: CGRect, text: String)] {
         var record = ReadingRecord(kind: kind)
@@ -1027,7 +1027,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         (record.availableMB, record.footprintMB) = TextReading.memory()
         (record.thermal, record.lowPower) = (ProcessInfo.processInfo.thermalState.rawValue, ProcessInfo.processInfo.isLowPowerModeEnabled)
         reading = (record, Date())
-        return result.found
+        // Nobody downstream gets the words of the app's own notice, or what shines through it.
+        seenLines = result.found.map { (1 - $0.box.midY, $0.text) }
+        covered = Self.ownNotices.withLock { [seenLines] in $0.reach(seenLines.map { (y: $0.0, text: $0.1) }) }
+        guard let covered else { return result.found }
+        let left = result.found.filter { 1 - $0.box.midY >= covered }
+        Self.note("own notice over the screen: \(Int(result.found.count - left.count)) lines left out, down to \(Int(covered * 100))%")
+        return left
     }
 
     /// `war` says whether the text was taken as the War page's.
@@ -1037,7 +1043,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         reading = nil
         record.afterMs = Int(Date().timeIntervalSince(pending.recognised) * 1000)
         record.parts = parts.map { "\($0.name) \(Int($0.seconds * 1000))" }
-        record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text)) != nil ? "item" : "other"
+        record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text), underNotice: covered != nil) != nil ? "item" : "other"
         lastReadingEnded = Date()
         readingTimes.add(record)
         if record.totalMs > 1000 || record.error != nil || record.kind == "warm-up" || UserDefaults.standard.bool(forKey: TextReading.everyKey) {
@@ -1134,7 +1140,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let saved = WarStore.load()
         var log = saved
         let rows: [War.Row] = found.map { (x: $0.box.midX, y: 1 - $0.box.midY, light: 1, text: $0.text) }
-        log.read(rows, seen: seen, notices: Self.banners)
+        log.read(covered.map { War.uncovered(rows, below: $0) } ?? rows, seen: seen)
         if let war = log.wars.last, war.read == seen, war.isRead {
             warVisit.there(seen: seen)
             if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old) { tell(notice, war: old.id) }
@@ -1155,6 +1161,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The frame lines and the tabs, which text recognition does not see.
         rows += timed("marks") { War.marks(rows, in: page.pixels, width: page.width, height: page.height) }
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
+        if let covered { rows = War.uncovered(rows, below: covered) }
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
@@ -1166,8 +1173,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
-        let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows, notices: Self.banners), before: before,
-                                                        seen: log.places(on: rows, notices: Self.banners)) }
+        let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows), before: before,
+                                                        seen: log.places(on: rows)) }
         // That the reading has begun is told once for a visit, by the first reading that shows the page.
         if let notice, notice != .begun || warVisit.begins(seen: seen) { timed("tell") { tell(notice, war: entry.id) } }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
@@ -1267,13 +1274,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let log = WarStore.update { log in
             before = log.wars
             for screen in screens {
-                // What lies under the app's own banner is left unread in every mode and on chosen screenshots too: a
-                // class line left in view below it would be taken for a name.
                 // A kept frame is filed by when it was seen, and a chosen screenshot by when it is read.
                 if let seen {
-                    pairs += log.read(screen.rows, seen: seen, notices: Self.banners, note: { FrameSink.note($0) })
+                    pairs += log.read(screen.rows, seen: seen, note: { FrameSink.note($0) })
                 } else {
-                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, notices: Self.banners, note: { FrameSink.note($0) })
+                    pairs += log.read(screen.rows, at: Date(), day: day, taken: screen.taken, note: { FrameSink.note($0) })
                 }
             }
             changed = log.wars.map(\.war) != before.map(\.war)
@@ -1487,15 +1492,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
     static func send(_ content: UNMutableNotificationContent, kind: NoticeKind?, id: String, trigger: UNNotificationTrigger? = nil,
                      done: (@Sendable (Error?) -> Void)? = nil) {
+        // One that is not sent never lies over the screen, so it is not remembered among the app's own.
         if let kind, !kind.isSent() {
             note("notice not sent, turned off: \(kind.rawValue) [\(id)]")
             done?(nil)
             return
         }
-        if id == "latest-scan" {
-            let sent = (title: content.title, body: content.body.replacingOccurrences(of: "\n", with: " "))
-            itemNotices.withLock { $0 = Array(($0 + [sent]).suffix(3)) }
+        let sent = ownNotices.withLock { notices in
+            notices.add(title: content.title, body: content.body)
+            return notices
         }
+        UserDefaults.standard.set(try? JSONEncoder().encode(sent), forKey: ownNoticesKey)
         note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
             // Taken in by the system, which is not to say that a banner was shown.

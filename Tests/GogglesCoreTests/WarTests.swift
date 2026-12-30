@@ -43,14 +43,8 @@ final class WarTests: XCTestCase {
         covered.read(banner + half + whole)
         XCTAssertEqual(covered.battles.map(\.attacker), ["Deity Ursa", "Cedar"], "without the cut a class is taken for a name")
         var war = War()
-        XCTAssertEqual(war.read(War.uncovered(banner + half + whole, notices: ["Stop taken"])), 1)
+        XCTAssertEqual(war.read(War.uncovered(banner + half + whole, below: 0.150)), 1)
         XCTAssertEqual(war.battles.map(\.attacker), ["Cedar"])
-        // The log leaves them out however the screen came in: with the stops off, and from a chosen screenshot.
-        var log = WarLog()
-        log.read(banner + half + whole, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", notices: ["Stop taken"])
-        XCTAssertEqual(log.wars.last?.war.battles.map(\.attacker), ["Cedar"])
-        // Without a banner nothing is taken away, and the page's own heading is not one.
-        XCTAssertEqual(War.uncovered(top, notices: ["Stop taken", "Kingdom war read"]).count, top.count)
     }
 
     func testAStopReadLateLandsInTheSameWar() {
@@ -168,20 +162,16 @@ final class WarTests: XCTestCase {
     }
 
     func testTheBannerTakesWhatLiesUnderItAndNoMore() {
-        // The title at 0.095 covers down to 0.165. One pair has its name just under that edge, so it goes whole;
-        // the next, a gap below, stays.
-        let heading: War.Row = (0.24, 0.128, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
+        // One pair has its name just under the edge, so it goes whole; the next, a gap below, stays, and so does the page's heading.
+        let heading: War.Row = (0.24, 0.179, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
         let title: War.Row = (0.25, 0.095, 1.00, "Stop taken"), text: War.Row = (0.22, 0.120, 0.90, "Scroll on.")
         func pair(_ top: Double, _ left: String, _ right: String) -> [War.Row] {
             [(0, left, right), (0.015, "Level 250 Deity Ursa", "Level 250 Beowulf Hydrus"), (0.030, "Ascension Level 60", "Ascension Level 60")]
                 .flatMap { [(0.20, top + $0.0, 0.90, $0.1), (0.70, top + $0.0, 0.90, $0.2)] }
         }
         let below = pair(0.235, "Cedar", "Dogwood")
-        let kept = War.uncovered([title, heading, text, line] + pair(0.167, "Alder", "Birch") + below, notices: ["Stop taken"])
-        XCTAssertEqual(kept.map(\.text), ["KINGDOM WAR", line.text] + below.map(\.text))
-        // The same words further down the page are no banner.
-        let low: War.Row = (0.25, 0.50, 1.00, "Stop taken")
-        XCTAssertEqual(War.uncovered([low] + below, notices: ["Stop taken"]).count, below.count + 1)
+        XCTAssertEqual(War.uncovered([title, text, line] + pair(0.155, "Alder", "Birch") + below, below: 0.151).map(\.text), below.map(\.text))
+        XCTAssertEqual(War.uncovered([title, text, heading] + below, below: 0.177).map(\.text), [heading.text] + below.map(\.text))
     }
 
     func testReadsThePairsOfBothLists() {

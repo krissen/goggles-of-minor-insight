@@ -92,13 +92,13 @@ public struct ItemScreen: Equatable {
     }
 
     /// An item's screen scrolled past "Inventory", which gives no item: the header is what anchors the name.
-    public static func isHeadless(_ lines: [String]) -> Bool {
-        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    public static func isHeadless(_ lines: [String], underNotice: Bool = false) -> Bool {
+        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines, underNotice: underNotice) == nil
     }
 
     /// An item's screen with its header in view that all the same gives no item, its name read two ways.
-    public static func isUnread(_ lines: [String]) -> Bool {
-        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    public static func isUnread(_ lines: [String], underNotice: Bool = false) -> Bool {
+        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines, underNotice: underNotice) == nil
     }
 
     /// The lines without an "ABILITY" read right under "STATS": it is the heading of the box further down, read ahead
@@ -155,22 +155,10 @@ public struct ItemScreen: Equatable {
         return looksLikeName(lines[at]) ? at : nil
     }
 
-    /// The last line of one of the app's own notices lying over the top of the screen, told by the words that were
-    /// sent: its title, and after it what is left of the body, line by line.
-    private static func endOfNotice(_ lines: [String], before end: Int, notices: [(title: String, body: String)]) -> Int? {
-        for at in lines[..<end].indices {
-            for notice in notices where lines[at] == notice.title {
-                var left = notice.body[...], last = at
-                // A time ("nu", "now") may stand between the two.
-                for next in (at + 1)..<min(at + 6, end) where !left.isEmpty {
-                    guard left.hasPrefix(lines[next]) else { continue }
-                    left = left.dropFirst(lines[next].count).drop { $0 == " " }
-                    last = next
-                }
-                if last > at { return last }
-            }
-        }
-        return nil
+    /// Where the name under the picture stands when the app's own notice hides the header. What stands above "Inventory" is
+    /// the header all the same, and one that nothing repeats is cut off, as in the app switcher.
+    private static func nameUnderPicture(_ lines: [String], before end: Int) -> Int? {
+        lines[(lines[..<end].firstIndex { $0.hasPrefix("Invent") } ?? 0)..<end].firstIndex(where: looksLikeName)
     }
 
     private static func looksLikeName(_ name: String) -> Bool {
@@ -180,24 +168,24 @@ public struct ItemScreen: Equatable {
     }
 
     /// What lies over the top of an item screen, in words for the log: one of the app's own notices or the game's toast.
-    public static func cover(of lines: [String], notices: [(title: String, body: String)]) -> String? {
+    public static func cover(of lines: [String], underNotice: Bool) -> String? {
         guard let end = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
-        if endOfNotice(lines, before: end, notices: notices) != nil { return "the app's own notice" }
-        return lines[..<end].contains(where: isToast) ? "the game's toast" : nil
+        return underNotice ? "the app's own notice" : lines[..<end].contains(where: isToast) ? "the game's toast" : nil
     }
 
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
-    /// a covered header or another app must not replace the last good scan.
-    public init?(lines: [String], notices: [(title: String, body: String)] = []) {
+    /// a covered header or another app must not replace the last good scan. `underNotice` says that the lines are what
+    /// was left below one of the app's own notices, see `OwnNotices`.
+    public init?(lines: [String], underNotice: Bool = false) {
         guard !Self.isRenaming(lines),
               let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }
-        // The name stands above "Inventory" and again under the picture; a toast leaves only the second.
-        // The app's own notice hides what a toast does, and what it says of the item before must not be taken for a name.
-        let notice = Self.endOfNotice(lines, before: statsStart, notices: notices)
-        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) && $0 > (notice.map { $0 + 1 } ?? 0) ? $0 : nil }
-        let covered = inventory != nil ? nil : notice.flatMap { end in lines[(end + 1)..<statsStart].firstIndex(where: Self.looksLikeName) }
-            ?? Self.nameUnderToast(lines, before: statsStart)
+        // The name stands above "Inventory" and again under the picture; a toast leaves only the second. A notice hides
+        // what a toast does, or the first of a long name's two lines: the header then counts only when it is the whole name.
+        let inventory = lines.firstIndex(of: "Inventory").flatMap { at in
+            at > 0 && at < statsStart && !Self.isToast(lines[at - 1]) && (!underNotice || lines[at..<statsStart].contains(lines[at - 1])) ? at : nil
+        }
+        let covered = inventory != nil ? nil : underNotice ? Self.nameUnderPicture(lines, before: statsStart) : Self.nameUnderToast(lines, before: statsStart)
         guard let header = inventory ?? covered else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
