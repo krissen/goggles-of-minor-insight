@@ -1,0 +1,20 @@
+# With the switch off, an item's notice is not sent. Names and numbers are invented.
+setting notice-item false
+wishlist {"format": 1, "name": "Verse B", "entries": [{"slot": "weapon", "item": "celestial-lute", "name": "Celestial Lute"}]}
+screen hood ocr=400
+0.50 0.094 0.90 Ornate Taranis Hood
+0.50 0.116 0.90 Inventory
+0.50 0.261 0.90 Ornate Taranis Hood
+0.50 0.279 0.90 Level 10
+0.50 0.501 0.90 STATS
+0.50 0.528 0.90 Def: 1 001 (-385) Res: 1 001 (+278) Dex: 40 (-100)
+0.50 0.555 0.90 Ward: 0% (-25)
+0.50 0.604 0.90 DETAILS
+0.50 0.634 0.90 Equip place Head
+0.50 0.703 0.90 Slots 0/3
+0.50 0.732 0.90 Max: 3
+at 0.5 hood
+moving 3 8 hood
+end 10
+never 0 end TOLD  
+expect 0 end notice not sent, turned off:
