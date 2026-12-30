@@ -1,4 +1,4 @@
-# With the war read stop by stop, a raid seen both as a stop and as a frame is counted once, and gets no receipt.
+# With the war read stop by stop, a raid seen both as a stop and as a frame is counted and told once, and gets no receipt for the stop.
 # Raid names are the game's; the player in the battle log is invented. Places and times are from recordings of 2026-12-28 and 29.
 screen cost ocr=400
 0.14 0.038 0.90 06:34
@@ -27,5 +27,5 @@ end 12
 expect 0 end stop: frame kept
 once 0 end log   raid: counted DRACON, 650 orns, berserk
 once 0 end RAID  DRACON 650 berserk
-never 0 end TOLD
+never 0 end TOLD  Stop
 once 0 end TOLD  Raid started: Dracon
