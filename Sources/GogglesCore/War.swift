@@ -51,10 +51,25 @@ public struct War: Equatable, Codable {
     public init() {}
 
     /// Both lists have been read to their ends and have as many pairs, as a war's do.
-    public var isComplete: Bool {
+    public var isComplete: Bool { ended.count == 2 && isEven }
+
+    /// How many pairs each list has in the game, as far as they are read. A duel stands in both lists, so a pair that
+    /// the player removed counts while the other list still has its duel: it was read, and is not missing.
+    public var sizes: (attack: Int, defence: Int) {
         let lists = battles.map(list)
-        return ended.count == 2 && lists.filter { $0 == .attack }.count == lists.filter { $0 == .defence }.count
+        func size(_ list: List) -> Int {
+            let gone = (removed ?? []).filter { pair in
+                pair.list == list && zip(battles, lists).contains {
+                    $1 != nil && $1 != list && Self.same($0.attacker, pair.defender) && Self.same($0.defender, pair.attacker)
+                }
+            }
+            return lists.count { $0 == list } + gone.count
+        }
+        return (size(.attack), size(.defence))
     }
+    /// Whether the lists are as long, as a war's are: every war in the owner's logs that was read to both ends has each
+    /// of its duels in both lists, 8 to 13 of them. Lists of different lengths lack a pair, or have one that is none.
+    var isEven: Bool { sizes.attack == sizes.defence }
 
     /// The duels that stand otherwise than in an earlier reading of the same war, by place: a pair keeps its own.
     func outcomesChanged(since old: War) -> [Int] {
@@ -692,7 +707,8 @@ public struct WarLog: Equatable, Codable {
         /// The tab chosen on the last screen that showed the tabs, and when the newest screen since was seen.
         var tab: War.List?
         var tabAt: Date?
-        public var isRead: Bool { done == true || war.isComplete }
+        /// Lists of different lengths are never a war read whole, whatever was saved.
+        public var isRead: Bool { (done == true || war.isComplete) && war.isEven }
 
         /// The day with its time, as the page, the picture and the tables write it.
         public func when(in zone: TimeZone = .current) -> String {
@@ -1052,8 +1068,7 @@ public struct WarTeller {
         }
         let learnt = new ? nil : now.subtracting(ended).first
         (war, ended) = (entry.id, now)
-        let lists = entry.war.lines.map(\.list)
-        let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
+        let (attack, defence) = entry.war.sizes
         var next = new ? WarNotice.begun : nil
         if now.count == 2, end != nil || learnt != nil || attack == defence {
             next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)

@@ -240,6 +240,52 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
     }
 
+    /// Seen on the phone: a war saved as read, with 8 pairs in Attack and 7 in Defense, was told as read.
+    func testListsOfDifferentLengthsAreNoWarReadWhole() throws {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = whole(&log, &teller)
+        XCTAssertTrue(log.wars[0].isRead)
+        func saved(_ change: (inout [[String: Any]]) -> Void) throws -> WarLog {
+            var file = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(log)) as? [String: Any])
+            var wars = try XCTUnwrap(file["wars"] as? [[String: Any]]), war = try XCTUnwrap(wars[0]["war"] as? [String: Any])
+            var battles = try XCTUnwrap(war["battles"] as? [[String: Any]])
+            change(&battles)
+            war["battles"] = battles
+            wars[0]["war"] = war
+            file["wars"] = wars
+            return try JSONDecoder().decode(WarLog.self, from: JSONSerialization.data(withJSONObject: file))
+        }
+        var short = try saved { $0.removeAll { $0["list"] as? String == "defence" && $0["attacker"] as? String == "Hazel" } }
+        XCTAssertEqual(short.wars[0].war.battles.count, 5)
+        XCTAssertEqual(short.wars[0].done, true)
+        XCTAssertFalse(short.wars[0].isRead)
+        // The pair is read again, and the war is whole.
+        teller = WarTeller()
+        var said: [WarNotice?] = []
+        for rows in wholeScreens { said.append(look(rows, &short, &teller)) }
+        XCTAssertTrue(short.wars[0].isRead)
+        XCTAssertEqual(said.last, .read(pairs: 3))
+    }
+
+    /// A pair the player removed was read, so the war is not asked for again; its duel stands in the other list.
+    func testARemovedPairLeavesTheWarRead() throws {
+        var log = WarLog()
+        // The two lists of these screens name other players: their duels are made each other's here.
+        let mirrored = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-01-01","read":0,"done":true,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[{"attacker":"Alder","defender":"Birch","list":"attack","fought":false},{"attacker":"Cedar","defender":"Dogwood","list":"attack","fought":false},{"attacker":"Birch","defender":"Alder","list":"defence","fought":false},{"attacker":"Dogwood","defender":"Cedar","list":"defence","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        log = try JSONDecoder().decode(WarLog.self, from: Data(mirrored.utf8))
+        let id = log.wars[0].id
+        log.removePair(log.wars[0].war.lines[2], in: id)
+        XCTAssertEqual(log.wars[0].war.lines.count, 3)
+        XCTAssertTrue(log.wars[0].isRead)
+        // Both halves of a duel removed are as many in each list too.
+        log.removePair(log.wars[0].war.lines[0], in: id)
+        XCTAssertTrue(log.wars[0].isRead)
+        // A removed pair that is no duel of the other list never made the lists as long.
+        var odd = try JSONDecoder().decode(WarLog.self, from: Data(mirrored.replacing(#""defender":"Alder""#, with: #""defender":"Elm""#).replacing(#""attacker":"Birch""#, with: #""attacker":"Fir""#).utf8))
+        odd.removePair(odd.wars[0].war.lines[2], in: id)
+        XCTAssertFalse(odd.wars[0].isRead)
+    }
+
     func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
         XCTAssertEqual(WarNotice.changed(2, seen: 26, of: 26, open: 5).lookDetail,
                        "2 duels have a new outcome. 5 duels still have no outcome. 26 pairs seen.")
