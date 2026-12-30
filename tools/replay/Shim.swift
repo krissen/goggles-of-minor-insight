@@ -149,6 +149,7 @@ final class Place: @unchecked Sendable {
 enum WarStore {
     nonisolated(unsafe) private static var log = WarLog()
     static func load() -> WarLog { log }
+    static func start(with wars: WarLog) { log = wars }
     @discardableResult static func update(_ change: (inout WarLog) -> Void) -> WarLog {
         let before = log
         change(&log)

@@ -149,6 +149,7 @@ private struct Scenario {
     var checks: [(count: Int?, from: Double, to: Double, part: String)] = []
     var receipts = false
     var lists: [Wishlist] = []
+    var wars: WarLog?
     var settings: [String: String] = [:]
     var end = 10.0
 
@@ -192,6 +193,8 @@ private struct Scenario {
             case "day": events.append((Double(word[1])!, .day(word[2] == "none" ? nil : String(word[2]))))
             // A list as the app's files have it, on one line.
             case "wishlist": lists.append(Wishlist.read(Data(line.dropFirst(first.count).utf8))!)
+            // The wars the player has at the start: a wars.json of the app's.
+            case "wars": wars = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: file(word[1])))
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
             case "line": current!.lines.append(Double(word[1])!)
@@ -235,6 +238,7 @@ private struct Scenario {
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
         UserDefaults.standard.register(defaults: scenario.settings)
         WishlistStore.update { $0 = scenario.lists }
+        if let wars = scenario.wars { WarStore.start(with: wars) }
         // Drawn before the clock starts.
         // A recording's frames are drawn as they are due: hundreds of whole screens do not fit in memory.
         for event in scenario.events { for screen in event.what.screens where !screen.name.contains("/") { _ = screen.frame } }
