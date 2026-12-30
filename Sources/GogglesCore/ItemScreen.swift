@@ -177,12 +177,13 @@ public struct ItemScreen: Equatable {
             return Double("\(read.1).\(decimal)")
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
-        let between = lines[header..<statsStart]
+        // Of an item held in more than one, the name under the picture ends in the count: "Bag of Tricks (2)".
+        let between = lines[header..<statsStart].map { $0.replacing(#/ \(\d+\)$/#, with: "") }[...]
         random = between.joined(separator: " ").contains("randomly generated")
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
-        var shown = lines[covered ?? header - 1]
+        var shown = covered.map { between[$0 - header] } ?? lines[header - 1]
         if covered == nil {
             // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
             // is taken, unless only the header's is a name in the catalogue.
