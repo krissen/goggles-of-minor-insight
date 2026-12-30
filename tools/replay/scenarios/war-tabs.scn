@@ -74,7 +74,7 @@ at 5.5 defence
 at 8 defence-lower
 at 32 lost
 end 56
-once 0 3 log   war: 2 pairs placed by the tab
+expect 0 3 log   war: 2 pairs placed by the tab
 expect 3 5.5 log   war: 2 pairs placed by the tab seen on the screen before
 expect 5.5 8 log   war: 2 pairs placed by the tab
 expect 8 12 log   war: 2 pairs placed by the tab seen on the screen before
