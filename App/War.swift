@@ -45,6 +45,8 @@ enum WarStore {
 /// The kingdom's wars: the pairs of the one chosen with their results, and a picture of them to share.
 struct WarView: View {
     @ObservedObject var capture: Capture
+    var choice: Binding<KingdomView.Side>?
+    @ObservedObject private var actions = NoticeActions.shared
     @State private var chosen: UUID?
     @State private var asksRemoval = false
     /// The list in view, Attack until the player chooses.
@@ -202,6 +204,7 @@ struct WarView: View {
     var body: some View {
         let entry = capture.wars.wars.first { $0.id == chosen } ?? capture.wars.wars.last
         List {
+            KingdomChoice(choice: choice)
             if let entry {
                 let lines = entry.war.lines
                 kept(shown: entry.id)
@@ -302,9 +305,9 @@ struct WarView: View {
                 }
             }
         }
-        .onChange(of: NoticeActions.shared.readAgain, initial: true) { _, war in
+        .onChange(of: actions.readAgain, initial: true) { _, war in
             guard let war else { return }
-            NoticeActions.shared.readAgain = nil
+            actions.readAgain = nil
             // The war may have been cleared since its notice was sent.
             guard capture.wars.wars.contains(where: { $0.id == war }) else { return }
             (chosen, asksRemoval) = (war, true)
@@ -312,7 +315,6 @@ struct WarView: View {
         .themedPage()
         // Scrolling the page puts the keyboard away; nothing else on the page does.
         .scrollDismissesKeyboard(.immediately)
-        .themedTitle("Kingdom war")
         .alert("Correct the name", isPresented: Binding(get: { correcting != nil }, set: { if !$0 { correcting = nil } }), presenting: correcting) { read in
             TextField("Name", text: $spelling).autocorrectionDisabled().textInputAutocapitalization(.never)
             Button("Save") {

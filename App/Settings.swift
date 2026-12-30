@@ -11,6 +11,10 @@ struct SettingsView: View {
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @AppStorage(RaidLog.key) private var raids = false
+    @AppStorage(RaidLog.calendarKey) private var raidCalendar = true
+    @AppStorage(RaidLog.periodsKey) private var raidPeriods = false
+    @AppStorage(RaidLog.twoKey) private var raidsByTwo = false
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
@@ -34,12 +38,14 @@ struct SettingsView: View {
                     }
                 Toggle("Record", isOn: $record)
                     .onChange(of: record) { FrameSink.note("setting section record: \(record ? "on" : "off")") }
-                Toggle("Kingdom", isOn: $kingdom)
+                Toggle("Kingdom war", isOn: $kingdom)
                     .onChange(of: kingdom) { FrameSink.note("setting section kingdom: \(kingdom ? "on" : "off")") }
+                Toggle("Kingdom raids", isOn: $raids)
+                    .onChange(of: raids) { FrameSink.note("setting section raids: \(raids ? "on" : "off")") }
             } header: {
                 Heading("Sections")
             } footer: {
-                Text("A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+                Text("A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -125,6 +131,21 @@ struct SettingsView: View {
                     Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
                 }
             }
+            if raids {
+                Section {
+                    Toggle("Calendar", isOn: $raidCalendar)
+                        .onChange(of: raidCalendar) { FrameSink.note("setting raids by calendar: \(raidCalendar ? "on" : "off")") }
+                    explained("Off: hidden. On: the orns by day, week and month.")
+                    Toggle("Periods", isOn: $raidPeriods)
+                        .onChange(of: raidPeriods) { FrameSink.note("setting raids by period: \(raidPeriods ? "on" : "off")") }
+                    explained("Off: hidden. On: a count that goes on until you start a new period, and the earlier periods.")
+                    Toggle("New raids by two", isOn: $raidsByTwo)
+                        .onChange(of: raidsByTwo) { FrameSink.note("setting new raids by two: \(raidsByTwo ? "on" : "off")") }
+                    explained("Off: a new raid counts with its whole cost. On: with half, for a raid that two players start together.")
+                } header: {
+                    Heading("Raids")
+                }
+            }
             Section {
                 Toggle("Save place with measurements", isOn: $savePlace)
                     // Turning it off forgets the place already found, so that no later measurement keeps it.
@@ -150,7 +171,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -177,6 +198,10 @@ struct SettingsView: View {
         } message: { asked in
             Text(verbatim: asked.losses.joined(separator: "\n"))
         }
+    }
+
+    private func explained(_ text: LocalizedStringKey) -> some View {
+        Text(text).lookFont(.footnote).foregroundStyle(.secondary)
     }
 
     private func take(_ file: Import) {

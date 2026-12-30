@@ -49,18 +49,19 @@ struct GogglesApp: App {
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @AppStorage(RaidLog.key) private var countsRaids = false
 
     var body: some Scene {
         WindowGroup {
             // The things the app does are its tabs. The settings are behind the gear on each.
             TabView(selection: $open) {
-                let _ = (inventory, record, kingdom)
+                let _ = (inventory, record, kingdom, countsRaids)
                 ForEach(Part.tabs(open: open), id: \.self) { part in
                     Tab(Self.title(part), systemImage: Self.image(part), value: part) {
                         NavigationStack {
                             page(part).toolbar { gear }
                                 // Turned off behind this tab's own gear: left as soon as the settings are.
-                                .onAppear { if !part.isOn() { open = .start } }
+                                .onAppear { if !part.hasTab() { open = .start } }
                         }
                     }
                 }
@@ -101,7 +102,7 @@ struct GogglesApp: App {
         case .start: StartView(capture: capture)
         case .inventory: InventoryView(capture: capture)
         case .record: RankView(capture: capture) { open = .start }
-        case .kingdom: WarView(capture: capture)
+        case .kingdom: KingdomView(capture: capture)
         }
     }
 
@@ -941,11 +942,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         for event in raids.read(lines, at: time) {
             Self.note(event.line)
             guard case .started(let start) = event else { continue }
+            let raid = RaidLog.Entry(date: start.time, raid: start.raid, cost: start.cost,
+                                     two: UserDefaults.standard.bool(forKey: RaidLog.twoKey), berserk: start.berserk)
             var passed: RaidLog.Passed?
-            RaidStore.update {
-                passed = $0.add(.init(date: start.time, raid: start.raid, cost: start.cost, berserk: start.berserk), calendar: .current)
-            }
+            let log = RaidStore.update { passed = $0.add(raid, calendar: .current) }
             if let passed { Self.note(RaidLog.passedLine(passed)) }
+            let today = log.sum(.day, of: raid.date, calendar: .current).formatted()
+            notify(String(localized: "Raid started: \(raid.name)"),
+                   detail: raid.two ? String(localized: "\(raid.share.formatted()) of \(raid.cost.formatted()) orns, by two. \(today) today.")
+                       : String(localized: "\(raid.cost.formatted()) orns. \(today) today."),
+                   id: "raid", raid: raid, logged: "a raid started")
         }
     }
 
@@ -1335,7 +1341,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
+    private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, raid: RaidLog.Entry? = nil, logged: String) {
         // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
@@ -1344,6 +1350,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let readAgain {
             content.categoryIdentifier = NoticeActions.category
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
+        }
+        if let raid {
+            content.categoryIdentifier = raid.two ? NoticeActions.raidByTwo : NoticeActions.raidAlone
+            content.userInfo = [NoticeActions.raidKey: raid.id.uuidString]
         }
         // Frames that waited are read within a second or two, and each may call for a notice of the war: the system
         // replaces a waiting one by its identifier, so only the last is shown.

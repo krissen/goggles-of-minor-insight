@@ -37,3 +37,4 @@ expect 0 end log   raid: cost page of SCRUUG, 1300 orns
 once 0 end log   raid: SCRUUG not counted: no cost page read before it
 never 0 end raid: counted
 never 0 end RAID  SCRUUG
+never 0 end TOLD  Raid started

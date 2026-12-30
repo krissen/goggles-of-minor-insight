@@ -86,6 +86,9 @@ NOT_LOGGED = {
         'ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
         'ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
     },
+    "App/Raids.swift": {
+        'Button(raid.two ? "Alone" : "By two") { RaidStore.mark(raid.id, two: !raid.two) }': "logged by RaidStore.mark",
+    },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
     },
@@ -125,8 +128,14 @@ VALUES = {
         r'"\(what): no window to share from"': "what is shared, in the app's own words",
         r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
     },
+    "App/Raids.swift": {
+        "RaidLog.markedLine(raid)": "by two or solo and a cost, made in Sources",
+        "RaidLog.removedLine(raid)": "a cost, made in Sources",
+        "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
+        "RaidLog.resetLine": "a fixed line in Sources",
+    },
     "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
-                          r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it"},
+                          r'"notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},

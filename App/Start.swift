@@ -9,6 +9,7 @@ struct StartView: View {
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @AppStorage(RaidLog.key) private var raids = false
     @Environment(\.look) private var look
 
     var body: some View {
@@ -69,6 +70,7 @@ struct StartView: View {
                 part("Items", inventory, "Open an item in your inventory.")
                 part("Player record", record, "Open Player Record in the game, under Achievements, and scroll to the end.")
                 part("Kingdom war", kingdom, "Open your kingdom's War page and scroll Attack and Defense to their ends.")
+                part("Kingdom raids", raids, "Open a raid of your kingdom, wait until its cost shows, and start it.")
             } header: {
                 Heading("The app scans for")
             }

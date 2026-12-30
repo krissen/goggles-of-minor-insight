@@ -28,3 +28,4 @@ expect 0 end stop: frame kept
 once 0 end log   raid: counted DRACON, 650 orns, berserk
 once 0 end RAID  DRACON 650 berserk
 never 0 end TOLD
+once 0 end TOLD  Raid started: Dracon

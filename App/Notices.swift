@@ -25,12 +25,16 @@ import UserNotifications
     }
 }
 
-/// What a notification offers to do. Clearing a war opens the app, which asks before it is done.
+/// What a notification offers to do. Clearing a war opens the app, which asks before it is done. A raid is marked
+/// where the player is, without leaving the game.
 @MainActor final class NoticeActions: NSObject, ObservableObject, UNUserNotificationCenterDelegate {
     static let shared = NoticeActions()
     nonisolated static let category = "war-read"
     nonisolated static let warKey = "war"
     nonisolated private static let readAgainAction = "read-again"
+    /// A raid's notice offers what the raid is not: by two for one counted as alone, and the other way round.
+    nonisolated static let raidAlone = "raid-alone", raidByTwo = "raid-by-two", raidKey = "raid"
+    nonisolated private static let thisRaidAction = "this-raid", fromNowOnAction = "from-now-on"
     /// The war to ask about, until the Kingdom tab has taken it up.
     @Published var readAgain: UUID?
 
@@ -38,7 +42,15 @@ import UserNotifications
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Reset war"), options: [.foreground, .destructive])
-        center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: [])])
+        func raid(_ category: String, _ this: String, _ all: String) -> UNNotificationCategory {
+            UNNotificationCategory(identifier: category, actions: [UNNotificationAction(identifier: Self.thisRaidAction, title: this),
+                                                                   UNNotificationAction(identifier: Self.fromNowOnAction, title: all)], intentIdentifiers: [])
+        }
+        center.setNotificationCategories([
+            UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: []),
+            raid(Self.raidAlone, String(localized: "By two, this raid"), String(localized: "By two, from now on")),
+            raid(Self.raidByTwo, String(localized: "Alone, this raid"), String(localized: "Alone, from now on")),
+        ])
     }
 
     // The system's completion takes a snapshot of the app and has to be called on the main thread. The async form of
@@ -49,7 +61,16 @@ import UserNotifications
         let asked = response.actionIdentifier == Self.readAgainAction
         // The identifier is one of the app's own words for the kind of notice.
         let kind = request.identifier
-        FrameSink.note("notice tapped: \(kind), \(asked ? "reset war" : "opened")")
+        let marks = [Self.thisRaidAction, Self.fromNowOnAction].contains(response.actionIdentifier)
+        FrameSink.note("notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")")
+        if marks, let raid = (request.content.userInfo[Self.raidKey] as? String).flatMap(UUID.init) {
+            let two = request.content.categoryIdentifier == Self.raidAlone
+            RaidStore.mark(raid, two: two)
+            if response.actionIdentifier == Self.fromNowOnAction {
+                UserDefaults.standard.set(two, forKey: RaidLog.twoKey)
+                FrameSink.note("setting new raids by two: \(two ? "on" : "off"), from the notice")
+            }
+        }
         let war = asked ? (request.content.userInfo[Self.warKey] as? String).flatMap(UUID.init) : nil
         nonisolated(unsafe) let done = completionHandler
         DispatchQueue.main.async {

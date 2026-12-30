@@ -70,8 +70,8 @@ final class UNMutableNotificationContent {
     var categoryIdentifier = ""
     var userInfo: [AnyHashable: Any] = [:]
 }
-/// The action a notice about a read war carries. A build without it asks for neither.
-enum NoticeActions { static let category = "war", warKey = "war" }
+/// The actions of a notice about a read war or a started raid. A build without them asks for none.
+enum NoticeActions { static let category = "war", warKey = "war", raidAlone = "raid-alone", raidByTwo = "raid-by-two", raidKey = "raid" }
 class UNNotificationTrigger {}
 final class UNTimeIntervalNotificationTrigger: UNNotificationTrigger {
     let timeInterval: Double
