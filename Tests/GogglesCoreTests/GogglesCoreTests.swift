@@ -700,11 +700,10 @@ final class ReplayTests: XCTestCase {
     }
 
     func testItemsLoggedOn20261227() throws {
-        // The empty name is the pass where a "Renamed" banner hid the next item's header.
         let names = try names(inLog: "diag-2026-12-27c", from: "7:19:01")
         XCTAssertEqual(names, [
             "180% Arisen Stone Dagger", "100% Grand Summoner's Robe", "100% Ortanite Armor", "?% Bulwark", "194% Bulwark",
-            "200% Ymir Cliffside Cuirass", "173% Ymir Cliffside Cuirass", "", "?% Fey Yeti Coat", "161% Fey Yeti Coat",
+            "200% Ymir Cliffside Cuirass", "173% Ymir Cliffside Cuirass", "?% Fey Yeti Coat", "161% Fey Yeti Coat",
         ])
     }
 
