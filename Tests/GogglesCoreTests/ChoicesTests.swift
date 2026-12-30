@@ -34,6 +34,16 @@ final class ChoicesTests: XCTestCase {
         XCTAssertEqual(new.double(forKey: "stopHold"), 0.5)
     }
 
+    func testTheRaidCountGoesThroughAFile() throws {
+        XCTAssertNil(try throughAFile(Choices.current(in: old)).raids)
+        old.set(true, forKey: RaidLog.key)
+        let file = try throughAFile(Choices.current(in: old))
+        XCTAssertTrue(file.changesSections(in: new))
+        file.restore(to: new)
+        XCTAssertTrue(RaidLog.isOn(in: new))
+        XCTAssertFalse(file.changesSections(in: new))
+    }
+
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))

@@ -415,6 +415,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var barOutcome: GogglesCore.ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
+    private var raids = RaidReader()
     private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
     /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
@@ -481,6 +482,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.async { [self] in
             lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+            raids = RaidReader()
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
             (recordDay, recordUnsaved) = (nil, false)
             recordLook += 1
@@ -763,8 +765,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// the screen stands still, so a frame that came too early may be the only one of what is now showing.
     private func consider(_ frame: CMSampleBuffer, at arrival: Date) {
         // The fast pace is for an item being scrolled; it ends when that item has not been seen for a while.
-        // The player record is a long list scrolled past, and is read at the fast pace too.
+        // The player record is a long list scrolled past, and is read at the fast pace too. So is a raid that may be
+        // about to start: its started page can be gone in 1.4 s.
         let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
+            || raids.awaitsStart(at: Date())
         let pace: TimeInterval = scrolling ? 0.5 : 2
         // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
         // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
@@ -818,6 +822,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             undated.append((found, image))
         }
         let lines = read.map(\.1)
+        // Not of a screenshot: a start is two pages after each other in time.
+        if RaidLog.isOn(), sampleBuffer != nil || stop != nil {
+            timed("raid") { raid(lines, at: stop?.seen ?? sampleBuffer.flatMap(Self.shown) ?? started) }
+        }
         // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
         if warScreens == nil || !Part.inventory.isOn() {
         } else if ItemScreen.isHeadless(lines) {
@@ -925,6 +933,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         finishReading(found, war: isWar)
         if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
+    }
+
+    /// Counts a kingdom raid that the player starts.
+    private func raid(_ lines: [String], at time: Date) {
+        for event in raids.read(lines, at: time) {
+            Self.note(event.line)
+            guard case .started(let start) = event else { continue }
+            var passed: RaidLog.Passed?
+            RaidStore.update {
+                passed = $0.add(.init(date: start.time, raid: start.raid, cost: start.cost, berserk: start.berserk), calendar: .current)
+            }
+            if let passed { Self.note(RaidLog.passedLine(passed)) }
+        }
     }
 
     /// From when a frame was on screen, by its own stamp on the host's clock.

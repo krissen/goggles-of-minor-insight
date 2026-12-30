@@ -2,7 +2,7 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom, captureByStops: Bool?
+    public var inventory, record, kingdom, raids, captureByStops: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
 
@@ -15,6 +15,7 @@ public struct Choices: Codable, Equatable {
                 stopSignal: defaults.string(forKey: "stopSignal"), chartLines: defaults.string(forKey: "chartLines"),
                 chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
                 warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
+        chosen.raids = defaults.object(forKey: RaidLog.key) as? Bool
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         return chosen
     }
@@ -23,14 +24,14 @@ public struct Choices: Codable, Equatable {
 
     /// Whether taking these in would turn a section on or off.
     public func changesSections(in defaults: UserDefaults = .standard) -> Bool {
-        parts.contains { part, on in on.map { $0 != part.isOn(in: defaults) } ?? false }
+        parts.contains { part, on in on.map { $0 != part.isOn(in: defaults) } ?? false } || raids.map { $0 != RaidLog.isOn(in: defaults) } ?? false
     }
 
     public func restore(to defaults: UserDefaults = .standard) {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
                                       "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
-                                      QualityChoice.key: qualityChoice]
+                                      QualityChoice.key: qualityChoice, RaidLog.key: raids]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
     }
 }
