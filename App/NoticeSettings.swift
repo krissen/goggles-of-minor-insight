@@ -98,7 +98,7 @@ private struct NoticeSwitch: View {
 }
 
 /// How a stop of the War page is signalled. When the signal comes and how the phone vibrates get their rows here.
-private struct StopSettings: View {
+struct StopSettings: View {
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
 
     var body: some View {
@@ -108,6 +108,8 @@ private struct StopSettings: View {
                     ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
+            } footer: {
+                Text("With Nothing, no notice about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }
         }
         .themedTitle("Stops")

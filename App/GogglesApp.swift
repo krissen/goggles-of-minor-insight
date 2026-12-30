@@ -385,7 +385,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         UserDefaults.standard.bool(forKey: diagnosticsKey) && UserDefaults.standard.bool(forKey: screenTextKey)
     }
     static let stopsKey = "captureByStops"
-    static let stopSignalKey = "stopSignal"
+    static let stopSignalKey = NoticeKind.stopSignalKey
     /// How long a notice of the war waits for a newer one.
     private static let warSettles = 2.0
     static let warQuietKey = "warQuiet"
@@ -703,7 +703,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
     private func signalStop() {
         guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
-        guard NoticeKind.stop.isSent() else { return FrameSink.note("stop signal: none, war notices are off") }
+        guard NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
         switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
         case .none:
             FrameSink.note("stop signal: none")
@@ -1350,7 +1350,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    /// Every notice goes to the system here, unless the player has turned its kind off, and its words go to the log as they are sent: without them nobody can
+    /// Every notice goes to the system here, unless the player has turned its kind off or chosen no stop signal for one about stops, and its words go to the log as they are sent: without them nobody can
     /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
     static func send(_ content: UNMutableNotificationContent, kind: NoticeKind?, id: String, trigger: UNNotificationTrigger? = nil,
                      done: (@Sendable (Error?) -> Void)? = nil) {

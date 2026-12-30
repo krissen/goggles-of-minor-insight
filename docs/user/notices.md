@@ -15,6 +15,6 @@ The app tells what it has read with notices, which iOS shows over the game. Choo
 
 A notice that asks you to scroll a list again has no switch of its own: it comes while War notices is on. With War notices off, the War page asks the same.
 
-Stops opens the choice of signal for each stop of the War page: nothing, which is where it starts, a silent notice, a notice with sound or a vibration. The row is there while Scan the war stop by stop is on.
+Stops opens the choice of signal for each stop of the War page: nothing, which is where it starts, a silent notice, a notice with sound or a vibration. The row is there while Scan the war stop by stop is on. With nothing chosen, no notice about stops is sent: none at a stop, and no “All stops are read” when the reading has caught up. “Some stops were missed” still comes, since it asks you to scroll the lists again.
 
 iOS decides whether any notice of the app is shown at all. While it shows none, the Notices page says so and has a button to the app's notification settings.

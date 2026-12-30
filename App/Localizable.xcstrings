@@ -3410,6 +3410,16 @@
         }
       }
     },
+    "With Nothing, no notice about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med Inget skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igen."
+          }
+        }
+      }
+    },
     "Won" : {
       "localizations" : {
         "sv" : {

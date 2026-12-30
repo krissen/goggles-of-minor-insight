@@ -28,7 +28,13 @@ public enum NoticeKind: String, CaseIterable {
         }
     }
 
-    public func isSent(in defaults: UserDefaults = .standard) -> Bool { choices.allSatisfy { $0.isOn(in: defaults) } }
+    /// The setting that says how a stop is signalled; "none", and no setting at all, is no signal.
+    public static let stopSignalKey = "stopSignal"
+
+    /// A notice about stops, that one is taken or that all are read, is also only sent with a stop signal chosen.
+    public func isSent(in defaults: UserDefaults = .standard) -> Bool {
+        choices.allSatisfy { $0.isOn(in: defaults) } && (self != .stop || (defaults.string(forKey: Self.stopSignalKey) ?? "none") != "none")
+    }
 }
 
 extension WarNotice {
