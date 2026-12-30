@@ -228,27 +228,21 @@ This needs a paid Apple Developer membership. Internal testing is for your own d
 
 ### Upload from the command line
 
-This replaces steps 4 to 6. There is no separate validation step as in the Organizer. It needs an App Store Connect API key. These commands expect it in 1Password, as a document (the `.p8` file) with the key ID and the issuer ID as fields on the same item, and they need the 1Password command line tool, `op`.
+This replaces steps 4 to 6, with `tools/upload_testflight.sh`. There is no separate validation step as in the Organizer. It needs an App Store Connect API key: the `.p8` file, its key ID and the issuer ID.
 
-Replace `VAULT`, `ITEM`, `KEY_ID_FIELD` and `ISSUER_ID_FIELD` with your own names, and then run the block as a whole. It keeps the key in a temporary folder and removes the folder when it ends, even if the upload fails. You should see `EXPORT SUCCEEDED`.
+Name the three in a file of your own, outside the repository:
 
 ```sh
-(
-  set -e
-  tmp=$(mktemp -d)
-  trap 'rm -rf "$tmp"' EXIT
-  op document get ITEM --vault VAULT --out-file "$tmp/key.p8" >/dev/null
-  key_id=$(op read "op://VAULT/ITEM/KEY_ID_FIELD")
-  issuer_id=$(op read "op://VAULT/ITEM/ISSUER_ID_FIELD")
-  plutil -create xml1 "$tmp/export.plist"
-  plutil -insert method -string app-store-connect "$tmp/export.plist"
-  plutil -insert destination -string upload "$tmp/export.plist"
-  plutil -insert testFlightInternalTestingOnly -bool true "$tmp/export.plist"
-  plutil -insert manageAppVersionAndBuildNumber -bool false "$tmp/export.plist"
-  xcodebuild -exportArchive -archivePath build/Goggles.xcarchive -exportPath build/export \
-    -exportOptionsPlist "$tmp/export.plist" -allowProvisioningUpdates \
-    -authenticationKeyPath "$tmp/key.p8" -authenticationKeyID "$key_id" -authenticationKeyIssuerID "$issuer_id"
-)
+APP_STORE_CONNECT_API_KEY_KEY_ID='YOUR_KEY_ID'
+APP_STORE_CONNECT_API_KEY_ISSUER_ID='YOUR_ISSUER_ID'
+APP_STORE_CONNECT_API_KEY_KEY_FILEPATH='/absolute/path/to/AuthKey.p8'
+```
+
+Then check the setup, and upload. Replace `ENV_FILE` with the path of your file, or set `ORNA_GOGGLES_ASC_ENV` to it and leave the option out. The first command uploads nothing. After the second you should see `EXPORT SUCCEEDED`. The script is checked with `tools/test_upload_testflight.sh`.
+
+```sh
+tools/upload_testflight.sh --env-file ENV_FILE --dry-run
+tools/upload_testflight.sh --env-file ENV_FILE
 ```
 
 The app record in App Store Connect has to exist before the upload. The build number stays the number of commits, so a second upload needs a new commit.
