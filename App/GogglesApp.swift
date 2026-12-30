@@ -1418,7 +1418,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // replaces a waiting one by its identifier, so only the last is shown.
         // That the page is seen is told at once.
         let trigger = id == "war" && !begins ? UNTimeIntervalNotificationTrigger(timeInterval: Self.warSettles, repeats: false) : nil
-        if trigger != nil { Self.note("notice held, a newer one of the war takes its place") }
+        if trigger != nil { Self.note("notice of the war delayed 2 s, a newer one would take its place") }
         Self.send(content, kind: kind, id: id, trigger: trigger) { error in
             if let error { Self.note("notice refused: \(FrameSink.code(error))") }
         }
@@ -1438,6 +1438,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             itemNotices.withLock { $0 = Array(($0 + [sent]).suffix(3)) }
         }
         note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
-        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: done)
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger)) { error in
+            // Taken in by the system, which is not to say that a banner was shown.
+            if error == nil { note("notice accepted by the system [\(id)]") }
+            done?(error)
+        }
     }
 }

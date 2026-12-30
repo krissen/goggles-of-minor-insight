@@ -102,6 +102,7 @@ VALUES = {
         r'"vibration test: the haptic engine stopped, reason \(reason.rawValue)"': "the engine's number for why it stopped",
     },
     "App/GogglesApp.swift": {
+        r'"notice accepted by the system [\(id)]"': "one of the app's own words for the kind of notice",
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
         r'"notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, which the player asked to have logged while diagnostics are saved",
