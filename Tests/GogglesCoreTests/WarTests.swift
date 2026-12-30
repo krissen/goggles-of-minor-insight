@@ -163,6 +163,14 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
     }
 
+    /// Frames that waited are read after the war is told as read: what they add is part of that look, not news.
+    func testAnOutcomeFilledInByTheLookThatReadTheWarIsNoUpdate() {
+        var (log, teller) = (WarLog(), WarTeller())
+        XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
+        _ = look(turned, &log, &teller)
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
+    }
+
     /// Nothing can change in a war whose result the page gives, so a look that saw part of it asks for no more.
     func testAFinishedWarIsNotAskedToBeScrolledFurther() {
         var (log, teller) = (WarLog(), WarTeller())

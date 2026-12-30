@@ -1085,7 +1085,8 @@ public struct WarTeller {
         let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
         let done = over(log.wars[at])
         let left: War.List? = !done && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
-        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
+        // In the look that read the war whole, an outcome that comes later belongs to that reading and is no news.
+        if !look.completed, !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
         if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
         if done, seen < of {
             note("no notice of a war seen in part: the war is read and the page gives its result")
