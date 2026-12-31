@@ -1171,7 +1171,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func sight(_ found: [(box: CGRect, text: String)], seen: Date) {
         guard Part.kingdom.isOn() else { return }
         let texts = found.map(\.text)
-        let headed = !Self.isOwnWarPage(texts) && texts.contains("KINGDOM WAR") && texts.contains("VS")
+        let headed = !Self.isOwnWarPage(texts) && texts.contains(where: War.isHeading) && texts.contains("VS")
         // Scrolled below the heading, the page is still known by its pairs.
         let paired = !Self.isOwnWarPage(texts) && texts.count(where: { $0 == "VS" }) > 1 && !War.isGauntlet(texts)
         watchForStops(headed || paired, seen: seen)
@@ -1194,7 +1194,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     @discardableResult
     private func war(_ found: [(box: CGRect, text: String)], in image: CIImage, seen: Date = Date()) -> Bool {
-        let heading = found.contains { $0.text == "KINGDOM WAR" }
+        let heading = found.contains { War.isHeading($0.text) }
         guard Part.kingdom.isOn(), heading || found.filter({ $0.text == "VS" }).count > 1 && !War.isGauntlet(found.map(\.text)),
               !Self.isOwnWarPage(found.map(\.text)) else { return false }
         let page = timed("render") { grey(image) }
