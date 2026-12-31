@@ -30,6 +30,7 @@ final class OwnNoticesTests: XCTestCase {
     func testTheWordsOfANoticeElsewhereAreNone() {
         // A renamed item has the title of its notice for a name.
         XCTAssertNil(reach(["190% Asgard Helmet", "Inventory"]))
+        XCTAssertNil(reach(["190% Asgard Helmet", "Level 1"]))
         // The same words further down, on a page that lists them.
         XCTAssertNil(sent.reach([(0.40, "Stop taken"), (0.426, "Scroll on.")]))
         XCTAssertNil(reach(["Another app", "Scroll on."]))

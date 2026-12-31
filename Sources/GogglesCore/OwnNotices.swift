@@ -36,7 +36,9 @@ public struct OwnNotices: Codable, Equatable {
                 for next in top[(at + 1)...] {
                     guard next.y - last < Self.line else { break }
                     // A line is the notice's by a few letters in a row: "Scroll on.ter Dorado", and one read wrong in the middle.
-                    if War.run(next.letters, body) >= min(6, body.count, max(next.letters.count, 4)) { last = next.y }
+                    // The first of them has the beginning of the text: the level under a renamed item's name stands at the end of its notice.
+                    let part = last == row.y ? Array(body.prefix(next.letters.count + 4)) : body
+                    if War.run(next.letters, part) >= min(6, body.count, max(next.letters.count, 4)) { last = next.y }
                 }
                 if last > row.y { return last + Self.edge }
             }
