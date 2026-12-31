@@ -321,6 +321,8 @@ final class Capture: NSObject, ObservableObject {
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // The capture this one was to replace is stopped by now.
+            isCapturing = false
             // Saying no to the system's question is not a failure.
             if (error as? SCStreamError)?.code == .userDeclined {
                 status = String(localized: "Stopped")
