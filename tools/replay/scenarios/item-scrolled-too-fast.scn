@@ -2169,3 +2169,5 @@ expect 30 50 A row may have been missed
 never 0 100 [assessed]
 expect 100 end TOLD  190% Arisen Qatvanga:
 once 0 end [assessed]
+expect 0 30 ROW   items: left
+expect 100 end ROW   items: read 190% Arisen Qatvanga

@@ -5,6 +5,7 @@ import CoreImage
 import CoreMedia
 import Foundation
 import GogglesCore
+import os
 import Vision
 
 /// The size the screens written as text are drawn at, and where a screen says which it is.
@@ -255,6 +256,19 @@ private struct Scenario {
         // Every frame of a recording is read now, so that no reading stalls in the run and a second run reads nothing.
         for screen in Screen.all where screen.recorded { autoreleasepool { _ = screen.text() } }
         let sink = FrameSink()
+        let rows = OSAllocatedUnfairLock(initialState: Set(sink.harnessRows()))
+        let tell: @Sendable () -> Void = { [weak sink] in
+            guard let sink else { return }
+            let now = sink.harnessRows()
+            let new = rows.withLock { before in
+                defer { before = Set(now) }
+                return now.filter { !before.contains($0) }
+            }
+            new.forEach(out)
+        }
+        sink.onUpdate = { _, _, _ in tell() }
+        sink.onRank = { _ in tell() }
+        sink.onWar = { _ in tell() }
         Thread.detachNewThread { play(scenario, to: sink) }
         RunLoop.main.run()
     }

@@ -47,6 +47,10 @@ sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Repla
 # A build that does not know whether the app is in front cannot be told, and reads on.
 front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("front: this build has no notion of it")'
 sink += f"\nextension FrameSink {{\n    func harnessFront(_ on: Bool) {{ {front} }}\n}}\n"
+# What the rows of Start would say, printed each time it changes. An older checkout has no such rows.
+rows = """[LastItem.load().map { ("items", $0.lastRead) }, RankStore.load().lastRead(now: Date()).map { ("record", $0) }, WarStore.load().lastRead(now: Date()).map { ("war", $0) }]
+            .compactMap { $0 }.map { "ROW   \\($0.0): \\($0.1.isLeft ? "left" : "read") \\($0.1.what)" }""" if (source / "Sources/GogglesCore/LastRead.swift").is_file() else "[]"
+sink += f"\nextension FrameSink {{\n    func harnessRows() -> [String] {{\n        {rows}\n    }}\n}}\n"
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\nimport os\n\n" + sink
 
 sys.dont_write_bytecode = True
