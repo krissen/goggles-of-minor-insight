@@ -20,8 +20,12 @@ public struct RaidReader {
     /// What was last said of a cost page, and the started page on the screen, so that neither is said at every read.
     private var saidCost: (raid: String, cost: Int)?
     private var showing: String?
+    /// The raids' names, by their letters.
+    private let names: [String: String]
 
-    public init() {}
+    public init(names: [String] = []) {
+        self.names = Dictionary(names.map { (War.letters($0), $0) }, uniquingKeysWith: { first, _ in first })
+    }
 
     /// True while a read cost page can still be followed by its start: the time to read fast.
     public func awaitsStart(at time: Date) -> Bool {
@@ -42,9 +46,10 @@ public struct RaidReader {
             return []
         }
         // A cost page can say "(BERSERK)" and its started page not, and the other way round. The started page is right.
-        let title = lines[heading + 1], raid = title.replacingOccurrences(of: " (BERSERK)", with: "")
+        let title = lines[heading + 1], read = title.replacingOccurrences(of: " (BERSERK)", with: "")
+        let raid = listed(read) ?? read
         if lines.contains(where: { $0.contains("Started:") || $0.contains("HOLD TO BATTLE") }) {
-            return started(raid, berserk: raid != title, at: time)
+            return started(raid, berserk: read != title, at: time)
         }
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return [] }
@@ -80,6 +85,33 @@ public struct RaidReader {
     }
 
     private static func same(_ a: String, _ b: String) -> Bool { War.letters(a) == War.letters(b) }
+
+    /// The listed name that was read: the one with the same letters, else the only nearest one with at most one
+    /// misread letter in six. Nil for a raid the list does not know, or cannot tell from another.
+    private func listed(_ read: String) -> String? {
+        let letters = War.letters(read)
+        if let name = names[letters] { return name }
+        let near = names.compactMap { key, name in
+            let apart = Self.distance(letters, key)
+            return apart <= max(letters.count, key.count) / 6 ? (apart: apart, name: name) : nil
+        }.sorted { $0.apart < $1.apart }
+        guard let best = near.first, near.count == 1 || near[1].apart > best.apart else { return nil }
+        return best.name
+    }
+
+    /// Letters added, removed or changed between two texts.
+    private static func distance(_ a: String, _ b: String) -> Int {
+        let b = Array(b)
+        var row = Array(0...b.count)
+        for (i, x) in a.enumerated() {
+            var diagonal = row[0]
+            row[0] = i + 1
+            for (j, y) in b.enumerated() {
+                (diagonal, row[j + 1]) = (row[j + 1], min(row[j + 1] + 1, row[j] + 1, diagonal + (x == y ? 0 : 1)))
+            }
+        }
+        return row[b.count]
+    }
 
     /// The number before "orns". The coin in front of it is read as a sign, or now and then as a digit, which the
     /// other reads of the page outvote. A leading zero is a misreading too.

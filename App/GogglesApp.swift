@@ -416,7 +416,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var barOutcome: GogglesCore.ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
-    private var raids = RaidReader()
+    private var raids = RaidReader(names: Catalog.bundled.raids)
     private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
     /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
@@ -483,7 +483,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         queue.async { [self] in
             lastWarStop = .distantPast
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
-            raids = RaidReader()
+            raids = RaidReader(names: Catalog.bundled.raids)
             (recordEnd, recordTold, ranksTold, warTeller) = (false, 0, false, WarTeller())
             (recordDay, recordUnsaved) = (nil, false)
             recordLook += 1

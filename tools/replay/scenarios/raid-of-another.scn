@@ -33,8 +33,8 @@ moving 3 5 cost
 at 6 list
 at 9 started
 end 13
-expect 0 end log   raid: cost page of SCRUUG, 1300 orns
-once 0 end log   raid: SCRUUG not counted: no cost page read before it
+expect 0 end log   raid: cost page of Scruug, 1300 orns
+once 0 end log   raid: Scruug not counted: no cost page read before it
 never 0 end raid: counted
-never 0 end RAID  SCRUUG
+never 0 end RAID  Scruug
 never 0 end TOLD  Raid started

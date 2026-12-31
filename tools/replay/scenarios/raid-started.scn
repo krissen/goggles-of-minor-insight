@@ -62,7 +62,7 @@ at 10.7 started
 moving 12.3 20 fight
 at 20.5 started
 end 24
-once 0 end log   raid: counted SCRUUG, 1300 orns
-once 0 end RAID  SCRUUG 1300
+once 0 end log   raid: counted Scruug, 1300 orns
+once 0 end RAID  Scruug 1300
 never 0 10.7 raid: counted
 once 0 end TOLD  Raid started: Scruug

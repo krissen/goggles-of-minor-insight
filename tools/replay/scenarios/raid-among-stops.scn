@@ -90,5 +90,5 @@ at 17.5 page1
 end 45
 expect 0 end stop: frame kept
 expect 0 17.4 TOLD  Raid started: Dracon
-once 0 end log   raid: counted DRACON, 650 orns, berserk
+once 0 end log   raid: counted Dracon, 650 orns, berserk
 once 0 end TOLD  Raid started: Dracon

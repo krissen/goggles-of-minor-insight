@@ -51,5 +51,5 @@ at 8.8 fight
 at 9.4 blow
 at 10 fight
 end 24
-once 0 end log   raid: counted SCRUUG, 1300 orns
-once 0 end RAID  SCRUUG 1300
+once 0 end log   raid: counted Scruug, 1300 orns
+once 0 end RAID  Scruug 1300

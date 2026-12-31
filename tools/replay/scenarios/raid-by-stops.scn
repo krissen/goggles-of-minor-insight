@@ -25,7 +25,7 @@ moving 3 6.5 cost
 at 7 started
 end 12
 expect 0 end stop: frame kept
-once 0 end log   raid: counted DRACON, 650 orns, berserk
-once 0 end RAID  DRACON 650 berserk
+once 0 end log   raid: counted Dracon, 650 orns, berserk
+once 0 end RAID  Dracon 650 berserk
 never 0 end TOLD  Stop
 once 0 end TOLD  Raid started: Dracon

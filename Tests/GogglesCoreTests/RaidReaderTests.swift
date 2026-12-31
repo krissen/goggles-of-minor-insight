@@ -191,6 +191,30 @@ final class RaidReaderTests: XCTestCase {
         }
     }
 
+    /// Names read wrong are taken for the listed ones. The first is what recording raid-start.mp4 reads at 25.4 s.
+    func testReadNamesAreTakenForListedOnes() {
+        let names = ["Mimic King of Kings", "Fenja", "Menja", "Arisen Fenja", "Arisen Menja", "Beguiled Apollyon", "Beguiled Apollyon X", "Dracon"]
+        for (read, taken) in [
+            ("MIMICKING OF KINGS", "Mimic King of Kings"),
+            ("DRACQN (BERSERK)", "Dracon"),
+            ("ARISEN FENJQ", "Arisen Fenja"),
+            ("FENJA", "Fenja"),
+            ("ARISEN DRACON", "ARISEN DRACON"),  // not listed
+            ("ARISEN XENJA", "ARISEN XENJA"),  // as near to two
+            ("BEGUILED APOLLYON Z", "BEGUILED APOLLYON Z"),  // as near to two
+            ("HENJA", "HENJA"),  // too short to be corrected
+        ] {
+            var reader = RaidReader(names: names)
+            let cost = reader.read(Self.cost(read), at: Date(timeIntervalSince1970: 1))
+            XCTAssertEqual(cost.last, .costPage(raid: taken, cost: 650), read)
+        }
+    }
+
+    func testAListedNameKeepsItsSpelling() {
+        XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "Mimic King of Kings", cost: 1).name, "Mimic King of Kings")
+        XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "DRACON", cost: 1).name, "Dracon")
+    }
+
     /// The cost page's title can say berserk for a raid that starts without it (recording 1122).
     func testBerserkIsWhatTheStartedPageSays() {
         for (before, after, berserk) in [("DRACON (BERSERK)", "DRACON", false), ("DRACON", "DRACON (BERSERK)", true)] {

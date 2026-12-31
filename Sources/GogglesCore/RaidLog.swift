@@ -38,8 +38,8 @@ public struct RaidLog: Codable, Equatable {
         public var berserk: Bool
         /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
         public var share: Decimal { duo ? Decimal(cost) / 2 : Decimal(cost) }
-        /// The game writes the names of raids in capitals only.
-        public var name: String { byHand ? raid : raid.capitalized }
+        /// The game writes the names of raids in capitals only. A listed name has the list's spelling.
+        public var name: String { byHand || raid != raid.uppercased() ? raid : raid.capitalized }
 
         public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, duo: Bool = false, byHand: Bool = false, berserk: Bool = false) {
             (self.id, self.date, self.raid, self.cost, self.unit, self.duo, self.byHand) = (id, date, raid, cost, unit, duo, byHand)
