@@ -439,7 +439,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private static let warLeft: TimeInterval = 5
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
-    static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) as? Bool ?? true }
+    /// Read so that a switch given as text, as a replay scenario gives it, counts too.
+    static var byStops: Bool { UserDefaults.standard.object(forKey: stopsKey) == nil || UserDefaults.standard.bool(forKey: stopsKey) }
     /// Where the pictures are read.
     let queue = DispatchQueue(label: "goggles.frames")
     /// Where the frames arrive and are looked at for stops, which a reading under way must not hold up.
@@ -664,7 +665,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
-        guard Self.byStops, atWar || Date() <= raidStartBy, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
+        // A stop is for the war while its page is on screen, and for the raids while one may start: each by its own switch.
+        let war = Self.byStops && atWar && Part.kingdom.isOn(), raid = Date() <= raidStartBy && RaidLog.isOn()
+        guard war || raid, let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
@@ -681,23 +684,25 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
-        let told = !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
+        let told = war && !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
         if told { signalStop() }
         stops.async { [self] in
             // A raid's started page can be gone in 1.4 s, so the live frames go first while one may follow. A kept stop
             // loses nothing by waiting, but once the capture has ended no live frame can come.
             while queue.sync(execute: { raids.awaitsStart(at: Date()) }), looks.sync(execute: { leftAtEnd == 0 }) { Thread.sleep(forTimeInterval: 0.1) }
-            // The newest frame is read all the same: it says whether this is still the war that is closed.
-            if looks.sync(execute: { warClosed.map { seen.timeIntervalSince($0) < WarLog.betweenWars } ?? false && reader.waiting > 1 }) {
+            // The newest frame is read all the same: it says whether this is still the war that is closed. A stop kept
+            // while a raid may start is read whatever the war.
+            if !raid, looks.sync(execute: { warClosed.map { seen.timeIntervalSince($0) < WarLog.betweenWars } ?? false && reader.waiting > 1 }) {
                 FrameSink.note("stop dropped: the war is read, and nothing in it can change")
                 return looks.async { [self] in stopDone(counted: false) }
             }
-            let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
+            let onWar = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
-                warSeen = war ? Date() : nil
-                // Read late, with a later stop already waiting, it is not told: the player has scrolled on.
-                if war, !told, reader.waiting == 1 { signalStop() }
-                stopDone(counted: war)
+                warSeen = onWar ? Date() : nil
+                // Read late, with a later stop already waiting, it is not told: the player has scrolled on. Nor is a stop
+                // kept for a raid alone.
+                if war, onWar, !told, reader.waiting == 1 { signalStop() }
+                stopDone(counted: onWar)
             }
         }
     }
