@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the item catalog that GogglesCore bundles, from YACO's published data.
+"""Build the item catalog and raid names that GogglesCore bundles, from YACO's published data.
 
 Source: OrnaCodex (YACO) by 67au, https://github.com/67au/OrnaCodex. The files are served at
 https://yaco-api.fqegg.top (manifest.json, codex.<hash>.json, locales/en.<hash>.json) and
@@ -13,7 +13,7 @@ DIR holds the downloaded files: manifest.json, extra.json (the extra manifest), 
 en.*.json and boss.json. The output keeps only what assessment needs: the English name, the base
 stats that scale with quality, the boss-scaling flag (1 boss, -1 normal, 0 unknown), a
 celestial flag on celestial weapons, which scale by their own rule, and the place the item goes
-when the source gives one. An item without any such stat is kept only when it is equipment, with
+when the source gives one. The raids' names are kept beside the items. An item without any such stat is kept only when it is equipment, with
 empty stats: it cannot be assessed from stats, but it can be recognized by name.
 """
 
@@ -86,11 +86,14 @@ def build(directory: Path, dropped: list | None = None) -> dict:
             item["celestial"] = True
         items.append(item)
     items.sort(key=lambda item: item["id"])
+    raid_names = {e["id"]: e["name"] for e in load(directory, "en.*.json")["entries"] if e["category"] == "raids"}
+    raids = sorted({raid_names[e["id"]] for e in codex["entries"] if e["category"] == "raids"})
     return {
         "source": "OrnaCodex (YACO) by 67au, https://github.com/67au/OrnaCodex",
         "codex_updated": load(directory, "manifest.json")["last_updated"],
         "boss_scaling_updated": load(directory, "extra.json")["last_updated"],
         "items": items,
+        "raids": raids,
     }
 
 
@@ -114,7 +117,7 @@ def main() -> None:
     assert all(i["name"] and (i["stats"] or i.get("place") in EQUIPMENT_PLACES) for i in catalog["items"]), "item without name, or neither stats nor equipment"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
-    print(f"{len(catalog['items'])} items written to {args.output}")
+    print(f"{len(catalog['items'])} items and {len(catalog['raids'])} raid names written to {args.output}")
 
 
 if __name__ == "__main__":

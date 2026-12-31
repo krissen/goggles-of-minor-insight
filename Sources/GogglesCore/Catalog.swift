@@ -31,10 +31,12 @@ public struct CatalogItem: Decodable, Equatable {
 
 public struct Catalog {
     public let items: [CatalogItem]
+    /// The raids' names as YACO spells them.
+    public let raids: [String]
     private let byName: [String: [CatalogItem]]
 
-    public init(items: [CatalogItem]) {
-        self.items = items
+    public init(items: [CatalogItem], raids: [String] = []) {
+        (self.items, self.raids) = (items, raids)
         byName = Dictionary(grouping: items) { Self.key($0.name) }
     }
 
@@ -43,11 +45,11 @@ public struct Catalog {
 
     /// The catalog built by tools/import_yaco.py.
     public static let bundled: Catalog = {
-        struct File: Decodable { let items: [CatalogItem] }
+        struct File: Decodable { let items: [CatalogItem]; let raids: [String]? }
         guard let url = Bundle.module.url(forResource: "items", withExtension: "json"),
               let file = try? JSONDecoder().decode(File.self, from: Data(contentsOf: url))
         else { return Catalog(items: []) }
-        return Catalog(items: file.items)
+        return Catalog(items: file.items, raids: file.raids ?? [])
     }()
 
     /// Items whose name is `name` without the element words in front of it. "Angelic Arisen Qatvanga" finds
