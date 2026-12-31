@@ -11,6 +11,16 @@
         }
       }
     },
+    "Also in a war already read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Också i ett redan läst krig"
+          }
+        }
+      }
+    },
     "Capture" : {
       "localizations" : {
         "sv" : {
@@ -111,12 +121,12 @@
         }
       }
     },
-    "Off: no notifications. On: a notification of new outcomes, or that nothing is new." : {
+    "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."
+            "value" : "Av: ingen notis. På: en notis direkt om att kriget är läst, sedan om nya utfall eller om att inget är nytt."
           }
         }
       }
@@ -137,6 +147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: ingen notis om placeringarna eller Player Record; båda sparas ändå. På: en notis när placeringarna är lästa och när Player Record är sparat."
+          }
+        }
+      }
+    },
+    "Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen signal vid stopp i ett krig som redan är läst. På: en signal vid varje stopp tills båda listorna har setts igen."
           }
         }
       }
@@ -1403,6 +1423,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rätta namnet"
+          }
+        }
+      }
+    },
+    "Correct the name %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rätta namnet %@"
           }
         }
       }
@@ -3420,6 +3450,16 @@
         }
       }
     },
+    "You feel a vibration at once. A notification comes with a delay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationen känns direkt. En notis kommer med fördröjning."
+          }
+        }
+      }
+    },
     "Your lists" : {
       "localizations" : {
         "sv" : {
@@ -4280,6 +4320,106 @@
         }
       }
     },
+    "The signal comes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signalen kommer"
+          }
+        }
+      }
+    },
+    "At once" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt"
+          }
+        }
+      }
+    },
+    "When the stop is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När stoppet är läst"
+          }
+        }
+      }
+    },
+    "At once: as soon as the picture is taken. When the stop is read: a little later, when the names have been read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt: så fort bilden är tagen. När stoppet är läst: lite senare, när namnen är lästa."
+          }
+        }
+      }
+    },
+    "Vibration pattern" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationsmönster"
+          }
+        }
+      }
+    },
+    "Once" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gång"
+          }
+        }
+      }
+    },
+    "Twice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Två gånger"
+          }
+        }
+      }
+    },
+    "Once: one vibration. Twice: two vibrations, 0.4 seconds apart." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gång: en vibration. Två gånger: två vibrationer med 0,4 sekunders mellanrum."
+          }
+        }
+      }
+    },
+    "Vibrate when the war is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrera när kriget är läst"
+          }
+        }
+      }
+    },
+    "Off: only the notification. On: the phone also vibrates three times when both lists are complete." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."
+          }
+        }
+      }
+    },
     "The app tells what it finds during a capture in notifications." : {
       "localizations" : {
         "sv" : {
@@ -4910,22 +5050,22 @@
         }
       }
     },
-    "Close the keyboard on return (test)" : {
+    "Restart a stuck keyboard (test)" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stäng tangentbordet vid återkomst (prov)"
+            "value" : "Starta om ett tangentbord som fastnat (prov)"
           }
         }
       }
     },
-    "On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot." : {
+    "On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+            "value" : "På: ett tangentbord som börjar stängas och aldrig blir klart avslutar sin egen process, så att ett nytt kan starta. Provet visar om tangentbordet då slutar komma upp tomt efter en skärmbild."
           }
         }
       }
@@ -5006,6 +5146,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa visas inte, så att namnet får mer plats."
+          }
+        }
+      }
+    },
+    "This war was last read %@. There is nothing more to scan." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Det finns inget mer att skanna."
+          }
+        }
+      }
+    },
+    "This war was last read %@. Scroll both lists for new outcomes." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Bläddra igenom båda listorna för nya utfall."
+          }
+        }
+      }
+    },
+    "Pairs you have removed: %lld." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par du har tagit bort: %lld."
           }
         }
       }

@@ -36,6 +36,19 @@ import UserNotifications
     /// Set when iOS's notification settings ask for the app's own.
     @Published var showsSettings = false
 
+    /// The identifiers that stay in Notification Center when the app is opened: a notification that has a button to be
+    /// used from there is added here.
+    nonisolated static let kept: Set<String> = []
+
+    /// What was told before the app is opened is no news any more.
+    nonisolated static func clearDelivered() {
+        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+            let old = delivered.map(\.request.identifier).filter { !kept.contains($0) }
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: old)
+            if !old.isEmpty { FrameSink.note("notices: \(Int(old.count)) removed, the app is opened") }
+        }
+    }
+
     func register() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
@@ -46,6 +59,16 @@ import UserNotifications
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, openSettingsFor notification: UNNotification?) {
         FrameSink.note("notices: settings asked for from iOS")
         DispatchQueue.main.async { MainActor.assumeIsolated { self.showsSettings = true } }
+    }
+
+    /// Asked only while the app is in front, where the system shows no notice unless told to. The war's is asked
+    /// for: it can come seconds after the player has switched here, and it is how they learn that the war is read.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                            withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        let war = notification.request.identifier == "war"
+        FrameSink.note("notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)")
+        nonisolated(unsafe) let done = completionHandler
+        DispatchQueue.main.async { done(war ? [.banner, .list, .sound] : []) }
     }
 
     // The system's completion takes a snapshot of the app and has to be called on the main thread. The async form of
@@ -72,6 +95,8 @@ import UserNotifications
 struct NoticeBar: ViewModifier {
     @ObservedObject private var notices = Notices.shared
     @State private var whole: Notice?
+    /// How long the notice has been in sight, in seconds.
+    @State private var seen = 0.0
     @Environment(\.look) private var look
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -83,17 +108,23 @@ struct NoticeBar: ViewModifier {
                         .id(notice.id)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                         .task {
-                            guard var left = notice.lifetime(voiceOver: false) else { return }
+                            seen = 0
+                            guard let lifetime = notice.lifetime(voiceOver: false) else { return }
                             // Only the time it can be seen counts: under a sheet it waits for the sheet to close.
-                            while left > 0 {
+                            while seen < lifetime {
                                 try? await Task.sleep(for: .seconds(0.5))
                                 if Task.isCancelled { return }
-                                if !Notices.covered { left -= 0.5 }
+                                if !Notices.covered { seen += 0.5 }
                             }
                             // Asked as the time is up: VoiceOver may have been turned on meanwhile.
                             if notice.lifetime(voiceOver: UIAccessibility.isVoiceOverRunning) != nil { notices.close() }
                         }
                 }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                guard notices.queue.current?.goesWhenLeft(seen: seen, voiceOver: UIAccessibility.isVoiceOverRunning) == true else { return }
+                notices.close()
+                FrameSink.note("notice in the app closed, the app is left")
             }
             .animation(.default, value: notices.queue.current)
             .sensoryFeedback(trigger: notices.queue.current) { _, new in new.map { $0.failed ? .error : .success } }

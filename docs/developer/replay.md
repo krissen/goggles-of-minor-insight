@@ -26,7 +26,9 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `moving T U NAME` | A frame every half second from T to U: a page on which something moves. |
 | `frames T FOLDER FPS ocr=MS` | The pictures of a folder as a recording: `ffmpeg -i rec.mp4 -vf fps=10 -q:v 2 local/replay/name/%04d.jpg` |
 | `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
+| `freeze T SECONDS` | The app stands still where it reads from T: what was to happen meanwhile happens after. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
+| `like NAME` | The screen is drawn on the background of the screen NAME: the same page, as the stop detector sees it. |
 | `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |
 | `screenshots T NAME...` | The screens chosen as screenshots. |
 | `expect FROM TO TEXT` | A printed line between FROM and TO holds TEXT. TO may be `end`. |
@@ -34,6 +36,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `once FROM TO TEXT` | Exactly one does. |
 | `receipts` | No kept stop gets two receipts, and none comes late in a clump. |
 | `wishlist JSON` | A list the player has, on one line, as the app's list files are written. |
+| `wars PATH` | The wars the player has at the start: a `wars.json` of the app's, such as the one in a folder of diagnostics. |
 | `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. |
 | `day T DATE` | The day given for screenshots that had none, `none` to give none. |
 | `end T` | The capture is stopped. |
@@ -42,7 +45,7 @@ Committed scenarios are written as text with invented names. Recordings and pict
 
 ## A screen recording
 
-`tools/replay/record.py REC.mp4 ...` plays a recording as it stands: `ffmpeg` cuts it into 10 frames a second (the rate the app looks for stops at), the app's own stop detector picks the stills, and every frame is read once by Vision on the Mac before the clock starts, so that a second run reads nothing and no reading stalls in the run. Each reading is then answered after `--ocr` milliseconds, 400 by default. It prints what was told, what was kept and saved (with the number of pairs in each list) and the log lines about stops and the war; the whole output is in `local/replay/rec/NAME-10fps-400ms.out`. `--again FROM-TO` then looks once more at those seconds, after 30 s without frames, which is long enough for the app to call the look before over: `--again 0-11` after a war is read shows what a player is told who looks at one list only. Everything it makes stays under `local/replay/`, since recordings show other players' names. A run takes the recording's length and 30 s for each look.
+`tools/replay/record.py REC.mp4 ...` plays a recording as it stands: `ffmpeg` cuts it into 10 frames a second (the rate the app looks for stops at), the app's own stop detector picks the stills, and every frame is read once by Vision on the Mac before the clock starts, so that a second run reads nothing and no reading stalls in the run. Each reading is then answered after `--ocr` milliseconds, 400 by default. It prints what was told, what was kept and saved (with the number of pairs in each list) and the log lines about stops and the war; the whole output is in `local/replay/rec/NAME-10fps-400ms.out`. `--again FROM-TO` then looks once more at those seconds, after 30 s without frames, which is long enough for the app to call the look before over: `--again 0-11` after a war is read shows what a player is told who looks at one list only. Everything it makes stays under `local/replay/`, since recordings show other players' names. `--wars local/diag-DATE-NAME/wars.json` starts it with the wars a player had; a war against the same kingdom is taken for the same one within three days of its last reading, so an older file begins a new war. A run takes the recording's length and 30 s for each look.
 
 ## From a phone log to a scenario
 

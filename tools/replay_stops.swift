@@ -5,6 +5,12 @@
 //   /tmp/replay_stops <folder of recordings> <folder of tracks>
 //
 // The recordings are <name>.mp4, and a track is <name>-10.txt as tools/stitch_war.swift writes it with --fps 10:
+// With --clip instead it takes one recording of the phone and says, for each stop the detector takes, when it is, how
+// much it differs from the stop kept before, and how far the page has moved since then: a stop with no movement is
+// one the page did not call for (a banner, a lit button, a figure that moves).
+//
+//   /tmp/replay_stops --clip REC.mov
+//
 // seconds, list and place on the page. A true stop is at least 0.2 s at one place. For each limit, step between
 // looks and hold it prints the stops found, the picks outside any stop, and picks that fell in a stop already hit.
 // It also prints how much looks of a still page and of a moving one differ.
@@ -19,9 +25,10 @@ private let rows = Int(0.18 * Double(height))..<Int(0.875 * Double(height))
 struct Replay {
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
+        if CommandLine.arguments.count == 3, CommandLine.arguments[1] == "--clip" { return try clip(CommandLine.arguments[2]) }
         if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: replay_stops RECORDINGS TRACKS")
+            print("usage: replay_stops RECORDINGS TRACKS | --clip RECORDING")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -67,6 +74,31 @@ struct Replay {
         for (key, n) in found.sorted(by: { $0.key < $1.key }) {
             print("\(key): \(n.hit) of \(n.stops) stops, \(n.outside) picks outside a stop, \(n.again) second picks of a stop")
         }
+    }
+
+    /// The stops of one recording, looked at ten times a second as the app looks.
+    private static func clip(_ path: String) throws {
+        let frames = try decode(path)
+        var detector = StopDetector(), before: (time: Double, grey: [UInt8])?
+        var count = 0, unmoved = 0
+        for index in Swift.stride(from: 0, to: frames.count, by: 6) {
+            let time = Double(index) / 60, grey = frames[index]
+            guard detector.take(grey, at: time) else { continue }
+            count += 1
+            guard let last = before else { print(String(format: "%6.1f s: first", time)); before = (time, grey); continue }
+            // The page's movement: the shift up or down that makes the two pictures most alike, the top quarter left out.
+            let skip = rows.count / 4
+            func apart(_ shift: Int) -> Double {
+                let from = max(skip, skip - shift), to = min(rows.count, rows.count - shift)
+                return StopDetector.difference(Array(grey[(from * width)..<(to * width)]), Array(last.grey[((from + shift) * width)..<((to + shift) * width)]))
+            }
+            let best = (-150...150).min { apart($0) < apart($1) }!
+            if best == 0 { unmoved += 1 }
+            print(String(format: "%6.1f s: %.2f %% from the stop kept at %.1f s; the page moved %d of %d rows (%.2f %% left), %.2f %% unmoved", time,
+                         StopDetector.difference(grey, last.grey) * 100, last.time, best, height, apart(best) * 100, apart(0) * 100))
+            before = (time, grey)
+        }
+        print("\(count) stops, \(unmoved) with the page where it was")
     }
 
     /// Percentiles of the difference between frames a quarter of a second apart, inside one stop and across a scroll.

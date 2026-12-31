@@ -28,10 +28,10 @@ enum SharedStore {
             for file in [KeyboardLogFile.shared(group), group.appendingPathComponent(KeyboardLogFile.name)] { try? FileManager.default.removeItem(at: file) }
         }
     }
-    /// Whether the keyboard closes itself when its host comes back, a try at the empty keyboard after a screenshot.
-    static var closesOnReturn: Bool {
-        get { setting("closesOnReturn") == "on" }
-        set { set(newValue ? "on" : "off", for: "closesOnReturn") }
+    /// Whether a keyboard that hangs on its way out ends its process, a try at the empty keyboard after a screenshot.
+    static var exitsOnHang: Bool {
+        get { setting("exitsOnHang") == "on" }
+        set { set(newValue ? "on" : "off", for: "exitsOnHang") }
     }
     /// The language the app runs in, written by the app; the keyboard's texts follow it.
     static var language: String? {

@@ -16,6 +16,13 @@ final class NoticeTests: XCTestCase {
         XCTAssertNil(queue.current)
     }
 
+    func testASuccessThatWasSeenDoesNotWaitForTheReturn() {
+        XCTAssertTrue(Notice("done").goesWhenLeft(seen: 1, voiceOver: false))
+        XCTAssertFalse(Notice("done").goesWhenLeft(seen: 0.5, voiceOver: false))
+        XCTAssertFalse(Notice("done").goesWhenLeft(seen: 5, voiceOver: true))
+        XCTAssertFalse(Notice("no", failed: true).goesWhenLeft(seen: 5, voiceOver: false))
+    }
+
     func testOnlyASuccessWithoutVoiceOverGoesAwayByItself() {
         XCTAssertEqual(Notice("done").lifetime(voiceOver: false), 5)
         XCTAssertNil(Notice("done").lifetime(voiceOver: true))

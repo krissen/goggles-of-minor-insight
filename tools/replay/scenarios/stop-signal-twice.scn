@@ -1,0 +1,31 @@
+# With the vibration pattern set to twice, a stop is told with two vibrations and no notice.
+# Names are invented.
+setting stopSignal vibration
+setting stopVibration twice
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+at 0.5 top
+end 6
+expect 0 end stop signal: vibration asked, times: 2
+never 0 end TOLD  Stop taken

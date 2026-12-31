@@ -49,16 +49,35 @@ public struct War: Equatable, Codable {
     }
 
     public init() {}
+    /// A war of these pairs alone, to hold against another.
+    init(of battles: [Battle]) { self.battles = battles }
 
     /// Both lists have been read to their ends and have as many pairs, as a war's do.
-    public var isComplete: Bool {
+    public var isComplete: Bool { ended.count == 2 && isEven }
+
+    /// How many pairs each list has in the game, as far as they are read. A duel stands in both lists, so a pair that
+    /// the player removed counts while the other list still has its duel: it was read, and is not missing.
+    public var sizes: (attack: Int, defence: Int) {
         let lists = battles.map(list)
-        return ended.count == 2 && lists.filter { $0 == .attack }.count == lists.filter { $0 == .defence }.count
+        func size(_ list: List) -> Int {
+            let gone = (removed ?? []).filter { pair in
+                pair.list == list && zip(battles, lists).contains {
+                    $1 != nil && $1 != list && Self.same($0.attacker, pair.defender) && Self.same($0.defender, pair.attacker)
+                }
+            }
+            return lists.count { $0 == list } + gone.count
+        }
+        return (size(.attack), size(.defence))
     }
+    /// Whether the lists are as long, as a war's are: every war in the owner's logs that was read to both ends has each
+    /// of its duels in both lists, 8 to 13 of them. Lists of different lengths lack a pair, or have one that is none.
+    var isEven: Bool { sizes.attack == sizes.defence }
+    /// How many pairs the player has removed.
+    public var removedCount: Int { removed?.count ?? 0 }
 
     /// The duels that stand otherwise than in an earlier reading of the same war, by place: a pair keeps its own.
     func outcomesChanged(since old: War) -> [Int] {
-        zip(old.battles, battles).enumerated().filter { $1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner }.map(\.offset)
+        zip(old.battles, battles).enumerated().filter { Self.same($1.0.attacker, $1.1.attacker) && ($1.0.fought != $1.1.fought || $1.0.winner != $1.1.winner) }.map(\.offset)
     }
 
     /// The places of the pairs that a screen shows.
@@ -85,7 +104,8 @@ public struct War: Equatable, Codable {
     private static func marked(_ rows: [Row], carried: Bool = false) -> List? {
         [List.attack, .defence].first { list in rows.contains { $0.text == tabMark(list, carried: carried) } }
     }
-    private static func isTab(_ row: Row) -> Bool { ["Attack", "Defense"].contains { same($0, row.text, cut: false) } }
+    /// A tab carried from the screen before is not on this one, though its mark has the same letters.
+    private static func isTab(_ row: Row) -> Bool { marked([row], carried: true) == nil && ["Attack", "Defense"].contains { same($0, row.text, cut: false) } }
     /// The chosen tab's button is filled. Measured on five recordings: 44 to 79 of 255 light where chosen and 17 to
     /// 35 where not, never less than 2 times as light, the page dimmed or not.
     private static let filled = 1.6
@@ -131,24 +151,26 @@ public struct War: Equatable, Codable {
     /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
     /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
     private static let dimmed = 0.7
+    /// Above this no name is read on a screen that follows one with the tabs. The page goes in under the status bar at
+    /// 0.071, and a name half hidden there is misread into another. Measured with tools/war_names.swift --edge on nine
+    /// recordings: the five misread so stand at most 0.0741 down, and 118 of 119 real pairs lie whole under 0.075.
+    private static let pageTop = 0.075
     /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
 
-    /// The lines of a screen without those under a banner of the app's own, known by the title of one of its notices
-    /// near the top. A pair that reaches under the banner is left out whole, to be read at a later stop.
-    public static func uncovered(_ rows: [Row], notices: [String]) -> [Row] {
-        func isNotice(_ row: Row) -> Bool { row.y < 0.2 && notices.contains { same($0, row.text, cut: false) } }
-        guard let title = rows.first(where: isNotice) else { return rows }
-        // The text under a title reaches 0.04 below it, not measured on a phone; lines of one player are closer than 0.03.
-        var end = title.y + 0.07
+    /// The lines of a screen that the app's own notice covers down to `end`, without a pair that reaches under it: its name
+    /// may be hidden, and its class would be taken for one. It is left out whole, to be read at a later stop.
+    public static func uncovered(_ rows: [Row], below end: Double) -> [Row] {
+        var end = end
         var covered = Set<Int>()
         for (at, row) in rows.enumerated().sorted(by: { $0.element.y < $1.element.y }) {
-            let player = (row.x < 0.4 || row.x > 0.6) && row.text != frameLine && !["Attack", "Defense"].contains(row.text)
+            // The lines of one player are closer than this, and the two players' at one height closer still.
+            let player = (row.x < 0.4 || row.x > 0.6) && ![frameLine, heightLine].contains(row.text) && !isHeading(row.text) && !isTab(row)
             if row.y < end { covered.insert(at) } else if player, row.y - end < 0.03 { covered.insert(at) } else { continue }
             if player { end = max(end, row.y) }
         }
-        return rows.enumerated().filter { !covered.contains($0.offset) || $0.element.text == frameLine || marked([$0.element]) != nil || ["KINGDOM WAR", "Attack", "Defense"].contains($0.element.text) }.map(\.element)
+        return rows.enumerated().filter { !covered.contains($0.offset) || marked([$0.element]) != nil }.map(\.element)
     }
 
     /// How light a tab's button is (0 to 255) beside its word at `x`, `y` (0 to 1 from the left and from the top):
@@ -161,6 +183,13 @@ public struct War: Equatable, Codable {
             for row in down { for column in across { values.append(grey[row * width + column]) } }
         }
         return values.isEmpty ? 0 : Int(values.sorted()[values.count / 2])
+    }
+
+    /// The War page's heading, also with punctuation read after it, as in "KINGDOM WAR-", and nothing looser.
+    public static func isHeading(_ text: String) -> Bool {
+        var text = text[...]
+        while let last = text.last, last.isPunctuation || last.isWhitespace { text.removeLast() }
+        return text == "KINGDOM WAR"
     }
 
     static func showsTabs(_ rows: [Row]) -> Bool { rows.contains(where: isTab) }
@@ -195,7 +224,7 @@ public struct War: Equatable, Codable {
     /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
     /// one it follows, since it is read into the newest war; those before the first named one go with that one.
     public static func filingOrder(_ screens: [Screen]) -> [Screen] {
-        guard let first = screens.firstIndex(where: { $0.rows.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
+        guard let first = screens.firstIndex(where: { $0.rows.contains { isHeading($0.text) } }) else { return screens }
         var screens = screens
         screens.insert(screens.remove(at: first), at: 0)
         return screens
@@ -203,7 +232,7 @@ public struct War: Equatable, Codable {
 
     /// The time left of the war in seconds, from "Ends: 20:48:07" beside the page's title. A finished war has none.
     static func timeLeft(_ rows: [Row]) -> TimeInterval? {
-        guard let top = rows.first(where: { $0.text == "KINGDOM WAR" }) else { return nil }
+        guard let top = rows.first(where: { isHeading($0.text) }) else { return nil }
         return rows.lazy.filter { abs($0.y - top.y) < level }.compactMap { row in
             // The word is misread at the edge of the screen; the digits have to be there in full.
             guard let match = row.text.wholeMatch(of: #/\D*(\d{1,2}):([0-5]\d):([0-5]\d)/#),
@@ -276,7 +305,7 @@ public struct War: Equatable, Codable {
     /// told how many pairs were not taken because no line of theirs could be a name.
     @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }, left: (Int) -> Void = { _ in }, note: (String) -> Void = { _ in }) -> Int {
         settle()
-        let top = rows.first { $0.text == "KINGDOM WAR" }
+        let top = rows.first { Self.isHeading($0.text) }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
@@ -297,7 +326,7 @@ public struct War: Equatable, Codable {
         let tabs = rows.filter(Self.isTab).map(\.y).max()
         if top != nil, tabs == nil { return 0 }
         // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
-        let list = rows.filter { $0.y > (tabs ?? 0.09) && !Self.isTab($0) }
+        let list = rows.filter { $0.y > (tabs ?? (Self.marked(rows, carried: true) == nil ? 0.09 : Self.pageTop)) && !Self.isTab($0) }
         // A player is a few lines on one side: the name, then class and levels close under it. Measured, their
         // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
         // text too, so the lines of a pair are those that both players have at the same height. The "VS" between
@@ -368,9 +397,11 @@ public struct War: Equatable, Codable {
                 title = list.filter { $0.y < name.y - 0.02 && $0.y < tabs + 0.1 && !Self.words.contains($0.text) }.min { $0.y < $1.y }?.text
             }
             var battle = Battle(attacker: name.text, defender: other.text)
-            if name.light < other.light * Self.dimmed { battle.winner = .defender }
-            if other.light < name.light * Self.dimmed { battle.winner = .attacker }
-            battle.fought = battle.winner != nil || list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            // Only a fought pair has a winner, and only the button says that it was fought: something over the screen
+            // can darken a name, and a winner once taken is never unsaid.
+            battle.fought = list.contains { $0.text == "REPLAY" && abs($0.y - name.y) < 0.035 }
+            if battle.fought, name.light < other.light * Self.dimmed { battle.winner = .defender }
+            if battle.fought, other.light < name.light * Self.dimmed { battle.winner = .attacker }
             // Measured from a name down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
             pairs.append(battle)
@@ -402,6 +433,8 @@ public struct War: Equatable, Codable {
             else if carried != nil { note("war: \(pairs.count) pairs placed by the tab seen on the screen before") }
             else { note("war: \(pairs.count) pairs left without a list") }
         }
+        // The header without its heading, under a banner for one, reads as a duel between the two kingdoms.
+        if let ours, let theirs { battles.removeAll { Self.same($0.attacker, ours) && Self.same($0.defender, theirs) } }
         brought(agree(keeping: kept))
         left(unnamed)
         return pairs.count
@@ -438,12 +471,23 @@ public struct War: Equatable, Codable {
     /// Takes a pair out of the war for good.
     mutating func remove(_ line: Line) {
         guard let at = lines.firstIndex(of: line) else { return }
+        removed = (removed ?? []) + [drop(at)]
+    }
+
+    /// Takes out the pairs that are no duel, and says how many: a later reading of the same screen may bring them back.
+    mutating func dropMisread() -> Int {
+        let places = misread()
+        for at in places.reversed() { drop(at) }
+        return places.count
+    }
+
+    @discardableResult private mutating func drop(_ at: Int) -> Battle {
         // Kept as they are: another pair may have its list from a player of this one.
         for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
         let pair = battles.remove(at: at)
-        removed = (removed ?? []) + [pair]
         // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
         if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
+        return pair
     }
 
     /// Puts a pair in the list the player names.
@@ -483,6 +527,33 @@ public struct War: Equatable, Codable {
             battles[at].attacker = pick(battles[at].attacker, among: list == .attack ? own : foe)
             battles[at].defender = pick(battles[at].defender, among: list == .attack ? foe : own)
         }
+    }
+
+    /// The names that carry a tag in brackets which another player of the war has too, with the brackets as they are there:
+    /// "INR] Cedar" beside "[NR] Dogwood" is "[NR] Cedar". Both lists can have the one misreading, and no count tells it then.
+    /// One of the two brackets has to be read as one, or a name that only begins with the letters would get them.
+    mutating func mendTags(keeping kept: Set<String> = []) {
+        let names = Set(battles.flatMap { [$0.attacker, $0.defender] })
+        let tags = Set(names.compactMap { name in
+            name.firstMatch(of: #/^\[([^\[\]]{2,})\]|\[([^\[\]]{2,})\]$/#).flatMap { ($0.1 ?? $0.2).map(String.init) }
+        }).sorted()
+        guard !tags.isEmpty else { return }
+        for at in battles.indices {
+            for side in [\Battle.attacker, \Battle.defender] where !kept.contains(battles[at][keyPath: side]) {
+                for tag in tags { battles[at][keyPath: side] = Self.mended(battles[at][keyPath: side], tag: tag) }
+            }
+        }
+    }
+
+    private static func mended(_ name: String, tag: String) -> String {
+        let word = NSRegularExpression.escapedPattern(for: tag)
+        for pattern in ["^([\\[({|Il1]?)\(word)([\\])}|.]{0,2})(?![A-Za-z0-9])", "(?<![A-Za-z0-9])([\\[({|Il1]?)\(word)([\\])}|.]{0,2})$"] {
+            guard let match = try? NSRegularExpression(pattern: pattern).firstMatch(in: name, range: NSRange(name.startIndex..., in: name)),
+                  let all = Range(match.range, in: name), let open = Range(match.range(at: 1), in: name), let close = Range(match.range(at: 2), in: name),
+                  name[open] == "[" || name[open] == "(" || name[close].contains("]") || name[close].contains(")") else { continue }
+            return name.replacingCharacters(in: all, with: "[\(tag)]")
+        }
+        return name
     }
 
     /// Adds a pair, or fills in what is known about it when it was read before. A player attacks once and
@@ -548,14 +619,79 @@ public struct War: Equatable, Codable {
         return apart
     }
 
+    /// How another reading's duels stand to this one's: those that are in both, and those where one of the two players
+    /// meets somebody else here. A player has one duel in a war and the other kingdom's players are in no other war of
+    /// the player's own, so the first is of the same war and the second of another. The lists mirror each other.
+    func duels(with other: War) -> (shared: Int, against: Int) {
+        typealias Pair = (attacker: [Character], defender: [Character])
+        func pair(_ battle: Battle) -> Pair { (Array(Self.letters(battle.attacker)), Array(Self.letters(battle.defender))) }
+        let mine = (battles + (removed ?? [])).map(pair)
+        var shared = 0, against = 0
+        for duel in other.battles.map(pair) {
+            func ends(_ a: Pair, _ b: Pair) -> Int { (Self.same(a.attacker, b.attacker) ? 1 : 0) + (Self.same(a.defender, b.defender) ? 1 : 0) }
+            let most = mine.map { max(ends($0, duel), ends($0, (duel.defender, duel.attacker))) }.max() ?? 0
+            if most == 2 { shared += 1 } else if most == 1 { against += 1 }
+        }
+        return (shared, against)
+    }
+
+    /// The places of pairs that are no duel: no list has them mirrored, and either their two names each have a part of the
+    /// names of the two players of one duel that both lists have, as when two pages lie half over each other in the app
+    /// switcher, or they are the kingdoms' names. A player has one duel in a war, so nothing is lost with such a pair.
+    /// Measured with tools/war_names.swift --lone.
+    func misread(sharing least: Int = 6) -> [Int] {
+        let names = battles.map { (one: Array(Self.letters($0.attacker)), other: Array(Self.letters($0.defender))) }
+        let mirrored = Set(names.indices.filter { at in names.contains { $0.one == names[at].other && $0.other == names[at].one } })
+        let kingdoms = [ours, theirs].compactMap { $0.map { Array(Self.letters($0)) } }
+        return names.indices.filter { at in
+            guard !mirrored.contains(at) else { return false }
+            let (one, other) = names[at]
+            return kingdoms.contains(one) && kingdoms.contains(other) || mirrored.contains { duel in
+                Self.run(one, names[duel].one) >= least && Self.run(other, names[duel].other) >= least
+            }
+        }
+    }
+
+    /// Takes in another reading of the same war. `newer` says that it is the later one, whose outcomes then count.
+    /// With `whole` this one has every pair of the war: the other then only fills in outcomes, and brings no misread pair.
+    mutating func join(_ other: War, newer: Bool, whole: Bool, keeping kept: Set<String> = []) {
+        settle()
+        for (at, list) in battles.map(list).enumerated() { battles[at].list = list }
+        func alike(_ a: Battle, _ b: Battle) -> Bool { a.list == b.list && Self.same(a.attacker, b.attacker) && Self.same(a.defender, b.defender) }
+        // What the player removed from the later reading goes; what was removed from the earlier and read again stands.
+        if newer { battles.removeAll { pair in (other.removed ?? []).contains { alike($0, pair) } } }
+        let lists = other.battles.map(other.list)
+        for (at, battle) in other.battles.enumerated() where newer || !(removed ?? []).contains(where: { alike($0, battle) }) {
+            var battle = battle
+            (battle.list, battle.seen) = (lists[at], other.readings(at))
+            guard let mine = battles.firstIndex(where: { $0.list == battle.list && (Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender)) }) else {
+                if !whole { battles.append(battle) }
+                continue
+            }
+            var seen = readings(mine)
+            seen.attacker.merge(battle.seen!.attacker, uniquingKeysWith: +)
+            seen.defender.merge(battle.seen!.defender, uniquingKeysWith: +)
+            battles[mine].seen = seen
+            battles[mine].fought = battles[mine].fought || battle.fought
+            battles[mine].winner = newer ? battle.winner ?? battles[mine].winner : battles[mine].winner ?? battle.winner
+            if !whole { battles[mine].bottom = battles[mine].bottom ?? battle.bottom }
+        }
+        let gone = ((removed ?? []) + (other.removed ?? [])).filter { pair in !battles.contains { alike($0, pair) } }
+        removed = gone.isEmpty ? nil : gone
+        (ours, theirs) = (ours ?? other.ours, theirs ?? other.theirs)
+        outcome = newer ? other.outcome ?? outcome : outcome ?? other.outcome
+        classes = classes.map { $0.union(other.classes ?? []) } ?? other.classes
+        _ = agree(keeping: kept)
+    }
+
     private func index(of battle: Battle) -> Int? {
         battles.firstIndex { Self.same($0.attacker, battle.attacker) || Self.same($0.defender, battle.defender) }
     }
 
     /// Whether two readings are of one name: the same letters and digits, give or take a misread letter in
     /// six, or the one cut short of the other.
-    static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool {
-        let a = Array(letters(a)), b = Array(letters(b))
+    static func same(_ a: String, _ b: String, cut: Bool = true) -> Bool { same(Array(letters(a)), Array(letters(b)), cut: cut) }
+    private static func same(_ a: [Character], _ b: [Character], cut: Bool = true) -> Bool {
         let longest = max(a.count, b.count)
         if a == b { return true }
         guard min(a.count, b.count) >= 6 else { return false }
@@ -571,6 +707,28 @@ public struct War: Equatable, Codable {
             }
         }
         return row[b.count] <= longest / 6
+    }
+
+    /// The most letters in a row that both have.
+    static func run(_ a: [Character], _ b: [Character]) -> Int {
+        var most = 0, row = [Int](repeating: 0, count: b.count + 1)
+        for letter in a {
+            for at in stride(from: b.count, to: 0, by: -1) {
+                row[at] = letter == b[at - 1] ? row[at - 1] + 1 : 0
+                most = max(most, row[at])
+            }
+        }
+        return most
+    }
+
+    /// Whether two readings are of one kingdom's name, for wars of one day against one own kingdom: as `same`,
+    /// with "1" and "l" read as "i" and "0" as "o", and with or without a tag in brackets, which is read as a
+    /// stray letter when the name is cut. Measured with tools/war_names.swift --kingdoms.
+    static func sameKingdom(_ a: String, _ b: String) -> Bool {
+        func forms(_ name: String) -> [String] {
+            [name, name.replacing(#/\[[^\]]*\]/#, with: "")].map { String(letters($0).map { "1l".contains($0) ? "i" : $0 == "0" ? "o" : $0 }) }
+        }
+        return forms(a).contains { a in forms(b).contains { same(a, $0) } }
     }
 
     /// Which list a pair is in: as stored or by the heading it was read under, or else by a player of it who is in a pair with a list.
@@ -678,7 +836,10 @@ public struct WarLog: Equatable, Codable {
         /// The tab chosen on the last screen that showed the tabs, and when the newest screen since was seen.
         var tab: War.List?
         var tabAt: Date?
-        public var isRead: Bool { done == true || war.isComplete }
+        /// Lists of different lengths are never a war read whole, whatever was saved.
+        public var isRead: Bool { (done == true || war.isComplete) && war.isEven }
+        /// The war is read, and it is over or every duel has its outcome: nothing in it can change.
+        public var isClosed: Bool { isRead && (war.outcome != nil || war.battles.allSatisfy { $0.winner != nil }) }
 
         /// The day with its time, as the page, the picture and the tables write it.
         public func when(in zone: TimeZone = .current) -> String {
@@ -739,7 +900,7 @@ public struct WarLog: Equatable, Codable {
         }
     }
 
-    public fileprivate(set) var wars: [Entry] = []
+    public internal(set) var wars: [Entry] = []
     /// The player's corrections: a name as it was read, by its letters and digits, and how it is spelt.
     public private(set) var corrections: [String: String] = [:]
     /// The players known of each kingdom, by the kingdom's name, as a war tracker spells them.
@@ -806,30 +967,56 @@ public struct WarLog: Equatable, Codable {
     /// minutes in one recording. So a war of the same name is another one only when its end is this far off.
     private static let otherEnd: TimeInterval = 12 * 3600
 
+    /// Between two wars the game looks for an opponent, for ten minutes to an hour by the players. Of the four wars after
+    /// another in the owner's files, each began 58 minutes or more after the last look at the one before. So this
+    /// soon after a look at a war, a screen that nothing speaks against is still of it.
+    public static let betweenWars: TimeInterval = 5 * 60
+    /// Wars against one kingdom further apart than this are two.
+    private static let recent: TimeInterval = 3 * 86400
+
     /// Screens this close follow each other.
     private static let follows: TimeInterval = 20
 
+    /// Whether nothing in the other kingdom's name says that two readings are of different wars.
+    private static func mayBe(_ one: War, _ other: War) -> Bool {
+        guard let a = one.theirs, let b = other.theirs else { return true }
+        return War.sameKingdom(a, b)
+    }
+
     /// Reads one screen into the war it belongs to, and returns how many pairs it read. `taken` is the moment
     /// the screen was shown, when known, which with the countdown gives the end of the war. A screen goes to the
-    /// newest war when their ends agree. Otherwise one that names the kingdoms goes there if that is against
-    /// the same kingdom and was read within three days, and one that does not if that was read within the hour,
-    /// unless the ends are far apart. Any other screen begins a new war. A screen that is not of the page changes nothing.
+    /// war that has one of its duels, or else to the newest whose end agrees. Otherwise one that names the kingdoms goes there if that is against
+    /// the same kingdom and was read within three days, and one that does not if that was read within the hour
+    /// (or minutes, see `betweenWars`), unless the ends are far apart or its players meet others there. Any other screen begins a new war. A screen that is not of the page changes nothing.
     /// `note` gets a line for the diagnostics when names changed, with counts and no names.
-    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
-        var rows = corrected(War.uncovered(rows, notices: notices))
+    @discardableResult public mutating func read(_ rows: [War.Row], at now: Date, day: String, taken: Date? = nil, note: (String) -> Void = { _ in }) -> Int {
+        var rows = corrected(rows)
         var probe = War()
         let pairs = probe.read(rows)
         spell(&probe)
         guard pairs > 0 || probe.theirs != nil else { return 0 }
         let ends = taken.flatMap { taken in War.timeLeft(rows).map { taken + $0 } }
+        // The duels say it best, whichever war was read last and however long ago: a war that has one of the screen's is its
+        // war, and one where two of its players meet others is not. Measured with tools/war_names.swift --duels.
+        let duels = wars.map { abs(now.timeIntervalSince($0.read)) < Self.recent ? $0.war.duels(with: probe) : (shared: 0, against: 0) }
+        let gaps = wars.map { last in ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } } }
         // Every war is looked among, the newest first: a screen misread as a war of its own must not hide the real one.
-        let fits = wars.lastIndex { last in
-            let gap = ends.flatMap { ends in last.ends.map { abs(ends.timeIntervalSince($0)) } }
-            if let gap, gap <= Self.sameEnd { return true }
-            if let gap, gap >= Self.otherEnd { return false }
+        let fits = wars.indices.last { at in
+            duels[at].shared > 0 && gaps[at] ?? 0 < Self.otherEnd && Self.mayBe(probe, wars[at].war)
+        } ?? wars.indices.last { at in
+            let last = wars[at]
+            if let gap = gaps[at], gap <= Self.sameEnd { return true }
+            if let gap = gaps[at], gap >= Self.otherEnd { return false }
+            if duels[at].against > 1 { return false }
             let age = now.timeIntervalSince(last.read)
-            guard let theirs = probe.theirs, let known = last.war.theirs else { return age < 3600 }
-            return War.same(theirs, known) && age < 3 * 86400
+            guard let theirs = probe.theirs, let known = last.war.theirs else {
+                // A war that has all its duels, or one of these players in another, may be over and the next one begun.
+                return age < (last.isRead || duels[at].against > 0 ? Self.betweenWars : 3600)
+            }
+            // Of one day and against one own kingdom, a name that differs only as misreadings do is that kingdom's:
+            // without it "When I" and "WIN 1" made two wars that took turns at being the newest.
+            if day == last.day, let ours = probe.ours, let own = last.war.ours, War.same(ours, own), War.sameKingdom(theirs, known) { return true }
+            return War.same(theirs, known) && age < Self.recent
         }
         if let fits {
             if fits != wars.count - 1 {
@@ -839,8 +1026,13 @@ public struct WarLog: Equatable, Codable {
         } else {
             // A screen caught between two apps can pass for the top of a page: every war's real top has had a countdown,
             // the player's own match or two pairs.
-            guard !rows.contains(where: { $0.text == "KINGDOM WAR" }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
+            guard !rows.contains(where: { War.isHeading($0.text) }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
                 note("war: a screen with too little to begin a war, not taken")
+                return 0
+            }
+            // One pair with no kingdom named, soon after a war it does not fit: misread, or the next war's. The screens beside it tell.
+            guard pairs >= 2 || probe.theirs != nil || !wars.contains(where: { now.timeIntervalSince($0.read) < 3600 }) else {
+                note("war: a pair that fits no war, too little to begin one, not taken")
                 return 0
             }
             wars.append(Entry(day: day, read: now, began: now))
@@ -866,8 +1058,10 @@ public struct WarLog: Equatable, Codable {
         if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
             wars[at].war.theirs = known
         }
+        let dropped = wars[at].war.dropMisread()
+        if dropped > 0 { note("war: \(Int(dropped)) pairs dropped, misread from two rows or two pages at once") }
         // A winner is never unsaid by a later reading, but the opposite one is taken.
-        let turned = zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
+        let turned = dropped > 0 ? 0 : zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
         if turned > 0 { note("war: \(Int(turned)) outcomes read the opposite way, the new one taken") }
         if wars[at].war.isComplete { wars[at].done = true }
         wars[at].read = now
@@ -878,10 +1072,10 @@ public struct WarLog: Equatable, Codable {
     /// The moment a screenshot was taken, from its Exif date, which is in the clock of the phone that took it.
     /// Files a screen as it was seen at `seen`, however much later it is read: that moment is its day, its time left
     /// counts from it, and it is what the screen's war is found by.
-    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, notices: [String] = [], note: (String) -> Void = { _ in }) -> Int {
+    @discardableResult public mutating func read(_ rows: [War.Row], seen: Date, in zone: TimeZone = .current, note: (String) -> Void = { _ in }) -> Int {
         var day = Date.ISO8601FormatStyle(timeZone: zone).year().month().day().dateSeparator(.dash)
         day.timeZone = zone
-        return read(rows, at: seen, day: seen.formatted(day), taken: seen, notices: notices, note: note)
+        return read(rows, at: seen, day: seen.formatted(day), taken: seen, note: note)
     }
 
     public static func moment(exif: String?, in zone: TimeZone = .current) -> Date? {
@@ -894,6 +1088,7 @@ public struct WarLog: Equatable, Codable {
     private func spell(_ war: inout War) {
         war.spell(by: rosters, keeping: Set(corrections.values))
         if !corrections.isEmpty { war.rename(spelt) }
+        war.mendTags(keeping: Set(corrections.values))
     }
 
     private func corrected(_ rows: [War.Row]) -> [War.Row] {
@@ -901,11 +1096,11 @@ public struct WarLog: Equatable, Codable {
     }
 
     /// The list of the newest war whose end a screen shows, for a screen that has been read into it.
-    public func end(of rows: [War.Row], notices: [String] = []) -> War.List? { wars.last?.war.end(of: corrected(War.uncovered(rows, notices: notices))) }
+    public func end(of rows: [War.Row]) -> War.List? { wars.last?.war.end(of: corrected(rows)) }
 
     /// The places in the newest war of the pairs a screen shows, for a screen that has been read into it.
-    public func places(on rows: [War.Row], notices: [String] = []) -> Set<Int> {
-        wars.last?.war.places(on: corrected(War.uncovered(rows, notices: notices))) ?? []
+    public func places(on rows: [War.Row]) -> Set<Int> {
+        wars.last?.war.places(on: corrected(rows)) ?? []
     }
 
     public mutating func remove(_ id: UUID) { wars.removeAll { $0.id == id } }
@@ -929,20 +1124,85 @@ public struct WarLog: Equatable, Codable {
         if let at = wars.firstIndex(where: { $0.id == id }) { wars[at].war.move(line, to: list) }
     }
 
+    /// Makes one of the entries that hold the same war, as earlier versions saved a war begun down its page or
+    /// looked at a second time, and says how many went into another. The entry read last stays, with the day of the first.
+    @discardableResult public mutating func joinDoubles() -> Int {
+        var joined = 0
+        for at in wars.indices.reversed() {
+            guard let first = wars[..<at].lastIndex(where: { earlier in
+                let later = wars[at], (shared, against) = earlier.war.duels(with: later.war)
+                if let gap = earlier.ends.flatMap({ ends in later.ends.map { abs(ends.timeIntervalSince($0)) } }), gap >= Self.otherEnd { return false }
+                return shared > 1 && shared > against && Self.mayBe(earlier.war, later.war) && abs(later.read.timeIntervalSince(earlier.read)) < Self.recent
+            }) else { continue }
+            let (earlier, later) = (wars[first], wars[at])
+            var one = later
+            let kept = Set(corrections.values)
+            if earlier.isRead, !later.isRead {
+                one.war = earlier.war
+                one.war.join(later.war, newer: true, whole: true, keeping: kept)
+            } else {
+                one.war.join(earlier.war, newer: false, whole: later.isRead, keeping: kept)
+            }
+            (one.day, one.began) = (min(earlier.day, later.day), earlier.began ?? later.began)
+            (one.ends, one.done) = (later.ends ?? earlier.ends, earlier.done == true || later.done == true || one.war.isComplete ? true : nil)
+            spell(&one.war)
+            wars[at] = one
+            wars.remove(at: first)
+            joined += 1
+            // The indices below `first` stand, and those between moved down one: begin again rather than count on them.
+            return joined + joinDoubles()
+        }
+        return joined
+    }
+
     /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
     public mutating func merge(_ other: WarLog) {
         wars = (wars + other.wars.filter { new in !wars.contains { $0.id == new.id } }).sorted { $0.read < $1.read }
         corrections.merge(other.corrections) { mine, _ in mine }
         rosters.merge(other.rosters) { Array(Set($0 + $1)).sorted() }
+        joinDoubles()
+    }
+}
+
+/// Whether the player is on the war page, so that they are told once for each visit that the reading has begun.
+public struct WarVisit {
+    private var told = false, misses = 0
+    private var left = Date.distantPast, seenThere = Date.distantPast
+    public init() {}
+
+    /// A screen of the page calls for the notice. True at the first one of a visit; a kept frame from before the
+    /// player left is of the visit that is over.
+    public mutating func begins(seen: Date) -> Bool {
+        guard seen > left else { return false }
+        (misses, seenThere) = (0, max(seenThere, seen))
+        defer { told = true }
+        return !told
+    }
+
+    /// A reading of the page that calls for nothing.
+    public mutating func there(seen: Date) {
+        if seen > left { (misses, seenThere) = (0, max(seenThere, seen)) }
+    }
+
+    /// A reading of something else. Two in a row end the visit: one may be caught in a transition or under a banner.
+    /// True when the visit ends with this one.
+    @discardableResult public mutating func away(seen: Date) -> Bool {
+        guard told, seen > seenThere else { return false }
+        misses += 1
+        guard misses >= 2 else { return false }
+        (told, misses, left) = (false, 0, seen)
+        return true
     }
 }
 
 /// What the player is told while the war is read in a capture.
 public enum WarNotice: Equatable {
     case begun, ended(War.List), read(pairs: Int)
-    /// What a look at a war read before gave: nothing new, or so many duels that stand otherwise than they did,
+    /// The page is of a war read before, last at that time: told as soon as it is known, once for a look.
+    /// What the look then gave: nothing new, or so many duels that stand otherwise than they did,
     /// how many of the war's pairs were seen, and how many duels have no outcome yet. `left` is the list still to
     /// scroll when the look saw all of the other one and not all of the war.
+    case already(read: Date, closed: Bool, removed: Int = 0)
     case known(seen: Int, of: Int, open: Int, left: War.List? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
@@ -966,6 +1226,11 @@ extension WarNotice {
             }
         }
         switch self {
+        case let .already(read, closed, removed):
+            let when = read.formatted(date: Calendar.current.isDateInToday(read) ? .omitted : .abbreviated, time: .shortened)
+            return (closed ? String(localized: "This war was last read \(when). There is nothing more to scan.")
+                    : String(localized: "This war was last read \(when). Scroll both lists for new outcomes."))
+                + (removed == 0 ? "" : " " + String(localized: "Pairs you have removed: \(removed)."))
         case let .known(seen, of, open, left):
             return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.") : part(seen, of, left)) + stillNone(open)
         case let .changed(duels, seen, of, open, left):
@@ -983,7 +1248,9 @@ public struct WarTeller {
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
     /// What the look under way at a war that is read has seen, and whether the war became read during it.
-    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool)?
+    /// `told` is how many pairs had been seen when the player was last told of it. `closed` is a war in which
+    /// nothing could change when the look began, and `felt` a walk whose end has been taken.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?, closed: Bool, felt: Bool)?
     /// The war whose screens of this look left a pair without a list.
     private var loose: UUID?
     public init() {}
@@ -991,21 +1258,20 @@ public struct WarTeller {
     /// `end` is the list whose end the screen shows, after the screen was read into `entry`. What the war has
     /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
     /// `before` are the wars as they were before the screen was read, and `seen` the places of the pairs it shows.
-    /// A war that is read gives nothing screen by screen: `finish` tells what the whole look gave.
+    /// A war read before gives one notice at the first screen of a look; `finish` tells what the look gave.
     public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry], seen: Set<Int> = []) -> WarNotice? {
         let new = entry.id != war, now = entry.war.ended
         loose = entry.war.unplaced > 0 ? entry.id : nil
         if let old = before.first(where: { $0.id == entry.id }), old.isRead {
             (war, ended, told) = (entry.id, now, nil)
-            if look?.war != entry.id { look = (entry.id, [], [], false) }
+            let said = already(old)
             look?.seen.formUnion(seen)
             look?.changed.formUnion(entry.war.outcomesChanged(since: old.war))
-            return nil
+            return said
         }
         let learnt = new ? nil : now.subtracting(ended).first
         (war, ended) = (entry.id, now)
-        let lists = entry.war.lines.map(\.list)
-        let attack = lists.filter { $0 == .attack }.count, defence = lists.filter { $0 == .defence }.count
+        let (attack, defence) = entry.war.sizes
         var next = new ? WarNotice.begun : nil
         if now.count == 2, end != nil || learnt != nil || attack == defence {
             next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
@@ -1014,20 +1280,53 @@ public struct WarTeller {
         }
         guard let next, new || next != told else { return nil }
         told = next
-        if case .read = next { look = (entry.id, seen, [], true) }
+        if case .read = next { look = (entry.id, seen, [], true, nil, false, false) }
         return next
     }
 
-    /// Ends the look: a change is always told, and that there is nothing new at most once in `quiet` seconds.
-    /// The look that made the war read has told that already.
-    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
-        defer { (look, loose) = (nil, nil) }
+    /// That a war is read already, at the first screen of a look at it. `entry` is the war as it was before the screen.
+    public mutating func already(_ entry: WarLog.Entry) -> WarNotice? {
+        guard look?.war != entry.id else { return nil }
+        look = (entry.id, [], [], false, nil, entry.isClosed, false)
+        return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
+    }
+
+    /// Whether nothing is left to walk through in a war: it is closed, the look under way read it whole, or that look
+    /// has seen every pair of it. A screen with a pair that has no list leaves it to be scrolled again.
+    public func walkOver(_ entry: WarLog.Entry) -> Bool {
+        guard entry.isRead else { return false }
+        if entry.isClosed { return true }
+        guard let look, look.war == entry.id else { return false }
+        return look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
+    }
+
+    /// True once for a look at a war read before, when it has seen every pair of it. A war that was closed when
+    /// the look began asks for no walk, and a look that read the war whole tells that itself.
+    public mutating func walkEnds(_ entry: WarLog.Entry) -> Bool {
+        guard let at = look, at.war == entry.id, !at.completed, !at.closed, !at.felt,
+              loose != entry.id, at.seen.count >= entry.war.battles.count else { return false }
+        look?.felt = true
+        return true
+    }
+
+    /// The war read before that the look under way has seen every pair of, while that is still to be told.
+    public func seenWhole(_ saved: @autoclosure () -> WarLog) -> UUID? {
+        guard let look, !look.completed, loose == nil, look.told != look.seen.count || !look.changed.isEmpty,
+              let entry = saved().wars.first(where: { $0.id == look.war }), look.seen.count >= entry.war.battles.count else { return nil }
+        return look.war
+    }
+
+    /// What the look gave: a change is always told, and that there is nothing new at most once in `quiet` seconds.
+    /// The look that made the war read has told that already. The look ends with this unless it `goesOn`, and then
+    /// only what comes after is told later.
+    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, goesOn: Bool = false, note: (String) -> Void = { _ in }) -> WarNotice? {
+        defer { if !goesOn { (look, loose) = (nil, nil) } }
         // One notice for a look: a new outcome comes first, then pairs without a list, which stay and are asked for
         // after the next look, and then what the look saw of a war read before.
         // Nothing can change in a war that is read and whose result the page gives, so nothing more is asked of it.
-        func over(_ entry: WarLog.Entry) -> Bool { entry.isRead && entry.war.outcome != nil }
         if look?.changed.isEmpty != false, let loose, let entry = log.wars.first(where: { $0.id == loose }), entry.war.unplaced > 0 {
-            if !over(entry) {
+            if !entry.isClosed {
+                self.loose = nil
                 let lists = entry.war.lines.map(\.list)
                 let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
                 return .unplaced(entry.war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
@@ -1039,14 +1338,18 @@ public struct WarTeller {
         let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
         let war = log.wars[at].war
         let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
-        let done = over(log.wars[at])
+        let done = log.wars[at].isClosed
         let left: War.List? = !done && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
-        if !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
-        if look.completed || log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
-        if done, seen < of {
-            note("no notice of a war seen in part: the war is read and the page gives its result")
+        // In the look that read the war whole, an outcome that comes later belongs to that reading and is no news.
+        self.look?.told = seen
+        self.look?.changed = []
+        if !look.completed, !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
+        if look.completed || look.told == seen { return nil }
+        if done {
+            note("no notice at the end of a look: nothing in the war can change, which was told when it began")
             return nil
         }
+        if log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
         // Only a look at the whole war uses up the quiet time.
         if seen >= of { log.wars[at].toldNothing = now }
         return .known(seen: seen, of: of, open: open, left: left)

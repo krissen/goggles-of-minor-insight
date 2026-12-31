@@ -22,6 +22,7 @@ parser.add_argument("--again", action="append", default=[], metavar="FROM-TO",
 parser.add_argument("--source", help="passed on to run.py")
 parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"),
                     help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
+parser.add_argument("--wars", type=pathlib.Path, help="the wars the player has at the start: a wars.json of the app's")
 parser.add_argument("recordings", nargs="+", type=pathlib.Path)
 args = parser.parse_args()
 rec, = guard_write.check(here.parent.parent / "local/replay/rec")
@@ -36,7 +37,7 @@ for recording in args.recordings:
     seconds = len(list(frames.glob("*.jpg"))) / args.fps
     scenario = rec / f"{name}.scn"
     # The page stands still after each look, so that what is left to read is read and the look is over.
-    lines, at = [f"setting {key} {value}" for key, value in args.setting] + [f"frames 0 {name} {args.fps} ocr={args.ocr}"], seconds + 30
+    lines, at = [f"setting {key} {value}" for key, value in args.setting] + ([f"wars {args.wars.resolve()}"] if args.wars else []) + [f"frames 0 {name} {args.fps} ocr={args.ocr}"], seconds + 30
     for span in args.again:
         start, stop = (float(x) for x in span.split("-"))
         part = rec / f"{name}-{span}"

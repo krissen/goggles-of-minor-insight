@@ -38,6 +38,8 @@ screen further ocr=400
 line 0.794
 screen decided ocr=400
 0.53 0.336 0.66 VS
+# A decided duel has its button; without it a darkened name is no winner.
+0.53 0.366 0.85 REPLAY
 0.28 0.350 0.9 Cedar
 0.27 0.365 0.76 Level 250 Realmshifter Dorado
 0.76 0.344 0.2 Dogwood
@@ -85,7 +87,7 @@ end 100
 once 0 20 pairs in each list.
 once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome.
 never 66 end TOLD  Kingdom war updated
-once 66 end TOLD  Kingdom war read: The war is already read.
+once 66 end TOLD  Kingdom war read: This war was last read
 # No winner is unsaid: neither pair is ever saved without one again.
 never 36 end Cedar - Dogwood,
 never 36 end Elm - Fir,

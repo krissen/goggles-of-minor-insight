@@ -201,7 +201,7 @@ struct DiagnosticsPage: View {
     @State private var removedScreenText = false
     @State private var hasSaved = false
     @State private var zipping = false
-    @State private var closesOnReturn = SharedStore.closesOnReturn
+    @State private var exitsOnHang = SharedStore.exitsOnHang
     @Environment(\.look) private var look
 
     var body: some View {
@@ -221,12 +221,12 @@ struct DiagnosticsPage: View {
                         if saveScreenText { FrameSink.note("save screen text on") } else { FrameSink.removeScreenText() }
                         hasSaved = FrameSink.hasSavedDiagnostics
                     }
-                Toggle("Close the keyboard on return (test)", isOn: $closesOnReturn)
-                    .onChange(of: closesOnReturn) {
-                        SharedStore.closesOnReturn = closesOnReturn
-                        FrameSink.note("setting close the keyboard on return: \(closesOnReturn ? "on" : "off")")
+                Toggle("Restart a stuck keyboard (test)", isOn: $exitsOnHang)
+                    .onChange(of: exitsOnHang) {
+                        SharedStore.exitsOnHang = exitsOnHang
+                        FrameSink.note("setting restart a stuck keyboard: \(exitsOnHang ? "on" : "off")")
                     }
-                Text("On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
+                Text("On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {

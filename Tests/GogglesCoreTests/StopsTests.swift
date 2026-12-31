@@ -20,6 +20,17 @@ final class StopsTests: XCTestCase {
         XCTAssertEqual(stops([0, 20, 20, 20, 40, 60]), [])
     }
 
+    func testABannerOverAStillPageIsNoStop() {
+        var detector = StopDetector(), time = 0.0
+        let page = look(10), covered = [UInt8](repeating: 200, count: 30) + [UInt8](repeating: 10, count: 70)
+        var taken = 0
+        for grey in [page, page, page, covered, covered, covered, page, page, page] {
+            if detector.take(grey, at: time) { taken += 1 }
+            time += 0.25
+        }
+        XCTAssertEqual(taken, 1)
+    }
+
     func testEachNewPlaceIsAStop() {
         XCTAssertEqual(stops([0, 0, 0, 0, 20, 40, 60, 60, 60, 60]), [3, 9])
     }

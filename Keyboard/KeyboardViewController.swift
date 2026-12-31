@@ -34,7 +34,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Tells the controllers of one process apart in the log.
     private static var made = 0
     private var number = 0
-    private var probe = DismissProbe()
+    private var probe = HangProbe()
     /// The controllers of the process not yet let go: an empty keyboard has come after one that was never hidden.
     private static let alive = NSHashTable<KeyboardViewController>.weakObjects()
     private var timer: Timer?
@@ -309,7 +309,7 @@ final class KeyboardViewController: UIInputViewController {
         number = Self.made
         let others = Self.alive.allObjects.map(\.number).sorted()
         Self.alive.add(self)
-        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1), closes on return \(SharedStore.closesOnReturn)")
+        KeyboardLog.note("keyboard \(number) started, full access \(hasFullAccess), live \(others.count + 1), ends a stuck process \(SharedStore.exitsOnHang)")
         if !others.isEmpty { KeyboardLog.note("keyboard \(number) starts while \(others) live") }
         for name: Notification.Name in [.NSExtensionHostWillResignActive, .NSExtensionHostDidBecomeActive,
                                         .NSExtensionHostDidEnterBackground, .NSExtensionHostWillEnterForeground] {
@@ -322,14 +322,8 @@ final class KeyboardViewController: UIInputViewController {
     @objc private func hostChanged(_ notification: Notification) {
         KeyboardLog.note("keyboard \(number) \(notification.name.rawValue), \(state), \(drawing)")
         switch notification.name {
-        case .NSExtensionHostWillResignActive: probe.hostResigns()
-        case .NSExtensionHostDidBecomeActive:
-            if let kept = probe.hostReturns(on: SharedStore.closesOnReturn, inWindow: view.window != nil) {
-                KeyboardLog.note("keyboard \(number) not closed on return: \(kept)")
-            } else {
-                KeyboardLog.note("keyboard \(number) closes itself on return")
-                dismissKeyboard()
-            }
+        case .NSExtensionHostWillResignActive: probe.host(active: false)
+        case .NSExtensionHostDidBecomeActive: probe.host(active: true)
         default: break
         }
     }
@@ -424,12 +418,20 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        probe.willDisappear()
         KeyboardLog.note("keyboard \(number) will hide, \(state), \(drawing)")
+        guard let hide = probe.willHide(inWindow: view.window != nil) else { return }
+        // Held on to: the system lets go of a hanging one before the moment is over.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [self] in
+            guard probe.hung(hide) else { return }
+            guard SharedStore.exitsOnHang else { return KeyboardLog.note("keyboard \(number) has not hidden, the switch is off") }
+            KeyboardLog.note("keyboard \(number) has not hidden, ends its process")
+            exit(0)
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
+        probe.hidden()
         KeyboardLog.note("keyboard \(number) hidden")
         timer?.invalidate()
         deleting?.invalidate()

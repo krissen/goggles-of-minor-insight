@@ -10,6 +10,8 @@ struct NoticeSettings: View {
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     @AppStorage(NoticeChoice.war.key) private var war = true
+    @AppStorage(NoticeChoice.warRead.key) private var warRead = true
+    @AppStorage(NoticeKind.warReadVibrationKey) private var warReadVibration = false
     @AppStorage(FrameSink.stopsKey) private var byStops = true
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
     @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
@@ -50,7 +52,13 @@ struct NoticeSettings: View {
                         NoticeSwitch(.warStart, "The scan starts", "Off: no notifications. On: a notification when the war page is seen.")
                         NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
                         NoticeSwitch(.warRead, "The war is read", "Off: no notifications. On: a notification when both lists are complete.")
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification of new outcomes, or that nothing is new.")
+                        if warRead {
+                            Explained("Off: only the notification. On: the phone also vibrates three times when both lists are complete.") {
+                                Toggle("Vibrate when the war is read", isOn: $warReadVibration)
+                                    .onChange(of: warReadVibration) { FrameSink.note("setting vibrate when the war is read: \(warReadVibration ? "on" : "off")") }
+                            }
+                        }
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {
@@ -78,6 +86,21 @@ struct NoticeSettings: View {
     }
 }
 
+/// A control with what its choices do under it.
+private struct Explained<Control: View>: View {
+    let help: LocalizedStringKey
+    let control: Control
+
+    init(_ help: LocalizedStringKey, @ViewBuilder control: () -> Control) { (self.help, self.control) = (help, control()) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            control
+            Text(help).lookFont(.footnote).foregroundStyle(.secondary)
+        }
+    }
+}
+
 private struct NoticeSwitch: View {
     let choice: NoticeChoice
     let title, help: LocalizedStringKey
@@ -89,25 +112,53 @@ private struct NoticeSwitch: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        Explained(help) {
             Toggle(title, isOn: $on)
                 .onChange(of: on) { FrameSink.note("setting notices of \(choice.rawValue): \(on ? "on" : "off")") }
-            Text(help).lookFont(.footnote).foregroundStyle(.secondary)
         }
     }
 }
 
-/// How a stop of the War page is signalled. When the signal comes and how the phone vibrates get their rows here.
+/// How a stop of the War page is signalled. A row that would change nothing is not shown.
 struct StopSettings: View {
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
+    @AppStorage(FrameSink.stopSignalTimeKey) private var time = StopSignalTime.standard
+    @AppStorage(FrameSink.stopVibrationKey) private var vibration = StopVibration.standard
+    @AppStorage(NoticeKind.stopSignalInReadWarKey) private var inReadWar = true
 
     var body: some View {
         ThemedForm {
             Section {
-                Picker("Stop signal", selection: $stopSignal) {
-                    ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
+                Explained("You feel a vibration at once. A notification comes with a delay.") {
+                    Picker("Stop signal", selection: $stopSignal) {
+                        ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
                 }
-                .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
+                if stopSignal != .none {
+                    Explained("At once: as soon as the picture is taken. When the stop is read: a little later, when the names have been read.") {
+                        Picker("The signal comes", selection: $time) {
+                            Text("At once").tag(StopSignalTime.atOnce)
+                            Text("When the stop is read").tag(StopSignalTime.whenRead)
+                        }
+                        .onChange(of: time) { FrameSink.note("setting the stop signal comes: \(time == .atOnce ? "at once" : "when read")") }
+                    }
+                }
+                if stopSignal == .vibration {
+                    Explained("Once: one vibration. Twice: two vibrations, 0.4 seconds apart.") {
+                        Picker("Vibration pattern", selection: $vibration) {
+                            Text("Once").tag(StopVibration.once)
+                            Text("Twice").tag(StopVibration.twice)
+                        }
+                        .onChange(of: vibration) { FrameSink.note("setting vibration pattern: \(vibration == .once ? "once" : "twice")") }
+                    }
+                }
+                if stopSignal != .none {
+                    Explained("Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again.") {
+                        Toggle("Also in a war already read", isOn: $inReadWar)
+                            .onChange(of: inReadWar) { FrameSink.note("setting stop signal in a war already read: \(inReadWar ? "on" : "off")") }
+                    }
+                }
             } footer: {
                 Text("With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }

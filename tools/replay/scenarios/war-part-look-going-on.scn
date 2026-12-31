@@ -69,4 +69,7 @@ at 73 defence
 end 100
 once 0 20 pairs in each list.
 once 26 66 pairs seen so far. Scroll Defense as well.
-once 66 end TOLD  Kingdom war read: The war is already read. 6 pairs seen, nothing new.
+once 32 34 Scroll both lists for new outcomes.
+# Told by the screen that shows the last pair, not 20 s after it.
+once 73 75 TOLD  Kingdom war read: The war is already read. 6 pairs seen, nothing new.
+once 66 end TOLD  Kingdom war read: The war is already read.

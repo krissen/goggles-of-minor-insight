@@ -28,6 +28,8 @@ final class Screen: @unchecked Sendable {
     /// A picture of a whole page is taller than a screen.
     var height = size.height
     private var read: [VNRecognizeTextRequest.Found]?
+    /// The screen whose background this one has: the same page, as the stop detector sees it.
+    var like: Screen?
 
     init(name: String) { self.name = name }
 
@@ -80,7 +82,7 @@ final class Screen: @unchecked Sendable {
         if let picture {
             image = CIImage(contentsOf: picture)!
         } else {
-            var seed = UInt64(number) &* 2_654_435_761 | 1
+            var seed = UInt64(like.flatMap { page in Screen.all.firstIndex { $0 === page } } ?? number) &* 2_654_435_761 | 1
             func grey(_ level: Double) -> CIImage { CIImage(color: CIColor(red: level, green: level, blue: level, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)!) }
             let size = CGSize(width: size.width, height: height)
             image = grey(0).cropped(to: CGRect(origin: .zero, size: size))
@@ -113,32 +115,38 @@ final class Screen: @unchecked Sendable {
     }
 
     /// Kept for a screen that is shown again, not for the frames of a recording.
-    private var drawn: CMSampleBuffer?
-    var frame: CMSampleBuffer {
+    private var drawn: CVPixelBuffer?
+    private var pixels: CVPixelBuffer {
         if let drawn { return drawn }
         let image = image
         var pixels: CVPixelBuffer?
         CVPixelBufferCreate(nil, Int(image.extent.width), Int(image.extent.height), kCVPixelFormatType_32BGRA,
                             [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &pixels)
         Screen.context.render(image, to: pixels!)
+        if !name.contains("/") { drawn = pixels }
+        return pixels!
+    }
+
+    /// Stamped with the host clock at delivery, as a capture's frames are: the app dates a frame by it.
+    var frame: CMSampleBuffer {
+        let pixels = pixels
         var format: CMVideoFormatDescription?
-        CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pixels!, formatDescriptionOut: &format)
-        var timing = CMSampleTimingInfo(duration: .invalid, presentationTimeStamp: .zero, decodeTimeStamp: .invalid)
+        CMVideoFormatDescriptionCreateForImageBuffer(allocator: nil, imageBuffer: pixels, formatDescriptionOut: &format)
+        var timing = CMSampleTimingInfo(duration: .invalid, presentationTimeStamp: CMClockGetTime(CMClockGetHostTimeClock()), decodeTimeStamp: .invalid)
         var buffer: CMSampleBuffer?
-        CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixels!, formatDescription: format!, sampleTiming: &timing, sampleBufferOut: &buffer)
-        if !name.contains("/") { drawn = buffer }
+        CMSampleBufferCreateReadyWithImageBuffer(allocator: nil, imageBuffer: pixels, formatDescription: format!, sampleTiming: &timing, sampleBufferOut: &buffer)
         return buffer!
     }
 }
 
 private struct Scenario {
     enum Event {
-        case show(Screen), screenshots([Screen]), front(Bool), day(String?)
+        case show(Screen), screenshots([Screen]), front(Bool), day(String?), freeze(Double)
         var screens: [Screen] {
             switch self {
             case .show(let screen): [screen]
             case .screenshots(let screens): screens
-            case .front, .day: []
+            case .front, .day, .freeze: []
             }
         }
     }
@@ -147,6 +155,7 @@ private struct Scenario {
     var checks: [(count: Int?, from: Double, to: Double, part: String)] = []
     var receipts = false
     var lists: [Wishlist] = []
+    var wars: WarLog?
     var settings: [String: String] = [:]
     var end = 10.0
 
@@ -190,9 +199,14 @@ private struct Scenario {
             case "day": events.append((Double(word[1])!, .day(word[2] == "none" ? nil : String(word[2]))))
             // A list as the app's files have it, on one line.
             case "wishlist": lists.append(Wishlist.read(Data(line.dropFirst(first.count).utf8))!)
+            // The wars the player has at the start: a wars.json of the app's.
+            case "wars": wars = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: file(word[1])))
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
+            // The app stands still where it reads, for so many seconds: what was to happen then happens after.
+            case "freeze": events.append((Double(word[1])!, .freeze(Double(word[2])!)))
             case "line": current!.lines.append(Double(word[1])!)
+            case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "expect", "never", "once":
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
@@ -228,10 +242,13 @@ private struct Scenario {
         }
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let scenario = try Scenario(URL(fileURLWithPath: CommandLine.arguments[1]))
+        // What the app stored in an earlier run, such as the notices it sent, is no part of this one.
+        UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)
         // Held for this run only: diagnostics on, so that the log lines are written, and every tab on.
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
         UserDefaults.standard.register(defaults: scenario.settings)
         WishlistStore.update { $0 = scenario.lists }
+        if let wars = scenario.wars { WarStore.start(with: wars) }
         // Drawn before the clock starts.
         // A recording's frames are drawn as they are due: hundreds of whole screens do not fit in memory.
         for event in scenario.events { for screen in event.what.screens where !screen.name.contains("/") { _ = screen.frame } }
@@ -277,6 +294,9 @@ private struct Scenario {
             case .front(let on):
                 out("front \(on ? "on" : "off")")
                 sink.harnessFront(on)
+            case .freeze(let seconds):
+                out("freeze \(Int(seconds)) s")
+                sink.queue.async { Thread.sleep(forTimeInterval: seconds) }
             case .show(let screen):
                 if !screen.name.contains("/") { out("shown \(screen.name)") }
                 // A still screen sends no second frame.

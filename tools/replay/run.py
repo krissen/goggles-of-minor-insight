@@ -47,7 +47,7 @@ sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Repla
 # A build that does not know whether the app is in front cannot be told, and reads on.
 front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("front: this build has no notion of it")'
 sink += f"\nextension FrameSink {{\n    func harnessFront(_ on: Bool) {{ {front} }}\n}}\n"
-sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\n\n" + sink
+sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\nimport os\n\n" + sink
 
 sys.dont_write_bytecode = True
 sys.path.append(str(root / "tools"))  # -I leaves it out

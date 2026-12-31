@@ -1,6 +1,6 @@
 import Foundation
 
-/// The switches of the Notices page. Each is on until the player turns it off.
+/// The switches of the Notifications page. Each is on until the player turns it off.
 public enum NoticeChoice: String, CaseIterable {
     case item, record, war, warStart, warList, warRead, warAgain, raid, captureStopped
 
@@ -31,6 +31,15 @@ public enum NoticeKind: String, CaseIterable {
     /// The setting that says how a stop is signalled; "none", and no setting at all, is no signal.
     public static let stopSignalKey = "stopSignal"
 
+    /// Whether stops are signalled in a war that is already read too. On until the player turns it off.
+    public static let stopSignalInReadWarKey = "stopSignalInReadWar"
+
+    /// Whether the phone also vibrates three times when a war is read. Off until the player turns it on.
+    public static let warReadVibrationKey = "warReadVibration"
+    public func vibrates(in defaults: UserDefaults = .standard) -> Bool {
+        self == .warRead && isSent(in: defaults) && defaults.bool(forKey: Self.warReadVibrationKey)
+    }
+
     /// A notice about stops, that one is taken or that all are read, is also only sent with a stop signal chosen.
     public func isSent(in defaults: UserDefaults = .standard) -> Bool {
         choices.allSatisfy { $0.isOn(in: defaults) } && (self != .stop || (defaults.string(forKey: Self.stopSignalKey) ?? "none") != "none")
@@ -43,7 +52,7 @@ extension WarNotice {
         case .begun: .warStart
         case .ended: .warList
         case .read: .warRead
-        case .known, .changed: .warAgain
+        case .already, .known, .changed: .warAgain
         case .short, .unplaced: .warScrollAgain
         }
     }

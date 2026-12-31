@@ -23,7 +23,7 @@ struct WarCount {
             for line in (try String(contentsOfFile: path, encoding: .utf8) + "\n== end").split(separator: "\n") {
                 if line.hasPrefix("== ") {
                     // Only the screens the app reads: another picture may hold what looks like a pair.
-                    if rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 { war.read(rows) }
+                    if rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 { war.read(rows) }
                     rows = []
                     continue
                 }

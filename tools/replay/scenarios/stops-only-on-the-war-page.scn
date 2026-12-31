@@ -1,0 +1,15 @@
+# Other pages that stand still are read as the screen is now, with no kept frames of them once two readings have shown
+# no War page. Names are invented.
+screen a ocr=2000
+screen b ocr=2000
+screen c ocr=2000
+screen d ocr=2000
+screen e ocr=2000
+at 0.5 a
+at 5 b
+at 10 c
+at 15 d
+at 20 e
+end 26
+once 0 end stops: not looked for
+never 9 end stop: frame kept
