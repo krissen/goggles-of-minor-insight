@@ -665,7 +665,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
-        let told = Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
+        let told = !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
         if told { signalStop() }
         stops.async { [self] in
             // The newest frame is read all the same: it says whether this is still the war that is closed.
@@ -1188,6 +1188,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old) { tell(notice, war: old.id) }
             return
         }
+        // Another war than the one last filed may be on screen: its first stops are not to be taken for that one's.
+        looks.async { [self] in (warDone, warClosed) = (false, nil) }
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
@@ -1225,6 +1227,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
+        // A screen none of whose pairs was taken says nothing of which war is on screen: the newest may be another.
+        guard pairs > 0 else { return true }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
         let done = entry.isRead
         let closed = entry.isClosed ? seen : nil
