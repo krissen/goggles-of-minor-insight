@@ -22,7 +22,7 @@ struct NoticeSettings: View {
         ThemedForm {
             if refused {
                 Section {
-                    Text("Notices are off in iOS")
+                    Text("Notifications are off in iOS")
                     Button("Open iOS Settings") {
                         FrameSink.note("notices: iOS Settings opened")
                         if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) }
@@ -31,26 +31,26 @@ struct NoticeSettings: View {
             }
             if inventory {
                 Section {
-                    NoticeSwitch(.item, "Item notice", "Off: no notice; the name still goes to the keyboard. On: a notice for each item.")
+                    NoticeSwitch(.item, "Item notifications", "Off: no notifications; the name still goes to the keyboard. On: a notification for each item.")
                 } header: {
                     Heading("Items")
                 }
             }
             if record {
                 Section {
-                    NoticeSwitch(.record, "Record notice", "Off: no notice of the ranks or the record; both are still saved. On: a notice when the ranks are read and when the record is saved.")
+                    NoticeSwitch(.record, "Record notifications", "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved.")
                 } header: {
                     Heading("Player record")
                 }
             }
             if kingdom {
                 Section {
-                    NoticeSwitch(.war, "War notices", "Off: no notice or stop signal from the war. On: the ones chosen below.")
+                    NoticeSwitch(.war, "War notifications", "Off: no notifications or stop signal from the war. On: the ones chosen below.")
                     if war {
-                        NoticeSwitch(.warStart, "The scan starts", "Off: no notice. On: a notice when the war page is seen.")
-                        NoticeSwitch(.warList, "A list is read", "Off: no notice. On: a notice that Attack or Defense is read.")
-                        NoticeSwitch(.warRead, "The war is read", "Off: no notice. On: a notice when both lists are complete.")
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notice. On: a notice of new outcomes, or that nothing is new.")
+                        NoticeSwitch(.warStart, "The scan starts", "Off: no notifications. On: a notification when the war page is seen.")
+                        NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
+                        NoticeSwitch(.warRead, "The war is read", "Off: no notifications. On: a notification when both lists are complete.")
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification of new outcomes, or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {
@@ -67,12 +67,12 @@ struct NoticeSettings: View {
                 }
             }
             Section {
-                NoticeSwitch(.captureStopped, "Capture stopped", "Off: no notice. On: a notice when the capture stops, unless you stop it in Goggles.")
+                NoticeSwitch(.captureStopped, "Capture stopped", "Off: no notifications. On: a notification when the capture stops, unless you stop it in Goggles.")
             } header: {
                 Heading("Capture")
             }
         }
-        .themedTitle("Notices")
+        .themedTitle("Notifications")
         // Asked again on the way back from iOS Settings.
         .task(id: scenePhase) { refused = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus == .denied }
     }
@@ -109,7 +109,7 @@ struct StopSettings: View {
                 }
                 .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
             } footer: {
-                Text("With Nothing, no notice about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
+                Text("With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }
         }
         .themedTitle("Stops")
@@ -120,8 +120,8 @@ private extension StopSignal {
     var title: LocalizedStringKey {
         switch self {
         case .none: "Nothing"
-        case .silent: "Silent notice"
-        case .sound: "Notice with sound"
+        case .silent: "Silent notification"
+        case .sound: "Notification with sound"
         case .vibration: "Vibration"
         }
     }
