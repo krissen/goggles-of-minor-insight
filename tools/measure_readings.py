@@ -90,7 +90,7 @@ def sends(lines):
     readings = {}
     for i, (at, clock, said) in enumerate(stamped):
         if reading := LOGGED.match(f"{clock} {said}"):
-            _, kind, shown, total, age = reading.groups()
+            _, _, shown, total, age = reading.groups()
             readings[i] = (at, at - (int(age or 0) + int(total)) / 1000, shown)
     capture, war, last, look = "", None, None, False
     for i, (at, clock, said) in enumerate(stamped):
@@ -134,9 +134,9 @@ def lateness(paths):
     print(f"{len(paths)} logs, {len(found)} sends, the same capture counted once")
     for sort in sorted({key[2] for key in found}):
         late = sorted(value[0] for key, value in found.items() if key[2] == sort)
-        at = lambda part: late[min(len(late) - 1, int(part * len(late)))]
+        half, most = (late[min(len(late) - 1, int(part * len(late)))] for part in (.5, .99))
         over = ", ".join(f">{limit} s {sum(v > limit for v in late)}" for limit in (5, 10, 15, 20, 30, 60))
-        print(f"  {sort}: {len(late)}, median {at(.5):.0f} s, p99 {at(.99):.1f} s, longest {late[-1]:.0f} s; {over}")
+        print(f"  {sort}: {len(late)}, median {half:.0f} s, p99 {most:.1f} s, longest {late[-1]:.0f} s; {over}")
     for (_, clock, sort), (late, silent, path) in sorted(found.items(), key=lambda item: -item[1][0]):
         if late > 10:
             print(f"  {late:6.0f} s late, silent {silent:4.0f} s, {sort}, {clock}, {pathlib.Path(path).parent.name}")
