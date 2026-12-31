@@ -553,7 +553,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             recordLook += 1
             lookReading += 1
             bannerNoted = false
-            FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
+            FrameSink.note("capture starting \(Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
             (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
             Self.note(TextReading.setup())
             Self.note(TextReading.modelCache())
@@ -892,7 +892,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
-            timed("record") { record(found, in: image, day: (stop?.seen ?? Date()).formatted(.iso8601.year().month().day().dateSeparator(.dash)), live: true) }
+            timed("record") { record(found, in: image, day: RankLog.day(of: stop?.seen ?? Date()), live: true) }
         } else if let day {
             record(found, in: image, day: day, live: false)
         } else if Self.screen(found).stats.isEmpty {
@@ -972,7 +972,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         // Kept in muted lists too, and also when no notice goes out.
         if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
-            let day = Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))
+            let day = RankLog.day(of: Date())
             let range = scan.result.exact && !scan.item.celestial ? scan.result.range : nil
             let sighting = Sighting(day: day, quality: range, stats: scan.screen.stats, level: scan.screen.levelCertain ? scan.screen.level : nil,
                                     name: NameTemplate.render(template, scan: scan, quality: choice), wearing: reading.slotsRead ? scan.wearing : nil)
@@ -1316,7 +1316,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Reads screens of the War page into the log, and says how many pairs they held.
     private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog, before: [WarLog.Entry]) {
-        let day = Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))
+        let day = RankLog.day(of: Date())
         var (pairs, changed, before) = (0, false, [WarLog.Entry]())
         let log = WarStore.update { log in
             before = log.wars
