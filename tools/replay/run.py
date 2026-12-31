@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play scenarios to the app's FrameSink on this Mac: tools/replay/run.py [--source DIR] [SCENARIO ...]
+"""Play scenarios to the app's FrameSink on this Mac: tools/replay/run.py [--jobs N] [--source DIR] [SCENARIO ...]
 
 Without scenarios, those in tools/replay/scenarios. --source takes the app and GogglesCore of another checkout,
 such as an export of an earlier commit. See docs/developer/replay.md.
@@ -7,14 +7,24 @@ such as an export of an earlier commit. See docs/developer/replay.md.
 import argparse
 import os
 import pathlib
+import resource
 import subprocess
 import sys
 import tempfile
+import time
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parent.parent
+sys.dont_write_bytecode = True
+sys.path += [str(here), str(root / "tools")]  # -I leaves them out
+import guard_write
+import jobs
+
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--source", type=pathlib.Path, default=root)
+jobs.add_argument(parser, 16)
+parser.add_argument("--build-only", action="store_true", help="build the program and play nothing")
+parser.add_argument("--no-build", action="store_true", help="play with the program as it was last built")
 parser.add_argument("--list", action="store_true", help="say what each scenario guards")
 parser.add_argument("scenarios", nargs="*", type=pathlib.Path)
 args = parser.parse_args()
@@ -53,45 +63,68 @@ rows = """[LastItem.load().map { ("items", $0.lastRead) }, RankStore.load().last
 sink += f"\nextension FrameSink {{\n    func harnessRows() -> [String] {{\n        {rows}\n    }}\n}}\n"
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\nimport os\n\n" + sink
 
-sys.dont_write_bytecode = True
-sys.path.append(str(root / "tools"))  # -I leaves it out
-import guard_write
-
 package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
-(package / "Sources").mkdir(parents=True, exist_ok=True)
-files = {
-    "Package.swift": f"""// swift-tools-version: 5.9
+if not args.no_build:
+    (package / "Sources").mkdir(parents=True, exist_ok=True)
+    files = {
+        "Package.swift": f"""// swift-tools-version: 5.9
 import PackageDescription
 let package = Package(name: "Replay", platforms: [.macOS(.v14)],
     dependencies: [.package(name: "GogglesCore", path: "{source}")],
     targets: [.executableTarget(name: "Replay", dependencies: [.product(name: "GogglesCore", package: "GogglesCore")], path: "Sources")])
 """,
-    "Sources/FrameSink.swift": sink,
-    "Sources/Shim.swift": (here / "Shim.swift").read_text(),
-    "Sources/Main.swift": (here / "Main.swift").read_text(),
-}
-for name, text in files.items():
-    path = package / name
-    if not path.exists() or path.read_text() != text:  # unchanged files are not built again
-        path.write_text(text)
+        "Sources/FrameSink.swift": sink,
+        "Sources/Shim.swift": (here / "Shim.swift").read_text(),
+        "Sources/Main.swift": (here / "Main.swift").read_text(),
+    }
+    for name, text in files.items():
+        path = package / name
+        if not path.exists() or path.read_text() != text:  # unchanged files are not built again
+            path.write_text(text)
 
-build = subprocess.run(["swift", "build", "--package-path", str(package)], capture_output=True, text=True, check=False)
-if build.returncode:
-    sys.exit("\n".join(l for l in (build.stdout + build.stderr).splitlines() if "error" in l) or build.stdout)
-failed = []
-for scenario in args.scenarios or every:
-    print(f"== {scenario.name}", flush=True)
-    # The app's settings are kept by the program's name, not under CFFIXED_USER_HOME, so each run needs a name of its own.
-    name = f"replay-{os.getpid()}"
+    build = subprocess.run(["swift", "build", "--package-path", str(package)], capture_output=True, text=True, check=False)
+    if build.returncode:
+        sys.exit("\n".join(l for l in (build.stdout + build.stderr).splitlines() if "error" in l) or build.stdout)
+if args.build_only:
+    sys.exit()
+binary = package / ".build/debug/Replay"
+
+
+def play(numbered):
+    number, scenario = numbered
+    # The app's settings are kept by the program's name, not under CFFIXED_USER_HOME, so each run at once needs its own.
+    name = f"replay-{os.getpid()}-{number}"
     with tempfile.TemporaryDirectory() as home:
         link = pathlib.Path(home, name)
-        link.symlink_to(package / ".build/debug/Replay")
+        link.symlink_to(binary)
+        started = time.monotonic()
         try:
-            run = subprocess.run([str(link), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600, check=False)
+            # With one job the output comes as it is printed.
+            run = subprocess.run([str(link), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600, check=False,
+                                 stdout=None if args.jobs == 1 else subprocess.PIPE, stderr=None if args.jobs == 1 else subprocess.STDOUT)
         finally:
             subprocess.run(["defaults", "delete", name], capture_output=True, check=False)
             (pathlib.Path.home() / f"Library/Preferences/{name}.plist").unlink(missing_ok=True)
+        return run, time.monotonic() - started
+
+
+def cpu():
+    used = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return used.ru_utime + used.ru_stime
+
+
+scenarios = args.scenarios or every
+failed, in_turn, started, cpu_before = [], 0.0, time.monotonic(), cpu()
+results = jobs.in_order(play, enumerate(scenarios), args.jobs)
+for scenario in scenarios:
+    print(f"== {scenario.name}", flush=True)
+    run, seconds = next(results)
+    if run.stdout:
+        sys.stdout.buffer.write(run.stdout)
+        sys.stdout.flush()
+    in_turn += seconds
     if run.returncode:
         failed.append(scenario.name)
-print(f"replay: {'failed: ' + ', '.join(failed) if failed else 'all passed'}")
+print(f"replay: {'failed: ' + ', '.join(failed) if failed else 'all passed'} "
+      f"({time.monotonic() - started:.1f} s, {in_turn:.1f} s in turn, {cpu() - cpu_before:.1f} s CPU)")
 sys.exit(bool(failed))
