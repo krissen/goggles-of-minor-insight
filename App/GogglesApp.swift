@@ -466,6 +466,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warDone = false
     /// Touched only on `looks`: the War page was seen by one of the last readings.
     private var atWar = true
+    /// Touched only on `looks`: until then a raid may start, and its started page may only be in a stop.
+    private var raidStartBy = Date.distantPast
     /// When the war was last seen read and over, or with every outcome: a kept frame of it can add nothing. The next war
     /// is not there until some minutes later, and a frame from then is read. Set on `looks`.
     private var warClosed: Date?
@@ -546,7 +548,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         looks.async { [self] in
             (latest, warSeen, warDone, warClosed) = (nil, nil, false, nil)
-            atWar = true
+            (atWar, raidStartBy) = (true, .distantPast)
             (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
@@ -662,7 +664,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
-        guard Self.byStops, atWar, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
+        guard Self.byStops, atWar || Date() <= raidStartBy, Part.kingdom.isOn(), let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
@@ -1052,6 +1054,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                        : String(localized: "\(raid.cost.formatted()) orns. \(today) today."),
                    kind: .raid, id: "raid", raid: raid, logged: "a raid started")
         }
+        // Stops are otherwise looked for on the War page only.
+        let by = raids.startBy ?? .distantPast
+        looks.async { [self] in raidStartBy = by }
     }
 
     /// From when a frame was on screen, by its own stamp on the host's clock.

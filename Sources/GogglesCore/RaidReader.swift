@@ -29,6 +29,9 @@ public struct RaidReader {
         self.names = Dictionary(names.map { (War.letters($0), $0) }, uniquingKeysWith: { first, _ in first })
     }
 
+    /// Until when a read cost page can still be followed by its start.
+    public var startBy: Date? { pending.map { $0.seen + Self.limit } }
+
     /// True while a read cost page can still be followed by its start: the time to read fast.
     public func awaitsStart(at time: Date) -> Bool {
         pending.map { time.timeIntervalSince($0.seen) <= Self.limit } ?? false
