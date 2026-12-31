@@ -115,7 +115,16 @@ private struct Terminal: ViewModifier {
     }
 }
 
-/// A row's button dims while it is held. On the black ground the list's own highlight does not show.
+private extension View {
+    /// How a button shows that it is pressed: it sinks and dims, and takes long enough about it that a quick tap is seen.
+    func pressed(_ isPressed: Bool) -> some View {
+        opacity(isPressed ? 0.45 : 1)
+            .scaleEffect(isPressed ? 0.93 : 1)
+            .animation(.easeOut(duration: 0.12), value: isPressed)
+    }
+}
+
+/// On the black ground the list's own highlight does not show, so a row's button shows the press itself.
 private struct Pressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -123,7 +132,7 @@ private struct Pressed: ButtonStyle {
             // The style book: only a row action has its text at the leading edge.
             .frame(maxWidth: .infinity, alignment: configuration.role == .destructive ? .center : .leading)
             .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.25 : 1)
+            .pressed(configuration.isPressed)
     }
 }
 
@@ -145,9 +154,7 @@ private struct Prominent: ViewModifier {
                 .padding(.vertical, 12).padding(.horizontal, 16)
                 .foregroundStyle(.white)
                 .background(.tint, in: Capsule())
-                .opacity(configuration.isPressed ? 0.45 : 1)
-                .scaleEffect(configuration.isPressed ? 0.93 : 1)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+                .pressed(configuration.isPressed)
         }
     }
 }
@@ -171,9 +178,7 @@ private struct Secondary: ViewModifier {
                 .foregroundStyle(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
                 .background(Capsule().strokeBorder(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint)))
                 .contentShape(Capsule())
-                .opacity(configuration.isPressed ? 0.45 : 1)
-                .scaleEffect(configuration.isPressed ? 0.93 : 1)
-                .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+                .pressed(configuration.isPressed)
         }
     }
 }
