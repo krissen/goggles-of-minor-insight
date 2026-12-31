@@ -18,6 +18,8 @@ A button has one of five roles. The role decides how it looks, and the text of a
 | Chip | One choice among several in a row, such as the presets of the chart. | `.chipButton()` |
 | Destructive | Something that removes or replaces what the player has. A second button in red. In a dialog or a menu it is the system's own. | `DestructiveButton`, in a dialog `Button(role: .destructive)` |
 
+A button that only tries something out, as the test of a signal, follows the same rules: it is a second button, and a row says that the trial is under way and when it is over.
+
 Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
 
 `tools/check_style.sh` fails when a page under `App/` sets a button style itself, or opens a confirmation from a red row instead of a `DestructiveButton`.
