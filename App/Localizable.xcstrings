@@ -5350,6 +5350,16 @@
         }
       }
     },
+    "%@, %@ orns" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ orns"
+          }
+        }
+      }
+    },
     "%@ orns" : {
       "localizations" : {
         "sv" : {

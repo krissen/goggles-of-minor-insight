@@ -12,6 +12,7 @@ struct StartView: View {
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     @AppStorage(RaidLog.key) private var raids = false
+    @ObservedObject private var counted = Raids.shared
     @Environment(\.look) private var look
 
     var body: some View {
@@ -72,7 +73,7 @@ struct StartView: View {
                 row("Items", .inventory, on: inventory, String(localized: "Open an item in your inventory.")) { _ in capture.item?.lastRead }
                 row("Player record", .record, on: record, String(localized: "Open Player Record in the game, under Achievements, and scroll to the end.")) { capture.rank.lastRead(now: $0) }
                 row("Kingdom war", .kingdom, on: kingdom, String(localized: "Open your kingdom's War page and scroll Attack and Defense to their ends.")) { capture.wars.lastRead(now: $0) }
-                row("Kingdom raids", .kingdom, on: raids, String(localized: "Open a raid of your kingdom, wait until its cost shows, and start it.")) { _ in nil }
+                row("Kingdom raids", .kingdom, on: raids, String(localized: "Open a raid of your kingdom, wait until its cost shows, and start it.")) { _ in counted.log.lastRead }
             } header: {
                 Heading("The app scans for")
             }

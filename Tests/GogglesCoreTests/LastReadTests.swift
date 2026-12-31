@@ -23,6 +23,18 @@ final class LastReadTests: XCTestCase {
         XCTAssertTrue(when(date(28, 10, year: 2025)).contains("2025"))
     }
 
+    // MARK: Raids
+
+    func testTheRaidRowNamesTheLatestRaidThatWasRead() {
+        XCTAssertNil(RaidLog().lastRead)
+        var log = RaidLog()
+        _ = log.add(RaidLog.Entry(date: date(31, 12), raid: "SCRUUG", cost: 1300), calendar: calendar)
+        _ = log.add(RaidLog.Entry(date: date(30, 12), raid: "MORRIGAN", cost: 900), calendar: calendar)
+        _ = log.add(RaidLog.Entry(date: date(31, 13), raid: "Added", cost: 5, byHand: true), calendar: calendar)
+        XCTAssertEqual(log.lastRead?.what, "Scruug, \(1300.formatted()) orns")
+        XCTAssertEqual(log.lastRead?.isLeft, false)
+    }
+
     // MARK: Items
 
     func testAnItemIsUnfinishedOnlyWhileItsQualityWaitsForSlots() {
