@@ -1105,10 +1105,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Kingdom War page: its pairs and their results are added to the war it belongs to. How light
     /// each line is has to be measured, since the page tells the loser of a battle by dimming the name.
     /// The app's own War page has the game's heading too, and a capture sees it while the app is switched to or
-    /// from. Its list of saved wars is what the game's page does not have.
+    /// from. Its list of saved wars is what the game's page does not have. The Start page sliding over the game's War
+    /// page gave its button's text as a kingdom's name, so that button makes a screen the app's own too.
     private static func isOwnWarPage(_ texts: [String]) -> Bool {
-        let own = String(localized: "Kept wars")
-        return texts.contains { $0.localizedCaseInsensitiveCompare(own) == .orderedSame }
+        let own = [String(localized: "Kept wars"), String(localized: "Start capture"), String(localized: "Stop capture")]
+        return texts.contains { text in own.contains { text.localizedCaseInsensitiveCompare($0) == .orderedSame } }
     }
 
     /// Writes the line with the battery's level and whether it charges after it: a phone low on power may read slowly.
