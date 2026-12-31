@@ -22,4 +22,6 @@ Stops are signalled in a war that is already read too, until every pair of both 
 
 Nothing is sent as news long after it happened. If iOS has held the app back and a notification or a vibration is more than half a minute late, it is left out. What was read is saved all the same. The notification of a stopped capture always comes.
 
+When you open the app, the notifications it has sent are removed from Notification Center.
+
 iOS decides whether any notification of the app is shown at all. If notifications are off in iOS, the Notifications page says so and has a button to the app's notification settings.

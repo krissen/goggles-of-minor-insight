@@ -74,6 +74,7 @@ struct GogglesApp: App {
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
             .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
+            .onChange(of: scenePhase, initial: true) { _, phase in if phase == .active { NoticeActions.clearDelivered() } }
             .screenshotResult(capture)
             .sheet(isPresented: $actions.showsSettings) {
                 NavigationStack {
