@@ -569,6 +569,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             bannerNoted = false
             FrameSink.note("capture starting \(Date().formatted(.iso8601.year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
             (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
+            Self.standstill.withLock { $0.mark() }
             Self.note(TextReading.setup())
             Self.note(TextReading.modelCache())
             Self.noteWithBattery("capture started with")
@@ -788,6 +789,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
         }
     }
+
+    /// Marked as readings are done, so that a queue worked through is told from an app that stood still.
+    private static let standstill = OSAllocatedUnfairLock(initialState: Standstill())
+    private static func due(queued seen: Date) -> Date { standstill.withLock { $0.due(queued: seen) } }
 
     private static let vibrations = DispatchQueue(label: "goggles.vibrations")
     /// One pattern at a time, with a pause after it, so that a stop's and the war's are never felt as one.
@@ -1105,6 +1110,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         record.parts = parts.map { "\($0.name) \(Int($0.seconds * 1000))" }
         record.screen = war ? "war" : Self.screen(found).headed ? "record" : ItemScreen(lines: found.map(\.text), underNotice: covered != nil) != nil ? "item" : "other"
         lastReadingEnded = Date()
+        Self.standstill.withLock { $0.mark() }
         readingTimes.add(record)
         if record.totalMs > 1000 || record.error != nil || record.kind == "warm-up" || UserDefaults.standard.bool(forKey: TextReading.everyKey) {
             Self.note(record.line)
@@ -1249,7 +1255,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A screen none of whose pairs was taken says nothing of which war is on screen: the newest may be another.
         guard pairs > 0 else { return true }
         // A war read before has been walked through when the look has seen all of it, and that is felt like a war read.
-        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read", due: seen) }
+        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read", due: Self.due(queued: seen)) }
         // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
         // where the player has chosen so.
         let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
@@ -1536,7 +1542,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
     private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, begins: Bool = false, vibrates: Bool = false, due: Date? = nil, logged: String) {
-        let due = due ?? shownAt
+        // The war's and the reading's catching up come of a queue, which takes its time while the player waits.
+        let due = id == "war" || id == "stops-read" ? Self.due(queued: due ?? shownAt) : due ?? shownAt
         // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
