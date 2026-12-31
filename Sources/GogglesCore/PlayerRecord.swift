@@ -260,14 +260,17 @@ public struct RankLog: Equatable, Codable {
                 continue
             }
             var day = measurements[at]
-            if !wholeDays {
-                for (label, value) in new.stats where day.stats[label] == nil || Self.number(day.stats[label]!) != Self.number(value) {
-                    day.stats[label] = value
-                }
-            } else if day.stats != new.stats {
+            if wholeDays, day.stats != new.stats {
                 day = new
                 // A day without a place, as from a screenshot, does not take away the one the phone has.
                 if new.latitude == nil { (day.latitude, day.longitude) = (measurements[at].latitude, measurements[at].longitude) }
+            } else {
+                for (label, value) in new.stats where day.stats[label] == nil || Self.number(day.stats[label]!) != Self.number(value) {
+                    day.stats[label] = value
+                }
+                // The day keeps its own values, so it has been read as far as either says, and when the later one does.
+                if new.complete == true { day.complete = true }
+                day.read = [day.read, new.read].compactMap { $0 }.max()
             }
             measurements[at] = day
         }
