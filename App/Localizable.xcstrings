@@ -5179,6 +5179,186 @@
           }
         }
       }
+    },
+    "today" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "idag"
+          }
+        }
+      }
+    },
+    "yesterday" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "igår"
+          }
+        }
+      }
+    },
+    "today %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "idag %@"
+          }
+        }
+      }
+    },
+    "yesterday %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "igår %@"
+          }
+        }
+      }
+    },
+    "%@ has no quality yet. Scroll slowly down to Slots in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ har ingen kvalitet än. Bläddra långsamt ned till Slots i spelet."
+          }
+        }
+      }
+    },
+    "The ranks are read. Scroll Player Record to its end in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Placeringarna är lästa. Bläddra Player Record till slutet i spelet."
+          }
+        }
+      }
+    },
+    "Scroll Player Record to its end in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra Player Record till slutet i spelet."
+          }
+        }
+      }
+    },
+    "%@, %lld pairs in each list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld par i varje lista"
+          }
+        }
+      }
+    },
+    "%@, %lld pairs in Attack and %lld in Defense" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@, %2$lld par i Attack och %3$lld i Defense"
+          }
+        }
+      }
+    },
+    "Attack is read. Scroll Defense to its end in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attack är läst. Bläddra Defense till slutet i spelet."
+          }
+        }
+      }
+    },
+    "Defense is read. Scroll Attack to its end in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Defense är läst. Bläddra Attack till slutet i spelet."
+          }
+        }
+      }
+    },
+    "Scroll Attack and Defense to their ends in the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra Attack och Defense till slutet i spelet."
+          }
+        }
+      }
+    },
+    "Scroll Attack again in the game: it has fewer pairs than Defense." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Attack igen i spelet: där är färre par än i Defense."
+          }
+        }
+      }
+    },
+    "Scroll Defense again in the game: it has fewer pairs than Attack." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Defense igen i spelet: där är färre par än i Attack."
+          }
+        }
+      }
+    },
+    "%lld values" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld value"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld values"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld värde"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld värden"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

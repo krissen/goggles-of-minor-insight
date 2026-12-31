@@ -172,6 +172,8 @@ struct SettingsView: View {
         clearsBeforeInsert = SharedStore.clearsBeforeInsert
         capture.rank = RankStore.load()
         capture.wars = WarStore.load()
+        capture.item = LastItem.load()
+        if let item = capture.item { capture.lastItem = item.name }
         Part.adopt(hasWars: !capture.wars.wars.isEmpty)
         capture.banners += 1 // the record page reads the picture again
         let added = capture.rank.measurements.count - before

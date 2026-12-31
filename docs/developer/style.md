@@ -32,6 +32,8 @@ The heading typeface, Cinzel Decorative, is for short headings in the game's loo
 
 A page is a `ThemedForm`, or a list with `.themedPage()`; both leave 20 points of air under the last row. A section that has parts heads each with a `SubHeading`, not with a section of its own. A section has a heading when it has more than one row or when a row would not explain itself, and a footer for what the player needs to know before using the rows. A row has its caption at the leading edge and its value or control at the trailing edge.
 
+A row that tells the state of something, as those on Start, is a `ScanRow`: the name, when it was at the trailing edge in the secondary footnote, a chevron, and the state under the name. An orange mark goes with a text that says what is left to do, never alone. The whole row opens the page. `tools/start_rows.swift` draws the rows at the standard and the largest text size without a simulator.
+
 ## Words
 
 The game's own words stay as the game writes them, in every language: Slots, DETAILS, Player Record, the names of the stats and the quality words. The app's own words are translated, one word for one thing. The texts are in the String Catalogs, and `tools/check_strings.py` fails when one lacks a translation.

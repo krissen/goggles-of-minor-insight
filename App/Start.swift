@@ -5,6 +5,8 @@ import SwiftUI
 /// Where the app opens: the capture, the screenshots and what is read from them.
 struct StartView: View {
     @ObservedObject var capture: Capture
+    /// Goes to the tab of what a row is about.
+    var opens: (Part) -> Void = { _ in }
     @State private var screenshots: [PhotosPickerItem] = []
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
@@ -66,9 +68,9 @@ struct StartView: View {
                 }
             }
             Section {
-                part("Items", inventory, "Open an item in your inventory.")
-                part("Player record", record, "Open Player Record in the game, under Achievements, and scroll to the end.")
-                part("Kingdom war", kingdom, "Open your kingdom's War page and scroll Attack and Defense to their ends.")
+                row("Items", .inventory, on: inventory, String(localized: "Open an item in your inventory.")) { _ in capture.item?.lastRead }
+                row("Player record", .record, on: record, String(localized: "Open Player Record in the game, under Achievements, and scroll to the end.")) { capture.rank.lastRead(now: $0) }
+                row("Kingdom war", .kingdom, on: kingdom, String(localized: "Open your kingdom's War page and scroll Attack and Defense to their ends.")) { capture.wars.lastRead(now: $0) }
             } header: {
                 Heading("The app scans for")
             }
@@ -76,12 +78,21 @@ struct StartView: View {
         .themedPage()
     }
 
-    private func part(_ name: LocalizedStringKey, _ on: Bool, _ how: LocalizedStringKey) -> some View {
-        VStack(alignment: .leading) {
-            Text(name).foregroundStyle(on ? .primary : .secondary)
-            Text(on ? how : "Off. Turn it on behind the gear, under Sections.").lookFont(.footnote).foregroundStyle(.secondary)
+    /// Drawn anew each minute, since a day that goes by changes both what a row says and when it says it was.
+    private func row(_ name: LocalizedStringKey, _ part: Part, on: Bool, _ prompt: String, last: @escaping (Date) -> LastRead?) -> some View {
+        TimelineView(.everyMinute) { minute in
+            if on {
+                let last = last(minute.date)
+                ScanRow(name: name, text: last?.what ?? prompt, when: last?.when(now: minute.date), isLeft: last?.isLeft == true) { opens(part) }
+            } else {
+                VStack(alignment: .leading) {
+                    Text(name)
+                    Text("Off. Turn it on behind the gear, under Sections.").lookFont(.footnote)
+                }
+                .foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
         }
-        .accessibilityElement(children: .combine)
     }
 }
 

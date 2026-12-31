@@ -84,3 +84,5 @@ moving 8 11 defence-two
 end 16
 once 0 end TOLD  Scroll Defense again: 3 pairs read in Attack and 2 in Defense, and a war has as many in each.
 never 0 end TOLD  Kingdom war read
+expect 0 end ROW   war: left Scroll Defense again
+never 0 end ROW   war: read

@@ -62,3 +62,4 @@ at 3 defence
 end 10
 once 3 end TOLD  Defense is read: Go on with Attack.
 never 0 end TOLD  Attack is read
+expect 0 end ROW   war: left Defense is read. Scroll Attack
