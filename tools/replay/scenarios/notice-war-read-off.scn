@@ -71,6 +71,6 @@ at 70.5 further
 at 73 defence
 end 100
 never 0 end pairs in each list.
-expect 0 end TOLD  Kingdom war read: The war is already read.
+expect 0 end TOLD  Kingdom war read: This war was last read
 expect 0 end notice not sent, turned off:
 never 0 end war read: vibration asked
