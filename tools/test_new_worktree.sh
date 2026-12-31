@@ -243,7 +243,7 @@ chmod +x "$tmp/stubs/"*
 (cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./icon_probe.sh device team local/war/shot.png >/dev/null 2>&1) || fail "icon_probe with stand-ins"
 [ "$(snapshot)" = "$before" ] || fail "icon_probe wrote into the main checkout"
 [ -s "$work/tools/local/war/shot.png" ] || fail "icon_probe did not write where the caller meant"
-(cd "$work/tools" && PATH="$tmp/stubs:$PATH" PREVIEW_HEAVY_LOCK= PREVIEW_SWAP=100000000 PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 ./preview_pages.sh local/war/preview >/dev/null 2>&1) || fail "preview_pages with stand-ins"
+out=$(cd "$work/tools" && PATH="$tmp/stubs:$PATH" PREVIEW_LOCK="$tmp/preview.lock" PREVIEW_HEAVY_LOCK= PREVIEW_SWAP=100000000 PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 ./preview_pages.sh local/war/preview 2>&1) || fail "preview_pages with stand-ins"
 [ "$(snapshot)" = "$before" ] && [ -s "$work/tools/local/war/preview/game-war.png" ] || fail "preview_pages did not write where the caller meant"
 
 works() {
