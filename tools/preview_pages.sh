@@ -200,6 +200,7 @@ import SwiftUI
     static let noCatalog = ""
     var status = String(localized: "Idle"), lastItem = "Celestial Lute", notifications = "", notificationsAllowed = true, seen = "Dokkalfar Sword | Att: 329 (+316) Mag: 0"
     var lastScan: Scan? = lute
+    var item: LastItem? = LastItem(name: "Balor Helmet", outcome: .scroll, read: Date())
     var isCapturing = false
     var failed = false
     var frames = 42, banners = 0

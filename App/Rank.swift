@@ -98,6 +98,8 @@ struct Backup: Codable, Transferable {
     /// Absent from a file written before the sections.
     var choices: Choices?
     var banner: Data?
+    /// The item read last. Absent from a file written before it was kept.
+    var lastItem: LastItem?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
@@ -122,7 +124,7 @@ struct Backup: Codable, Transferable {
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
-            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner))
+            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner), lastItem: LastItem.load())
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -151,6 +153,7 @@ struct Backup: Codable, Transferable {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
         restoreWishlists()
+        lastItem?.restore()
         choices?.restore()
         if Banner.restore(banner, to: RankStore.banner) { FrameSink.note("restore: banner written") }
         FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")

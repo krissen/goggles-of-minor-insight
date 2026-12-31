@@ -105,7 +105,7 @@ struct GogglesApp: App {
 
     @ViewBuilder private func page(_ part: Part) -> some View {
         switch part {
-        case .start: StartView(capture: capture)
+        case .start: StartView(capture: capture) { open = $0 }
         case .inventory: InventoryView(capture: capture)
         case .record: RankView(capture: capture) { open = .start }
         case .kingdom: WarView(capture: capture)
@@ -168,7 +168,9 @@ final class Capture: NSObject, ObservableObject {
     /// Without the catalog nothing can be assessed, and the player must be told why nothing happens.
     static let noCatalog = String(localized: "No item catalog in this build. See Building in the README.")
     @Published var frames = 0
-    @Published var lastItem = "–"
+    /// The item read last, kept between runs.
+    @Published var item = LastItem.load()
+    @Published var lastItem = LastItem.load()?.name ?? "–"
     @Published var lastScan: Scan?
     @Published var isCapturing = false
     /// The last press on Start did not start a capture; the page shows and says it.
@@ -196,6 +198,7 @@ final class Capture: NSObject, ObservableObject {
                 if let item { self?.lastItem = item }
             }
         }
+        sink.onItem = { [weak self] item in Task { @MainActor in self?.item = item } }
         sink.onRank = { [weak self] log in Task { @MainActor in self?.rank = log } }
         sink.onWar = { [weak self] log in Task { @MainActor in self?.wars = log } }
         sink.onBanner = { [weak self] in Task { @MainActor in self?.banners += 1 } }
@@ -463,6 +466,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastWarStop = Date.distantPast
     var onUpdate: (@Sendable (Int, String?, String) -> Void)?
     var onScan: ((Scan) -> Void)?
+    var onItem: ((LastItem) -> Void)?
     var onRank: ((RankLog) -> Void)?
     var onBanner: (() -> Void)?
     var onWar: ((WarLog) -> Void)?
@@ -892,7 +896,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
-            timed("record") { record(found, in: image, day: RankLog.day(of: stop?.seen ?? Date()), live: true) }
+            timed("record") { record(found, in: image, day: RankLog.day(of: stop?.seen ?? Date()), live: true, seen: stop?.seen ?? Date()) }
         } else if let day {
             record(found, in: image, day: day, live: false)
         } else if Self.screen(found).stats.isEmpty {
@@ -938,6 +942,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.insert, detail: "") }
         }
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
+        // Where no name was read, the item before is still the one read last.
+        if let outcome = announcer.outcome, outcome != .unread, reading?.screen != nil || reading?.scan != nil {
+            let item = LastItem(name: announcer.insert, outcome: outcome, read: stop?.seen ?? Date())
+            item.save()
+            onItem?(item)
+        }
         if let notice {
             var told = notice
             var logged = announcer.outcome == .unassessable ? "of an item with nothing to assess" : "of an item that is not in the catalog"
@@ -1317,9 +1327,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Reads screens of the War page into the log, and says how many pairs they held.
     private func file(_ screens: [War.Screen], seen: Date? = nil) -> (pairs: Int, log: WarLog, before: [WarLog.Entry]) {
         let day = RankLog.day(of: Date())
-        var (pairs, changed, before) = (0, false, [WarLog.Entry]())
+        var (pairs, changed, before, saved) = (0, false, [WarLog.Entry](), WarLog())
         let log = WarStore.update { log in
-            before = log.wars
+            (before, saved) = (log.wars, log)
             for screen in screens {
                 // A kept frame is filed by when it was seen, and a chosen screenshot by when it is read.
                 if let seen {
@@ -1330,15 +1340,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             changed = log.wars.map(\.war) != before.map(\.war)
         }
-        if changed {
-            FrameSink.note("war: \(Int(pairs)) pairs read, saved")
-            onWar?(log)
-        }
+        if changed { FrameSink.note("war: \(Int(pairs)) pairs read, saved") }
+        // Also when no pair changed: the time of the reading did.
+        if log != saved { onWar?(log) }
         return (pairs, log, before)
     }
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
-    private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool) {
+    private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool, seen: Date = Date()) {
         let screen = Self.screen(found)
         if !screen.unread.isEmpty {
             for label in RankStore.load().unread(screen) { Self.note("no number read for '\(label)'") }
@@ -1351,15 +1360,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             var (changed, news) = (false, [Int]())
             let log = RankStore.update(later: live) { log in
                 let before = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) }
-                changed = log.take(screen, day: day, latitude: place?.0, longitude: place?.1)
+                changed = log.take(screen, day: day, at: seen, latitude: place?.0, longitude: place?.1)
                 let after = log.measurements.last { $0.day == day }.map { day in ranks.map(day.number) } ?? []
                 if after != before { news = after.compactMap { $0 } }
             }
             let count = log.measurements.last { $0.day == day }?.stats.count ?? 0
             if changed {
                 if live { recordUnsaved = true } else { FrameSink.note("record: saved, \(Int(count)) values for the day") }
-                onRank?(log)
             }
+            // Also when nothing changed: the time of the reading did.
+            if changed || screen.headed { onRank?(log) }
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
