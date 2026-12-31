@@ -118,6 +118,56 @@ final class LastReadTests: XCTestCase {
         XCTAssertEqual(other.measurements[0].complete, true)
     }
 
+    /// One day in the app and in a file, each with or without the marks of when it was read and whether to its end.
+    func testTheMarksOfADayFollowItsValuesFromAFile() throws {
+        let (early, late) = (date(31, 9), date(31, 18))
+        func one(_ stats: [String: String], _ complete: Bool?, _ read: Date?) -> RankLog {
+            var day = RankLog.Measurement(day: "2026-12-31", stats: stats)
+            (day.complete, day.read) = (complete, read)
+            let json = try! JSONEncoder().encode(["measurements": [day]])
+            return try! JSONDecoder().decode(RankLog.self, from: json)
+        }
+        let marks: [Bool?] = [nil, false, true], times: [Date?] = [nil, early, late]
+        for own in marks { for file in marks { for mine in times { for theirs in times {
+            for (values, whole) in [(["Wins": "3"], true), (["Wins": "3"], false), (["Wins": "4"], true), (["Wins": "4"], false)] {
+                var log = one(["Wins": "3"], own, mine)
+                log.merge(one(values, file, theirs), wholeDays: whole)
+                let day = log.measurements[0], what = "\(values) whole \(whole), read whole \(String(describing: own)) and \(String(describing: file))"
+                XCTAssertEqual(day.stats, values)
+                if whole, values["Wins"] == "4" {
+                    // The file's values take the place of the app's, and the marks are theirs.
+                    XCTAssertEqual(day.complete, file, what)
+                    XCTAssertEqual(day.read, theirs, what)
+                } else {
+                    XCTAssertEqual(day.complete, own == true || file == true ? true : own, what)
+                    XCTAssertEqual(day.read, [mine, theirs].compactMap { $0 }.max(), what)
+                }
+            }
+        } } } }
+    }
+
+    /// The owner's record, which is not in the repository, as the export holds it: the app's day is unfinished and the file's is not.
+    func testASavedRecordBringsItsMarks() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("local")
+        let data = try? Data(contentsOf: folder.appendingPathComponent("diag-2026-12-31h-659d64c/rank.json"))
+        try XCTSkipIf(data == nil, "no saved record")
+        func marked(_ complete: Bool, _ read: Date) throws -> RankLog {
+            var json = try JSONSerialization.jsonObject(with: data!) as! [String: Any]
+            var days = json["measurements"] as! [[String: Any]]
+            (days[days.count - 1]["complete"], days[days.count - 1]["read"]) = (complete, read.timeIntervalSinceReferenceDate)
+            json["measurements"] = days
+            return try JSONDecoder().decode(RankLog.self, from: JSONSerialization.data(withJSONObject: json))
+        }
+        let day = try XCTUnwrap(try JSONDecoder().decode(RankLog.self, from: data!).measurements.last?.day)
+        let moment = try XCTUnwrap(ISO8601DateFormatter().date(from: day + "T10:00:00Z"))
+        var app = try marked(false, moment)
+        let file = try marked(true, moment + 3600)
+        XCTAssertEqual(app.lastRead(now: moment, calendar: calendar)?.isLeft, true)
+        app.merge(file)
+        XCTAssertEqual(app.lastRead(now: moment, calendar: calendar)?.isLeft, false)
+        XCTAssertEqual(app.measurements, file.measurements)
+    }
+
     // MARK: Kingdom war
 
     private func log(_ attack: Int, _ defence: Int, ends: Date? = nil, ended: Set<War.List>, done: Bool? = nil) -> WarLog {
