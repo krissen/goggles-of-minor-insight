@@ -280,8 +280,10 @@ final class Capture: NSObject, ObservableObject {
 
     func stop() {
         Task {
-            try? await stream?.stopCapture()
+            // Let go of the stream first: a stop asked for here is not to be told as one by iOS.
+            let old = stream
             stream = nil
+            try? await old?.stopCapture()
             isCapturing = false
             FrameSink.note("capture stopped")
             status = String(localized: "Stopped")
@@ -305,7 +307,9 @@ final class Capture: NSObject, ObservableObject {
 
     fileprivate func begin(with filter: SCContentFilter) async {
         if stream != nil { FrameSink.note("capture: replaces the one running") }
-        try? await stream?.stopCapture()
+        let old = stream
+        stream = nil
+        try? await old?.stopCapture()
         sink.reset()
         let config = SCStreamConfiguration()
         do {
@@ -313,11 +317,14 @@ final class Capture: NSObject, ObservableObject {
             try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.looks)
             try await new.startCapture()
             FrameSink.note("capture started")
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["capture-stopped"])
             stream = new
             isCapturing = true
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // The capture this one was to replace is stopped by now.
+            isCapturing = false
             // Saying no to the system's question is not a failure.
             if (error as? SCStreamError)?.code == .userDeclined {
                 status = String(localized: "Stopped")
@@ -355,14 +362,14 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            // A lock and the player's stop in iOS's own controls come with the same code, so both are told.
             let byPlayer = (error as? SCStreamError)?.code == .userStopped
-            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            FrameSink.note("capture stopped\(byPlayer ? " by the player or by a lock" : " by the system"): \(FrameSink.code(error))")
             sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
             status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
-            if !byPlayer { Self.tellStopped() }
+            Self.tellStopped()
         }
     }
 }

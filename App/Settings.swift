@@ -40,7 +40,7 @@ struct SettingsView: View {
                 Text("A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
-                NavigationLink("Notices") { NoticeSettings() }
+                NavigationLink("Notifications") { NoticeSettings() }
             }
             Section {
                 NavigationLink("Keyboard") { KeyboardSettings() }
@@ -100,7 +100,7 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notices, you are told when to scroll on. The scanning may finish after you have.")
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on. The scanning may finish after you have.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
@@ -137,7 +137,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notice settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -251,10 +251,10 @@ struct DiagnosticsPage: View {
                 // What most visits to the page are for.
                 .prominentButton().controlSize(.large).buttonRow(look)
                 .disabled(!hasSaved || zipping)
-                Text("The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
+                Text("The file is not cleaned. It can hold names, chat and notifications from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
                 if !hasSaved { Text("Nothing is saved to share. Turn on Save diagnostics first.").lookFont(.footnote) }
             } footer: {
-                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
+                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
                     .footerFont()
             }
             Section {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// The switches of the Notices page. Each is on until the player turns it off.
+/// The switches of the Notifications page. Each is on until the player turns it off.
 public enum NoticeChoice: String, CaseIterable {
     case item, record, war, warStart, warList, warRead, warAgain, raid, captureStopped
 

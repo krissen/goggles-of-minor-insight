@@ -5,7 +5,7 @@ public struct Choices: Codable, Equatable {
     public var inventory, record, kingdom, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
-    /// The switches of the Notices page, by name.
+    /// The switches of the Notifications page, by name.
     public var notices: [String: Bool]?
 
     public static func current(in defaults: UserDefaults = .standard) -> Choices {

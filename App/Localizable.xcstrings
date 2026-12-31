@@ -41,7 +41,7 @@
         }
       }
     },
-    "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
+    "Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -51,7 +51,7 @@
         }
       }
     },
-    "Item notice" : {
+    "Item notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -61,17 +61,7 @@
         }
       }
     },
-    "Notices" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Notiser"
-          }
-        }
-      }
-    },
-    "Notices are off in iOS" : {
+    "Notifications are off in iOS" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -81,7 +71,7 @@
         }
       }
     },
-    "Off: no notice or stop signal from the war. On: the ones chosen below." : {
+    "Off: no notifications or stop signal from the war. On: the ones chosen below." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -91,7 +81,7 @@
         }
       }
     },
-    "Off: no notice. On: a notice that Attack or Defense is read." : {
+    "Off: no notifications. On: a notification that Attack or Defense is read." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -101,7 +91,7 @@
         }
       }
     },
-    "Off: no notice. On: a notice when both lists are complete." : {
+    "Off: no notifications. On: a notification when both lists are complete." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -111,17 +101,17 @@
         }
       }
     },
-    "Off: no notice. On: a notice when the system stops the capture." : {
+    "Off: no notifications. On: a notification when the capture stops, unless you stop it in Goggles." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: en notis när systemet avbryter avläsningen."
+            "value" : "Av: ingen notis. På: en notis när avläsningen stoppas, om du inte stoppar den i Goggles."
           }
         }
       }
     },
-    "Off: no notice. On: a notice when the war page is seen." : {
+    "Off: no notifications. On: a notification when the war page is seen." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -131,7 +121,7 @@
         }
       }
     },
-    "Off: no notice. On: a notice at once that the war is read, then of new outcomes or that nothing is new." : {
+    "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -141,7 +131,7 @@
         }
       }
     },
-    "Off: no notice; the name still goes to the keyboard. On: a notice for each item." : {
+    "Off: no notifications; the name still goes to the keyboard. On: a notification for each item." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -151,7 +141,7 @@
         }
       }
     },
-    "Off: no notice of the ranks or the record; both are still saved. On: a notice when the ranks are read and when the record is saved." : {
+    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -171,7 +161,7 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notices, you are told when to scroll on. The scanning may finish after you have." : {
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on. The scanning may finish after you have." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -191,7 +181,7 @@
         }
       }
     },
-    "Record notice" : {
+    "Record notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -241,7 +231,7 @@
         }
       }
     },
-    "The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place." : {
+    "The file is not cleaned. It can hold names, chat and notifications from your screen. Look through it before you send it, above all to a public place." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1107,7 +1097,7 @@
         }
       }
     },
-    "A list is a file of items wanted for a build. A notice about an item on a list names the list." : {
+    "A list is a file of items wanted for a build. A notification about an item on a list names the list." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3090,7 +3080,7 @@
         }
       }
     },
-    "The emoji that begins the title of such a notice. Leave it empty for none." : {
+    "The emoji that begins the title of such a notification. Leave it empty for none." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3340,7 +3330,7 @@
         }
       }
     },
-    "War notices" : {
+    "War notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3430,7 +3420,7 @@
         }
       }
     },
-    "With Nothing, no notice about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
+    "With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3650,7 +3640,7 @@
         }
       }
     },
-    "Silent notice" : {
+    "Silent notification" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3660,7 +3650,7 @@
         }
       }
     },
-    "Notice with sound" : {
+    "Notification with sound" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4120,7 +4110,7 @@
         }
       }
     },
-    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notice settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4410,7 +4400,7 @@
         }
       }
     },
-    "Off: only the notice. On: the phone also vibrates three times when both lists are complete." : {
+    "Off: only the notification. On: the phone also vibrates three times when both lists are complete." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
