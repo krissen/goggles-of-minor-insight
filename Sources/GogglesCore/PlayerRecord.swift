@@ -63,6 +63,10 @@ public struct RankLog: Equatable, Codable {
         /// How many times each spelling of a label was read that day. The text reader misspells now and then,
         /// and the spelling read most often is the one kept.
         var seen: [String: Int]?
+        /// Whether the last section, STATISTICS, has been seen that day, and when the day was last read. Nil in days
+        /// saved before these were kept, and in those of a list of ranks; `read` also for a screenshot of another day.
+        public internal(set) var complete: Bool?
+        public internal(set) var read: Date?
         public init(day: String, stats: [String: String], latitude: Double? = nil, longitude: Double? = nil) {
             (self.day, self.stats, self.latitude, self.longitude) = (day, stats, latitude, longitude)
         }
@@ -114,12 +118,12 @@ public struct RankLog: Equatable, Codable {
     /// Takes what one screen showed. The boards change once a day, so the day has one measurement, which grows
     /// as the player scrolls. A screen without a heading counts only when it continues what the day already has,
     /// with two values the same: the end of a long list has no heading above it, and neither has any other screen.
-    /// Returns whether anything was added or changed.
+    /// Returns whether anything was added or changed, the moment of the reading aside.
     @discardableResult
-    public mutating func take(_ screen: PlayerScreen, day: String, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
+    public mutating func take(_ screen: PlayerScreen, day: String, at moment: Date? = nil, latitude: Double? = nil, longitude: Double? = nil) -> Bool {
         let at = measurements.firstIndex { $0.day == day }
         var today = at.map { measurements[$0] } ?? Measurement(day: day, stats: [:], latitude: latitude, longitude: longitude)
-        let before = today.stats, headed = sections
+        let before = today.stats, headed = sections, whole = today.complete
         // A day first read without a place, as from a screenshot, takes the place of a later reading.
         let placed = today.latitude == nil && latitude != nil && longitude != nil
         if placed { (today.latitude, today.longitude) = (latitude, longitude) }
@@ -151,10 +155,13 @@ public struct RankLog: Equatable, Codable {
             if let heading = screen.under[label] { sections = (sections ?? [:]).merging([key: heading]) { $1 } }
         }
         today.seen = seen
+        // Never unsaid: a shorter look later in the day leaves the day read.
+        if screen.sections.contains("STATISTICS") { today.complete = true } else if at == nil { today.complete = false }
+        if let moment, Self.day(of: moment) == day { today.read = max(moment, today.read ?? moment) }
         if let at { measurements[at] = today } else { measurements.append(today) }
         measurements.sort { $0.day < $1.day }
         // A heading learnt for a known line moves it on the page, so that counts as a change too.
-        return today.stats != before || placed || sections != headed
+        return today.stats != before || placed || sections != headed || today.complete != whole
     }
 
     /// Whether two labels are one, misread: a few letters apart, and a letter more when their values are the same.
@@ -253,14 +260,17 @@ public struct RankLog: Equatable, Codable {
                 continue
             }
             var day = measurements[at]
-            if !wholeDays {
-                for (label, value) in new.stats where day.stats[label] == nil || Self.number(day.stats[label]!) != Self.number(value) {
-                    day.stats[label] = value
-                }
-            } else if day.stats != new.stats {
+            if wholeDays, day.stats != new.stats {
                 day = new
                 // A day without a place, as from a screenshot, does not take away the one the phone has.
                 if new.latitude == nil { (day.latitude, day.longitude) = (measurements[at].latitude, measurements[at].longitude) }
+            } else {
+                for (label, value) in new.stats where day.stats[label] == nil || Self.number(day.stats[label]!) != Self.number(value) {
+                    day.stats[label] = value
+                }
+                // The day keeps its own values, so it has been read as far as either says, and when the later one does.
+                if new.complete == true { day.complete = true }
+                day.read = [day.read, new.read].compactMap { $0 }.max()
             }
             measurements[at] = day
         }

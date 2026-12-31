@@ -4,6 +4,8 @@ Start a capture. In the game, tap Achievements in the menu and then the Player R
 
 The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
 
+The Player record row on the Start tab has an orange mark while today's record is unfinished. The mark goes away when the app has seen the last section, STATISTICS, or when the day is over.
+
 The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.
 
 A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken. When a screenshot carries no date of its own, the app asks for the day, and saves nothing from it if you cancel.

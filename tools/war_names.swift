@@ -53,7 +53,7 @@
 //   local/war_names --tags $(find local -name wars.json)
 //
 // --lone lists the pairs of saved wars that one list alone has, and which of them are no duel by War.misread; then how
-// many real duels that rule would take, were their other half unread:
+// many real duels that rule would take, were their other half unread, and which players of one roster it takes for each other:
 //
 //   local/war_names --lone $(find local -name wars.json)
 //
@@ -582,6 +582,19 @@ func guarded(_ path: String) throws -> URL {
                 } }
             }
             print("\(limit) letters in a row: \(taken[limit]?.count ?? 0) of \(real.count) real duels taken with their other half unread, \(wrong) of \(tried) pairs of players not in the war")
+        }
+        // Two players of one roster side by side: how often one has enough of the other's letters, a duel's other side aside.
+        for limit in limits {
+            var tried = 0, wrong = Set<String>()
+            for players in names.values {
+                for name in players { for other in players where other != name {
+                    tried += 1
+                    let duel = [War.Battle(attacker: name, defender: "Dogwood"), War.Battle(attacker: "Dogwood", defender: name)]
+                    if War(of: duel + [War.Battle(attacker: other, defender: "Dogwood Dogwood")]).misread(sharing: limit).contains(2) { wrong.insert("\(other) for \(name)") }
+                } }
+            }
+            print("\(limit) letters in a row: \(wrong.count) of \(tried) players taken for another of their roster")
+            if limit == 6 { for line in wrong.sorted() { print("   \(line)") } }
         }
     }
 

@@ -136,6 +136,42 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.joinDoubles(), 0)
     }
 
+    /// The player may have removed one pair from both of two entries that hold the same war.
+    func testAPairRemovedFromBothEntriesOfAWarIsRemovedOnce() throws {
+        func entry(_ id: Int, read: Int) throws -> WarLog.Entry {
+            let duels = [("Alder", "Birch"), ("Cedar", "Dogwood"), ("Elm", "Fir")]
+            let battles = duels.flatMap { [#"{"attacker":"\#($0.0)","defender":"\#($0.1)","list":"attack","fought":false}"#, #"{"attacker":"\#($0.1)","defender":"\#($0.0)","list":"defence","fought":false}"#] }
+            let json = #"{"wars":[{"id":"00000000-0000-0000-0000-00000000000\#(id)","day":"2026-01-01","read":\#(read),"done":true,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[\#(battles.joined(separator: ","))]}}],"corrections":{},"rosters":{}}"#
+            var log = try JSONDecoder().decode(WarLog.self, from: Data(json.utf8))
+            log.removePair(log.wars[0].war.lines[1], in: log.wars[0].id)
+            XCTAssertTrue(log.wars[0].isRead)
+            return log.wars[0]
+        }
+        var (joined, merged, other) = (WarLog(), WarLog(), WarLog())
+        joined.wars = [try entry(1, read: 0), try entry(2, read: 60)]
+        XCTAssertEqual(joined.joinDoubles(), 1)
+        // And from an exported file.
+        (merged.wars, other.wars) = ([try entry(1, read: 0)], [try entry(2, read: 60)])
+        merged.merge(other)
+        for log in [joined, merged] {
+            XCTAssertEqual(log.wars.count, 1)
+            XCTAssertEqual(log.wars[0].war.removedCount, 1)
+            XCTAssertTrue(log.wars[0].isRead)
+        }
+    }
+
+    /// Two misreadings of one pair, each removed, are one pair once the names are corrected.
+    func testPairsRemovedAreOneWhenTheirNamesBecomeOne() {
+        var war = War(of: [War.Battle(attacker: "Alder", defender: "Birch", list: .attack), War.Battle(attacker: "Aldcr", defender: "Bjrch", list: .attack),
+                           War.Battle(attacker: "Birch", defender: "Alder", list: .defence)])
+        war.remove(war.lines[0])
+        war.remove(war.lines[0])
+        XCTAssertEqual(war.removedCount, 2)
+        war.rename { ["Aldcr": "Alder", "Bjrch": "Birch"][$0] ?? $0 }
+        XCTAssertEqual(war.removedCount, 1)
+        XCTAssertTrue(war.isEven)
+    }
+
     /// The wars of the owner's own file, which is not in the repository: every one against every other, the later one begun
     /// down its page twenty minutes after the first was read.
     func testOwnWarsAreNeverTakenForEachOther() throws {
@@ -1461,6 +1497,31 @@ final class WarScoreTests: XCTestCase {
         XCTAssertEqual(mended("INR] Cedar", beside: "Dogwood"), "INR] Cedar")
         XCTAssertEqual(mended("[NRA Cedar", beside: "[NR] Dogwood"), "[NRA Cedar")
         XCTAssertEqual(mended("INR] Cedar", beside: "[NR] Dogwood", keeping: ["INR] Cedar"]), "INR] Cedar")
+    }
+
+    /// Players who share a tag share its letters, and a pair that only one list has yet is no less a duel for it.
+    func testASharedTagMakesNoPairAMisreadOne() {
+        func war(_ duels: [(String, String)], lone: (String, String)) -> War {
+            var battles = duels.flatMap { [War.Battle(attacker: $0.0, defender: $0.1, list: .attack), War.Battle(attacker: $0.1, defender: $0.0, list: .defence)] }
+            battles.append(War.Battle(attacker: lone.0, defender: lone.1, list: .attack))
+            return War(of: battles)
+        }
+        let real: [(duels: [(String, String)], lone: (String, String))] = [
+            ([("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood")], ("[NORTHREACH] Alder", "[SOUTHMARCH] Birch")),
+            // After the name, and with a first letter in common too.
+            ([("Cedar [NORTHREACH]", "Dogwood [SOUTHMARCH]")], ("Clover [NORTHREACH]", "Daphne [SOUTHMARCH]")),
+            ([("[NORTH]Cedar", "[SOUTH]Dogwood")], ("[NORTH]Clover", "[SOUTH]Daphne")),
+            // On one side only, and different tags.
+            ([("[NORTHREACH] Cedar", "Dogwood")], ("[NORTHREACH] Alder", "Birch")),
+            ([("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood")], ("[EASTFOLD] Alder", "[WESTFOLD] Birch")),
+        ]
+        for (duels, lone) in real { XCTAssertEqual(war(duels, lone: lone).misread(), [], "\(lone)") }
+        // A name half hidden, or run together with another row's, is still the one it has its letters from.
+        let duels = [("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood"), ("[NORTHREACH] Larch", "[SOUTHMARCH] Hawthorn")]
+        for lone in [("[NORTHREACH] CedLevel 250", "[SOUTHMARCH] DogwBeowulf"), ("NORTHREACH CedLevel 250", "OUTHMARCH] DogwBeowulf"),
+                     ("NORTHREACH] LarchFir", "[SOUTHMARCH] El HawthornElm")] {
+            XCTAssertEqual(war(duels, lone: lone).misread(), [4], "\(lone)")
+        }
     }
 
     /// The two false duels of the owner's saved wars, with names made up: two pages half over each other in the app switcher,

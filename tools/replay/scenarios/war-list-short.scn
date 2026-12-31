@@ -8,7 +8,7 @@ screen top ocr=400
 0.78 0.281 0.98 9
 0.10 0.337 0.67 Level 592
 0.90 0.337 0.68 Level 593
-0.50 0.424 1.00 DEFEAT
+0.80 0.128 0.95 Ends: 20:00:00
 0.28 0.584 0.99 Attack
 0.72 0.584 0.99 Defense
 0.22 0.641 0.95 NORTHREACH
@@ -84,3 +84,5 @@ moving 8 11 defence-two
 end 16
 once 0 end TOLD  Scroll Defense again: 3 pairs read in Attack and 2 in Defense, and a war has as many in each.
 never 0 end TOLD  Kingdom war read
+expect 0 end ROW   war: left Scroll Defense again
+never 0 end ROW   war: read

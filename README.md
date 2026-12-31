@@ -21,6 +21,8 @@ This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Go
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
 
+The Start tab lists the things the app scans for: items, your player record and your kingdom's war. Each row shows what was read last and when. If something is left to read, the row has an orange mark and says what to do in the game, for example "Attack is read. Scroll Defense to its end in the game." Tap a row to open its page.
+
 An adorned item needs one more step: *scroll down.* Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. <!-- INSERT GIF of scanning an adorned item -->
 
 An item that has been assessed by the loupe shows its rating readily. In that case, the app uses that rating instead of calculating from the stats. Some accessories show no stats and can only be assessed with the loupe. A forged item whose level line is not on the screen also stays as a question mark, because its stats fit more than one level.
@@ -54,7 +56,7 @@ Everything happens on the phone. The app has no account and no server. It uses t
 
 The keyboard does not record what you type. The calibration records your touches on its own text, and keeps only how far from each key's centre they land. When you run the app from Xcode you get a debug build, which also keeps the touches of that text in a file in the app. All of it stays on the phone unless you export it: the file from Export all data also holds the keyboard calibration and its touches.
 
-The player record and the banner are files in the app. The place of a measurement is saved only if you turn that on. The app asks for the approximate position only, and saves what it gets rounded to a hundredth of a degree. With the switch on, the place is looked up when you turn the switch on and when a capture starts, and it is stored only with a measurement. The place is also in the file you export, so look at who you send that file to.
+The player record and the banner are files in the app. The app also keeps the name of the last item it read, and when it read it. The place of a measurement is saved only if you turn that on. The app asks for the approximate position only, and saves what it gets rounded to a hundredth of a degree. With the switch on, the place is looked up when you turn the switch on and when a capture starts, and it is stored only with a measurement. The place is also in the file you export, so look at who you send that file to.
 
 Screenshots are read from the pictures you choose. The app does not ask for access to the rest of your photo library.
 

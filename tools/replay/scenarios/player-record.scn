@@ -38,4 +38,6 @@ end 16
 once 0 end TOLD  Rank saved: Global #4321 · Regional #87 · Competitive #1005.
 once 0 end TOLD  Player record saved
 never 0 5.5 TOLD  Player record saved
+once 0 end ROW   record: left The ranks are read.
+expect 0 end ROW   record: read
 never 0 end Kingdom war

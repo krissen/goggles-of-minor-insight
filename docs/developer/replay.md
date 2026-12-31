@@ -1,6 +1,6 @@
 # Replaying a capture on a Mac
 
-`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED` for wars, `KEPT` for scans on a list, `RANK` for the player record, `RAID` for every raid counted so far) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when one does not hold.
+`tools/replay/run.py` plays a scenario to the app's own `FrameSink` and prints, with seconds from the start, what the player would have been told (`TOLD`), what the diagnostics log got (`log`), what was saved (`SAVED` for wars, `KEPT` for scans on a list, `RANK` for the player record, `RAID` for every raid counted so far), what the rows of Start would say when that changes (`ROW`) and what each reading saw (`read`). A scenario states what has to appear and what must not, and the run exits with 1 when one does not hold.
 
     tools/replay/run.py                          # every scenario in tools/replay/scenarios
     tools/replay/run.py --list                   # what each scenario guards
