@@ -529,14 +529,17 @@ public struct War: Equatable, Codable {
         }
     }
 
+    /// The tag in brackets that a name begins or ends with.
+    static func tag(_ name: String) -> String? {
+        name.firstMatch(of: #/^\[([^\[\]]{2,})\]|\[([^\[\]]{2,})\]$/#).flatMap { ($0.1 ?? $0.2).map(String.init) }
+    }
+
     /// The names that carry a tag in brackets which another player of the war has too, with the brackets as they are there:
     /// "INR] Cedar" beside "[NR] Dogwood" is "[NR] Cedar". Both lists can have the one misreading, and no count tells it then.
     /// One of the two brackets has to be read as one, or a name that only begins with the letters would get them.
     mutating func mendTags(keeping kept: Set<String> = []) {
         let names = Set(battles.flatMap { [$0.attacker, $0.defender] })
-        let tags = Set(names.compactMap { name in
-            name.firstMatch(of: #/^\[([^\[\]]{2,})\]|\[([^\[\]]{2,})\]$/#).flatMap { ($0.1 ?? $0.2).map(String.init) }
-        }).sorted()
+        let tags = Set(names.compactMap(Self.tag)).sorted()
         guard !tags.isEmpty else { return }
         for at in battles.indices {
             for side in [\Battle.attacker, \Battle.defender] where !kept.contains(battles[at][keyPath: side]) {
@@ -638,8 +641,18 @@ public struct War: Equatable, Codable {
     /// The places of pairs that are no duel: no list has them mirrored, and either their two names each have a part of the
     /// names of the two players of one duel that both lists have, as when two pages lie half over each other in the app
     /// switcher, or they are the kingdoms' names. A player has one duel in a war, so nothing is lost with such a pair.
-    /// Measured with tools/war_names.swift --lone.
+    /// Measured with tools/war_names.swift --lone. The letters of a tag that several players carry are no likeness by
+    /// themselves: a run that has them has to go three letters on into the name.
     func misread(sharing least: Int = 6) -> [Int] {
+        let tagged = Set(battles.flatMap { [$0.attacker, $0.defender] }).reduce(into: [String: Set<String>]()) { tagged, name in
+            if let tag = Self.tag(name) { tagged[Self.letters(tag), default: []].insert(Self.letters(name)) }
+        }
+        func alike(_ reading: [Character], _ name: String) -> Bool {
+            let run = Self.run(reading, Array(Self.letters(name)))
+            guard let tag = Self.tag(name), tagged[Self.letters(tag)]!.count > 1 else { return run >= least }
+            let bare = Self.letters(name.replacing("[\(tag)]", with: ""))
+            return run >= max(least, Self.letters(tag).count + 3) || Self.run(reading, Array(bare)) >= least
+        }
         let names = battles.map { (one: Array(Self.letters($0.attacker)), other: Array(Self.letters($0.defender))) }
         let mirrored = Set(names.indices.filter { at in names.contains { $0.one == names[at].other && $0.other == names[at].one } })
         let kingdoms = [ours, theirs].compactMap { $0.map { Array(Self.letters($0)) } }
@@ -647,7 +660,7 @@ public struct War: Equatable, Codable {
             guard !mirrored.contains(at) else { return false }
             let (one, other) = names[at]
             return kingdoms.contains(one) && kingdoms.contains(other) || mirrored.contains { duel in
-                Self.run(one, names[duel].one) >= least && Self.run(other, names[duel].other) >= least
+                alike(one, battles[duel].attacker) && alike(other, battles[duel].defender)
             }
         }
     }

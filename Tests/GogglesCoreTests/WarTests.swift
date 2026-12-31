@@ -1463,6 +1463,31 @@ final class WarScoreTests: XCTestCase {
         XCTAssertEqual(mended("INR] Cedar", beside: "[NR] Dogwood", keeping: ["INR] Cedar"]), "INR] Cedar")
     }
 
+    /// Players who share a tag share its letters, and a pair that only one list has yet is no less a duel for it.
+    func testASharedTagMakesNoPairAMisreadOne() {
+        func war(_ duels: [(String, String)], lone: (String, String)) -> War {
+            var battles = duels.flatMap { [War.Battle(attacker: $0.0, defender: $0.1, list: .attack), War.Battle(attacker: $0.1, defender: $0.0, list: .defence)] }
+            battles.append(War.Battle(attacker: lone.0, defender: lone.1, list: .attack))
+            return War(of: battles)
+        }
+        let real: [(duels: [(String, String)], lone: (String, String))] = [
+            ([("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood")], ("[NORTHREACH] Alder", "[SOUTHMARCH] Birch")),
+            // After the name, and with a first letter in common too.
+            ([("Cedar [NORTHREACH]", "Dogwood [SOUTHMARCH]")], ("Clover [NORTHREACH]", "Daphne [SOUTHMARCH]")),
+            ([("[NORTH]Cedar", "[SOUTH]Dogwood")], ("[NORTH]Clover", "[SOUTH]Daphne")),
+            // On one side only, and different tags.
+            ([("[NORTHREACH] Cedar", "Dogwood")], ("[NORTHREACH] Alder", "Birch")),
+            ([("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood")], ("[EASTFOLD] Alder", "[WESTFOLD] Birch")),
+        ]
+        for (duels, lone) in real { XCTAssertEqual(war(duels, lone: lone).misread(), [], "\(lone)") }
+        // A name half hidden, or run together with another row's, is still the one it has its letters from.
+        let duels = [("[NORTHREACH] Cedar", "[SOUTHMARCH] Dogwood"), ("[NORTHREACH] Larch", "[SOUTHMARCH] Hawthorn")]
+        for lone in [("[NORTHREACH] CedLevel 250", "[SOUTHMARCH] DogwBeowulf"), ("NORTHREACH CedLevel 250", "OUTHMARCH] DogwBeowulf"),
+                     ("NORTHREACH] LarchFir", "[SOUTHMARCH] El HawthornElm")] {
+            XCTAssertEqual(war(duels, lone: lone).misread(), [4], "\(lone)")
+        }
+    }
+
     /// The two false duels of the owner's saved wars, with names made up: two pages half over each other in the app switcher,
     /// and the kingdoms' names over the lists.
     func testAPairReadFromTwoPagesAtOnceIsNoDuel() {
