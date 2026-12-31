@@ -141,12 +141,12 @@ final class Screen: @unchecked Sendable {
 
 private struct Scenario {
     enum Event {
-        case show(Screen), screenshots([Screen]), front(Bool), day(String?)
+        case show(Screen), screenshots([Screen]), front(Bool), day(String?), freeze(Double)
         var screens: [Screen] {
             switch self {
             case .show(let screen): [screen]
             case .screenshots(let screens): screens
-            case .front, .day: []
+            case .front, .day, .freeze: []
             }
         }
     }
@@ -203,6 +203,8 @@ private struct Scenario {
             case "wars": wars = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: file(word[1])))
             case "setting": settings[String(word[1])] = String(word[2])
             case "front": events.append((Double(word[1])!, .front(word[2] == "on")))
+            // The app stands still where it reads, for so many seconds: what was to happen then happens after.
+            case "freeze": events.append((Double(word[1])!, .freeze(Double(word[2])!)))
             case "line": current!.lines.append(Double(word[1])!)
             case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
@@ -292,6 +294,9 @@ private struct Scenario {
             case .front(let on):
                 out("front \(on ? "on" : "off")")
                 sink.harnessFront(on)
+            case .freeze(let seconds):
+                out("freeze \(Int(seconds)) s")
+                sink.queue.async { Thread.sleep(forTimeInterval: seconds) }
             case .show(let screen):
                 if !screen.name.contains("/") { out("shown \(screen.name)") }
                 // A still screen sends no second frame.
