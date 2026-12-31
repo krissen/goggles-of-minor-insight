@@ -134,6 +134,8 @@ struct RaidsView: View {
                 sum(days.flatMap(\.entries), Text(verbatim: "\(title(shown)) · \(Self.count(days.flatMap(\.entries)))"))
                 step(1, "Later", "chevron.right", from: shown.start).disabled(shown.end > .now)
             }
+            // The line under a row starts under its first text, which here is centred.
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             ForEach(days, id: \.day) { day, entries in
                 HStack {
                     VStack(alignment: .leading) {
@@ -238,6 +240,7 @@ struct RaidsView: View {
             detail.lookFont(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         .accessibilityElement(children: .combine)
     }
 
