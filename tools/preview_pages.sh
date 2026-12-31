@@ -185,8 +185,9 @@ watcher=$!
 trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
-# Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
-find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {} "$work/Sources/" \;
+# Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below, and
+# SystemReports.swift needs a newer iOS than the simulator has.
+find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
 # The app's first page and template page, without the capture that follows them in the file.
@@ -256,6 +257,7 @@ enum FrameSink {
     static let stopLimitKey = "stopLimit"
     static let warQuietKey = "warQuiet"
     static func note(_ line: String, evenWhenOff: Bool = false) {}
+    static func send<Content, Trigger>(_ content: Content, id: String, trigger: Trigger) {}
     static func code(_ error: Error) -> String { "" }
     static func removeDiagnostics() {}
     static func keepReport(_ report: Data) -> Int? { nil }
@@ -263,6 +265,8 @@ enum FrameSink {
     static let hasSavedDiagnostics = false
     static func removeScreenText() {}
 }
+
+enum SystemReports { static func start() {} }
 
 enum StopSignal: String { case none, silent, sound, vibration }
 
