@@ -81,8 +81,16 @@ if build.returncode:
 failed = []
 for scenario in args.scenarios or every:
     print(f"== {scenario.name}", flush=True)
+    # The app's settings are kept by the program's name, not under CFFIXED_USER_HOME, so each run needs a name of its own.
+    name = f"replay-{os.getpid()}"
     with tempfile.TemporaryDirectory() as home:
-        run = subprocess.run([str(package / ".build/debug/Replay"), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600, check=False)
+        link = pathlib.Path(home, name)
+        link.symlink_to(package / ".build/debug/Replay")
+        try:
+            run = subprocess.run([str(link), str(scenario.resolve())], env={**os.environ, "CFFIXED_USER_HOME": home}, timeout=600, check=False)
+        finally:
+            subprocess.run(["defaults", "delete", name], capture_output=True, check=False)
+            (pathlib.Path.home() / f"Library/Preferences/{name}.plist").unlink(missing_ok=True)
     if run.returncode:
         failed.append(scenario.name)
 print(f"replay: {'failed: ' + ', '.join(failed) if failed else 'all passed'}")
