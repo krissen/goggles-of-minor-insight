@@ -95,9 +95,6 @@ NOT_LOGGED = {
 # Lines that are let through although the form does not show what they take in, by file and the line as written, with
 # what that is. A line that changes is asked about again.
 VALUES = {
-    "App/VibrationTest.swift": {
-        r'''"vibration test: step \(step.name), app \(UIApplication.shared.applicationState == .background ? "in the background" : "in front")"''': "the step's own name and the app's state",
-    },
     "App/GogglesApp.swift": {
         r'"item read under \(cover)"': "one of the app's two names for what lay over the screen",
         r'"notice accepted by the system [\(id)]"': "one of the app's own words for the kind of notice",

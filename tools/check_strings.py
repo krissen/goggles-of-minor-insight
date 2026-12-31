@@ -61,8 +61,6 @@ NOT_SHOWN = {
     "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
     # the system's reports and the shared log: words for the log
     "none", "crash", "hang", "processor time", "disk writes", "slow launch", "memory", "another kind", ".keyboard", "keyboard", "app",
-    # the vibration test's steps, words for the log
-    "1, once", "2, twice, 0.4 s apart", "3, twice, 0.9 s apart", "4, three times, 0.4 s apart", "5, three times, 0.9 s apart",
     # the battery's state, words for the log
     "charging", "full", "not charging", "state unknown",
     # the reading's record: settings keys and words for the log

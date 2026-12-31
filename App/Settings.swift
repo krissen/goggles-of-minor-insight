@@ -202,7 +202,6 @@ struct DiagnosticsPage: View {
     @State private var hasSaved = false
     @State private var zipping = false
     @State private var exitsOnHang = SharedStore.exitsOnHang
-    @State private var vibrating = false
     @Environment(\.look) private var look
 
     var body: some View {
@@ -228,16 +227,6 @@ struct DiagnosticsPage: View {
                         FrameSink.note("setting restart a stuck keyboard: \(exitsOnHang ? "on" : "off")")
                     }
                 Text("On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
-                Button("Test vibration (test)") {
-                    FrameSink.note("vibration test: tapped")
-                    vibrating = true
-                    Task {
-                        await VibrationTest.run()
-                        vibrating = false
-                    }
-                }
-                .disabled(vibrating || !saveDiagnostics)
-                Text("Tap, switch to the game with a capture running, and note how each of the five steps feels: once, twice close, twice apart, three times close, three times apart. The first comes after 5 seconds.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
