@@ -21,4 +21,8 @@ Under Stops you choose the signal for each stop of the War page: a silent notifi
 
 Stops are signalled in a war that is already read too, until every pair of both lists has been seen again; after that the app is silent until it looks at the war anew, which is what a new “War already read” notification marks. A war whose result the page gives, or in which every duel has an outcome, has nothing left to scroll for, so its stops are silent. “Also in a war already read”, there with every signal but Nothing and on from the start, turns the signals in a read war off. The three vibrations for a war walked through follow their own switch.
 
+Nothing is sent as news long after it happened. If iOS has held the app back and a notification or a vibration is more than half a minute late, it is left out. The war’s notifications and the ones that the reading has caught up also wait while the app reads the stops in turn, and that wait does not count: they are left out only when the app has stood still. What was read is saved all the same. The notification of a stopped capture always comes.
+
+When you open the app, the notifications it has sent are removed from Notification Center.
+
 iOS decides whether any notification of the app is shown at all. If notifications are off in iOS, the Notifications page says so and has a button to the app's notification settings.

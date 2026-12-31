@@ -96,8 +96,12 @@ check "channel id with dots: refused" eval '[ $code = 1 ] && kept'
 
 setup && tree
 mkdir -p "$wt/build" && echo b >"$wt/build/out" && mkdir "$wt/local" && ln -s "$main/x" "$wt/local/link"
-STUB_CHANNELS="orna-goggles/x extra/one" run 1 --channel extra/one
+STUB_CHANNELS="orna-goggles/x extra/one" run 1 --channel extra/one --channel orna-goggles/x
 check "merged PR: worktree, branches, channels, dev" eval '[ $code = 0 ] && [ ! -d "$wt" ] && gone && [ "$(git -C "$main" rev-parse dev)" = "$(git -C "$main" rev-parse origin/dev)" ] && [ "$(sort "$LOG" | tr "\n" ,)" = "archive extra/one,archive orna-goggles/x,close extra/one,close orna-goggles/x," ]'
+
+setup && tree
+STUB_CHANNELS=orna-goggles/x run 1
+check "channel with the branch's name, not asked for: named, left open, exit 0" eval '[ $code = 0 ] && gone && [ ! -s "$LOG" ] && has "channel orna-goggles/x: open, left as it is"'
 
 setup
 run 1 --channel extra/none

@@ -1,6 +1,9 @@
 #!/bin/sh
 # Make or repair a worktree at <main checkout>-worktrees/<slug> and link into it the ignored files that a run reads.
-# Usage: tools/new_worktree.sh <slug> [--branch <name>] [--base <ref>] [--relink]
+# Usage: tools/new_worktree.sh <slug> (--issue <N> | --no-issue) [--branch <name>] [--base <ref>]
+#        tools/new_worktree.sh <slug> --relink
+#   --issue   the issue the branch is for, saved as git config branch.<name>.issue (not looked up on GitHub)
+#   --no-issue  for work that has no issue; a saved number stays
 #   --branch  default feat/<slug>; an existing branch is checked out as it is
 #   --base    where a new branch starts, default dev
 #   --relink  the worktree exists: only make the links, for one made by hand or missing a newer file
@@ -20,15 +23,22 @@
 set -eu
 
 die() { echo "new_worktree: $*" >&2; exit 1; }
-usage() { /usr/bin/sed -n '2,7s/^# \{0,1\}//p' "$0"; }
+usage() { /usr/bin/sed -n '2,10s/^# \{0,1\}//p' "$0"; }
 
-slug='' branch='' base=dev relink=''
+slug='' branch='' base=dev relink='' issue='' no_issue=''
 while [ $# -gt 0 ]; do
     case $1 in
         -h | --help) usage; exit 0 ;;
         --branch) [ $# -ge 2 ] || die "--branch needs a name"; branch=$2; shift ;;
         --base) [ $# -ge 2 ] || die "--base needs a ref"; base=$2; shift ;;
         --relink) relink=1 ;;
+        --issue)
+            [ $# -ge 2 ] || die "--issue needs a number"
+            case $2 in '' | 0* | *[!0-9]*) die "--issue needs a positive whole number, not $2" ;; esac
+            issue=$2
+            shift
+            ;;
+        --no-issue) no_issue=1 ;;
         -*) echo "new_worktree: unknown option $1" >&2; usage >&2; exit 2 ;;
         *) [ -z "$slug" ] || die "one slug only"; slug=$1 ;;
     esac
@@ -38,6 +48,11 @@ done
 case $slug in
     */* | .*) die "a slug is a folder name, not $slug" ;;
 esac
+if [ -n "$relink" ]; then
+    [ -z "$issue$no_issue" ] || die "--relink takes neither --issue nor --no-issue"
+elif { [ -z "$issue" ] && [ -z "$no_issue" ]; } || { [ -n "$issue" ] && [ -n "$no_issue" ]; }; then
+    die "give one of --issue <N> and --no-issue: tools/new_worktree.sh $slug --issue <N>"
+fi
 
 common=$(git rev-parse --path-format=absolute --git-common-dir) || die "not in a git checkout"
 main=$(dirname "$common")
@@ -55,6 +70,7 @@ else
     else
         git -C "$main" worktree add --quiet -b "$branch" "$tree" "$base"
     fi
+    [ -z "$issue" ] || git -C "$main" config "branch.$branch.issue" "$issue"
     echo "worktree $tree on $branch"
 fi
 

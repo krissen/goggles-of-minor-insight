@@ -119,6 +119,8 @@ VALUES = {
         r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
         r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",
         r'''"notice not sent, turned off: \(kind.rawValue) [\(id)]"''': "one of the app's kinds of notice and its identifier",
+        r'''"notice not sent, \(Int(old)) s old: [\(id)]"''': "a count of seconds and a notice's identifier",
+        r'"\(what): vibration not asked, \(Int(old)) s old"': "one of the app's words for what the phone vibrates for, and a count of seconds",
         "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "TextReading.setup()": "Vision's settings and the kinds of processor",

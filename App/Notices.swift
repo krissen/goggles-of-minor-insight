@@ -40,6 +40,19 @@ import UserNotifications
     /// Set when iOS's notification settings ask for the app's own.
     @Published var showsSettings = false
 
+    /// The identifiers that stay in Notification Center when the app is opened: a notification that has a button to be
+    /// used from there is added here.
+    nonisolated static let kept: Set<String> = ["raid"]
+
+    /// What was told before the app is opened is no news any more.
+    nonisolated static func clearDelivered() {
+        UNUserNotificationCenter.current().getDeliveredNotifications { delivered in
+            let old = delivered.map(\.request.identifier).filter { !kept.contains($0) }
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: old)
+            if !old.isEmpty { FrameSink.note("notices: \(Int(old.count)) removed, the app is opened") }
+        }
+    }
+
     func register() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self

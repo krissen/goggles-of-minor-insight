@@ -6,7 +6,7 @@
 . "$(dirname "$0")/usage.sh"
 set -uo pipefail
 
-repo=krissen/orna-goggles
+repo=krissen/goggles-of-minor-insight
 common=$(git rev-parse --path-format=absolute --git-common-dir) || exit 1
 cd "$(dirname "$common")" || exit 1
 base=origin/dev

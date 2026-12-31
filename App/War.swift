@@ -106,6 +106,13 @@ struct WarView: View {
                 String(localized: "Defense \(score.defence.won) won, \(score.defence.lost) lost, \(score.defence.idle) no action")]
     }
 
+    /// A row with a kingdom's name, which a tap corrects.
+    private func kingdom(_ caption: LocalizedStringKey, _ name: String) -> some View {
+        Button { correct(name) } label: { LabeledContent(caption, value: name) }
+            .bareButton()
+            .accessibilityHint("Correct the name")
+    }
+
     private func correct(_ name: String) {
         spelling = name
         correcting = name
@@ -237,8 +244,8 @@ struct WarView: View {
                 }
                 kept(shown: entry.id)
                 Section {
-                    if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }
-                    LabeledContent("Against", value: entry.war.theirs ?? "?").onTapGesture { entry.war.theirs.map(correct) }
+                    if let ours = entry.war.ours { kingdom("Kingdom", ours) }
+                    if let theirs = entry.war.theirs { kingdom("Against", theirs) } else { LabeledContent("Against", value: "?") }
                     LabeledContent("Read", value: entry.when())
                     if !lines.isEmpty {
                         LabeledContent("Result", value: Self.standing(entry.war))
@@ -416,8 +423,7 @@ struct WarRow: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Text(verbatim: line.own).opacity(line.won == false ? 0.45 : 1).frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle()).onTapGesture { correct?(line.own) }
+            name(line.own, Text(verbatim: line.own).opacity(line.won == false ? 0.45 : 1), .leading)
             Group {
                 switch line.won {
                 case true: Text("Won").foregroundStyle(.green)
@@ -426,9 +432,18 @@ struct WarRow: View {
                 }
             }
             .font(.caption.bold())
-            Text(verbatim: line.foe).opacity(line.won == true ? 0.45 : 1).multilineTextAlignment(.trailing)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .contentShape(Rectangle()).onTapGesture { correct?(line.foe) }
+            name(line.foe, Text(verbatim: line.foe).opacity(line.won == true ? 0.45 : 1), .trailing)
+                .multilineTextAlignment(.trailing)
+        }
+    }
+
+    /// A button where names can be corrected, and only text elsewhere, as on the card that is shared.
+    @ViewBuilder private func name(_ name: String, _ text: some View, _ edge: Alignment) -> some View {
+        let text = text.frame(maxWidth: .infinity, alignment: edge)
+        if let correct {
+            Button { correct(name) } label: { text }.bareButton().accessibilityLabel("Correct the name \(name)")
+        } else {
+            text
         }
     }
 }
