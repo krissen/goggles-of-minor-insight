@@ -125,8 +125,10 @@ With the recordings and other files of your own in `local/`, run `tools/test_loc
 A worktree made by hand has none of the files that git ignores, and many tests then skip. Make it with the script instead:
 
 ```sh
-tools/new_worktree.sh my-change --branch fix/my-change
+tools/new_worktree.sh my-change --branch fix/my-change --issue 123
 ```
+
+A new worktree needs `--issue <N>`, the number of the issue the branch is for, or `--no-issue` for work that has none. The number is saved as `git config branch.<name>.issue` and is not looked up on GitHub.
 
 The worktree is placed in `orna-goggles-worktrees/my-change` beside your checkout, on a new branch from `dev`, or on the branch you name if it exists. The item catalog, the reference table and your recordings and lists in `local/` are links to the files in your main checkout. Run the tools that write these files in the main checkout: in the worktree they stop before writing. Builds and the rest of `local/` belong to the worktree. The script prints one line for each path.
 
