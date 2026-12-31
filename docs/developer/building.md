@@ -125,8 +125,10 @@ With the recordings and other files of your own in `local/`, run `tools/test_loc
 A worktree made by hand has none of the files that git ignores, and many tests then skip. Make it with the script instead:
 
 ```sh
-tools/new_worktree.sh my-change --branch fix/my-change
+tools/new_worktree.sh my-change --branch fix/my-change --issue 123
 ```
+
+A new worktree needs `--issue <N>`, the number of the issue the branch is for, or `--no-issue` for work that has none. The number is saved as `git config branch.<name>.issue` and is not looked up on GitHub.
 
 The worktree is placed in `orna-goggles-worktrees/my-change` beside your checkout, on a new branch from `dev`, or on the branch you name if it exists. The item catalog, the reference table and your recordings and lists in `local/` are links to the files in your main checkout. Run the tools that write these files in the main checkout: in the worktree they stop before writing. Builds and the rest of `local/` belong to the worktree. The script prints one line for each path.
 
@@ -145,7 +147,7 @@ The pages as the app draws them are another thing: `tools/preview_pages.sh`.
 
 ## Clean up
 
-After a pull request is merged, run `tools/post_merge_cleanup.sh <PR>`, with `--channel <id>` for each further coms channel of the work. It removes the branch's worktree, deletes the branch in your checkout and on GitHub, closes the work's channels and brings `dev` up to date. It refuses a pull request that is not merged, and deletes a branch only when its tip is the commit that was merged. Exit status 3 means that it did what it could and left something for you: each such thing is on a line that starts with `left:`. Deal with it and run the command again. Files of the worktree's own in `local/replay` and `local/stitch` are deleted with it, since a run makes them again; a file of its own anywhere else under `local/` keeps the worktree.
+After a pull request is merged, run `tools/post_merge_cleanup.sh <PR>`, with `--channel <id>` for each further coms channel of the work. It removes the branch's worktree, deletes the branch in your checkout and on GitHub, closes the channels named with `--channel` (an open channel with the branch's name is mentioned and left) and brings `dev` up to date. It refuses a pull request that is not merged, and deletes a branch only when its tip is the commit that was merged. Exit status 3 means that it did what it could and left something for you: each such thing is on a line that starts with `left:`. Deal with it and run the command again. Files of the worktree's own in `local/replay` and `local/stitch` are deleted with it, since a run makes them again; a file of its own anywhere else under `local/` keeps the worktree.
 
 Run `tools/cleanup_sweep.sh` now and then, for example after a day of merges, to find what was never cleaned: branches, worktrees, commits that are only on `test/*` branches, open channels and old processes. It removes nothing and prints the command for each line where there is one. Both scripts are checked with `tools/test_cleanup.sh`.
 
