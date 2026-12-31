@@ -240,6 +240,8 @@ private struct Scenario {
         }
         try FileManager.default.createDirectory(at: documents, withIntermediateDirectories: true)
         let scenario = try Scenario(URL(fileURLWithPath: CommandLine.arguments[1]))
+        // What the app stored in an earlier run, such as the notices it sent, is no part of this one.
+        UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)
         // Held for this run only: diagnostics on, so that the log lines are written, and every tab on.
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true])
         UserDefaults.standard.register(defaults: scenario.settings)
