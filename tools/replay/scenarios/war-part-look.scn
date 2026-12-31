@@ -1,5 +1,5 @@
 # A finished war read before and looked at again in part is not asked to be scrolled further: nothing in it can
-# change. The whole look after it is told that there is nothing new. Names are invented.
+# change. Each look is told at its start that the war is read, and gives nothing more. Names are invented.
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -69,6 +69,7 @@ at 70.5 further
 at 73 defence
 end 100
 once 0 20 pairs in each list.
-expect 26 66 no notice of a war seen in part: the war is read and the page gives its result
+expect 26 66 no notice at the end of a look: nothing in the war can change
 never 8 end Scroll Defense as well
-once 66 end TOLD  Kingdom war read: The war is already read. 6 pairs seen, nothing new.
+once 26 66 TOLD  Kingdom war
+once 66 end TOLD  Kingdom war

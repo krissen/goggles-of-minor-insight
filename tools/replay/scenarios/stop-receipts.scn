@@ -1,5 +1,6 @@
 # A stop gets one receipt at most: none in a clump when a slow reading catches up.
 # Five stops 0.7 s apart while each reading takes 3 s. Names are invented.
+setting stopSignal sound
 screen top ocr=3000
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS

@@ -31,6 +31,11 @@ final class WarTests: XCTestCase {
         (0.46, 0.478, 0.67, "VS"), (0.46, 0.509, 0.86, "REPLAY"), (0.21, 0.510, 0.23, "Dogwood"), (0.75, 0.510, 0.93, "Cedar"),
     ]
 
+    func testTheHeadingTakesOnlyPunctuationAfterIt() {
+        for read in ["KINGDOM WAR", "KINGDOM WAR-", "KINGDOM WAR -", "KINGDOM WAR. "] { XCTAssert(War.isHeading(read), read) }
+        for other in ["Kingdom war read", "Kingdom War", "KINGDOM WARS", "KINGDOM WAR 2", "-KINGDOM WAR", "KINGDOM"] { XCTAssertFalse(War.isHeading(other), other) }
+    }
+
     func testARowUnderTheAppsBannerIsLeftUnread() {
         // Scrolled so that a pair of the Defense list lies half under the banner: its names are hidden, and the class
         // line left in view would be taken for one.
@@ -43,14 +48,8 @@ final class WarTests: XCTestCase {
         covered.read(banner + half + whole)
         XCTAssertEqual(covered.battles.map(\.attacker), ["Deity Ursa", "Cedar"], "without the cut a class is taken for a name")
         var war = War()
-        XCTAssertEqual(war.read(War.uncovered(banner + half + whole, notices: ["Stop taken"])), 1)
+        XCTAssertEqual(war.read(War.uncovered(banner + half + whole, below: 0.150)), 1)
         XCTAssertEqual(war.battles.map(\.attacker), ["Cedar"])
-        // The log leaves them out however the screen came in: with the stops off, and from a chosen screenshot.
-        var log = WarLog()
-        log.read(banner + half + whole, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", notices: ["Stop taken"])
-        XCTAssertEqual(log.wars.last?.war.battles.map(\.attacker), ["Cedar"])
-        // Without a banner nothing is taken away, and the page's own heading is not one.
-        XCTAssertEqual(War.uncovered(top, notices: ["Stop taken", "Kingdom war read"]).count, top.count)
     }
 
     func testAStopReadLateLandsInTheSameWar() {
@@ -67,25 +66,117 @@ final class WarTests: XCTestCase {
             XCTAssertEqual(log.wars[0].day, "2026-12-26")
             var byTheClock = log
             byTheClock.read(screen, seen: seen + late, in: zone)
-            XCTAssertEqual(byTheClock.wars.count, 2, "read by the clock of the reading it is another war: \(late)")
+            // By the clock of the reading its countdown is of another war; without one its duels tell.
+            XCTAssertEqual(byTheClock.wars.count, late > 4000 ? 2 : 1, "\(late)")
+        }
+    }
+
+    /// A screen down the list with these pairs and no heading.
+    private func page(_ pairs: [(String, String)]) -> [War.Row] {
+        pairs.enumerated().flatMap { at, pair -> [War.Row] in
+            let y = 0.2 + 0.1 * Double(at)
+            return [(0.53, y - 0.01, 0.66, "VS"), (0.28, y, 0.9, pair.0), (0.76, y, 0.9, pair.1)]
+        }
+    }
+
+    func testAPageWithoutHeadingGoesToTheWarOfItsDuels() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000), day = "2027-01-15"
+        var log = WarLog()
+        log.read(top, at: start, day: day)
+        // The same duels a day later, one of them as the Defense list has it: the war read before.
+        log.read(page([("Elm", "Fir"), ("Dogwood", "Cedar")]), at: start + 86400, day: day)
+        XCTAssertEqual(log.wars.count, 1)
+        XCTAssertEqual(log.wars[0].war.battles.count, 4)
+        // Half an hour later two of the own players meet others: the next war, whatever the hour says.
+        log.read(page([("Cedar", "Hazel"), ("Elm", "Juniper")]), at: start + 86400 + 1800, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [4, 2])
+        // A page of the first war goes there though the second was read last, and one of the second to the second.
+        log.read(page([("Cedar", "Dogwood"), ("Larch", "Maple")]), at: start + 86400 + 1900, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [2, 5])
+        log.read(page([("Cedar", "Hazel")]), at: start + 86400 + 2000, day: day)
+        XCTAssertEqual(log.wars.map(\.war.battles.count), [5, 2])
+    }
+
+    func testAPairThatFitsNoWarBeginsNoneSoonAfterOne() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000), day = "2027-01-15"
+        func wars(after: TimeInterval) -> [Int] {
+            var log = WarLog()
+            log.read(top, at: start, day: day)
+            log.read(page([("Cedar", "Hazel")]), at: start + after, day: day)
+            return log.wars.map(\.war.battles.count)
+        }
+        // Just after a look at the war no other can have begun, and the name is misread.
+        XCTAssertEqual(wars(after: 60), [2])
+        // Later it may be the next war's. It is put in neither.
+        XCTAssertEqual(wars(after: 1200), [2])
+        XCTAssertEqual(wars(after: 7200), [2, 1])
+    }
+
+    func testDoublesInASavedFileAreJoinedAndOtherWarsAreNot() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        func entry(_ pairs: [(String, String)], after: TimeInterval) -> WarLog.Entry {
+            var log = WarLog()
+            log.read(page(pairs), at: start + after, day: "2027-01-15")
+            return log.wars[0]
+        }
+        let first = entry([("Cedar", "Dogwood"), ("Elm", "Fir")], after: 0)
+        let next = entry([("Cedar", "Hazel"), ("Elm", "Juniper")], after: 4000)
+        var again = entry([("Elm", "Fir"), ("Cedar", "Dogwood"), ("Larch", "Maple")], after: 8000)
+        again.war.outcome = "VICTORY"
+        var log = WarLog()
+        log.wars = [first, next, again]
+        XCTAssertEqual(log.joinDoubles(), 1)
+        XCTAssertEqual(log.wars.map(\.id), [next.id, again.id])
+        XCTAssertEqual(log.wars[1].war.battles.count, 3)
+        XCTAssertEqual(log.wars[1].war.outcome, "VICTORY")
+        XCTAssertEqual(log.wars[1].began, first.began)
+        XCTAssertEqual(log.joinDoubles(), 0)
+        // Four days apart they are two, whoever met whom.
+        log.wars = [first, entry([("Cedar", "Dogwood"), ("Elm", "Fir")], after: 4 * 86400)]
+        XCTAssertEqual(log.joinDoubles(), 0)
+    }
+
+    /// The wars of the owner's own file, which is not in the repository: every one against every other, the later one begun
+    /// down its page twenty minutes after the first was read.
+    func testOwnWarsAreNeverTakenForEachOther() throws {
+        let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("local/diag-2026-12-30zc-combined7/wars.json")
+        let data = try? Data(contentsOf: file)
+        try XCTSkipIf(data == nil, "no saved wars")
+        let saved = try JSONDecoder().decode(WarLog.self, from: data!)
+        let wars = saved.wars.filter { $0.war.battles.count > 6 }
+        XCTAssertGreaterThan(wars.count, 2)
+        var log = saved
+        XCTAssertEqual(log.joinDoubles(), 0)
+        for old in wars {
+            for new in wars {
+                for start in stride(from: 0, to: new.war.battles.count - 4, by: 4) {
+                    log = WarLog()
+                    log.wars = [old]
+                    log.wars[0].ends = nil
+                    let pairs = new.war.battles[start..<(start + 4)].map { ($0.attacker, $0.defender) }
+                    log.read(page(pairs), at: old.read + 1200, day: old.day)
+                    XCTAssertEqual(log.wars.count, old.id == new.id ? 1 : 2, "\(old.day), \(new.day), pair \(start)")
+                    if old.id != new.id { XCTAssertEqual(log.wars.first?.war, old.war) }
+                    // The same page a day later still finds its war.
+                    log.read(page(pairs), at: old.read + 86400, day: old.day)
+                    XCTAssertEqual(log.wars.count, old.id == new.id ? 1 : 2, "a day later: \(old.day), \(new.day), pair \(start)")
+                }
+            }
         }
     }
 
     func testTheBannerTakesWhatLiesUnderItAndNoMore() {
-        // The title at 0.095 covers down to 0.165. One pair has its name just under that edge, so it goes whole;
-        // the next, a gap below, stays.
-        let heading: War.Row = (0.24, 0.128, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
+        // One pair has its name just under the edge, so it goes whole; the next, a gap below, stays, and so does the page's heading.
+        let heading: War.Row = (0.24, 0.179, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
         let title: War.Row = (0.25, 0.095, 1.00, "Stop taken"), text: War.Row = (0.22, 0.120, 0.90, "Scroll on.")
         func pair(_ top: Double, _ left: String, _ right: String) -> [War.Row] {
             [(0, left, right), (0.015, "Level 250 Deity Ursa", "Level 250 Beowulf Hydrus"), (0.030, "Ascension Level 60", "Ascension Level 60")]
                 .flatMap { [(0.20, top + $0.0, 0.90, $0.1), (0.70, top + $0.0, 0.90, $0.2)] }
         }
         let below = pair(0.235, "Cedar", "Dogwood")
-        let kept = War.uncovered([title, heading, text, line] + pair(0.167, "Alder", "Birch") + below, notices: ["Stop taken"])
-        XCTAssertEqual(kept.map(\.text), ["KINGDOM WAR", line.text] + below.map(\.text))
-        // The same words further down the page are no banner.
-        let low: War.Row = (0.25, 0.50, 1.00, "Stop taken")
-        XCTAssertEqual(War.uncovered([low] + below, notices: ["Stop taken"]).count, below.count + 1)
+        XCTAssertEqual(War.uncovered([title, text, line] + pair(0.155, "Alder", "Birch") + below, below: 0.151).map(\.text), below.map(\.text))
+        XCTAssertEqual(War.uncovered([title, text, heading] + below, below: 0.177).map(\.text), [heading.text] + below.map(\.text))
     }
 
     func testReadsThePairsOfBothLists() {
@@ -125,10 +216,13 @@ final class WarTests: XCTestCase {
     /// A look at a war: its screens, then the end of the look, so many seconds after the war was read.
     private func glance(_ screens: [[War.Row]], _ log: inout WarLog, at seconds: TimeInterval, file: StaticString = #filePath, line: UInt = #line) -> WarNotice? {
         var teller = WarTeller()
-        for rows in screens {
+        let readBefore = log.wars.last!.read
+        for (at, rows) in screens.enumerated() {
             let before = log.wars
-            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-            XCTAssertNil(teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows)), file: file, line: line)
+            log.read(rows, at: Date(timeIntervalSince1970: seconds), day: "2026-01-01")
+            let said = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            // That the war is read already is told by the first screen and by no other, with the time of the look before.
+            XCTAssertEqual(said, at == 0 ? .already(read: readBefore, closed: before.last!.isClosed) : nil, file: file, line: line)
         }
         return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
     }
@@ -147,7 +241,7 @@ final class WarTests: XCTestCase {
         further.map { row in
             let light = ["Cedar": 0.20, "Dogwood": 0.90, "Elm": 0.20, "Fir": 0.90][row.text]
             return (row.x, row.y, light ?? row.light, row.text)
-        }
+        } + [(0.53, 0.366, 0.85, "REPLAY")]
     }
 
     func testAWarReadWholeIsNotWalkedThroughAgain() {
@@ -157,10 +251,39 @@ final class WarTests: XCTestCase {
         XCTAssertNil(look(further + attackEnd, &log, &teller))
         XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
         let held = log.wars[0].war
-        XCTAssertEqual(glance(wholeScreens, &log, at: 100), .known(seen: 6, of: 6, open: open(log)))
+        // Its result is given, so that it is read already is all there is to say.
+        XCTAssertNil(glance(wholeScreens, &log, at: 100))
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.battles.map(\.winner), held.battles.map(\.winner))
         XCTAssertEqual(log.wars[0].war.battles.count, held.battles.count)
+    }
+
+    /// Seen on the phone: a duel nobody had fought got a winner from one reading, and a winner is never unsaid.
+    func testADarkenedNameIsNoWinnerWithoutAReplayButton() {
+        var war = War()
+        // Both pairs darkened, and only Elm's has the button.
+        war.read(Array(turned.dropLast()))
+        XCTAssertEqual(war.battles.map { "\($0.attacker) \($0.winner != nil) \($0.fought)" }, ["Cedar false false", "Elm true true"])
+    }
+
+    /// Seen on the phone: with the heading covered, the header card was saved as a seventeenth duel.
+    func testTheHeaderWithoutItsHeadingIsNoDuel() {
+        var war = War()
+        war.read(top)
+        war.read(further)
+        let duels = war.battles.count
+        war.read([(0.5, 0.29, 0.7, "VS"), (0.25, 0.32, 0.9, "NORTHREACH"), (0.75, 0.32, 0.9, "SOUTHMARCH"),
+                  (0.25, 0.335, 0.7, "Level 592"), (0.75, 0.335, 0.7, "Level 593")])
+        XCTAssertEqual(war.ours, "NORTHREACH")
+        XCTAssertEqual(war.battles.count, duels)
+    }
+
+    /// Frames that waited are read after the war is told as read: what they add is part of that look, not news.
+    func testAnOutcomeFilledInByTheLookThatReadTheWarIsNoUpdate() {
+        var (log, teller) = (WarLog(), WarTeller())
+        XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
+        _ = look(turned, &log, &teller)
+        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
     }
 
     /// Nothing can change in a war whose result the page gives, so a look that saw part of it asks for no more.
@@ -210,6 +333,111 @@ final class WarTests: XCTestCase {
         war.read([(0.25, 0.325, 1.00, "Morning run"), (0.86, 0.325, 0.60, "now"), (0.42, 0.348, 0.90, "5 km in 25 minutes"),
                   (0.56, 0.587, 0.64, "VS"), (0.27, 0.600, 0.90, "Hazel"), (0.79, 0.600, 0.90, "Ivy")])
         XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
+    }
+
+    /// Seen on the phone: the notice came 20 s after the last pair was seen.
+    func testALookIsToldAsSoonAsItHasSeenEveryPairAndNotTwice() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        let count = open(log)
+        teller = WarTeller()
+        func see(_ rows: [War.Row]) {
+            let before = log.wars
+            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+        }
+        func tell(goesOn: Bool = true) -> WarNotice? { teller.finish(&log, now: Date(timeIntervalSince1970: 9), quiet: 3600, goesOn: goesOn) }
+        let screens = goingOn(wholeScreens)
+        see(screens[0])
+        XCTAssertNil(teller.seenWhole(log))
+        // The page is left for a moment: the part is told, and what it saw still counts when the player is back.
+        XCTAssertEqual(tell(), .known(seen: 2, of: 6, open: count))
+        XCTAssertNil(tell())
+        see(screens[1])
+        see(screens[2])
+        XCTAssertEqual(teller.seenWhole(log), log.wars[0].id)
+        XCTAssertEqual(tell(), .known(seen: 6, of: 6, open: count))
+        XCTAssertNil(teller.seenWhole(log))
+        // An outcome that comes later in the same look is told too.
+        see(turned)
+        XCTAssertEqual(teller.seenWhole(log), log.wars[0].id)
+        XCTAssertEqual(tell(), .changed(2, seen: 6, of: 6, open: open(log)))
+        XCTAssertNil(tell(goesOn: false))
+    }
+
+    /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
+    func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        XCTAssertTrue(teller.walkOver(log.wars[0]), "the look that read it")
+        XCTAssertFalse(teller.walkEnds(log.wars[0]), "told as read, not as walked through")
+        teller = WarTeller()
+        XCTAssertFalse(teller.walkOver(log.wars[0]), "no look yet")
+        var over: [Bool] = [], ends: [Bool] = []
+        for rows in goingOn(wholeScreens) + goingOn(wholeScreens) {
+            let before = log.wars
+            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            over.append(teller.walkOver(log.wars[0]))
+            ends.append(teller.walkEnds(log.wars[0]))
+        }
+        XCTAssertEqual(over, [false, false, true, true, true, true])
+        XCTAssertEqual(ends, [false, false, true, false, false, false])
+        // A war whose result the page gives is closed: nothing to walk through, and nothing to feel.
+        (log, teller) = (WarLog(), WarTeller())
+        for rows in wholeScreens { _ = look(rows, &log, &teller) }
+        teller = WarTeller()
+        _ = look(wholeScreens[0], &log, &teller)
+        XCTAssertTrue(log.wars[0].isClosed)
+        XCTAssertTrue(teller.walkOver(log.wars[0]))
+        XCTAssertFalse(teller.walkEnds(log.wars[0]))
+    }
+
+    /// Seen on the phone: a war saved as read, with 8 pairs in Attack and 7 in Defense, was told as read.
+    func testListsOfDifferentLengthsAreNoWarReadWhole() throws {
+        var (log, teller) = (WarLog(), WarTeller())
+        _ = whole(&log, &teller)
+        XCTAssertTrue(log.wars[0].isRead)
+        func saved(_ change: (inout [[String: Any]]) -> Void) throws -> WarLog {
+            var file = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(log)) as? [String: Any])
+            var wars = try XCTUnwrap(file["wars"] as? [[String: Any]]), war = try XCTUnwrap(wars[0]["war"] as? [String: Any])
+            var battles = try XCTUnwrap(war["battles"] as? [[String: Any]])
+            change(&battles)
+            war["battles"] = battles
+            wars[0]["war"] = war
+            file["wars"] = wars
+            return try JSONDecoder().decode(WarLog.self, from: JSONSerialization.data(withJSONObject: file))
+        }
+        var short = try saved { $0.removeAll { $0["list"] as? String == "defence" && $0["attacker"] as? String == "Hazel" } }
+        XCTAssertEqual(short.wars[0].war.battles.count, 5)
+        XCTAssertEqual(short.wars[0].done, true)
+        XCTAssertFalse(short.wars[0].isRead)
+        // The pair is read again, and the war is whole.
+        teller = WarTeller()
+        var said: [WarNotice?] = []
+        for rows in wholeScreens { said.append(look(rows, &short, &teller)) }
+        XCTAssertTrue(short.wars[0].isRead)
+        XCTAssertEqual(said.last, .read(pairs: 3))
+    }
+
+    /// A pair the player removed was read, so the war is not asked for again; its duel stands in the other list.
+    func testARemovedPairLeavesTheWarRead() throws {
+        var (log, teller) = (WarLog(), WarTeller())
+        // The two lists of these screens name other players: their duels are made each other's here.
+        let mirrored = #"{"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-01-01","read":0,"done":true,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[{"attacker":"Alder","defender":"Birch","list":"attack","fought":false},{"attacker":"Cedar","defender":"Dogwood","list":"attack","fought":false},{"attacker":"Birch","defender":"Alder","list":"defence","fought":false},{"attacker":"Dogwood","defender":"Cedar","list":"defence","fought":false}]}}],"corrections":{},"rosters":{}}"#
+        log = try JSONDecoder().decode(WarLog.self, from: Data(mirrored.utf8))
+        let id = log.wars[0].id
+        log.removePair(log.wars[0].war.lines[2], in: id)
+        XCTAssertEqual(log.wars[0].war.lines.count, 3)
+        XCTAssertTrue(log.wars[0].isRead)
+        XCTAssertEqual(teller.already(log.wars[0]), .already(read: log.wars[0].read, closed: false, removed: 1))
+        // Both halves of a duel removed are as many in each list too.
+        log.removePair(log.wars[0].war.lines[0], in: id)
+        XCTAssertTrue(log.wars[0].isRead)
+        // A removed pair that is no duel of the other list never made the lists as long.
+        var odd = try JSONDecoder().decode(WarLog.self, from: Data(mirrored.replacing(#""defender":"Alder""#, with: #""defender":"Elm""#).replacing(#""attacker":"Birch""#, with: #""attacker":"Fir""#).utf8))
+        odd.removePair(odd.wars[0].war.lines[2], in: id)
+        XCTAssertFalse(odd.wars[0].isRead)
     }
 
     func testTheEndOfALookSaysHowManyDuelsHaveNoOutcome() {
@@ -494,12 +722,12 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars.count, 1)
         XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
         XCTAssertEqual(log.wars[0].war.battles.count, 3)
-        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list read a day later.
+        // The same kingdom two days later is the same war, another kingdom is a new one, and so is a list of other players.
         log.read(top, at: start + 2 * 86400, day: "2026-12-29")
         XCTAssertEqual(log.wars.count, 1)
         log.read(top.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? "EASTFOLD" : $0.text) }, at: start + 2 * 86400 + 60, day: "2026-12-29")
         XCTAssertEqual(log.wars.map(\.day), ["2026-12-27", "2026-12-29"])
-        log.read(further, at: start + 4 * 86400, day: "2026-12-31")
+        log.read(page([("Hazel", "Juniper"), ("Larch", "Maple")]), at: start + 4 * 86400, day: "2026-12-31")
         XCTAssertEqual(log.wars.count, 3)
         // A screen of something else is not a war.
         XCTAssertEqual(log.read([(0.5, 0.5, 0.9, "PLAYER")], at: start, day: "2026-12-27"), 0)
@@ -633,6 +861,13 @@ final class WarTests: XCTestCase {
     /// The top of the page of a war that is going on, with the countdown and the other kingdom's name as they are read.
     private func going(_ left: String, _ name: String = "SOUTHMARCH") -> [War.Row] {
         top.filter { $0.text != "DEFEAT" }.map { ($0.x, $0.y, $0.light, $0.text == "SOUTHMARCH" ? name : $0.text) } + [(0.80, 0.128, 0.95, left)]
+    }
+
+    func testAKingdomReadTwoWaysIsOne() {
+        XCTAssertTrue(War.sameKingdom("WE BURN WIN 1 PVP", "We Burn When I PVP"))
+        XCTAssertTrue(War.sameKingdom("NORTH HILL I", "North Hill [NH/SM]"))
+        XCTAssertFalse(War.sameKingdom("NORTHREACH", "SOUTHMARCH"))
+        XCTAssertFalse(War.sameKingdom("We Burn At PVP", "We Bake At PVE"))
     }
 
     func testTheTimeLeftIsReadBesideTheTitle() {
@@ -964,6 +1199,22 @@ final class WarTests: XCTestCase {
         XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 131), quiet: 3600))
     }
 
+    /// The tab carried from the screen before is no line of the page: what stands above a list is left out with it as without.
+    func testTheCarriedTabLetsInNothingFromAboveTheList() {
+        func row(_ y: Double, _ names: [String]) -> [War.Row] {
+            [(0.27, y, 0.9, names[0]), (0.79, y, 0.9, names[1])]
+                + [(0.013, "Level 250 Deity Ara"), (0.026, "Ascension Level 77")].flatMap { down, text in [0.27, 0.79].map { (x: $0, y: y + down, light: 0.7, text: text) } }
+        }
+        // Half of the names is under the status bar.
+        let cut = row(0.073, ["lderwoou", "(ITI IJILIILI"]), whole = row(0.169, ["Elm", "Fir"]) + row(0.269, ["Gorse", "Hazel"])
+        for tab in [nil, War.List.attack, .defence] {
+            let pairs = War().pairs(on: cut + whole + (tab.map { [War.carried($0)] } ?? []))
+            XCTAssertEqual(pairs.map(\.attacker), ["Elm", "Gorse"], "\(String(describing: tab))")
+            XCTAssertEqual(pairs.map(\.list), [tab, tab])
+        }
+        XCTAssertFalse(War.showsTabs(whole + [War.carried(.attack)]))
+    }
+
     /// A line alone in the Defense list, by where it stands: the frames that saved a pair of two classes.
     func testAClassLeftAloneOnACardIsNoName() {
         let head: [War.Row] = [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense")]
@@ -1190,6 +1441,48 @@ final class WarScoreTests: XCTestCase {
         XCTAssertFalse(WarLog.Entry.Table.markdown.asFileByDefault)
         // Two places in the settings, so that one switch cannot turn the other.
         XCTAssertNotEqual(WarLog.Entry.Table.csv.key, WarLog.Entry.Table.markdown.key)
+    }
+
+    func testAMisreadBracketOfATagIsMended() {
+        func mended(_ name: String, beside other: String, keeping kept: Set<String> = []) -> String {
+            var war = War(of: [War.Battle(attacker: name, defender: other)])
+            war.mendTags(keeping: kept)
+            XCTAssertEqual(war.battles[0].defender, other)
+            return war.battles[0].attacker
+        }
+        for read in ["INR] Cedar", "NR] Cedar", "(NR] Cedar", "[NR) Cedar", "[NR Cedar", "[NR] Cedar"] {
+            XCTAssertEqual(mended(read, beside: "[NR] Dogwood"), "[NR] Cedar", read)
+        }
+        for read in ["Cedar ICZ]", "Cedar [CZ", "Cedar [CZ.", "Cedar (CZ]", "Cedar [CZ]|", "Cedar [CZ]"] {
+            XCTAssertEqual(mended(read, beside: "Dogwood [CZ]"), "Cedar [CZ]", read)
+        }
+        // No bracket is read, no other player has the tag, the letters go on, or the player has written the name so.
+        XCTAssertEqual(mended("NR Cedar", beside: "[NR] Dogwood"), "NR Cedar")
+        XCTAssertEqual(mended("INR] Cedar", beside: "Dogwood"), "INR] Cedar")
+        XCTAssertEqual(mended("[NRA Cedar", beside: "[NR] Dogwood"), "[NRA Cedar")
+        XCTAssertEqual(mended("INR] Cedar", beside: "[NR] Dogwood", keeping: ["INR] Cedar"]), "INR] Cedar")
+    }
+
+    /// The two false duels of the owner's saved wars, with names made up: two pages half over each other in the app switcher,
+    /// and the kingdoms' names over the lists.
+    func testAPairReadFromTwoPagesAtOnceIsNoDuel() {
+        let duels = [("Cedar the Bold", "Dogwoodinha Lord"), ("Alder", "Birch")]
+        func war(_ more: [(String, String)], mirrored: Bool = true) -> War {
+            var war = War(of: (duels + (mirrored ? duels.map { ($1, $0) } : []) + more).map { War.Battle(attacker: $0, defender: $1) })
+            (war.ours, war.theirs) = ("NORTHREACH", "SOUTHMARCH")
+            return war
+        }
+        for pair in [("LiberaCedar the Bold", "DogwoodLevel 250 Beowulf Au"), ("NORTHREACH", "SOUTHMARCH")] {
+            var one = war([pair])
+            XCTAssertEqual(one.dropMisread(), 1)
+            XCTAssertEqual(one.battles, war([]).battles)
+            XCTAssertEqual(one.removedCount, 0)
+        }
+        // A duel whose other half is not read yet, players of two different duels, and duels that nothing vouches for.
+        for (pair, mirrored) in [(("Elm", "Hazel"), true), (("Cedar the Bold", "Birch"), true), (("LiberaCedar the Bold", "DogwoodLevel 250"), false)] {
+            var one = war([pair], mirrored: mirrored)
+            XCTAssertEqual(one.dropMisread(), 0, pair.0)
+        }
     }
 
     func testAKingdomScoresItsAttacks() throws {

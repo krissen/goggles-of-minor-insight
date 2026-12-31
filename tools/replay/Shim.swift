@@ -114,6 +114,13 @@ struct UIBackgroundTaskIdentifier: Equatable {
     let raw: Int
     static let invalid = UIBackgroundTaskIdentifier(raw: 0)
 }
+@MainActor final class UIDevice {
+    enum BatteryState { case unknown, unplugged, charging, full }
+    static let current = UIDevice()
+    var isBatteryMonitoringEnabled = false
+    var batteryLevel: Float { 0.5 }
+    var batteryState: BatteryState { .unplugged }
+}
 @MainActor final class UIApplication {
     static let shared = UIApplication()
     func beginBackgroundTask(expirationHandler: @escaping @Sendable () -> Void) -> UIBackgroundTaskIdentifier { .init(raw: 1) }
@@ -142,6 +149,7 @@ final class Place: @unchecked Sendable {
 enum WarStore {
     nonisolated(unsafe) private static var log = WarLog()
     static func load() -> WarLog { log }
+    static func start(with wars: WarLog) { log = wars }
     @discardableResult static func update(_ change: (inout WarLog) -> Void) -> WarLog {
         let before = log
         change(&log)

@@ -29,7 +29,7 @@ private struct Read: Codable { let box: [Double]; let string: String }
                 let frame = folder.appendingPathComponent(name)
                 guard let data = try? Data(contentsOf: frame.appendingPathExtension("vision")) else { continue }
                 let rows = try JSONDecoder().decode([Read].self, from: data)
-                guard rows.contains(where: { $0.string == "KINGDOM WAR" }) || rows.filter({ $0.string == "VS" }).count > 1,
+                guard rows.contains(where: { War.isHeading($0.string) }) || rows.filter({ $0.string == "VS" }).count > 1,
                       let image = CIImage(contentsOf: frame) else { continue }
                 let (width, height) = (Int(image.extent.width), Int(image.extent.height))
                 var grey = [UInt8](repeating: 0, count: width * height)

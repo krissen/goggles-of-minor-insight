@@ -1,0 +1,55 @@
+# A notice that is turned off is never sent, so nothing on screen is taken for it: what stands where it would lie is read
+# as the game's. Names of the war are invented.
+setting notice-war false
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen under ocr=393
+0.50 0.0950 0.95 Scanning the kingdom war
+0.50 0.1210 0.95 Scroll on to the end of both Attack
+0.50 0.1470 0.95 and Defense.
+0.50 0.1965 0.95 Ornate Shocking Asgard Helmet
+0.50 0.2287 0.95 × 10
+0.50 0.2609 0.95 Heavy armour of Nothren valkyries.
+0.50 0.2930 0.95 STATS
+0.50 0.3252 0.95 HP: 59 (+59)
+0.50 0.3574 0.95 Def: 443 (-943) Res: 84 (-639)
+0.50 0.3896 0.95 Dex: 120 (-20) Ward: 0% (-25)
+0.50 0.4217 0.95 LIGHTNING
+0.50 0.4539 0.95 DETAILS
+0.50 0.4861 0.95 Equip place Head
+0.50 0.5183 0.95 Acquired 2025-01-03
+0.50 0.5504 0.95 Slots o/o ?
+0.50 0.5826 0.95 Max: 2
+0.50 0.6148 0.95 Useable by Warrior classes
+0.50 0.6470 0.95 Materials
+0.50 0.6791 0.95 Baldur
+0.50 0.7113 0.95 APPRAISER'S LOUPE
+0.50 0.7435 0.95 RENAME
+0.50 0.7757 0.95 TO LOCK
+0.50 0.8078 0.95 _ MARK AS JUNK
+0.50 0.8600 0.95 SEND TO STORAGE
+at 0.5 top
+at 5 under
+end 12
+never 0 end TOLD  Scanning the kingdom war
+never 0 end own notice over the screen

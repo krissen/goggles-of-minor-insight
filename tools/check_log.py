@@ -48,7 +48,7 @@ SITE = re.compile(
 )
 # A setting bound straight to a control has no site of its own: it needs an .onChange with a log line.
 STORED = re.compile(r"@AppStorage\(.*\bvar (\w+)")
-LOG = re.compile(r"(?<!func )\b(log|note|notify|diagnose)\(")
+LOG = re.compile(r"(?<!func )\b(log|note|noteWithBattery|notify|diagnose)\(")
 CONTROL_FLOW = re.compile(r"\s*(if|else|for|while|repeat|switch|guard|do|defer)\b|.*\belse\s*$")
 # How a line ends, or the next one begins, when a statement goes on over both.
 ENDS_OPEN = re.compile(r"[,&|(\[=+*/?:-]\s*$")
@@ -99,6 +99,8 @@ NOT_LOGGED = {
 # what that is. A line that changes is asked about again.
 VALUES = {
     "App/GogglesApp.swift": {
+        r'"item read under \(cover)"': "one of the app's two names for what lay over the screen",
+        r'"notice accepted by the system [\(id)]"': "one of the app's own words for the kind of notice",
         r'"\(Date().formatted(date: .omitted, time: .standard)) \(line)\n"': "note's own writing: line is what its callers give",
         r'"notice \(logged)"': "the words for the log that every caller of notify gives, checked there",
         r'"notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, which the player asked to have logged while diagnostics are saved",
@@ -106,13 +108,17 @@ VALUES = {
         r'"unlisted name taken for \(scan.item.name) without \(word), quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"': "the catalog's name of an item and the game's word before it",
         r'"keyboard: texts in \(language)"': "a language code of the app's own localizations",
         r'"of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"': "the catalog's name of the item, and its quality unless celestial",
-        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)"': "one of the app's signals",
-        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue)"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read"), in a war already read: \(stopSignalInReadWar ? "signalled" : "not signalled")"': "one of the app's signals",
+        r'"readings slow: vision \(record.performMs) ms, of which the processor worked \(record.cpuMs); \(record.state), queue \(record.queue);"': "a reading's times, the phone's state and a queue's class, none from the screen",
+        r'"\(what): vibration asked, times: \(Int(times))"': "one of the app's words for what the phone vibrates for",
+        r'"\(what): vibration call returned"': "one of the app's words for what the phone vibrates for",
+        r'"\(line) battery \(Int(device.batteryLevel * 100))%, \(how)"': "the caller's words, the battery's level and whether it charges",
         r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
         r'''"no number read for '\(label)'"''': "a label of the player record, the game's own words",
         r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
         r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
         r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",
+        r'''"notice not sent, turned off: \(kind.rawValue) [\(id)]"''': "one of the app's kinds of notice and its identifier",
         "record.line": "a reading's times, sizes and the phone's state, made in Sources from no text of the screen",
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "TextReading.setup()": "Vision's settings and the kinds of processor",
@@ -135,7 +141,8 @@ VALUES = {
         "RaidLog.resetLine": "a fixed line in Sources",
     },
     "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
-                          r'"notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it"},
+                          r'"notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it",
+                          r'"notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)"': "one of the app's own words for the kind of notice"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
     "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
@@ -146,9 +153,12 @@ VALUES = {
     "App/SystemReports.swift": {
         r'"report from the system arrived: \(kind), of the \(process)"': "one of the app's words for the report's kind, and app or keyboard",
     },
+    "App/NoticeSettings.swift": {
+        r'''"setting notices of \(choice.rawValue): \(on ? "on" : "off")"''': "one of the app's switches",
+        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
+    },
     "App/Settings.swift": {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
-        r'"setting stop signal: \(stopSignal)"': "one of the app's signals",
         r'"setting quality in a range: \(qualityChoice.rawValue)"': "one of the app's four choices",
     },
 }
@@ -163,7 +173,7 @@ HARMLESS = re.compile(
 COUNT = re.compile(r'[\w$?.]+\.count( [+-] \d+)?( \?\? \d+)?')
 # What writes a line: a call that takes it first, the argument and the variable that hold the words of a notice.
 CALL = re.compile(
-    r'(?<!func )\b(?:note|noteEdit|log|DiagnosticsLog\.append)\('
+    r'(?<!func )\b(?:note|noteWithBattery|noteEdit|log|DiagnosticsLog\.append)\('
     r'|\blogged:(?!\s*String)'
     r'|\blogged(?:\s*:\s*String\??)?\s*\+?=(?!=)'
 )

@@ -96,4 +96,5 @@ never 26 66 Pairs without a list
 # The war is read by then and the page gives its result, so nothing more is asked of it.
 once 66 end no notice of pairs without a list
 never 66 end TOLD  Scroll both lists again
-never 66 end TOLD  Kingdom war
+once 66 end TOLD  Kingdom war read: This war was last read
+once 66 end TOLD  Kingdom war

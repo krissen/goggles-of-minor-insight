@@ -43,8 +43,8 @@ public struct Tracker {
     }
 
     /// `lines` is all text in the frame, `whole` the lines from `Adornments.readable`.
-    public mutating func read(lines: [String], whole: [String], catalog: Catalog = .bundled) -> Reading {
-        var screen = ItemScreen(lines: lines)
+    public mutating func read(lines: [String], whole: [String], underNotice: Bool = false, catalog: Catalog = .bundled) -> Reading {
+        var screen = ItemScreen(lines: lines, underNotice: underNotice)
         // The sentence that says so can be misread or scrolled away while the same item stays on screen.
         if let held, held.random, screen?.name == held.name, screen?.stats == held.stats { screen?.random = true }
         // Taken before the rows are cleared below: a frame that shows the top and the slot count at once must not report the count as new every time.

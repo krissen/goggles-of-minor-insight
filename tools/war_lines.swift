@@ -6,7 +6,8 @@
 //   swiftc -O Sources/GogglesCore/War.swift tools/war_lines.swift -parse-as-library -o local/war_lines
 //   local/war_lines local/war/shots local/war/ongoing
 //
-// PAIRS=1 in the environment adds each picture's pairs and text lines.
+// PAIRS=1 in the environment adds each picture's pairs, with their winners, and text lines with their lightness.
+// Each argument ends with what a capture of its pictures would have saved.
 // Frames of a recording: ffmpeg -i recording.mp4 -vf fps=4 -q:v 2 local/war/ongoing/%03d.jpg
 //
 // One row per picture: heading (H), number of "VS" read, tabs, "YOUR MATCH" (M), pairs, the lowest pair's
@@ -59,7 +60,7 @@ import Vision
                 let low = war.battles.compactMap { battle in rows.last { $0.text == battle.attacker } }.max { $0.y < $1.y }
                 let lowest = low?.y
                 let lines = War.lines(in: grey(image, extent), width: Int(extent.width), height: Int(extent.height))
-                let marks = [rows.contains { $0.text == "KINGDOM WAR" } ? "H" : "-",
+                let marks = [rows.contains { War.isHeading($0.text) } ? "H" : "-",
                              "VS\(rows.filter { $0.text == "VS" }.count)",
                              rows.first { $0.text == "Attack" || $0.text == "Defense" }.map { String(format: "tabs=%.3f", $0.y) } ?? "tabs=-",
                              rows.contains { $0.text == "YOUR MATCH" } ? "M" : "-",
@@ -68,22 +69,24 @@ import Vision
                 print("\(path) \(marks.joined(separator: " ")) lines: \(found.joined(separator: " "))")
                 // PAIRS=1: each pair with the lines about it, to see why one is taken or left.
                 if ProcessInfo.processInfo.environment["PAIRS"] != nil {
-                    for battle in war.battles { print("  PAIR \(battle.attacker) | \(battle.defender)") }
-                    for row in rows.sorted(by: { $0.y < $1.y }) { print(String(format: "  ROW %.3f %.3f ", row.y, row.x) + row.text) }
+                    for battle in war.battles { print("  PAIR \(battle.attacker) | \(battle.defender) winner=\(battle.winner.map { "\($0)" } ?? "-") fought=\(battle.fought)") }
+                    for row in rows.sorted(by: { $0.y < $1.y }) { print(String(format: "  ROW %.3f %.3f %.2f ", row.y, row.x, row.light) + row.text) }
                 }
                 // As in the app: only screens that look like the war page are read.
-                guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
+                guard rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                 let all = rows + lines.map(War.frameLine)
                 // Four frames a second, so that the countdown gives the same end in every frame.
                 let shown = Date(timeIntervalSince1970: Double(index) / 4)
                 let before = log.wars
                 let taken = log.read(all, at: shown, day: "", taken: shown)
-                if let entry = log.wars.last, taken > 0 || rows.contains(where: { $0.text == "KINGDOM WAR" }),
+                if let entry = log.wars.last, taken > 0 || rows.contains(where: { War.isHeading($0.text) }),
                    let notice = teller.notice(for: entry, end: log.end(of: all), before: before) {
                     print("\(path) NOTICE \(notice), war \(log.wars.count) against \(entry.war.theirs ?? "?"), \(entry.war.battles.count) pairs")
                 }
             }
             print("TOTAL \(argument): pairs per war \(log.wars.map { $0.war.battles.count })")
+            // What a capture would have saved: each pair's winner, to hold against what the recording shows.
+            for battle in log.wars.flatMap(\.war.battles) { print("  SAVED \(battle.attacker) | \(battle.defender) winner=\(battle.winner.map { "\($0)" } ?? "-")") }
         }
     }
 }

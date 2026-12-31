@@ -2,9 +2,11 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsDuo, captureByStops: Bool?
+    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
-    public var stopSignal, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
+    public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
+    /// The switches of the Notifications page, by name.
+    public var notices: [String: Bool]?
 
     public static func current(in defaults: UserDefaults = .standard) -> Choices {
         // Kingdom only where it has been chosen: otherwise the wars of the file turn it on.
@@ -20,6 +22,10 @@ public struct Choices: Codable, Equatable {
         chosen.raidPeriods = defaults.object(forKey: RaidLog.periodsKey) as? Bool
         chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
+        (chosen.stopSignalTime, chosen.stopVibration) = (defaults.string(forKey: "stopSignalTime"), defaults.string(forKey: "stopVibration"))
+        chosen.warReadVibration = defaults.object(forKey: NoticeKind.warReadVibrationKey) as? Bool
+        chosen.stopSignalInReadWar = defaults.object(forKey: NoticeKind.stopSignalInReadWarKey) as? Bool
+        chosen.notices = Dictionary(uniqueKeysWithValues: NoticeChoice.allCases.map { ($0.rawValue, $0.isOn(in: defaults)) })
         return chosen
     }
 
@@ -34,8 +40,11 @@ public struct Choices: Codable, Equatable {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
                                       "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
+                                      "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
+                                      NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,
                                       RaidLog.calendarKey: raidCalendar, RaidLog.periodsKey: raidPeriods, RaidLog.duoKey: raidsDuo]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
+        for choice in NoticeChoice.allCases { if let on = notices?[choice.rawValue] { defaults.set(on, forKey: choice.key) } }
     }
 }

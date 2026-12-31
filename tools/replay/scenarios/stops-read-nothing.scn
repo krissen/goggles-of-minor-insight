@@ -1,0 +1,78 @@
+# With no stop signal, nothing is said when the reading of queued stops has caught up.
+# Five stops 0.7 s apart while each reading takes 3 s. Names are invented.
+setting stopSignal none
+screen top ocr=3000
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen war-1 ocr=3000
+0.56 0.326 0.64 VS
+0.27 0.350 0.90 Cedar
+0.27 0.366 0.76 Level 250 Deity Ursa
+0.79 0.350 0.23 Dogwood
+0.79 0.366 0.20 Level 250 Beowulf Hydrus
+0.56 0.456 0.64 VS
+0.27 0.480 0.90 Elm
+0.27 0.496 0.76 Level 250 Deity Ursa
+0.79 0.480 0.23 Fir
+0.79 0.496 0.20 Level 250 Beowulf Hydrus
+screen war-2 ocr=3000
+0.56 0.346 0.64 VS
+0.27 0.370 0.90 Elm
+0.27 0.386 0.76 Level 250 Deity Ursa
+0.79 0.370 0.23 Fir
+0.79 0.386 0.20 Level 250 Beowulf Hydrus
+0.56 0.476 0.64 VS
+0.27 0.500 0.90 Hazel
+0.27 0.516 0.76 Level 250 Deity Ursa
+0.79 0.500 0.23 Ivy
+0.79 0.516 0.20 Level 250 Beowulf Hydrus
+screen war-3 ocr=3000
+0.56 0.366 0.64 VS
+0.27 0.390 0.90 Hazel
+0.27 0.406 0.76 Level 250 Deity Ursa
+0.79 0.390 0.23 Ivy
+0.79 0.406 0.20 Level 250 Beowulf Hydrus
+0.56 0.496 0.64 VS
+0.27 0.520 0.90 Juniper
+0.27 0.536 0.76 Level 250 Deity Ursa
+0.79 0.520 0.23 Larch
+0.79 0.536 0.20 Level 250 Beowulf Hydrus
+screen war-4 ocr=3000
+0.56 0.386 0.64 VS
+0.27 0.410 0.90 Juniper
+0.27 0.426 0.76 Level 250 Deity Ursa
+0.79 0.410 0.23 Larch
+0.79 0.426 0.20 Level 250 Beowulf Hydrus
+0.56 0.516 0.64 VS
+0.27 0.540 0.90 Maple
+0.27 0.556 0.76 Level 250 Deity Ursa
+0.79 0.540 0.23 Nettle
+0.79 0.556 0.20 Level 250 Beowulf Hydrus
+at 0.5 top
+at 1.2 war-1
+at 1.9 war-2
+at 2.6 war-3
+at 3.3 war-4
+end 24
+never 0 end TOLD  All stops are read
+expect 0 end notice not sent, turned off: stop [stops-read]

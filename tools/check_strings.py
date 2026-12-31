@@ -32,7 +32,7 @@ PACKAGE = "Sources/GogglesCore/*.swift"
 # Arguments that name a picture, never a text.
 PICTURE = re.compile(r"(systemImage|systemName|symbol):\s*$|Image\($|let image = .*$|shiftImage = $")
 # A line for the diagnostics log, in English whatever the language of the app.
-LOGGED = re.compile(r"\b(note|noteEdit)\(|\blogged(:| \+?=) ")
+LOGGED = re.compile(r"\b(note|noteEdit|noteWithBattery)\(|\blogged(:| \+?=) ")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
@@ -40,7 +40,7 @@ NOT_SHOWN = {
     "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
     "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
-    "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read",
+    "captureByStops", "stopSignal", "stopSignalTime", "stopVibration", "ownNotices", "wars-before-joining.json", "goggles.vibrations", "stop signal", "war read", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read", "capture-stopped",
     "stop on the war page", "eyeglasses", "backpack", "chart.line.uptrend.xyaxis", "shield.lefthalf.filled",
     "exclamationmark.triangle.fill", "checkmark.circle.fill",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",
@@ -61,6 +61,8 @@ NOT_SHOWN = {
     "CITextImageGenerator", "inputText", "inputFontSize", "Kingdom War", "live", "screenshot", "trial",
     # the system's reports and the shared log: words for the log
     "none", "crash", "hang", "processor time", "disk writes", "slow launch", "memory", "another kind", ".keyboard", "keyboard", "app",
+    # the battery's state, words for the log
+    "charging", "full", "not charging", "state unknown",
     # the reading's record: settings keys and words for the log
     "active", "inactive", "background", "firstStart \\(BuildInfo.identity)", "warm-up", "record", "item", "other",
     "timeEveryReading", "readOnCPU", "readAtUserPriority", "readPixelBuffer", "CIImage", "cpu", "pixel buffer",

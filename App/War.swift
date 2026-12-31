@@ -24,6 +24,20 @@ enum WarStore {
         return update { $0.learn(rosters) }
     }
 
+    /// Makes one of the entries that hold the same war, and leaves the file as it was beside it when there were any.
+    static func joinDoubles() {
+        var log = load()
+        let joined = log.joinDoubles()
+        guard joined > 0 else { return }
+        let old = file.deletingLastPathComponent().appendingPathComponent("wars-before-joining.json")
+        try? FileManager.default.removeItem(at: old)
+        do { try FileManager.default.copyItem(at: file, to: old) } catch {
+            return FrameSink.note("war: \(Int(joined)) saved wars are in two entries, not joined: no copy could be made")
+        }
+        update { $0.joinDoubles() }
+        FrameSink.note("war: \(Int(joined)) saved wars were in two entries, joined")
+    }
+
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout WarLog) -> Void) -> WarLog {
@@ -57,6 +71,7 @@ struct WarView: View {
     @State private var spelling = ""
     @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
     @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
+    @AppStorage(NoticeChoice.war.key) private var warNotices = true
     @Environment(\.look) private var look
 
     /// The lists as the game names them, and last the pairs whose list is not known.
@@ -207,6 +222,19 @@ struct WarView: View {
             KingdomChoice(choice: choice)
             if let entry {
                 let lines = entry.war.lines
+                // With the war's notices off, the page is where the player learns that a list has to be scrolled again.
+                if !warNotices, let again = entry.scrollAgain?.scrollAgain {
+                    Section {
+                        Label {
+                            VStack(alignment: .leading) {
+                                Text(verbatim: again.title)
+                                Text(verbatim: again.detail).lookFont(.footnote).foregroundStyle(.secondary)
+                            }
+                        } icon: {
+                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                        }
+                    }
+                }
                 kept(shown: entry.id)
                 Section {
                     if let ours = entry.war.ours { LabeledContent("Kingdom", value: ours).onTapGesture { correct(ours) } }

@@ -47,6 +47,25 @@ final class ChoicesTests: XCTestCase {
         XCTAssertFalse(file.changesSections(in: new))
     }
 
+    func testTheNoticeSwitchesGoThroughAFile() throws {
+        old.set(false, forKey: NoticeChoice.war.key)
+        old.set(false, forKey: NoticeChoice.captureStopped.key)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual(NoticeChoice.allCases.filter { !$0.isOn(in: new) }, [.war, .captureStopped])
+    }
+
+    func testHowAStopAndAReadWarAreToldGoesThroughAFile() throws {
+        old.set("whenRead", forKey: "stopSignalTime")
+        old.set("twice", forKey: "stopVibration")
+        old.set(true, forKey: NoticeKind.warReadVibrationKey)
+        old.set(false, forKey: NoticeKind.stopSignalInReadWarKey)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual(new.object(forKey: NoticeKind.stopSignalInReadWarKey) as? Bool, false)
+        XCTAssertEqual(new.string(forKey: "stopSignalTime"), "whenRead")
+        XCTAssertEqual(new.string(forKey: "stopVibration"), "twice")
+        XCTAssertTrue(new.bool(forKey: NoticeKind.warReadVibrationKey))
+    }
+
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))

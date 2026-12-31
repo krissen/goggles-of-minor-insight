@@ -16,6 +16,10 @@ public struct Notice: Equatable, Identifiable {
     /// Seconds until it goes away by itself, or nil while it waits to be closed: a failure always does, and
     /// everything does while VoiceOver is on.
     public func lifetime(voiceOver: Bool) -> Double? { failed || voiceOver ? nil : 5 }
+
+    /// Whether it goes when the player leaves the app, having been in sight for `seen` seconds: what the player has just
+    /// done and been told would otherwise be told again at the return, in the place of the news.
+    public func goesWhenLeft(seen: Double, voiceOver: Bool) -> Bool { lifetime(voiceOver: voiceOver) != nil && seen >= 1 }
 }
 
 /// The notice shown and those waiting for it. One that has been seen gives way to the next; one that something

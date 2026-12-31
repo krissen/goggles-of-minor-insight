@@ -92,13 +92,13 @@ public struct ItemScreen: Equatable {
     }
 
     /// An item's screen scrolled past "Inventory", which gives no item: the header is what anchors the name.
-    public static func isHeadless(_ lines: [String]) -> Bool {
-        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    public static func isHeadless(_ lines: [String], underNotice: Bool = false) -> Bool {
+        !lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines, underNotice: underNotice) == nil
     }
 
     /// An item's screen with its header in view that all the same gives no item, its name read two ways.
-    public static func isUnread(_ lines: [String]) -> Bool {
-        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines) == nil
+    public static func isUnread(_ lines: [String], underNotice: Bool = false) -> Bool {
+        lines.contains("Inventory") && !isRenaming(lines) && statBlock(lines) != nil && ItemScreen(lines: lines, underNotice: underNotice) == nil
     }
 
     /// The lines without an "ABILITY" read right under "STATS": it is the heading of the box further down, read ahead
@@ -152,19 +152,40 @@ public struct ItemScreen: Equatable {
         guard let toast = lines[..<end].firstIndex(where: isToast),
               let at = lines[(toast + 1)..<end].firstIndex(where: { $0 != "Inventory" && $0.contains(where: \.isLetter) })
         else { return nil }
-        let name = lines[at], first = name.prefix { $0 != " " }.lowercased()
-        return !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name)) ? at : nil
+        return looksLikeName(lines[at]) ? at : nil
+    }
+
+    /// Where the name under the picture stands when the app's own notice hides the header. What stands above "Inventory" is
+    /// the header all the same, and one that nothing repeats is cut off, as in the app switcher.
+    private static func nameUnderPicture(_ lines: [String], before end: Int) -> Int? {
+        lines[(lines[..<end].firstIndex { $0.hasPrefix("Invent") } ?? 0)..<end].firstIndex(where: looksLikeName)
+    }
+
+    private static func looksLikeName(_ name: String) -> Bool {
+        let first = name.prefix { $0 != " " }.lowercased()
+        // A name half under a banner is read from somewhere inside it, as "mate Asgard Helmet".
+        return name.first?.isLowercase == false && !name.hasSuffix(".") && (qualityWords.contains { $0.lowercased() == first } || isListed(name))
+    }
+
+    /// What lies over the top of an item screen, in words for the log: one of the app's own notices or the game's toast.
+    public static func cover(of lines: [String], underNotice: Bool) -> String? {
+        guard let end = lines.firstIndex(where: { $0.hasPrefix("STATS") }) else { return nil }
+        return underNotice ? "the app's own notice" : lines[..<end].contains(where: isToast) ? "the game's toast" : nil
     }
 
     /// Returns nil unless the lines are a readable item screen. A dimmed screen behind the rename dialog,
-    /// a covered header or another app must not replace the last good scan.
-    public init?(lines: [String]) {
+    /// a covered header or another app must not replace the last good scan. `underNotice` says that the lines are what
+    /// was left below one of the app's own notices, see `OwnNotices`.
+    public init?(lines: [String], underNotice: Bool = false) {
         guard !Self.isRenaming(lines),
               let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }
-        // The name stands above "Inventory" and again under the picture; a toast leaves only the second.
-        let inventory = lines.firstIndex(of: "Inventory").flatMap { $0 > 0 && $0 < statsStart && !Self.isToast(lines[$0 - 1]) ? $0 : nil }
-        let covered = inventory == nil ? Self.nameUnderToast(lines, before: statsStart) : nil
+        // The name stands above "Inventory" and again under the picture; a toast leaves only the second. A notice hides
+        // what a toast does, or the first of a long name's two lines: the header then counts only when it is the whole name.
+        let inventory = lines.firstIndex(of: "Inventory").flatMap { at in
+            at > 0 && at < statsStart && !Self.isToast(lines[at - 1]) && (!underNotice || lines[at..<statsStart].contains(lines[at - 1])) ? at : nil
+        }
+        let covered = inventory != nil ? nil : underNotice ? Self.nameUnderPicture(lines, before: statsStart) : Self.nameUnderToast(lines, before: statsStart)
         guard let header = inventory ?? covered else { return nil }
         // An item with no stats (some accessories) can still be assessed when the game shows its rating.
         let stats = Self.statBlock(lines) ?? [:]
@@ -177,12 +198,13 @@ public struct ItemScreen: Equatable {
             return Double("\(read.1).\(decimal)")
         }.first.flatMap { $0 <= 100 ? $0 : nil }  // the rating is out of 100; more is a misread
         guard !stats.isEmpty || rating != nil else { return nil }
-        let between = lines[header..<statsStart]
+        // Of an item held in more than one, the name under the picture ends in the count: "Bag of Tricks (2)".
+        let between = lines[header..<statsStart].map { $0.replacing(#/ \(\d+\)$/#, with: "") }[...]
         random = between.joined(separator: " ").contains("randomly generated")
         // The game repeats the name under the item's picture. A header that is sliding under the status
         // bar reads as "07:00 | Inventory", and the clock is not repeated.
         // A long name takes two lines above "Inventory" and one under the picture.
-        var shown = lines[covered ?? header - 1]
+        var shown = covered.map { between[$0 - header] } ?? lines[header - 1]
         if covered == nil {
             // The two readings of the name may differ in one letter ("Surt's" over "Surtr's"). The one under the picture
             // is taken, unless only the header's is a name in the catalogue.

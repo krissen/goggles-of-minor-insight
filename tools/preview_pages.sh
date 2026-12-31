@@ -187,8 +187,7 @@ watcher=$!
 trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
-# Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below, and
-# SystemReports.swift needs a newer iOS than the simulator has.
+# Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
@@ -255,22 +254,26 @@ enum FrameSink {
     static let screenTextKey = "saveScreenText"
     static let stopsKey = "captureByStops"
     static let stopSignalKey = "stopSignal"
+    static let stopSignalTimeKey = "stopSignalTime"
+    static let stopVibrationKey = "stopVibration"
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
     static let warQuietKey = "warQuiet"
     static func note(_ line: String, evenWhenOff: Bool = false) {}
-    static func send<Content, Trigger>(_ content: Content, id: String, trigger: Trigger) {}
-    static func code(_ error: Error) -> String { "" }
     static func removeDiagnostics() {}
-    static func keepReport(_ report: Data) -> Int? { nil }
-    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) { (scratch, 0) }
-    static let hasSavedDiagnostics = false
     static func removeScreenText() {}
+    static func send(_ content: Any, kind: Int?, id: String, trigger: Any? = nil) {}
+    static var hasSavedDiagnostics: Bool { false }
+    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) { (scratch, 0) }
+    static func code(_ error: Error) -> String { "\(error)" }
 }
 
+// MetricKit's reports need a newer system than the simulator has.
 enum SystemReports { static func start() {} }
 
-enum StopSignal: String { case none, silent, sound, vibration }
+enum StopSignal: String, CaseIterable { case none, silent, sound, vibration; static let standard = StopSignal.none }
+enum StopSignalTime: String { case atOnce, whenRead; static let standard = StopSignalTime.atOnce }
+enum StopVibration: String { case once, twice; static let standard = StopVibration.once }
 
 // An outcome that arrives under a sheet, which closes after longer than the notice lives.
 struct SheetPage: View {
@@ -341,6 +344,8 @@ struct SheetPage: View {
                 case "template": TemplatePage(capture: capture)
                 case "war": KingdomView(capture: capture)
                 case "raids": KingdomView(capture: capture, side: .raids)
+                case "notices": NoticeSettings()
+                case "stops": StopSettings()
                 // The notice over a page and over a sheet, to see where it shows.
                 case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
                 case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
@@ -403,7 +408,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"

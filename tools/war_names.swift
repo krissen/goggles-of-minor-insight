@@ -28,7 +28,40 @@
 //
 //   local/war_names --reshape 0.82 local/war/ongoing
 //   local/war_names --units local/war/ongoing local/war/ongoing_s82
-//   local/war_names --replay [--list] local/war/ongoing local/war/ongoing_s82
+//
+// --kingdoms measures, on diagnostics' screen.txt and saved wars.json, how often one capture reads the opposing
+// kingdom in more than one way, which saved wars are doubles for it, and which different kingdoms each rule for
+// "the same name" would take for one:
+//
+//   local/war_names --kingdoms $(find local -name screen.txt -o -name wars.json)
+//   local/war_names --replay [--list] [--carried] local/war/ongoing local/war/ongoing_s82
+//
+// With --carried a screen without the tabs gets the tab seen last, as in the app.
+
+// --duels measures how a page is told to be of a war already saved, by the duels it shows: each screen of a folder, read
+// alone, and each run of 1 to 7 pairs of a saved war is held against every saved war of the same kingdom and of the
+// others. A folder is given with the kingdom it is against, as saved wars name it:
+//
+//   local/war_names --duels $(find local -name wars.json) "EASTFOLD=local/war/ongoing"
+//
+// --doubles shows what joining the wars that a saved file holds twice makes of it; the file is not changed:
+//
+//   local/war_names --doubles $(find local -name wars.json)
+//
+// --tags lists the readings of names in saved wars that mending a misread bracket of a tag changes:
+//
+//   local/war_names --tags $(find local -name wars.json)
+//
+// --lone lists the pairs of saved wars that one list alone has, and which of them are no duel by War.misread; then how
+// many real duels that rule would take, were their other half unread:
+//
+//   local/war_names --lone $(find local -name wars.json)
+//
+// --edge lists the pairs that a screen without the tabs gives only when the tab seen before is carried to it, with where
+// they stand and whether they are duels of the whole recording. That is what War.pageTop is set by; build it against a
+// War.swift with another limit to see what that lets in from above the list:
+//
+//   local/war_names --edge local/war/ongoing local/war/paused
 
 import Foundation
 import ImageIO
@@ -101,7 +134,7 @@ func guarded(_ path: String) throws -> URL {
     static func early(_ arguments: [String]) throws {
         let list = arguments.contains("--list")
         for folder in arguments where folder != "--list" {
-            let screens = try rows(in: folder).filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            let screens = try rows(in: folder).filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
             var whole = War()
             for screen in screens { whole.read(rows(screen)) }
             let attacks = whole.battles.filter { whole.list(of: $0) == .attack }
@@ -144,6 +177,31 @@ func guarded(_ path: String) throws -> URL {
                     for pair in saved { print("      saved wrong: \(pair.attacker) / \(pair.defender)") }
                 }
             }
+        }
+    }
+
+    static func edge(_ folders: [String]) throws {
+        for folder in folders {
+            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
+            var whole = War()
+            for screen in screens { whole.read(screen) }
+            func isDuel(_ pair: War.Battle) -> Bool {
+                whole.battles.contains { War.letters($0.attacker) == War.letters(pair.attacker) && War.letters($0.defender) == War.letters(pair.defender) }
+                    && whole.battles.contains { War.letters($0.attacker) == War.letters(pair.defender) && War.letters($0.defender) == War.letters(pair.attacker) }
+            }
+            let heights = Dictionary(try rows(in: folder).joined().map { ("\($0.y) \($0.text)", $0.height ?? 0) }) { first, _ in first }
+            let bare = screens.filter { !War.showsTabs($0) }
+            var found: [(y: Double, gap: Double, tall: Double, right: Bool, pair: String)] = []
+            for screen in bare {
+                let without = War().pairs(on: screen)
+                for pair in War().pairs(on: screen + [War.carried(.attack)]) where !without.contains(where: { $0.attacker == pair.attacker && $0.defender == pair.defender }) {
+                    guard let name = screen.first(where: { $0.text == pair.attacker }) else { continue }
+                    let under = screen.filter { $0.y > name.y + 0.004 && abs($0.x - name.x) < 0.1 }.min { $0.y < $1.y }
+                    found.append((name.y, (under?.y ?? 0) - name.y, heights["\(name.y) \(name.text)"] ?? 0, isDuel(pair), "\(pair.attacker) - \(pair.defender)"))
+                }
+            }
+            print("\(folder): \(screens.count) screens, \(bare.count) without the tabs; \(found.count) pairs only with the carried tab, \(found.count { $0.right }) as in both lists")
+            for one in found.sorted(by: { $0.y < $1.y }) { print(String(format: "   name at %.4f, %.4f tall, next line %.4f under it, %@: %@", one.y, one.tall, one.gap, one.right ? "duel" : "none", one.pair)) }
         }
     }
 
@@ -233,10 +291,15 @@ func guarded(_ path: String) throws -> URL {
     /// Each folder read as one recording: how many pairs each list gets, how many of them have a class or a level
     /// for a name, and with --list the pairs themselves.
     static func replay(_ arguments: [String]) throws {
-        for folder in arguments where folder != "--list" {
-            var war = War()
-            for screen in try rows(in: folder) where screen.contains(where: { $0.text == "KINGDOM WAR" }) || screen.filter({ $0.text == "VS" }).count > 1 {
-                war.read(rows(screen))
+        for folder in arguments where !["--list", "--carried"].contains(folder) {
+            let screens = try rows(in: folder).filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }.map { rows($0) }
+            var war = War(), whole = War(), tab: War.List?
+            for screen in screens { whole.read(screen) }
+            for screen in screens {
+                // The cached lines have no fill of the tabs' buttons, so the list of the tabs seen last is that of their pairs.
+                if War.showsTabs(screen) { tab = whole.pairs(on: screen).compactMap { pair in whole.battles.first { War.same($0.attacker, pair.attacker) }.flatMap(whole.list) }.first }
+                let carried = arguments.contains("--carried") && !War.showsTabs(screen) ? tab.map { [War.carried($0)] } ?? [] : []
+                war.read(screen + carried)
             }
             let lines = war.lines
             let wrong = lines.filter { line in [line.own, line.foe].contains { name in name.hasPrefix("Level") || constellations.contains { name.hasSuffix($0) } } }
@@ -276,7 +339,7 @@ func guarded(_ path: String) throws -> URL {
         var found: [String: [Double]] = [:], tall: [String: [Double]] = [:]
         for folder in folders {
             let shape = folder.range(of: #"_s\d+$"#, options: .regularExpression).map { String(folder[$0].dropFirst()) } ?? "s100"
-            for screen in try rows(in: folder) where screen.contains(where: { $0.text == "KINGDOM WAR" }) || screen.filter({ $0.text == "VS" }).count > 1 {
+            for screen in try rows(in: folder) where screen.contains(where: { War.isHeading($0.text) }) || screen.filter({ $0.text == "VS" }).count > 1 {
                 // Attack has a level under its names, and there only the names are asked for.
                 let attack = screen.contains { ($0.text.contains("evel ") || $0.text.hasPrefix("Ascens")) && abs($0.x - 0.5) > 0.1 && $0.y > 0.45 }
                 // The page's own measure: from the middle of one tab to the middle of the other, as a share of the width.
@@ -336,11 +399,197 @@ func guarded(_ path: String) throws -> URL {
         }
     }
 
+    static func kingdoms(_ files: [String]) throws {
+        func folded(_ name: String) -> String { String(War.letters(name).map { "1l".contains($0) ? "i" : $0 == "0" ? "o" : $0 }) }
+        func distance(_ a: String, _ b: String) -> Int {
+            var row = Array(0...b.count)
+            for (i, letter) in a.enumerated() {
+                var last = row[0]
+                row[0] = i + 1
+                for (j, other) in b.enumerated() { (last, row[j + 1]) = (row[j + 1], min(row[j] + 1, row[j + 1] + 1, last + (letter == other ? 0 : 1))) }
+            }
+            return row[b.count]
+        }
+        func near(_ a: String, _ b: String, _ part: Int) -> Bool {
+            let (a, b) = (folded(a), folded(b))
+            return a == b || min(a.count, b.count) >= 6 && (a.hasPrefix(b) || b.hasPrefix(a) || distance(a, b) <= max(a.count, b.count) / part)
+        }
+        let rules: [(String, (String, String) -> Bool)] = [("as the players' names", { War.same($0, $1) }), ("1, l as i, 0 as o; a sixth", { near($0, $1, 6) }),
+                                                           ("the same folding; a fifth", { near($0, $1, 5) }), ("the same folding; a quarter", { near($0, $1, 4) }),
+                                                           ("as the app has it (War.sameKingdom)", { War.sameKingdom($0, $1) })]
+        var names = Set<String>(), captures: [(String, [String: Int])] = [], wars: [(String, [WarLog.Entry])] = []
+        for file in files {
+            let url = URL(fileURLWithPath: file), short = url.pathComponents.suffix(2).joined(separator: "/")
+            if url.pathExtension == "json" {
+                let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: url))
+                names.formUnion(log.rosters.keys)
+                names.formUnion(log.wars.flatMap { [$0.war.ours, $0.war.theirs].compactMap { $0 } })
+                wars.append((short, log.wars))
+                continue
+            }
+            var read: [String: Int] = [:]
+            for line in try String(contentsOf: url, encoding: .utf8).split(separator: "\n") {
+                guard let at = line.range(of: "]: ") else { continue }
+                let lines = line[at.upperBound...].components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                guard let top = lines.firstIndex(where: War.isHeading), let versus = lines[top...].firstIndex(of: "VS"), versus + 2 < lines.count,
+                      !lines[versus + 1].hasPrefix("Level"), !lines[versus + 2].hasPrefix("Level") else { continue }
+                read[lines[versus + 2], default: 0] += 1
+            }
+            guard !read.isEmpty else { continue }
+            captures.append((short, read))
+            names.formUnion(read.keys)
+        }
+        print("captures with the page's header: \(captures.count), with more than one reading of the opponent: \(captures.count { $0.1.count > 1 })")
+        for (file, read) in captures { print("  \(file): \(read.sorted { $0.value > $1.value }.map { "\($0.key) x\($0.value)" }.joined(separator: ", "))") }
+        let all = names.sorted()
+        for (rule, same) in rules {
+            var doubles = Set<String>(), merged = Set<String>()
+            var saved = 0
+            for (_, entries) in wars {
+                for (at, entry) in entries.enumerated() {
+                    saved += 1
+                    if let theirs = entry.war.theirs, entries[..<at].contains(where: { $0.day == entry.day && War.same($0.war.ours ?? "", entry.war.ours ?? "") && same($0.war.theirs ?? "", theirs) }) {
+                        doubles.insert("\(entry.day) \(theirs)")
+                    }
+                }
+            }
+            for (at, a) in all.enumerated() { for b in all[..<at] where same(a, b) { merged.insert("\(b) = \(a)") } }
+            print("\(rule): \(doubles.count) doubled wars among \(saved) saved entries, \(merged.count) pairs of names taken for one, of \(all.count) names")
+            for line in doubles.sorted() { print("    double: \(line)") }
+            for line in merged.sorted() { print("    one: \(line)") }
+        }
+    }
+
+    static func duels(_ arguments: [String]) throws {
+        var saved: [UUID: WarLog.Entry] = [:], pages: [(source: String, kingdom: String, id: UUID?, war: War)] = []
+        for argument in arguments where argument.hasSuffix(".json") {
+            let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: argument)))
+            for entry in log.wars where entry.war.battles.count > 1 && entry.war.battles.count >= saved[entry.id]?.war.battles.count ?? 0 { saved[entry.id] = entry }
+        }
+        for entry in saved.values {
+            for size in 1...7 where size <= entry.war.battles.count {
+                for start in 0...(entry.war.battles.count - size) {
+                    pages.append(("saved, \(size) pairs", entry.war.theirs ?? "", entry.id, War(of: Array(entry.war.battles[start..<(start + size)]))))
+                }
+            }
+        }
+        for argument in arguments where argument.contains("=") {
+            let parts = argument.split(separator: "=", maxSplits: 1).map(String.init)
+            for screen in try rows(in: parts[1]) {
+                let pairs = War().pairs(on: rows(screen))
+                if !pairs.isEmpty { pages.append(("screens", parts[0], nil, War(of: pairs))) }
+            }
+        }
+        for source in Set(pages.map(\.source)).sorted() {
+            for own in [true, false] {
+                var counts: [String: Int] = [:]
+                for page in pages where page.source == source {
+                    for entry in saved.values where entry.id != page.id && War.sameKingdom(entry.war.theirs ?? "", page.kingdom) == own {
+                        let (shared, against) = entry.war.duels(with: page.war)
+                        counts["\(shared) shared, \(against) against", default: 0] += 1
+                    }
+                }
+                print("\(source), against \(own ? "the same war" : "another war"): \(counts.values.reduce(0, +))")
+                for (kind, times) in counts.sorted(by: { $0.value > $1.value }) { print("   \(kind): \(times)") }
+            }
+        }
+    }
+
+    /// Saved files with their doubles joined, as the app does it at its start: the wars before and after.
+    static func doubles(_ files: [String]) throws {
+        func line(_ entry: WarLog.Entry) -> String {
+            let sizes = entry.war.sizes
+            return "\(entry.id.uuidString.prefix(4)) \(entry.war.theirs ?? "-") \(entry.war.outcome ?? "-") \(sizes.attack)+\(sizes.defence) of \(entry.war.battles.count), \(entry.war.battles.count { $0.winner != nil }) won, \(entry.war.removedCount) removed\(entry.isRead ? ", read" : "")"
+        }
+        for file in files {
+            var log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+            let before = log.wars, clock = ContinuousClock.now
+            let joined = log.joinDoubles()
+            print("\(file): \(before.count) wars, \(joined) joined in \(ContinuousClock.now - clock)")
+            guard joined > 0 else { continue }
+            for entry in before { print("   before: \(line(entry))") }
+            for entry in log.wars { print("   after:  \(line(entry))") }
+        }
+    }
+
+    /// Every reading of a name in saved wars that mending the tags changes, by the names of its own war.
+    static func tags(_ files: [String]) throws {
+        var changed: [String: Int] = [:], names = Set<String>()
+        for file in files {
+            for entry in try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file))).wars {
+                for (at, battle) in entry.war.battles.enumerated() {
+                    for (side, readings) in [(\War.Battle.attacker, battle.seen?.attacker), (\War.Battle.defender, battle.seen?.defender)] {
+                        for reading in Set((readings ?? [:]).keys).union([battle[keyPath: side]]) {
+                            var battles = entry.war.battles
+                            battles[at][keyPath: side] = reading
+                            var war = War(of: battles)
+                            war.mendTags()
+                            names.insert(reading)
+                            let mended = war.battles[at][keyPath: side]
+                            if mended != reading { changed["\(reading) -> \(mended)", default: 0] += 1 }
+                        }
+                    }
+                }
+            }
+        }
+        print("\(names.count) readings of names, \(changed.count) changed")
+        for (line, times) in changed.sorted(by: { $0.key < $1.key }) { print("   \(line) (\(times))") }
+    }
+
+    /// The pairs of saved wars that no list has mirrored and what each limit makes of them; then the same of every duel with
+    /// its other half taken away, and of every two players of the rosters who are not in a war, put into it.
+    static func lone(_ files: [String]) throws {
+        let limits = [4, 5, 6, 7]
+        func pairs(_ battles: [War.Battle], as war: War) -> War {
+            var other = War(of: battles)
+            (other.ours, other.theirs) = (war.ours, war.theirs)
+            return other
+        }
+        var told = Set<String>(), real = Set<String>(), taken: [Int: Set<String>] = [:], names: [String: Set<String>] = [:], last: [UUID: War] = [:]
+        for file in files {
+            let log = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+            for (kingdom, players) in log.rosters { names[kingdom, default: []].formUnion(players) }
+            for entry in log.wars {
+                let war = entry.war
+                if war.battles.count >= last[entry.id]?.battles.count ?? 0 { last[entry.id] = war }
+                for (at, battle) in war.battles.enumerated() {
+                    let line = "\(entry.id.uuidString.prefix(4)) \(battle.attacker) - \(battle.defender)"
+                    if let mirror = war.battles.firstIndex(where: { War.letters($0.attacker) == War.letters(battle.defender) && War.letters($0.defender) == War.letters(battle.attacker) }) {
+                        real.insert(line)
+                        let less = pairs(war.battles.indices.filter { $0 != mirror }.map { war.battles[$0] }, as: war)
+                        for limit in limits where less.misread(sharing: limit).contains(mirror < at ? at - 1 : at) { taken[limit, default: []].insert(line) }
+                    } else if told.insert(line).inserted {
+                        let by = limits.filter { war.misread(sharing: $0).contains(at) }
+                        let times = battle.seen.map { "read \($0.attacker.values.reduce(0, +)) times" } ?? "readings not kept"
+                        print("\(by.isEmpty ? "stays" : "taken at \(by.map(String.init).joined(separator: ", "))"): \(line), \(times), beside \(war.battles.count - 1) others")
+                    }
+                }
+            }
+        }
+        let once = last.values.flatMap { war in war.battles.filter { $0.seen?.attacker.values.reduce(0, +) == 1 }.map { pair in
+            war.battles.contains { War.letters($0.attacker) == War.letters(pair.defender) && War.letters($0.defender) == War.letters(pair.attacker) }
+        } }
+        print("read once: \(once.count) pairs of \(last.values.reduce(0) { $0 + $1.battles.count }) in \(last.count) wars, \(once.count { $0 }) of them in both lists")
+        for limit in limits {
+            var tried = 0, wrong = 0
+            for war in last.values where war.battles.count > 1 {
+                let own = names[war.ours ?? ""] ?? [], foe = names[war.theirs ?? ""] ?? [], playing = Set(war.battles.flatMap { [$0.attacker, $0.defender] })
+                for one in own.subtracting(playing) { for other in foe.subtracting(playing) {
+                    for (attacker, defender) in [(one, other), (other, one)] {
+                        tried += 1
+                        if pairs(war.battles + [War.Battle(attacker: attacker, defender: defender)], as: war).misread(sharing: limit).contains(war.battles.count) { wrong += 1 }
+                    }
+                } }
+            }
+            print("\(limit) letters in a row: \(taken[limit]?.count ?? 0) of \(real.count) real duels taken with their other half unread, \(wrong) of \(tried) pairs of players not in the war")
+        }
+    }
+
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone|--edge ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -350,6 +599,12 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--reshape", arguments.count > 2, let factor = Double(arguments[1]) { return try arguments.dropFirst(2).forEach { try reshape($0, by: factor) } }
         if arguments.first == "--replay" { return try replay(Array(arguments.dropFirst())) }
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
+        if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
+        if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
+        if arguments.first == "--edge" { return try edge(Array(arguments.dropFirst())) }
+        if arguments.first == "--lone" { return try lone(Array(arguments.dropFirst())) }
+        if arguments.first == "--tags" { return try tags(Array(arguments.dropFirst())) }
+        if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
         let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: arguments.removeFirst())))
         guard let ours = saved.wars.last?.war.ours, let own = saved.rosters.first(where: { War.same($0.key, ours) })?.value else { return print("no roster for the own kingdom") }
@@ -381,7 +636,7 @@ func guarded(_ path: String) throws -> URL {
             var above: [War.List: Set<[String]>] = [.attack: [], .defence: []]
             for screen in screens {
                 let rows = Self.rows(screen)
-                guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
+                guard rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                 var war = War()
                 war.read(rows)
                 var previous: (list: War.List, players: [String])?
@@ -411,7 +666,7 @@ func guarded(_ path: String) throws -> URL {
                 if rosters { log.learn(saved.rosters) }
                 for screen in screens {
                     let rows = Self.rows(screen)
-                    guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
+                    guard rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                     log.read(rows, at: Date(timeIntervalSince1970: 0), day: "")
                 }
                 var names: [Slot: String] = [:]

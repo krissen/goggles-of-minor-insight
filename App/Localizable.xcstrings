@@ -1,12 +1,222 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Diagnostics is the debug log of what the app and its keyboard do, and of every notice as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
+    "A list is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En lista är läst"
+          }
+        }
+      }
+    },
+    "Also in a war already read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Också i ett redan läst krig"
+          }
+        }
+      }
+    },
+    "Capture" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsning"
+          }
+        }
+      }
+    },
+    "Capture stopped" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avläsningen avbröts"
+          }
+        }
+      }
+    },
+    "Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd, med systemets rapporter om appens krascher och hängningar. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
+          }
+        }
+      }
+    },
+    "Item notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Föremålsnotis"
+          }
+        }
+      }
+    },
+    "Notifications are off in iOS" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiserna är av i iOS"
+          }
+        }
+      }
+    },
+    "Off: no notifications or stop signal from the war. On: the ones chosen below." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: inga notiser eller stoppsignaler om kriget. På: det du väljer nedan."
+          }
+        }
+      }
+    },
+    "Off: no notifications. On: a notification that Attack or Defense is read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis om att Attack eller Defense är läst."
+          }
+        }
+      }
+    },
+    "Off: no notifications. On: a notification when both lists are complete." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när båda listorna är klara."
+          }
+        }
+      }
+    },
+    "Off: no notifications. On: a notification when the capture stops, unless you stop it in Goggles." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när avläsningen stoppas, om du inte stoppar den i Goggles."
+          }
+        }
+      }
+    },
+    "Off: no notifications. On: a notification when the war page is seen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis när krigssidan syns."
+          }
+        }
+      }
+    },
+    "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis. På: en notis direkt om att kriget är läst, sedan om nya utfall eller om att inget är nytt."
+          }
+        }
+      }
+    },
+    "Off: no notifications; raids are still counted. On: a notification for each raid you start." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: inga notiser; raiderna räknas ändå. På: en notis för varje raid du startar."
+          }
+        }
+      }
+    },
+    "Off: no notifications; the name still goes to the keyboard. On: a notification for each item." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis; namnet går ändå till tangentbordet. På: en notis för varje föremål."
+          }
+        }
+      }
+    },
+    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen notis om placeringarna eller Player Record; båda sparas ändå. På: en notis när placeringarna är lästa och när Player Record är sparat."
+          }
+        }
+      }
+    },
+    "Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen signal vid stopp i ett krig som redan är läst. På: en signal vid varje stopp tills båda listorna har setts igen."
+          }
+        }
+      }
+    },
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on. The scanning may finish after you have." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+          }
+        }
+      }
+    },
+    "Open iOS Settings" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna iOS-inställningar"
+          }
+        }
+      }
+    },
+    "Raid notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raidnotiser"
+          }
+        }
+      }
+    },
+    "Record notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notis om Player Record"
+          }
+        }
+      }
+    },
+    "Repeat “nothing new” after" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upprepa ”inget nytt” efter"
           }
         }
       }
@@ -21,7 +231,27 @@
         }
       }
     },
-    "The file is not cleaned. It can hold names, chat and notices from your screen. Look through it before you send it, above all to a public place." : {
+    "Start it again in Goggles." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta den igen i Goggles."
+          }
+        }
+      }
+    },
+    "Stops" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
+          }
+        }
+      }
+    },
+    "The file is not cleaned. It can hold names, chat and notifications from your screen. Look through it before you send it, above all to a public place." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -887,7 +1117,7 @@
         }
       }
     },
-    "A list is a file of items wanted for a build. A notice about an item on a list names the list." : {
+    "A list is a file of items wanted for a build. A notification about an item on a list names the list." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2870,7 +3100,7 @@
         }
       }
     },
-    "The emoji that begins the title of such a notice. Leave it empty for none." : {
+    "The emoji that begins the title of such a notification. Leave it empty for none." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2960,6 +3190,16 @@
         }
       }
     },
+    "The scan starts" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanningen börjar"
+          }
+        }
+      }
+    },
     "The stats give %@, more than any item has, so it is adorned." : {
       "localizations" : {
         "sv" : {
@@ -2976,6 +3216,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värdena ger ingen kvalitet som ett föremål kan ha."
+          }
+        }
+      }
+    },
+    "The war is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget är läst"
           }
         }
       }
@@ -3090,6 +3340,26 @@
         }
       }
     },
+    "War already read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kriget redan läst"
+          }
+        }
+      }
+    },
+    "War notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krigsnotiser"
+          }
+        }
+      }
+    },
     "Ward" : {
       "localizations" : {
         "sv" : {
@@ -3170,12 +3440,32 @@
         }
       }
     },
+    "With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Med Inget skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igenom igen."
+          }
+        }
+      }
+    },
     "Won" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vunnen"
+          }
+        }
+      }
+    },
+    "You feel a vibration at once. A notification comes with a delay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationen känns direkt. En notis kommer med fördröjning."
           }
         }
       }
@@ -3370,7 +3660,7 @@
         }
       }
     },
-    "Silent notice" : {
+    "Silent notification" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3380,7 +3670,7 @@
         }
       }
     },
-    "Notice with sound" : {
+    "Notification with sound" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3840,6 +4130,16 @@
         }
       }
     },
+    "The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, raiderna, önskelistorna, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+          }
+        }
+      }
+    },
     "The banner on the record page will be replaced by the file's." : {
       "localizations" : {
         "sv" : {
@@ -4030,6 +4330,106 @@
         }
       }
     },
+    "The signal comes" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signalen kommer"
+          }
+        }
+      }
+    },
+    "At once" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt"
+          }
+        }
+      }
+    },
+    "When the stop is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När stoppet är läst"
+          }
+        }
+      }
+    },
+    "At once: as soon as the picture is taken. When the stop is read: a little later, when the names have been read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Direkt: så fort bilden är tagen. När stoppet är läst: lite senare, när namnen är lästa."
+          }
+        }
+      }
+    },
+    "Vibration pattern" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationsmönster"
+          }
+        }
+      }
+    },
+    "Once" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gång"
+          }
+        }
+      }
+    },
+    "Twice" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Två gånger"
+          }
+        }
+      }
+    },
+    "Once: one vibration. Twice: two vibrations, 0.4 seconds apart." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En gång: en vibration. Två gånger: två vibrationer med 0,4 sekunders mellanrum."
+          }
+        }
+      }
+    },
+    "Vibrate when the war is read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrera när kriget är läst"
+          }
+        }
+      }
+    },
+    "Off: only the notification. On: the phone also vibrates three times when both lists are complete." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."
+          }
+        }
+      }
+    },
     "The app tells what it finds during a capture in notifications." : {
       "localizations" : {
         "sv" : {
@@ -4126,16 +4526,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Inget har lästs än. Starta en avläsning och öppna rikets sida War i spelet, eller skanna skärmbilder av den. Öppna både Attack och Defense och bläddra till slutet av varje lista."
-          }
-        }
-      }
-    },
-    "On the War page, scroll a little and pause: each pause is taken as one picture, and you are told when to scroll on. The scanning may finish after you have." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild, och du får veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
           }
         }
       }
@@ -4286,16 +4676,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Stillhetsgräns"
-          }
-        }
-      }
-    },
-    "Quiet time for nothing new" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tystnad när inget är nytt"
           }
         }
       }
@@ -4670,22 +5050,22 @@
         }
       }
     },
-    "Close the keyboard on return (test)" : {
+    "Restart a stuck keyboard (test)" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stäng tangentbordet vid återkomst (prov)"
+            "value" : "Starta om ett tangentbord som fastnat (prov)"
           }
         }
       }
     },
-    "On: the keyboard closes each time you return to the game. This tests whether the keyboard then stops coming up empty after a screenshot." : {
+    "On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På: tangentbordet stängs varje gång du kommer tillbaka till spelet. Det prövar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+            "value" : "På: ett tangentbord som börjar stängas och aldrig blir klart avslutar sin egen process, så att ett nytt kan starta. Provet visar om tangentbordet då slutar komma upp tomt efter en skärmbild."
           }
         }
       }
@@ -4776,16 +5156,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
-          }
-        }
-      }
-    },
-    "The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, raiderna, önskelistorna, namnmallen, delarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
           }
         }
       }
@@ -5216,6 +5586,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: en ny raid räknas som Duo, med halva kostnaden, som när du delar den med en annan spelare."
+          }
+        }
+      }
+    },
+    "This war was last read %@. There is nothing more to scan." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Det finns inget mer att skanna."
+          }
+        }
+      }
+    },
+    "This war was last read %@. Scroll both lists for new outcomes." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Det här kriget lästes senast %@. Bläddra igenom båda listorna för nya utfall."
+          }
+        }
+      }
+    },
+    "Pairs you have removed: %lld." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par du har tagit bort: %lld."
           }
         }
       }

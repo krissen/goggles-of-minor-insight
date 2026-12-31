@@ -75,28 +75,26 @@ public enum KeyboardBar: Equatable {
     }
 }
 
-/// A probe against a keyboard area that stays empty after a screenshot: close the keyboard when its host comes back
-/// and it was up as the host left, with no word of its going in between.
-public struct DismissProbe {
-    private var up = false
-    /// Whether it was up when the host last resigned; nil when the host has not left since its last return.
-    private var upAtResign: Bool?
-    private var hidden = false
+/// A probe against a keyboard area that stays empty after a screenshot. The keyboard is then told that it will hide
+/// and never that it has, while its host is in front, and no new one is asked for as long as its process lives.
+public struct HangProbe {
+    private var active = true, hides = 0
+    private var awaiting: Int?
 
     public init() {}
-    public mutating func appeared() { up = true }
-    public mutating func willDisappear() { (up, hidden) = (false, true) }
-    public mutating func hostResigns() { (upAtResign, hidden) = (up, false) }
+    public mutating func host(active: Bool) { self.active = active }
+    public mutating func hidden() { awaiting = nil }
+    public mutating func appeared() { awaiting = nil }
 
-    /// Why the keyboard is left up, in words for the log; nil to close it.
-    public mutating func hostReturns(on: Bool, inWindow: Bool) -> String? {
-        defer { upAtResign = nil }
-        guard on else { return "the switch is off" }
-        guard let upAtResign else { return "the host was not seen to leave" }
-        guard upAtResign else { return "not up when the host left" }
-        guard !hidden else { return "told it was going in between" }
-        return inWindow ? nil : "in no window"
+    /// A number to ask about a moment later; nil when out of a window, where no word of having hidden follows.
+    public mutating func willHide(inWindow: Bool) -> Int? {
+        guard inWindow else { return nil }
+        hides += 1
+        awaiting = hides
+        return hides
     }
+
+    public func hung(_ hide: Int) -> Bool { active && awaiting == hide }
 }
 
 /// Where the keyboard's log is written. It holds nothing typed and no name.
