@@ -1527,6 +1527,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // Frames that wait may each call for a notice of the war, and only the last is wanted. The app holds it and not
         // the system: a time trigger of 2 s showed it after 4 to 6 on the phone. Without frames that wait it goes at once.
         guard id == "war" else { return send() }
+        // One that is turned off takes no other's place. That the war is read does: what was held before it is out of date.
+        if !kind.isSent(), kind != .warRead { return send() }
         let waiting = looks.sync { reader.waiting }
         if let held = heldNotice { Self.note("notice of the war not sent, a newer one took its place after \(Int(Date().timeIntervalSince(held.since) * 1000)) ms") }
         if begins || waiting == 0 {
