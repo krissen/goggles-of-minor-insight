@@ -992,7 +992,7 @@ public struct WarLog: Equatable, Codable {
     /// Between two wars the game looks for an opponent, for ten minutes to an hour by the players. Of the four wars after
     /// another in the owner's files, each began 58 minutes or more after the last look at the one before. So this
     /// soon after a look at a war, a screen that nothing speaks against is still of it.
-    public static let betweenWars: TimeInterval = 5 * 60
+    private static let betweenWars: TimeInterval = 5 * 60
     /// Wars against one kingdom further apart than this are two.
     private static let recent: TimeInterval = 3 * 86400
 

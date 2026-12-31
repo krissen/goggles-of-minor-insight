@@ -473,9 +473,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var atWar = true
     /// Touched only on `looks`: until then a raid may start, and its started page may only be in a stop.
     private var raidStartBy = Date.distantPast
-    /// When the war was last seen read and over, or with every outcome: a kept frame of it can add nothing. The next war
-    /// is not there until some minutes later, and a frame from then is read. Set on `looks`.
-    private var warClosed: Date?
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -555,7 +552,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen, warDone, warClosed) = (nil, nil, false, nil)
+            (latest, warSeen, warDone) = (nil, nil, false)
             (atWar, raidStartBy) = (true, .distantPast)
             (idle, lastFrame) = (0, nil)
             reader.restart()
@@ -698,12 +695,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // A raid's started page can be gone in 1.4 s, so the live frames go first while one may follow. A kept stop
             // loses nothing by waiting, but once the capture has ended no live frame can come.
             while queue.sync(execute: { raids.awaitsStart(at: Date()) }), looks.sync(execute: { leftAtEnd == 0 }) { Thread.sleep(forTimeInterval: 0.1) }
-            // The newest frame is read all the same: it says whether this is still the war that is closed. A stop kept
-            // while a raid may start is read whatever the war.
-            if !raid, looks.sync(execute: { warClosed.map { seen.timeIntervalSince($0) < WarLog.betweenWars } ?? false && reader.waiting > 1 }) {
-                FrameSink.note("stop dropped: the war is read, and nothing in it can change")
-                return looks.async { [self] in stopDone(counted: false, seen: seen) }
-            }
+            // Read also after a war with nothing left to read: only the reading tells which war the frame is of.
             let onWar = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
                 warSeen = onWar ? Date() : nil
@@ -715,7 +707,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    /// One kept frame is done with, read or dropped. Runs on `looks`.
+    /// One kept frame is read. Runs on `looks`.
     private func stopDone(counted: Bool, seen: Date) {
         let caught = reader.read(counted: counted)
         let left = reader.waiting
@@ -1266,7 +1258,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             return
         }
         // Another war than the one last filed may be on screen: its first stops are not to be taken for that one's.
-        looks.async { [self] in (warDone, warClosed) = (false, nil) }
+        looks.async { [self] in warDone = false }
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
@@ -1311,8 +1303,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
         // where the player has chosen so.
         let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
-        let closed = entry.isClosed ? seen : nil
-        looks.async { [self] in (warDone, warClosed) = (done, closed) }
+        looks.async { [self] in warDone = done }
         return true
     }
 

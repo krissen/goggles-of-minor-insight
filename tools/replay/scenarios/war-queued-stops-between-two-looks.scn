@@ -1,0 +1,138 @@
+# From a finished war straight to another and back, faster than the stops are read: every stop of the other war is read,
+# and none is taken for the finished one's. Names are invented.
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen further ocr=400
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+screen defence ocr=400
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+screen b1 ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 EASTFOLD
+0.75 0.246 0.99 WESTGATE
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 Ends: 11:08:33
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 EASTFOLD
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Juniper
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Larch
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Maple
+0.76 0.817 0.93 Nettle
+screen b2 ocr=400
+0.53 0.336 0.66 VS
+0.28 0.350 0.88 Maple
+0.76 0.344 0.93 Nettle
+0.56 0.560 0.64 VS
+0.20 0.574 0.90 Olive
+0.80 0.574 0.90 Poplar
+line 0.638
+screen b3 ocr=400
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - WESTGATE
+0.46 0.478 0.67 VS
+0.21 0.492 0.90 Larch
+0.75 0.492 0.90 Juniper
+0.48 0.717 0.60 VS
+0.21 0.730 0.90 Nettle
+0.75 0.730 0.90 Maple
+screen b4 ocr=400
+0.48 0.400 0.60 VS
+0.21 0.414 0.90 Nettle
+0.75 0.414 0.90 Maple
+0.48 0.640 0.60 VS
+0.21 0.654 0.90 Poplar
+0.75 0.654 0.90 Olive
+line 0.718
+screen again ocr=3000
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+at 0.5 top
+at 3 further
+at 5.5 defence
+at 12 again
+at 13.0 b1
+at 13.6 b2
+at 14.2 b3
+at 14.8 b4
+at 15.4 further
+at 16.0 defence
+end 30
+once 0 11 pairs in each list.
+expect 13 end against WESTGATE: Juniper - Larch (defender), Maple - Nettle, Olive - Poplar, Larch - Juniper, Nettle - Maple, Poplar - Olive [attack 3, defence 3, no list 0]
+expect 13 end against SOUTHMARCH: Alder - Birch the Tall (defender), Cedar - Dogwood, Elm - Fir (attacker), Birch the Tall - Alder (attacker), Dogwood - Cedar (defender), Hazel - Ivy [attack 3, defence 3, no list 0]
+never 13 end TOLD  Some stops were missed

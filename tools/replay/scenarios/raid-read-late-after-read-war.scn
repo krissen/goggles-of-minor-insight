@@ -1,4 +1,4 @@
-# As raid-read-late, after a war is read and closed: its kept stops are dropped unread, and the raid's are not.
+# As raid-read-late, after a war is read and closed: the raid is counted from a stop all the same.
 # Raid and player names are invented or the game's.
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
