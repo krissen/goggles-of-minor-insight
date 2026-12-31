@@ -50,7 +50,7 @@ struct NoticeSettings: View {
                         NoticeSwitch(.warStart, "The scan starts", "Off: no notice. On: a notice when the war page is seen.")
                         NoticeSwitch(.warList, "A list is read", "Off: no notice. On: a notice that Attack or Defense is read.")
                         NoticeSwitch(.warRead, "The war is read", "Off: no notice. On: a notice when both lists are complete.")
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notice. On: new outcomes, or that nothing is new.")
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notice. On: a notice of new outcomes, or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {

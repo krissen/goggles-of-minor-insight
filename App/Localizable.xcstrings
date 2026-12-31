@@ -121,12 +121,12 @@
         }
       }
     },
-    "Off: no notice. On: new outcomes, or that nothing is new." : {
+    "Off: no notice. On: a notice of new outcomes, or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: nya utfall, eller att inget är nytt."
+            "value" : "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."
           }
         }
       }
@@ -3415,7 +3415,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med Inget skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igen."
+            "value" : "Med Inget skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igenom igen."
           }
         }
       }
@@ -4090,12 +4090,12 @@
         }
       }
     },
-    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the choices of notices, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notice settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, önskelistorna, namnmallen, delarna, notisvalen, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, önskelistorna, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
           }
         }
       }
