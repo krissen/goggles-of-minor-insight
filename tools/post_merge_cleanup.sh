@@ -6,7 +6,7 @@
 # The rules follow the post-merge script of the maintainer's other project. Tested by tools/test_cleanup.sh.
 set -euo pipefail
 
-repo=krissen/orna-goggles
+repo=krissen/goggles-of-minor-insight
 # The only folders under local/ whose files may go with a worktree: a run of the replay or of the stitching makes them again.
 # Everything else there may be the only copy. tools/cleanup_sweep.sh has the same two.
 regenerable=(local/replay local/stitch)
@@ -45,7 +45,7 @@ read -r state branch head base cross <<<"$info"
 [ "$state" = MERGED ] || die "PR #$pr is $state, not MERGED; nothing is removed"
 
 # A delete goes to every push URL, so there must be one, and it and the fetch URL must be this repository.
-url_re=${CLEANUP_URL_RE:-'^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)krissen/orna-goggles(\.git)?/?$'}
+url_re=${CLEANUP_URL_RE:-'^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)krissen/goggles-of-minor-insight(\.git)?/?$'}
 urls=$(git remote get-url --all origin && git remote get-url --push --all origin) || die "no remote origin"
 [ "$(git remote get-url --push --all origin | wc -l)" -eq 1 ] || die "origin has more than one push URL"
 while IFS= read -r u; do
