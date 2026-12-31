@@ -26,6 +26,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `moving T U NAME` | A frame every half second from T to U: a page on which something moves. |
 | `frames T FOLDER FPS ocr=MS` | The pictures of a folder as a recording: `ffmpeg -i rec.mp4 -vf fps=10 -q:v 2 local/replay/name/%04d.jpg` |
 | `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
+| `freeze T SECONDS` | The app stands still where it reads from T: what was to happen meanwhile happens after. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
 | `like NAME` | The screen is drawn on the background of the screen NAME: the same page, as the stop detector sees it. |
 | `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |

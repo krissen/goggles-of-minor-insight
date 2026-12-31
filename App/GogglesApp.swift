@@ -528,6 +528,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warScreens: [War.Screen]?
     private var warTeller = WarTeller()
     private var warVisit = WarVisit()
+    /// Touched only on `queue`: when the screen now being read was shown, which a notice of the reading is dated by.
+    private var shownAt = Date()
     /// Readings without the War page since it was last seen, and when that was: stops are looked for while there are
     /// fewer than two. A capture starts with none, as it may start on the War page with the lists about to be scrolled.
     private var awayFromWar = 0, warSighted = Date.distantPast
@@ -677,25 +679,25 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
         let told = !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
-        if told { signalStop() }
+        if told { signalStop(seen: seen) }
         stops.async { [self] in
             // The newest frame is read all the same: it says whether this is still the war that is closed.
             if looks.sync(execute: { warClosed.map { seen.timeIntervalSince($0) < WarLog.betweenWars } ?? false && reader.waiting > 1 }) {
                 FrameSink.note("stop dropped: the war is read, and nothing in it can change")
-                return looks.async { [self] in stopDone(counted: false) }
+                return looks.async { [self] in stopDone(counted: false, seen: seen) }
             }
             let war = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
                 warSeen = war ? Date() : nil
                 // Read late, with a later stop already waiting, it is not told: the player has scrolled on.
-                if war, !told, reader.waiting == 1 { signalStop() }
-                stopDone(counted: war)
+                if war, !told, reader.waiting == 1 { signalStop(seen: seen) }
+                stopDone(counted: war, seen: seen)
             }
         }
     }
 
     /// One kept frame is done with, read or dropped. Runs on `looks`.
-    private func stopDone(counted: Bool) {
+    private func stopDone(counted: Bool, seen: Date) {
         let caught = reader.read(counted: counted)
         let left = reader.waiting
         queue.async { [self] in stopsRead(left: left) }
@@ -710,10 +712,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // That the war is read is the last word on it: a second notice would take its place on the screen.
             FrameSink.note("no notice of the reading caught up: the war is read")
         } else if caught.missed == 0 {
-            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), kind: .stop, id: "stops-read", logged: "that the reading has caught up")
+            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), kind: .stop, id: "stops-read", due: seen, logged: "that the reading has caught up")
         } else if !warDone, caught.stops > 0 || warSeen != nil {
             notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), kind: .warScrollAgain, id: "stops-read",
-                   logged: "that \(Int(caught.missed)) stops were missed")
+                   due: seen, logged: "that \(Int(caught.missed)) stops were missed")
         } else {
             FrameSink.note("no notice of stops passed over: \(warDone ? "the war is read" : "no war page was read")")
         }
@@ -737,6 +739,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let started = Date()
         var found: [(box: CGRect, text: String)] = []
         var took = 0.0
+        shownAt = seen
         let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
             found = recognise(image, kind: "stop", seen: seen)
             took = Date().timeIntervalSince(started)
@@ -760,14 +763,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
-    private func signalStop() {
+    private func signalStop(seen: Date) {
         guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
         guard NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
         switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
         case .none:
             FrameSink.note("stop signal: none")
         case .vibration:
-            Self.vibrate(Self.stopVibration.times, for: "stop signal")
+            Self.vibrate(Self.stopVibration.times, for: "stop signal", due: seen)
         case let way:
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Stop taken")
@@ -775,7 +778,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.sound = way == .sound ? .default : nil
             let sound = way == .sound
             // The same identifier for every stop: one banner is replaced and none pile up.
-            Self.send(content, kind: .stop, id: "stop") { error in
+            Self.send(content, kind: .stop, id: "stop", due: seen) { error in
                 if let error {
                     FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
                 } else {
@@ -787,8 +790,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     private static let vibrations = DispatchQueue(label: "goggles.vibrations")
     /// One pattern at a time, with a pause after it, so that a stop's and the war's are never felt as one.
-    private static func vibrate(_ times: Int, for what: String) {
+    private static func vibrate(_ times: Int, for what: String, due: Date) {
         vibrations.async {
+            if let old = Lateness.tooOld(due: due) { return FrameSink.note("\(what): vibration not asked, \(Int(old)) s old") }
             FrameSink.note("\(what): vibration asked, times: \(Int(times))")
             for at in 0..<times {
                 if at > 0 { Thread.sleep(forTimeInterval: 0.4) }
@@ -841,6 +845,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func finishUndated(day: String?) async -> (days: [String], notSaved: Int) {
         await withCheckedContinuation { done in
             queue.async { [self] in
+                shownAt = Date()
                 if let day { for picture in undated { record(picture.found, in: picture.image, day: day, live: false) } }
                 let notSaved = day == nil ? undated.count : 0
                 undated = []
@@ -891,15 +896,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if stop == nil { waiting = nil }
         lastOCR = Date()
 
+        let shown = sampleBuffer.flatMap(Self.shown)
+        shownAt = stop?.seen ?? shown ?? Date()
         // A stop's reading was made before this call, and counts in the time of the pass.
         let started = Date() - (stop?.took ?? 0)
         let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live", buffer: sampleBuffer?.imageBuffer,
-                                             seen: sampleBuffer.flatMap(Self.shown), imageMs: imageMs)
+                                             seen: shown, imageMs: imageMs)
         let read = found.map { (1 - $0.box.midY, $0.text) }
         // A stop's text has been looked at for the war already.
         // Nor is a live frame filed ahead of kept frames of the war, which were seen before it.
         var isWar = false
-        if sampleBuffer != nil, stop == nil { sight(found, seen: sampleBuffer.flatMap(Self.shown) ?? Date()) }
+        if sampleBuffer != nil, stop == nil { sight(found, seen: shownAt) }
         if stop == nil, sampleBuffer == nil || looks.sync(execute: { reader.waiting }) == 0 { isWar = war(found, in: image) }
         if !Part.record.isOn() {
         } else if sampleBuffer != nil || stop != nil {
@@ -1241,7 +1248,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A screen none of whose pairs was taken says nothing of which war is on screen: the newest may be another.
         guard pairs > 0 else { return true }
         // A war read before has been walked through when the look has seen all of it, and that is felt like a war read.
-        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read") }
+        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read", due: seen) }
         // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
         // where the player has chosen so.
         let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
@@ -1269,11 +1276,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if !goesOn { lookReading += 1 }
         guard let notice else { return }
         Self.note(goesOn ? "war: told before the look is over" : "war: a look is over")
-        tell(notice, war: war ?? log.wars.last?.id)
+        // Due when the look would be over: told sooner it is early, and after a freeze it is old.
+        tell(notice, war: war ?? log.wars.last?.id, due: warSighted.addingTimeInterval(Self.lookOver))
     }
 
     /// `vibrates` when a war that becomes read here has not been so before in this reading of it.
-    private func tell(_ notice: WarNotice, war: UUID?, vibrates: Bool = false) {
+    private func tell(_ notice: WarNotice, war: UUID?, vibrates: Bool = false, due: Date? = nil) {
         let title, detail, logged: String
         switch notice {
         case let .already(_, closed, removed):
@@ -1321,7 +1329,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         case .begun, .already: true
         default: false
         }
-        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: first, vibrates: vibrates && notice.kind.vibrates(), logged: logged)
+        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: first, vibrates: vibrates && notice.kind.vibrates(), due: due, logged: logged)
     }
 
     /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
@@ -1418,7 +1426,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func tellRecordSaved(values count: Int) {
         guard count != recordTold else { return }
         recordTold = count
-        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), kind: .record, id: "rank", logged: "that the record is saved, \(Int(count)) values")
+        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), kind: .record, id: "rank",
+               due: lastRecord.addingTimeInterval(Self.lookOver), logged: "that the record is saved, \(Int(count)) values")
     }
 
     private func awaitRecordLookOver() {
@@ -1525,7 +1534,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, begins: Bool = false, vibrates: Bool = false, logged: String) {
+    private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, begins: Bool = false, vibrates: Bool = false, due: Date? = nil, logged: String) {
+        let due = due ?? shownAt
         // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
@@ -1536,11 +1546,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.userInfo = [NoticeActions.warKey: readAgain.uuidString]
         }
         let send = {
-            Self.send(content, kind: kind, id: id) { error in
+            Self.send(content, kind: kind, id: id, due: due) { error in
                 if let error { Self.note("notice refused: \(FrameSink.code(error))") }
             }
             // With the notice and not before: while it is held, a frame that waits may show that the war lacks a pair.
-            if vibrates { Self.vibrate(3, for: "war read") }
+            if vibrates { Self.vibrate(3, for: "war read", due: due) }
         }
         // Frames that wait may each call for a notice of the war, and only the last is wanted. The app holds it and not
         // the system: a time trigger of 2 s showed it after 4 to 6 on the phone. Without frames that wait it goes at once.
@@ -1559,8 +1569,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Every notice goes to the system here, unless the player has turned its kind off or chosen no stop signal for one about stops, and its words go to the log as they are sent: without them nobody can
     /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
+    /// `due` is when what it tells of was seen, or when its wait was over; without one it is never too old. One that
+    /// is too old is left out, and `done` is not called.
     static func send(_ content: UNMutableNotificationContent, kind: NoticeKind?, id: String, trigger: UNNotificationTrigger? = nil,
-                     done: (@Sendable (Error?) -> Void)? = nil) {
+                     due: Date? = nil, done: (@Sendable (Error?) -> Void)? = nil) {
+        if let due, let old = Lateness.tooOld(due: due) {
+            note("notice not sent, \(Int(old)) s old: [\(id)]")
+            return
+        }
         // One that is not sent never lies over the screen, so it is not remembered among the app's own.
         if let kind, !kind.isSent() {
             note("notice not sent, turned off: \(kind.rawValue) [\(id)]")
