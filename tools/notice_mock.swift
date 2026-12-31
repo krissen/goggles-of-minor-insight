@@ -46,10 +46,10 @@ let words: [(en: String, sv: String)] = [
     ("Raid notice", "Raidnotis"),
     ("Off: counted without a notice; mark a Duo under Raids. On: a notice with the Duo button.", "Av: räknas utan notis; markera Duo under Raider. På: en notis med Duo-knappen."),
     ("Some, All, Off", "Vissa, Alla, Av"),
-    ("A stopped capture is always told. “Scroll again” is sent while War notices is on.", "Att fångsten stoppat meddelas alltid. ”Skrolla igen” skickas när Krigsnotiser är på."),
+    ("A stopped capture is always told. “Scroll again” is sent while War notices is on.", "Att avläsningen avbröts meddelas alltid. ”Bläddra igenom igen” skickas när Krigsnotiser är på."),
     ("iOS has notices off", "iOS har notiserna av"),
     ("Open iOS Settings", "Öppna iOS-inställningar"),
-    ("Capture stopped", "Fångsten har stoppat"),
+    ("Capture stopped", "Avläsningen avbröts"),
     ("Start it again in Goggles.", "Starta den igen i Goggles."),
 ]
 
