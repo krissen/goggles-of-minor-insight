@@ -29,7 +29,7 @@ let words: [(en: String, sv: String)] = [
     ("The war is read", "Kriget är läst"),
     ("Off: no notice. On: a notice when both lists are complete.", "Av: ingen notis. På: en notis när båda listorna är klara."),
     ("A read war is seen again", "Ett läst krig visas igen"),
-    ("Off: no notice. On: new outcomes, or that nothing is new.", "Av: ingen notis. På: nya utfall, eller att inget är nytt."),
+    ("Off: no notice. On: a notice of new outcomes, or that nothing is new.", "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."),
     ("Nothing new, said again after", "Inget nytt, sägs igen efter"),
     ("Stops", "Stopp"),
     ("Stop signal", "Stoppsignal"),
