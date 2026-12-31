@@ -32,7 +32,7 @@ let words: [(en: String, sv: String)] = [
     (twice, "Två gånger: två vibrationer med 0,4 sekunders mellanrum."),
     ("Vibrate when the war is read", "Vibrera när kriget är läst"),
     (warRead, "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."),
-    (nothing, "Med Inget skickas ingen notis om stopp, inte ens att alla är lästa. Du får ändå veta när stopp har missats och en lista måste skrollas igen."),
+    (nothing, "Med Inget skickas ingen notis om stopp, inte ens att alla är lästa. Du får ändå veta när stopp har missats och en lista måste bläddras igenom igen."),
 ]
 
 /// A choice in a list where all are seen, with a tick at the chosen one.
