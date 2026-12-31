@@ -54,7 +54,7 @@ public struct RaidReader {
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return [] }
         guard time > cleared, pending.map({ time >= $0.seen }) ?? true else { return [] }
-        if let old = pending, Self.same(old.raid, raid), time.timeIntervalSince(old.seen) <= Self.limit {
+        if let old = pending, same(old.raid, raid), time.timeIntervalSince(old.seen) <= Self.limit {
             pending = (old.raid, time, old.costs.merging([cost: 1], uniquingKeysWith: +))
         } else {
             pending = (raid, time, [cost: 1])
@@ -67,11 +67,11 @@ public struct RaidReader {
     }
 
     private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
-        let new = showing.map { !Self.same($0, raid) } ?? true
+        let new = showing.map { !same($0, raid) } ?? true
         showing = raid
         var events: [Event] = new ? [.startedPage(raid: raid)] : []
         guard let cost = pending else { return new ? events + [.notCounted(raid: raid, .noCostPage)] : events }
-        guard Self.same(cost.raid, raid) else { return new ? events + [.notCounted(raid: raid, .otherName(cost.raid))] : events }
+        guard same(cost.raid, raid) else { return new ? events + [.notCounted(raid: raid, .otherName(cost.raid))] : events }
         // A kept stop can be read late, and show what was on the screen before the cost page.
         guard time >= cost.seen else { return events }
         if time.timeIntervalSince(cost.seen) <= Self.limit {
@@ -84,8 +84,6 @@ public struct RaidReader {
         return events
     }
 
-    private static func same(_ a: String, _ b: String) -> Bool { War.letters(a) == War.letters(b) }
-
     /// The listed name that was read: the one with the same letters, else the only nearest one with at most one
     /// misread letter in six. Nil for a raid the list does not know, or cannot tell from another.
     private func listed(_ read: String) -> String? {
@@ -97,6 +95,14 @@ public struct RaidReader {
         }.sorted { $0.apart < $1.apart }
         guard let best = near.first, near.count == 1 || near[1].apart > best.apart else { return nil }
         return best.name
+    }
+
+    /// Whether two corrected names are of one raid. Two listed names are two raids, however alike.
+    private func same(_ a: String, _ b: String) -> Bool {
+        let (a, b) = (War.letters(a), War.letters(b))
+        if a == b { return true }
+        if names[a] != nil, names[b] != nil { return false }
+        return Self.distance(a, b) <= max(a.count, b.count) / 6
     }
 
     /// Letters added, removed or changed between two texts.

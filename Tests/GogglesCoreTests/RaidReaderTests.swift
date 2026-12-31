@@ -210,6 +210,22 @@ final class RaidReaderTests: XCTestCase {
         }
     }
 
+    /// One misread letter in six is the same raid on both pages; two listed names are two raids.
+    func testTheTwoPagesAreOfOneRaid() {
+        let names = ["Arisen Fenja", "Arisen Menja", "Mimic King of Kings"]
+        for (cost, started, counted) in [
+            ("MIMIC KING OF KINGS", "MIMICKING OF KINGS", true),
+            ("NIDHOGG THE ELDER", "NIDHOGG THE ELDEP", true),
+            ("ARISEN FENJA", "ARISEN MENJA", false),
+            ("NIDHOGG THE ELDER", "NIDHOGG THE YOUNG", false),
+            ("HENJA", "XENJA", false),
+        ] {
+            var reader = RaidReader(names: names)
+            _ = reader.read(Self.cost(cost), at: Date(timeIntervalSince1970: 1))
+            XCTAssertEqual(Self.starts(reader.read(Self.started(started), at: Date(timeIntervalSince1970: 3))).count, counted ? 1 : 0, "\(cost), \(started)")
+        }
+    }
+
     func testAListedNameKeepsItsSpelling() {
         XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "Mimic King of Kings", cost: 1).name, "Mimic King of Kings")
         XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "DRACON", cost: 1).name, "Dracon")
