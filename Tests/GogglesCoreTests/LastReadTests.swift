@@ -158,6 +158,33 @@ final class LastReadTests: XCTestCase {
         XCTAssertEqual(part.lastRead(now: date(31, 16)), LastRead("SOUTHMARCH, 3 pairs in Attack and 1 in Defense", isLeft: false, date: date(31, 14, 5)))
     }
 
+    /// A war first read after its end shows its result and no countdown.
+    func testAWarWithItsResultHasNothingLeft() throws {
+        for outcome in ["VICTORY", "DEFEAT", "DRAW"] {
+            for (attack, defence, ended) in [(3, 1, [.attack]), (2, 0, []), (3, 2, [.attack, .defence])] as [(Int, Int, Set<War.List>)] {
+                var part = log(attack, defence, ended: ended)
+                XCTAssertEqual(part.lastRead(now: date(31, 15))?.isLeft, true)
+                part.wars[0].war.outcome = outcome
+                XCTAssertEqual(part.lastRead(now: date(31, 15)),
+                               LastRead("SOUTHMARCH, \(attack) pairs in Attack and \(defence) in Defense", isLeft: false, date: date(31, 14, 5)))
+            }
+        }
+    }
+
+    /// Wars of the owner's phone, which are not in the repository: three of them were first read after their end.
+    func testSavedWarsWithTheirResultHaveNothingLeft() throws {
+        let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("local")
+        let files = ((try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []).filter { $0.lastPathComponent.hasPrefix("diag-") }
+        let wars = files.compactMap { try? Data(contentsOf: $0.appendingPathComponent("wars.json")) }.compactMap { try? JSONDecoder().decode(WarLog.self, from: $0).wars }.joined()
+        let over = wars.filter { $0.war.outcome != nil && !$0.isRead }
+        try XCTSkipIf(over.isEmpty, "no saved wars")
+        for entry in over {
+            var log = WarLog()
+            log.wars = [entry]
+            XCTAssertEqual(log.lastRead(now: entry.read)?.isLeft, false, "\(entry.id)")
+        }
+    }
+
     /// Saved files of the owner's phone, which are not in the repository.
     func testSavedFilesOfThePhone() throws {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("local")

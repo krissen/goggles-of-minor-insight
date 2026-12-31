@@ -72,11 +72,12 @@ extension RankLog {
 }
 
 extension WarLog {
-    /// The newest war. It is unfinished until both lists are read and as long, or the war has ended.
+    /// The newest war. It is unfinished until both lists are read and as long, or the war has ended: by its countdown, or
+    /// by its result, which is all that a war first read after its end shows.
     public func lastRead(now: Date) -> LastRead? {
         guard let last = wars.last else { return nil }
         let (attack, defence) = last.war.sizes, ended = last.war.ended
-        if last.isRead || last.ends.map({ $0 <= now }) ?? false {
+        if last.isRead || last.war.outcome != nil || last.ends.map({ $0 <= now }) ?? false {
             let foe = last.war.theirs ?? "?"
             return LastRead(attack == defence ? String(localized: "\(foe), \(attack) pairs in each list") : String(localized: "\(foe), \(attack) pairs in Attack and \(defence) in Defense"),
                             isLeft: false, date: last.read)
