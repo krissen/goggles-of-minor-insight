@@ -124,14 +124,17 @@ struct StopSettings: View {
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
     @AppStorage(FrameSink.stopSignalTimeKey) private var time = StopSignalTime.standard
     @AppStorage(FrameSink.stopVibrationKey) private var vibration = StopVibration.standard
+    @AppStorage(NoticeKind.stopSignalInReadWarKey) private var inReadWar = true
 
     var body: some View {
         ThemedForm {
             Section {
-                Picker("Stop signal", selection: $stopSignal) {
-                    ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
+                Explained("You feel a vibration at once. A notification comes with a delay.") {
+                    Picker("Stop signal", selection: $stopSignal) {
+                        ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                    .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
                 }
-                .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
                 if stopSignal != .none {
                     Explained("At once: as soon as the picture is taken. When the stop is read: a little later, when the names have been read.") {
                         Picker("The signal comes", selection: $time) {
@@ -148,6 +151,12 @@ struct StopSettings: View {
                             Text("Twice").tag(StopVibration.twice)
                         }
                         .onChange(of: vibration) { FrameSink.note("setting vibration pattern: \(vibration == .once ? "once" : "twice")") }
+                    }
+                }
+                if stopSignal != .none {
+                    Explained("Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again.") {
+                        Toggle("Also in a war already read", isOn: $inReadWar)
+                            .onChange(of: inReadWar) { FrameSink.note("setting stop signal in a war already read: \(inReadWar ? "on" : "off")") }
                     }
                 }
             } footer: {

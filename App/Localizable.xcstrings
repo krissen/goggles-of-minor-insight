@@ -11,6 +11,16 @@
         }
       }
     },
+    "Also in a war already read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Också i ett redan läst krig"
+          }
+        }
+      }
+    },
     "Capture" : {
       "localizations" : {
         "sv" : {
@@ -147,6 +157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: ingen notis om placeringarna eller Player Record; båda sparas ändå. På: en notis när placeringarna är lästa och när Player Record är sparat."
+          }
+        }
+      }
+    },
+    "Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: ingen signal vid stopp i ett krig som redan är läst. På: en signal vid varje stopp tills båda listorna har setts igen."
           }
         }
       }
@@ -3426,6 +3446,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vunnen"
+          }
+        }
+      }
+    },
+    "You feel a vibration at once. A notification comes with a delay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vibrationen känns direkt. En notis kommer med fördröjning."
           }
         }
       }
