@@ -104,7 +104,8 @@ public struct War: Equatable, Codable {
     private static func marked(_ rows: [Row], carried: Bool = false) -> List? {
         [List.attack, .defence].first { list in rows.contains { $0.text == tabMark(list, carried: carried) } }
     }
-    private static func isTab(_ row: Row) -> Bool { ["Attack", "Defense"].contains { same($0, row.text, cut: false) } }
+    /// A tab carried from the screen before is not on this one, though its mark has the same letters.
+    private static func isTab(_ row: Row) -> Bool { marked([row], carried: true) == nil && ["Attack", "Defense"].contains { same($0, row.text, cut: false) } }
     /// The chosen tab's button is filled. Measured on five recordings: 44 to 79 of 255 light where chosen and 17 to
     /// 35 where not, never less than 2 times as light, the page dimmed or not.
     private static let filled = 1.6
@@ -150,6 +151,10 @@ public struct War: Equatable, Codable {
     /// A name is dimmed when it is this much darker than the other name of its pair. Measured on screenshots
     /// and on frames of a recording: a dimmed name is at most 0.53 of the other one, two undimmed at least 0.88.
     private static let dimmed = 0.7
+    /// Above this no name is read on a screen that follows one with the tabs. The page goes in under the status bar at
+    /// 0.071, and a name half hidden there is misread into another. Measured with tools/war_names.swift --edge on nine
+    /// recordings: the five misread so stand at most 0.0741 down, and 118 of 119 real pairs lie whole under 0.075.
+    private static let pageTop = 0.075
     /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
@@ -314,7 +319,7 @@ public struct War: Equatable, Codable {
         let tabs = rows.filter(Self.isTab).map(\.y).max()
         if top != nil, tabs == nil { return 0 }
         // shortcut: the status bar and the round buttons are cut off by fixed shares of the height, measured on one phone; measure again if a screen of another shape misreads.
-        let list = rows.filter { $0.y > (tabs ?? 0.09) && !Self.isTab($0) }
+        let list = rows.filter { $0.y > (tabs ?? (Self.marked(rows, carried: true) == nil ? 0.09 : Self.pageTop)) && !Self.isTab($0) }
         // A player is a few lines on one side: the name, then class and levels close under it. Measured, their
         // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
         // text too, so the lines of a pair are those that both players have at the same height. The "VS" between
@@ -1236,8 +1241,9 @@ public struct WarTeller {
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
     /// What the look under way at a war that is read has seen, and whether the war became read during it.
-    /// `told` is how many pairs had been seen when the player was last told of it.
-    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?)?
+    /// `told` is how many pairs had been seen when the player was last told of it. `closed` is a war in which
+    /// nothing could change when the look began, and `felt` a walk whose end has been taken.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?, closed: Bool, felt: Bool)?
     /// The war whose screens of this look left a pair without a list.
     private var loose: UUID?
     public init() {}
@@ -1267,15 +1273,33 @@ public struct WarTeller {
         }
         guard let next, new || next != told else { return nil }
         told = next
-        if case .read = next { look = (entry.id, seen, [], true, nil) }
+        if case .read = next { look = (entry.id, seen, [], true, nil, false, false) }
         return next
     }
 
     /// That a war is read already, at the first screen of a look at it. `entry` is the war as it was before the screen.
     public mutating func already(_ entry: WarLog.Entry) -> WarNotice? {
         guard look?.war != entry.id else { return nil }
-        look = (entry.id, [], [], false, nil)
+        look = (entry.id, [], [], false, nil, entry.isClosed, false)
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
+    }
+
+    /// Whether nothing is left to walk through in a war: it is closed, the look under way read it whole, or that look
+    /// has seen every pair of it. A screen with a pair that has no list leaves it to be scrolled again.
+    public func walkOver(_ entry: WarLog.Entry) -> Bool {
+        guard entry.isRead else { return false }
+        if entry.isClosed { return true }
+        guard let look, look.war == entry.id else { return false }
+        return look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
+    }
+
+    /// True once for a look at a war read before, when it has seen every pair of it. A war that was closed when
+    /// the look began asks for no walk, and a look that read the war whole tells that itself.
+    public mutating func walkEnds(_ entry: WarLog.Entry) -> Bool {
+        guard let at = look, at.war == entry.id, !at.completed, !at.closed, !at.felt,
+              loose != entry.id, at.seen.count >= entry.war.battles.count else { return false }
+        look?.felt = true
+        return true
     }
 
     /// The war read before that the look under way has seen every pair of, while that is still to be told.

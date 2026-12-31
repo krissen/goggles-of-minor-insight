@@ -87,7 +87,7 @@ struct WishlistsPage: View {
             } header: {
                 Heading("Lists")
             } footer: {
-                Text("A list is a file of items wanted for a build. A notice about an item on a list names the list.").footerFont()
+                Text("A list is a file of items wanted for a build. A notification about an item on a list names the list.").footerFont()
             }
             Section {
                 LabeledContent("Found-it emoji") {
@@ -101,7 +101,7 @@ struct WishlistsPage: View {
                         .noteEdit("wishlist mark changed", of: mark, editing: typingMark)
                 }
             } footer: {
-                Text("The emoji that begins the title of such a notice. Leave it empty for none.").footerFont()
+                Text("The emoji that begins the title of such a notification. Leave it empty for none.").footerFont()
             }
         }
         .themedTitle("Wishlists")

@@ -283,8 +283,10 @@ final class Capture: NSObject, ObservableObject {
 
     func stop() {
         Task {
-            try? await stream?.stopCapture()
+            // Let go of the stream first: a stop asked for here is not to be told as one by iOS.
+            let old = stream
             stream = nil
+            try? await old?.stopCapture()
             isCapturing = false
             FrameSink.note("capture stopped")
             status = String(localized: "Stopped")
@@ -308,7 +310,9 @@ final class Capture: NSObject, ObservableObject {
 
     fileprivate func begin(with filter: SCContentFilter) async {
         if stream != nil { FrameSink.note("capture: replaces the one running") }
-        try? await stream?.stopCapture()
+        let old = stream
+        stream = nil
+        try? await old?.stopCapture()
         sink.reset()
         let config = SCStreamConfiguration()
         do {
@@ -316,11 +320,14 @@ final class Capture: NSObject, ObservableObject {
             try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.looks)
             try await new.startCapture()
             FrameSink.note("capture started")
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["capture-stopped"])
             stream = new
             isCapturing = true
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // The capture this one was to replace is stopped by now.
+            isCapturing = false
             // Saying no to the system's question is not a failure.
             if (error as? SCStreamError)?.code == .userDeclined {
                 status = String(localized: "Stopped")
@@ -358,14 +365,14 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            // A lock and the player's stop in iOS's own controls come with the same code, so both are told.
             let byPlayer = (error as? SCStreamError)?.code == .userStopped
-            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            FrameSink.note("capture stopped\(byPlayer ? " by the player or by a lock" : " by the system"): \(FrameSink.code(error))")
             sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
             status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
-            if !byPlayer { Self.tellStopped() }
+            Self.tellStopped()
         }
     }
 }
@@ -412,6 +419,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let stopsKey = "captureByStops"
     static let stopSignalKey = NoticeKind.stopSignalKey
     static let stopSignalTimeKey = "stopSignalTime"
+    /// Read so that a switch given as text, as a replay scenario gives it, counts too.
+    private static var stopSignalInReadWar: Bool {
+        UserDefaults.standard.object(forKey: NoticeKind.stopSignalInReadWarKey) == nil || UserDefaults.standard.bool(forKey: NoticeKind.stopSignalInReadWarKey)
+    }
     private static var stopSignalTime: StopSignalTime {
         UserDefaults.standard.string(forKey: stopSignalTimeKey).flatMap(StopSignalTime.init) ?? .standard
     }
@@ -669,7 +680,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
-        let told = Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
+        let told = !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
         if told { signalStop() }
         stops.async { [self] in
             // The newest frame is read all the same: it says whether this is still the war that is closed.
@@ -795,7 +806,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// What the phone lets the app's notices do, and the settings of the capture by stops.
     private static func noteStopSettings() {
-        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read")")
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read"), in a war already read: \(stopSignalInReadWar ? "signalled" : "not signalled")")
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
         }
@@ -1198,6 +1209,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old) { tell(notice, war: old.id) }
             return
         }
+        // Another war than the one last filed may be on screen: its first stops are not to be taken for that one's.
+        looks.async { [self] in (warDone, warClosed) = (false, nil) }
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
@@ -1235,8 +1248,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
-        // A stop needs no receipt once the war is read, in this capture or an earlier one.
-        let done = entry.isRead
+        // A screen none of whose pairs was taken says nothing of which war is on screen: the newest may be another.
+        guard pairs > 0 else { return true }
+        // A war read before has been walked through when the look has seen all of it, and that is felt like a war read.
+        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read") }
+        // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
+        // where the player has chosen so.
+        let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
         let closed = entry.isClosed ? seen : nil
         looks.async { [self] in (warDone, warClosed) = (done, closed) }
         return true

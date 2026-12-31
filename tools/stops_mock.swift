@@ -10,7 +10,11 @@ import SwiftUI
 let atOnce = "At once: when the picture is taken; the scanning goes on after it. When read: later, when the names are read."
 let twice = "Twice: two vibrations, 0.4 seconds apart."
 let nothing = "With Nothing, no notice about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again."
-let warRead = "Off: only the notice. On: the phone also vibrates three times when both lists are complete."
+// Two wordings of the row for a war already read.
+let rowA = "Also in a war already read"
+let helpA = "Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again."
+let rowB = "Signal in a read war"
+let helpB = "Off: silent in a war that is already read. On: each stop is signalled until you have scrolled through both lists."
 
 // The strings with their Swedish, in the order of the page.
 let words: [(en: String, sv: String)] = [
@@ -30,22 +34,12 @@ let words: [(en: String, sv: String)] = [
     ("Once", "En gång"),
     ("Twice", "Två gånger"),
     (twice, "Två gånger: två vibrationer med 0,4 sekunders mellanrum."),
-    ("Vibrate when the war is read", "Vibrera när kriget är läst"),
-    (warRead, "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."),
+    (rowA, "Också i ett redan läst krig"),
+    (helpA, "Av: ingen signal vid stopp i ett krig som redan är läst. På: en signal vid varje stopp tills båda listorna har setts igen."),
+    (rowB, "Signal i ett läst krig"),
+    (helpB, "Av: tyst i ett krig som redan är läst. På: varje stopp signaleras tills du har bläddrat igenom båda listorna."),
     (nothing, "Med Inget skickas ingen notis om stopp, inte ens att alla är lästa. Du får ändå veta när stopp har missats och en lista måste bläddras igenom igen."),
 ]
-
-/// A choice in a list where all are seen, with a tick at the chosen one.
-struct Choice: View {
-    let name: String
-    let chosen: Bool
-    init(_ name: String, _ chosen: Bool = false) { (self.name, self.chosen) = (name, chosen) }
-    var body: some View {
-        Row(name).overlay(alignment: .trailing) {
-            if chosen { Image(systemName: "checkmark").foregroundStyle(Game.tint).padding(.trailing, 16) }
-        }
-    }
-}
 
 struct Remark: View {
     let words: String
@@ -59,43 +53,24 @@ struct Remark: View {
 struct Sheet: View {
     var body: some View {
         HStack(alignment: .top, spacing: 34) {
-            Captioned(caption: "A (recommended). A menu for each choice. Rows that do nothing are not shown.") {
+            Captioned(caption: "A (recommended). Names the case, as the notice War already read does.") {
                 Phone(title: "Stops", back: true) {
                     Row("Stop signal", .picker("Vibration"))
                     Row("The signal comes", .picker("At once"), atOnce)
                     Row("Vibration pattern", .picker("Once"), twice)
+                    Row(rowA, .on, helpA)
                     Foot(nothing)
-                    Remark("With Silent notice or Notice with sound, the pattern is not shown:")
-                    Row("Stop signal", .picker("Silent notice"))
-                    Row("The signal comes", .picker("At once"), atOnce)
-                    Remark("With Nothing, as it is until the player chooses:")
+                    Remark("The row is shown with every stop signal, and not with Nothing:")
                     Row("Stop signal", .picker("Nothing"))
                 }
             }
-            Captioned(caption: "B. Every choice in sight, one tap each. The pattern is part of the signal, so no row comes and goes but the time.") {
-                Phone(title: "Stops", back: true) {
-                    Head(title: "Stop signal")
-                    Choice("Nothing")
-                    Choice("Silent notice")
-                    Choice("Notice with sound")
-                    Choice("Vibration, once", true)
-                    Choice("Vibration, twice")
-                    Foot(nothing)
-                    Head(title: "The signal comes")
-                    Choice("At once", true)
-                    Choice("When the stop is read")
-                    Foot(atOnce)
-                    Remark("The second part is not shown with Nothing.")
-                }
-            }
-            Captioned(caption: "C. As A, with the idea of three vibrations when the war is read. The idea can be added to B as well.") {
+            Captioned(caption: "B. Shorter row name, and the help says what you do.") {
                 Phone(title: "Stops", back: true) {
                     Row("Stop signal", .picker("Vibration"))
                     Row("The signal comes", .picker("At once"), atOnce)
                     Row("Vibration pattern", .picker("Once"), twice)
-                    Row("Vibrate when the war is read", .off, warRead)
+                    Row(rowB, .on, helpB)
                     Foot(nothing)
-                    Remark("An idea, not decided. The last switch would be there with every stop signal, also Nothing, since it is not about a stop. Its other place is under The war is read on the page Notices.")
                 }
             }
             Captioned(caption: "Swedish", width: 620) {
