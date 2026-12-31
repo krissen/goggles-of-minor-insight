@@ -34,7 +34,9 @@
 // "the same name" would take for one:
 //
 //   local/war_names --kingdoms $(find local -name screen.txt -o -name wars.json)
-//   local/war_names --replay [--list] local/war/ongoing local/war/ongoing_s82
+//   local/war_names --replay [--list] [--carried] local/war/ongoing local/war/ongoing_s82
+//
+// With --carried a screen without the tabs gets the tab seen last, as in the app.
 
 // --duels measures how a page is told to be of a war already saved, by the duels it shows: each screen of a folder, read
 // alone, and each run of 1 to 7 pairs of a saved war is held against every saved war of the same kingdom and of the
@@ -54,6 +56,12 @@
 // many real duels that rule would take, were their other half unread:
 //
 //   local/war_names --lone $(find local -name wars.json)
+//
+// --edge lists the pairs that a screen without the tabs gives only when the tab seen before is carried to it, with where
+// they stand and whether they are duels of the whole recording. That is what War.pageTop is set by; build it against a
+// War.swift with another limit to see what that lets in from above the list:
+//
+//   local/war_names --edge local/war/ongoing local/war/paused
 
 import Foundation
 import ImageIO
@@ -172,6 +180,31 @@ func guarded(_ path: String) throws -> URL {
         }
     }
 
+    static func edge(_ folders: [String]) throws {
+        for folder in folders {
+            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            var whole = War()
+            for screen in screens { whole.read(screen) }
+            func isDuel(_ pair: War.Battle) -> Bool {
+                whole.battles.contains { War.letters($0.attacker) == War.letters(pair.attacker) && War.letters($0.defender) == War.letters(pair.defender) }
+                    && whole.battles.contains { War.letters($0.attacker) == War.letters(pair.defender) && War.letters($0.defender) == War.letters(pair.attacker) }
+            }
+            let heights = Dictionary(try rows(in: folder).joined().map { ("\($0.y) \($0.text)", $0.height ?? 0) }) { first, _ in first }
+            let bare = screens.filter { !War.showsTabs($0) }
+            var found: [(y: Double, gap: Double, tall: Double, right: Bool, pair: String)] = []
+            for screen in bare {
+                let without = War().pairs(on: screen)
+                for pair in War().pairs(on: screen + [War.carried(.attack)]) where !without.contains(where: { $0.attacker == pair.attacker && $0.defender == pair.defender }) {
+                    guard let name = screen.first(where: { $0.text == pair.attacker }) else { continue }
+                    let under = screen.filter { $0.y > name.y + 0.004 && abs($0.x - name.x) < 0.1 }.min { $0.y < $1.y }
+                    found.append((name.y, (under?.y ?? 0) - name.y, heights["\(name.y) \(name.text)"] ?? 0, isDuel(pair), "\(pair.attacker) - \(pair.defender)"))
+                }
+            }
+            print("\(folder): \(screens.count) screens, \(bare.count) without the tabs; \(found.count) pairs only with the carried tab, \(found.count { $0.right }) as in both lists")
+            for one in found.sorted(by: { $0.y < $1.y }) { print(String(format: "   name at %.4f, %.4f tall, next line %.4f under it, %@: %@", one.y, one.tall, one.gap, one.right ? "duel" : "none", one.pair)) }
+        }
+    }
+
     static let constellations = ["Ursa", "Hydrus", "Ara", "Dorado", "Auriga", "Corvus", "Hercules"]
 
     /// Whether a name of a pair has no level or class of a known constellation under it on the screen.
@@ -258,10 +291,15 @@ func guarded(_ path: String) throws -> URL {
     /// Each folder read as one recording: how many pairs each list gets, how many of them have a class or a level
     /// for a name, and with --list the pairs themselves.
     static func replay(_ arguments: [String]) throws {
-        for folder in arguments where folder != "--list" {
-            var war = War()
-            for screen in try rows(in: folder) where screen.contains(where: { War.isHeading($0.text) }) || screen.filter({ $0.text == "VS" }).count > 1 {
-                war.read(rows(screen))
+        for folder in arguments where !["--list", "--carried"].contains(folder) {
+            let screens = try rows(in: folder).filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }.map { rows($0) }
+            var war = War(), whole = War(), tab: War.List?
+            for screen in screens { whole.read(screen) }
+            for screen in screens {
+                // The cached lines have no fill of the tabs' buttons, so the list of the tabs seen last is that of their pairs.
+                if War.showsTabs(screen) { tab = whole.pairs(on: screen).compactMap { pair in whole.battles.first { War.same($0.attacker, pair.attacker) }.flatMap(whole.list) }.first }
+                let carried = arguments.contains("--carried") && !War.showsTabs(screen) ? tab.map { [War.carried($0)] } ?? [] : []
+                war.read(screen + carried)
             }
             let lines = war.lines
             let wrong = lines.filter { line in [line.own, line.foe].contains { name in name.hasPrefix("Level") || constellations.contains { name.hasSuffix($0) } } }
@@ -522,11 +560,16 @@ func guarded(_ path: String) throws -> URL {
                         for limit in limits where less.misread(sharing: limit).contains(mirror < at ? at - 1 : at) { taken[limit, default: []].insert(line) }
                     } else if told.insert(line).inserted {
                         let by = limits.filter { war.misread(sharing: $0).contains(at) }
-                        print("\(by.isEmpty ? "stays" : "taken at \(by.map(String.init).joined(separator: ", "))"): \(line), beside \(war.battles.count - 1) others")
+                        let times = battle.seen.map { "read \($0.attacker.values.reduce(0, +)) times" } ?? "readings not kept"
+                        print("\(by.isEmpty ? "stays" : "taken at \(by.map(String.init).joined(separator: ", "))"): \(line), \(times), beside \(war.battles.count - 1) others")
                     }
                 }
             }
         }
+        let once = last.values.flatMap { war in war.battles.filter { $0.seen?.attacker.values.reduce(0, +) == 1 }.map { pair in
+            war.battles.contains { War.letters($0.attacker) == War.letters(pair.defender) && War.letters($0.defender) == War.letters(pair.attacker) }
+        } }
+        print("read once: \(once.count) pairs of \(last.values.reduce(0) { $0 + $1.battles.count }) in \(last.count) wars, \(once.count { $0 }) of them in both lists")
         for limit in limits {
             var tried = 0, wrong = 0
             for war in last.values where war.battles.count > 1 {
@@ -544,9 +587,9 @@ func guarded(_ path: String) throws -> URL {
 
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone|--edge ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -558,6 +601,7 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--units" { return try units(Array(arguments.dropFirst())) }
         if arguments.first == "--kingdoms" { return try kingdoms(Array(arguments.dropFirst())) }
         if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
+        if arguments.first == "--edge" { return try edge(Array(arguments.dropFirst())) }
         if arguments.first == "--lone" { return try lone(Array(arguments.dropFirst())) }
         if arguments.first == "--tags" { return try tags(Array(arguments.dropFirst())) }
         if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }

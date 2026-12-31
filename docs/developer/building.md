@@ -134,7 +134,7 @@ To give an existing worktree the links, run `tools/new_worktree.sh my-change --r
 
 ## Draw a mock of a page
 
-A change in how a page looks is shown as a mock first. `tools/mock_kit.swift` holds the game's look, the phone and its rows, and a mock such as `tools/notice_mock.swift` (the settings for notices) is built with it, from the repository root:
+A change in how a page looks is shown as a mock first. `tools/mock_kit.swift` holds the game's look, the phone and its rows, and a mock such as `tools/notice_mock.swift` (the settings for notifications) is built with it, from the repository root:
 
 ```sh
 swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_mock.swift

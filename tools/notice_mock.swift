@@ -1,4 +1,4 @@
-// Draws the variants of the settings for notices side by side in one picture, with the Swedish of every string:
+// Draws the variants of the settings for notifications side by side in one picture, with the Swedish of every string:
 //
 //   swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_mock.swift
 //   /tmp/notice_mock local/notice-mock.png                                  (run from the repository root)
@@ -10,32 +10,32 @@ import SwiftUI
 // The strings of the mock with their Swedish, in the order the table gives them.
 let words: [(en: String, sv: String)] = [
     ("Settings", "Inställningar"),
-    ("Notices", "Notiser"),
+    ("Notifications", "Notiser"),
     ("Items", "Föremål"),
     ("Player record", "Player Record"),
     ("Kingdom war", "Kingdom war"),
     ("Raids", "Raider"),
-    ("Item notice", "Föremålsnotis"),
-    ("Off: no notice; the name still goes to the keyboard. On: a notice for each item.", "Av: ingen notis; namnet går ändå till tangentbordet. På: en notis för varje föremål."),
-    ("Record notice", "Notis om Player Record"),
-    ("Off: saved without a notice. On: a notice when the record is saved.", "Av: sparas utan notis. På: en notis när Player Record är sparat."),
-    ("War notices", "Krigsnotiser"),
-    ("Off: no notice of the war. On: the notices chosen for it.", "Av: inga notiser om kriget. På: de notiser du valt för det."),
-    ("War notice choices", "Val för krigsnotiser"),
+    ("Item notifications", "Föremålsnotis"),
+    ("Off: no notifications; the name still goes to the keyboard. On: a notification for each item.", "Av: ingen notis; namnet går ändå till tangentbordet. På: en notis för varje föremål."),
+    ("Record notifications", "Notis om Player Record"),
+    ("Off: saved without a notification. On: a notification when the record is saved.", "Av: sparas utan notis. På: en notis när Player Record är sparat."),
+    ("War notifications", "Krigsnotiser"),
+    ("Off: no notifications of the war. On: the notifications chosen for it.", "Av: inga notiser om kriget. På: de notiser du valt för det."),
+    ("War notification choices", "Val för krigsnotiser"),
     ("The scan starts", "Skanningen börjar"),
-    ("Off: no notice. On: a notice when the war page is seen.", "Av: ingen notis. På: en notis när krigssidan syns."),
+    ("Off: no notifications. On: a notification when the war page is seen.", "Av: ingen notis. På: en notis när krigssidan syns."),
     ("A list is read", "En lista är läst"),
-    ("Off: no notice. On: Attack or Defense is read, go on with the other.", "Av: ingen notis. På: Attack eller Defense är läst, fortsätt med den andra."),
+    ("Off: no notifications. On: Attack or Defense is read, go on with the other.", "Av: ingen notis. På: Attack eller Defense är läst, fortsätt med den andra."),
     ("The war is read", "Kriget är läst"),
-    ("Off: no notice. On: a notice when both lists are complete.", "Av: ingen notis. På: en notis när båda listorna är klara."),
+    ("Off: no notifications. On: a notification when both lists are complete.", "Av: ingen notis. På: en notis när båda listorna är klara."),
     ("A read war is seen again", "Ett läst krig visas igen"),
-    ("Off: no notice. On: a notice of new outcomes, or that nothing is new.", "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."),
+    ("Off: no notifications. On: a notification of new outcomes, or that nothing is new.", "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."),
     ("Nothing new, said again after", "Inget nytt, sägs igen efter"),
     ("Stops", "Stopp"),
     ("Stop signal", "Stoppsignal"),
     ("Nothing", "Inget"),
-    ("Silent notice", "Tyst notis"),
-    ("Notice with sound", "Notis med ljud"),
+    ("Silent notification", "Tyst notis"),
+    ("Notification with sound", "Notis med ljud"),
     ("Vibration", "Vibration"),
     ("The signal comes", "Signalen kommer"),
     ("At once", "Direkt"),
@@ -43,11 +43,11 @@ let words: [(en: String, sv: String)] = [
     ("Pattern", "Mönster"),
     ("Once, Twice, Three times", "En gång, Två gånger, Tre gånger"),
     ("At once: as soon as the page is still. When read: a little later, and the stop is then sure to be kept.", "Direkt: så fort sidan står stilla. När stoppet är läst: lite senare, och då är stoppet säkert sparat."),
-    ("Raid notice", "Raidnotis"),
-    ("Off: counted without a notice; mark a Duo under Raids. On: a notice with the Duo button.", "Av: räknas utan notis; markera Duo under Raider. På: en notis med Duo-knappen."),
+    ("Raid notification", "Raidnotis"),
+    ("Off: counted without a notification; mark a Duo under Raids. On: a notification with the Duo button.", "Av: räknas utan notis; markera Duo under Raider. På: en notis med Duo-knappen."),
     ("Some, All, Off", "Vissa, Alla, Av"),
-    ("A stopped capture is always told. “Scroll again” is sent while War notices is on.", "Att avläsningen avbröts meddelas alltid. ”Bläddra igenom igen” skickas när Krigsnotiser är på."),
-    ("iOS has notices off", "iOS har notiserna av"),
+    ("A stopped capture is told unless you stop it in Goggles. “Scroll again” is sent while War notifications is on.", "Att avläsningen avbröts meddelas om du inte stoppar den i Goggles. ”Bläddra igenom igen” skickas när Krigsnotiser är på."),
+    ("iOS has notifications off", "iOS har notiserna av"),
     ("Open iOS Settings", "Öppna iOS-inställningar"),
     ("Capture stopped", "Avläsningen avbröts"),
     ("Start it again in Goggles.", "Starta den igen i Goggles."),
@@ -71,7 +71,7 @@ struct WarRows: View {
 struct Refused: View {
     var body: some View {
         Text("only when iOS refuses:").font(.system(size: 12)).foregroundStyle(.orange).padding(.top, 8)
-        Row("iOS has notices off", .nothing)
+        Row("iOS has notifications off", .nothing)
         Row("Open iOS Settings").foregroundStyle(Game.tint)
     }
 }
@@ -80,55 +80,55 @@ struct Sheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
             HStack(alignment: .top, spacing: 34) {
-                Captioned(caption: "A. One Notices page, behind one row in Settings. Everything but the stops on it.") {
-                    Phone(title: "Notices", back: true) {
+                Captioned(caption: "A. One Notifications page, behind one row in Settings. Everything but the stops on it.") {
+                    Phone(title: "Notifications", back: true) {
                         Head(title: "Items")
-                        Row("Item notice", .on, itemsHelp)
+                        Row("Item notifications", .on, itemsHelp)
                         Head(title: "Player record")
-                        Row("Record notice", .on, recordHelp)
+                        Row("Record notifications", .on, recordHelp)
                         Head(title: "Kingdom war")
-                        Row("War notices", .on, warHelp)
+                        Row("War notifications", .on, warHelp)
                         WarRows()
                         Head(title: "Raids")
-                        Row("Raid notice", .on, raidHelp)
+                        Row("Raid notification", .on, raidHelp)
                         Foot(problems)
                         Refused()
                     }
                 }
                 Captioned(caption: "B (recommended). One switch for each part. The war's choices and the stops on pages of their own.") {
-                    Phone(title: "Notices", back: true) {
-                        Row("Item notice", .on, itemsHelp)
-                        Row("Record notice", .on, recordHelp)
-                        Row("War notices", .on, warHelp)
-                        Row("War notice choices", .link("All"))
+                    Phone(title: "Notifications", back: true) {
+                        Row("Item notifications", .on, itemsHelp)
+                        Row("Record notifications", .on, recordHelp)
+                        Row("War notifications", .on, warHelp)
+                        Row("War notification choices", .link("All"))
                         Row("Stops", .link("Nothing"))
-                        Row("Raid notice", .on, raidHelp)
+                        Row("Raid notification", .on, raidHelp)
                         Foot(problems)
                         Refused()
                     }
                 }
-                Captioned(caption: "C. No Notices page: each section of Settings gets its switch. Choices lie where the part is set.") {
+                Captioned(caption: "C. No Notifications page: each section of Settings gets its switch. Choices lie where the part is set.") {
                     Phone(title: "Settings", back: true) {
                         Head(title: "Name template")
-                        Row("Item notice", .on, itemsHelp)
+                        Row("Item notifications", .on, itemsHelp)
                         Row("Quality in a range", .picker("Lowest"))
                         Row("Empty the field before…", .off)
                         Head(title: "Kingdom war")
                         Row("Scan the war stop by stop", .on)
                         Row("Still for", .picker("0.3 sec"))
                         Row("Stillness limit", .picker("0.5%"))
-                        Row("War notices", .on, warHelp)
-                        Row("War notice choices", .link("All"))
+                        Row("War notifications", .on, warHelp)
+                        Row("War notification choices", .link("All"))
                         Row("Stops", .link("Nothing"))
                         Row("Share the CSV as a file", .off)
                         Row("Share the Markdown table…", .off)
                         Head(title: "Raids")
-                        Row("Raid notice", .on, raidHelp)
+                        Row("Raid notification", .on, raidHelp)
                         Row("Calendar", .on)
                         Row("Periods", .off)
                         Row("New raids as Duo", .off)
                         Head(title: "Player record")
-                        Row("Record notice", .on, recordHelp)
+                        Row("Record notifications", .on, recordHelp)
                         Row("Save place with measurements", .off)
                         Foot(problems)
                     }
@@ -136,8 +136,8 @@ struct Sheet: View {
                 Captioned(caption: "Swedish", width: 620) { Table() }
             }
             HStack(alignment: .top, spacing: 34) {
-                Captioned(caption: "B and C: War notice choices. The row before says All, Some or Off.") {
-                    Phone(title: "War notices", back: true) {
+                Captioned(caption: "B and C: War notification choices. The row before says All, Some or Off.") {
+                    Phone(title: "War notifications", back: true) {
                         Row("The scan starts", .on, words[14].en)
                         Row("A list is read", .on, words[16].en)
                         Row("The war is read", .on, words[18].en)
@@ -159,7 +159,7 @@ struct Sheet: View {
                         Foot(words[33].en)
                     }
                 }
-                Captioned(caption: "New: a capture that the system stops is told over the game. No switch turns it off.") {
+                Captioned(caption: "New: a capture that stops is told over the game, unless you stop it in Goggles.") {
                     HStack(spacing: 10) {
                         Image(systemName: "eyeglasses").font(.system(size: 20)).frame(width: 38, height: 38)
                             .background(Game.bar, in: RoundedRectangle(cornerRadius: 9))
