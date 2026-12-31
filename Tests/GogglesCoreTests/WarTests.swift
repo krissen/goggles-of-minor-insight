@@ -1194,6 +1194,22 @@ final class WarTests: XCTestCase {
         XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 131), quiet: 3600))
     }
 
+    /// The tab carried from the screen before is no line of the page: what stands above a list is left out with it as without.
+    func testTheCarriedTabLetsInNothingFromAboveTheList() {
+        func row(_ y: Double, _ names: [String]) -> [War.Row] {
+            [(0.27, y, 0.9, names[0]), (0.79, y, 0.9, names[1])]
+                + [(0.013, "Level 250 Deity Ara"), (0.026, "Ascension Level 77")].flatMap { down, text in [0.27, 0.79].map { (x: $0, y: y + down, light: 0.7, text: text) } }
+        }
+        // Half of the names is under the status bar.
+        let cut = row(0.073, ["lderwoou", "(ITI IJILIILI"]), whole = row(0.169, ["Elm", "Fir"]) + row(0.269, ["Gorse", "Hazel"])
+        for tab in [nil, War.List.attack, .defence] {
+            let pairs = War().pairs(on: cut + whole + (tab.map { [War.carried($0)] } ?? []))
+            XCTAssertEqual(pairs.map(\.attacker), ["Elm", "Gorse"], "\(String(describing: tab))")
+            XCTAssertEqual(pairs.map(\.list), [tab, tab])
+        }
+        XCTAssertFalse(War.showsTabs(whole + [War.carried(.attack)]))
+    }
+
     /// A line alone in the Defense list, by where it stands: the frames that saved a pair of two classes.
     func testAClassLeftAloneOnACardIsNoName() {
         let head: [War.Row] = [(0.28, 0.150, 0.9, "Attack"), (0.72, 0.150, 0.9, "Defense")]
