@@ -1236,8 +1236,9 @@ public struct WarTeller {
     /// The lists that had been read to their ends at the screen before.
     private var ended: Set<War.List> = []
     /// What the look under way at a war that is read has seen, and whether the war became read during it.
-    /// `told` is how many pairs had been seen when the player was last told of it.
-    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?)?
+    /// `told` is how many pairs had been seen when the player was last told of it. `closed` is a war in which
+    /// nothing could change when the look began, and `felt` a walk whose end has been taken.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?, closed: Bool, felt: Bool)?
     /// The war whose screens of this look left a pair without a list.
     private var loose: UUID?
     public init() {}
@@ -1267,15 +1268,33 @@ public struct WarTeller {
         }
         guard let next, new || next != told else { return nil }
         told = next
-        if case .read = next { look = (entry.id, seen, [], true, nil) }
+        if case .read = next { look = (entry.id, seen, [], true, nil, false, false) }
         return next
     }
 
     /// That a war is read already, at the first screen of a look at it. `entry` is the war as it was before the screen.
     public mutating func already(_ entry: WarLog.Entry) -> WarNotice? {
         guard look?.war != entry.id else { return nil }
-        look = (entry.id, [], [], false, nil)
+        look = (entry.id, [], [], false, nil, entry.isClosed, false)
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
+    }
+
+    /// Whether nothing is left to walk through in a war: it is closed, the look under way read it whole, or that look
+    /// has seen every pair of it. A screen with a pair that has no list leaves it to be scrolled again.
+    public func walkOver(_ entry: WarLog.Entry) -> Bool {
+        guard entry.isRead else { return false }
+        if entry.isClosed { return true }
+        guard let look, look.war == entry.id else { return false }
+        return look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
+    }
+
+    /// True once for a look at a war read before, when it has seen every pair of it. A war that was closed when
+    /// the look began asks for no walk, and a look that read the war whole tells that itself.
+    public mutating func walkEnds(_ entry: WarLog.Entry) -> Bool {
+        guard let at = look, at.war == entry.id, !at.completed, !at.closed, !at.felt,
+              loose != entry.id, at.seen.count >= entry.war.battles.count else { return false }
+        look?.felt = true
+        return true
     }
 
     /// The war read before that the look under way has seen every pair of, while that is still to be told.

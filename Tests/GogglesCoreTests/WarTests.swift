@@ -360,6 +360,34 @@ final class WarTests: XCTestCase {
         XCTAssertNil(tell(goesOn: false))
     }
 
+    /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
+    func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        XCTAssertTrue(teller.walkOver(log.wars[0]), "the look that read it")
+        XCTAssertFalse(teller.walkEnds(log.wars[0]), "told as read, not as walked through")
+        teller = WarTeller()
+        XCTAssertFalse(teller.walkOver(log.wars[0]), "no look yet")
+        var over: [Bool] = [], ends: [Bool] = []
+        for rows in goingOn(wholeScreens) + goingOn(wholeScreens) {
+            let before = log.wars
+            log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            over.append(teller.walkOver(log.wars[0]))
+            ends.append(teller.walkEnds(log.wars[0]))
+        }
+        XCTAssertEqual(over, [false, false, true, true, true, true])
+        XCTAssertEqual(ends, [false, false, true, false, false, false])
+        // A war whose result the page gives is closed: nothing to walk through, and nothing to feel.
+        (log, teller) = (WarLog(), WarTeller())
+        for rows in wholeScreens { _ = look(rows, &log, &teller) }
+        teller = WarTeller()
+        _ = look(wholeScreens[0], &log, &teller)
+        XCTAssertTrue(log.wars[0].isClosed)
+        XCTAssertTrue(teller.walkOver(log.wars[0]))
+        XCTAssertFalse(teller.walkEnds(log.wars[0]))
+    }
+
     /// Seen on the phone: a war saved as read, with 8 pairs in Attack and 7 in Defense, was told as read.
     func testListsOfDifferentLengthsAreNoWarReadWhole() throws {
         var (log, teller) = (WarLog(), WarTeller())

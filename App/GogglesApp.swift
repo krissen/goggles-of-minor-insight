@@ -409,6 +409,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let stopsKey = "captureByStops"
     static let stopSignalKey = NoticeKind.stopSignalKey
     static let stopSignalTimeKey = "stopSignalTime"
+    /// Read so that a switch given as text, as a replay scenario gives it, counts too.
+    private static var stopSignalInReadWar: Bool {
+        UserDefaults.standard.object(forKey: NoticeKind.stopSignalInReadWarKey) == nil || UserDefaults.standard.bool(forKey: NoticeKind.stopSignalInReadWarKey)
+    }
     private static var stopSignalTime: StopSignalTime {
         UserDefaults.standard.string(forKey: stopSignalTimeKey).flatMap(StopSignalTime.init) ?? .standard
     }
@@ -791,7 +795,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// What the phone lets the app's notices do, and the settings of the capture by stops.
     private static func noteStopSettings() {
-        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read")")
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard), \(stopSignalTime == .atOnce ? "at once" : "when read"), in a war already read: \(stopSignalInReadWar ? "signalled" : "not signalled")")
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
         }
@@ -1229,8 +1233,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
         // A screen none of whose pairs was taken says nothing of which war is on screen: the newest may be another.
         guard pairs > 0 else { return true }
-        // A stop needs no receipt once the war is read, in this capture or an earlier one.
-        let done = entry.isRead
+        // A war read before has been walked through when the look has seen all of it, and that is felt like a war read.
+        if warTeller.walkEnds(entry), NoticeKind.warRead.vibrates() { Self.vibrate(3, for: "war read") }
+        // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
+        // where the player has chosen so.
+        let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
         let closed = entry.isClosed ? seen : nil
         looks.async { [self] in (warDone, warClosed) = (done, closed) }
         return true

@@ -31,6 +31,9 @@ public enum NoticeKind: String, CaseIterable {
     /// The setting that says how a stop is signalled; "none", and no setting at all, is no signal.
     public static let stopSignalKey = "stopSignal"
 
+    /// Whether stops are signalled in a war that is already read too. On until the player turns it off.
+    public static let stopSignalInReadWarKey = "stopSignalInReadWar"
+
     /// Whether the phone also vibrates three times when a war is read. Off until the player turns it on.
     public static let warReadVibrationKey = "warReadVibration"
     public func vibrates(in defaults: UserDefaults = .standard) -> Bool {
