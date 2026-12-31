@@ -67,7 +67,7 @@ struct NoticeSettings: View {
                 }
             }
             Section {
-                NoticeSwitch(.captureStopped, "Capture stopped", "Off: no notice. On: a notice when the system stops the capture.")
+                NoticeSwitch(.captureStopped, "Capture stopped", "Off: no notice. On: a notice when the capture stops, unless you stop it in Goggles.")
             } header: {
                 Heading("Capture")
             }

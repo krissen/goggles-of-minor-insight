@@ -46,7 +46,7 @@ let words: [(en: String, sv: String)] = [
     ("Raid notice", "Raidnotis"),
     ("Off: counted without a notice; mark a Duo under Raids. On: a notice with the Duo button.", "Av: räknas utan notis; markera Duo under Raider. På: en notis med Duo-knappen."),
     ("Some, All, Off", "Vissa, Alla, Av"),
-    ("A stopped capture is always told. “Scroll again” is sent while War notices is on.", "Att fångsten stoppat meddelas alltid. ”Skrolla igen” skickas när Krigsnotiser är på."),
+    ("A stopped capture is told unless you stop it in Goggles. “Scroll again” is sent while War notices is on.", "Att fångsten stoppat meddelas om du inte stoppar den i Goggles. ”Skrolla igen” skickas när Krigsnotiser är på."),
     ("iOS has notices off", "iOS har notiserna av"),
     ("Open iOS Settings", "Öppna iOS-inställningar"),
     ("Capture stopped", "Fångsten har stoppat"),
@@ -159,7 +159,7 @@ struct Sheet: View {
                         Foot(words[33].en)
                     }
                 }
-                Captioned(caption: "New: a capture that the system stops is told over the game. No switch turns it off.") {
+                Captioned(caption: "New: a capture that stops is told over the game, unless you stop it in Goggles.") {
                     HStack(spacing: 10) {
                         Image(systemName: "eyeglasses").font(.system(size: 20)).frame(width: 38, height: 38)
                             .background(Game.bar, in: RoundedRectangle(cornerRadius: 9))

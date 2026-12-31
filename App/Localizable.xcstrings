@@ -101,12 +101,12 @@
         }
       }
     },
-    "Off: no notice. On: a notice when the system stops the capture." : {
+    "Off: no notice. On: a notice when the capture stops, unless you stop it in Goggles." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: en notis när systemet avbryter avläsningen."
+            "value" : "Av: ingen notis. På: en notis när avläsningen stoppas, om du inte stoppar den i Goggles."
           }
         }
       }
