@@ -1,12 +1,13 @@
 #!/bin/bash
 # Clean up after a merged pull request: tools/post_merge_cleanup.sh <PR> [--channel <id> ...]
-# Removes the branch's worktree, deletes the branch here and on origin, closes and archives its coms channels and fast-forwards the base branch.
+# Removes the branch's worktree, deletes the branch here and on origin, closes and archives the coms channels named with --channel and fast-forwards the base branch.
 # A branch is deleted only when GitHub says the PR is MERGED and the branch's tip is exactly the PR's head commit: a squash merge leaves the commits off the base, so `git branch -d` refuses, and -D would also delete work that was never pushed.
+# No other channel is closed: one with the branch's name may be in use for other work, so it is only named.
 # Never --force, never stash. Exit 0 all done, 1 refused, 3 done except what is listed with "left:".
 # The rules follow the post-merge script of the maintainer's other project. Tested by tools/test_cleanup.sh.
 set -euo pipefail
 
-repo=krissen/orna-goggles
+repo=krissen/goggles-of-minor-insight
 # The only folders under local/ whose files may go with a worktree: a run of the replay or of the stitching makes them again.
 # Everything else there may be the only copy. tools/cleanup_sweep.sh has the same two.
 regenerable=(local/replay local/stitch)
@@ -18,7 +19,7 @@ usage="usage: tools/post_merge_cleanup.sh <PR> [--channel <id> ...]"
 pr='' channels=''
 while [ $# -gt 0 ]; do
     case $1 in
-        -h | --help) echo "$usage"; exit 0 ;;
+        -h | --help) printf '%s\n' "$usage" "Only the coms channels named with --channel are closed."; exit 0 ;;
         --channel)
             [ $# -ge 2 ] || die "$usage"
             [[ $2 =~ ^[A-Za-z0-9_-][A-Za-z0-9_.-]*(/[A-Za-z0-9_-][A-Za-z0-9_.-]*)+$ ]] || die "not a channel id: $2"
@@ -45,7 +46,7 @@ read -r state branch head base cross <<<"$info"
 [ "$state" = MERGED ] || die "PR #$pr is $state, not MERGED; nothing is removed"
 
 # A delete goes to every push URL, so there must be one, and it and the fetch URL must be this repository.
-url_re=${CLEANUP_URL_RE:-'^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)krissen/orna-goggles(\.git)?/?$'}
+url_re=${CLEANUP_URL_RE:-'^(https://github\.com/|git@github\.com:|ssh://git@github\.com/)krissen/goggles-of-minor-insight(\.git)?/?$'}
 urls=$(git remote get-url --all origin && git remote get-url --push --all origin) || die "no remote origin"
 [ "$(git remote get-url --push --all origin | wc -l)" -eq 1 ] || die "origin has more than one push URL"
 while IFS= read -r u; do
@@ -74,7 +75,7 @@ case $branch in
     dev | main | master | "$base") mine=0; keep "$branch is a branch others build on; not removed" ;;
 esac
 
-# done_with: the work is finished here, so its channels may be closed.
+# done_with: the work is finished here.
 done_with=$mine
 slug=${branch##*/}
 if [ "$mine" = 1 ]; then
@@ -156,7 +157,11 @@ else
     keep "$base in $main cannot fast-forward to origin/$base"
 fi
 
-[ "$done_with" = 0 ] || channels="orna-goggles/$slug $channels"
+own_id=orna-goggles/$slug
+if [ "$done_with" = 1 ] && [[ " $channels " != *" $own_id "* ]] && command -v coms >/dev/null &&
+    [ -n "$(coms list orna-goggles | awk -v id="$own_id" '$1 == id && $2 == "open"')" ]; then
+    echo "  channel $own_id: open, left as it is (--channel $own_id closes it)"
+fi
 if [ -n "$channels" ] && ! command -v coms >/dev/null; then
     keep "coms is not on PATH; channels left open: $channels"
     channels=''
