@@ -461,17 +461,27 @@ public struct War: Equatable, Codable {
         settle()
         (ours, theirs) = (ours.map(spell), theirs.map(spell))
         for at in battles.indices { (battles[at].attacker, battles[at].defender) = (spell(battles[at].attacker), spell(battles[at].defender)) }
-        removed = removed?.map { pair in
+        setRemoved((removed ?? []).map { pair in
             var pair = pair
             (pair.attacker, pair.defender) = (spell(pair.attacker), spell(pair.defender))
             return pair
-        }
+        })
     }
 
     /// Takes a pair out of the war for good.
     mutating func remove(_ line: Line) {
         guard let at = lines.firstIndex(of: line) else { return }
-        removed = (removed ?? []) + [drop(at)]
+        setRemoved((removed ?? []) + [drop(at)])
+    }
+
+    /// Every change of the removed pairs goes here: one pair is kept once, known by its names as `read` knows it, or its
+    /// list would count one too many.
+    private mutating func setRemoved(_ pairs: [Battle]) {
+        let once = pairs.reduce(into: [Battle]()) { kept, pair in
+            guard let at = kept.firstIndex(where: { Self.same($0.attacker, pair.attacker) && Self.same($0.defender, pair.defender) }) else { return kept.append(pair) }
+            kept[at].list = kept[at].list ?? pair.list
+        }
+        removed = once.isEmpty ? nil : once
     }
 
     /// Takes out the pairs that are no duel, and says how many: a later reading of the same screen may bring them back.
@@ -689,8 +699,7 @@ public struct War: Equatable, Codable {
             battles[mine].winner = newer ? battle.winner ?? battles[mine].winner : battles[mine].winner ?? battle.winner
             if !whole { battles[mine].bottom = battles[mine].bottom ?? battle.bottom }
         }
-        let gone = ((removed ?? []) + (other.removed ?? [])).filter { pair in !battles.contains { alike($0, pair) } }
-        removed = gone.isEmpty ? nil : gone
+        setRemoved(((removed ?? []) + (other.removed ?? [])).filter { pair in !battles.contains { alike($0, pair) } })
         (ours, theirs) = (ours ?? other.ours, theirs ?? other.theirs)
         outcome = newer ? other.outcome ?? outcome : outcome ?? other.outcome
         classes = classes.map { $0.union(other.classes ?? []) } ?? other.classes
