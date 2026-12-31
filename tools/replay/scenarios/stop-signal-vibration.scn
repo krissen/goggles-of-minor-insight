@@ -26,5 +26,6 @@ screen top ocr=400
 0.76 0.817 0.93 Dogwood
 at 0.5 top
 end 6
+expect 0 end stop signal: vibration asked, times: 1
 expect 0 end stop signal: vibration call returned
 never 0 end TOLD  Stop taken

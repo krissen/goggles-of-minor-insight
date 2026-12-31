@@ -252,6 +252,8 @@ enum FrameSink {
     static let screenTextKey = "saveScreenText"
     static let stopsKey = "captureByStops"
     static let stopSignalKey = "stopSignal"
+    static let stopSignalTimeKey = "stopSignalTime"
+    static let stopVibrationKey = "stopVibration"
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
     static let warQuietKey = "warQuiet"
@@ -268,6 +270,8 @@ enum FrameSink {
 enum SystemReports { static func start() {} }
 
 enum StopSignal: String, CaseIterable { case none, silent, sound, vibration; static let standard = StopSignal.none }
+enum StopSignalTime: String { case atOnce, whenRead; static let standard = StopSignalTime.atOnce }
+enum StopVibration: String { case once, twice; static let standard = StopVibration.once }
 
 // An outcome that arrives under a sheet, which closes after longer than the notice lives.
 struct SheetPage: View {

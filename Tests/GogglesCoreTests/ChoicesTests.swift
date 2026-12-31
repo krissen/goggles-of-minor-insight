@@ -41,6 +41,16 @@ final class ChoicesTests: XCTestCase {
         XCTAssertEqual(NoticeChoice.allCases.filter { !$0.isOn(in: new) }, [.war, .captureStopped])
     }
 
+    func testHowAStopAndAReadWarAreToldGoesThroughAFile() throws {
+        old.set("whenRead", forKey: "stopSignalTime")
+        old.set("twice", forKey: "stopVibration")
+        old.set(true, forKey: NoticeKind.warReadVibrationKey)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual(new.string(forKey: "stopSignalTime"), "whenRead")
+        XCTAssertEqual(new.string(forKey: "stopVibration"), "twice")
+        XCTAssertTrue(new.bool(forKey: NoticeKind.warReadVibrationKey))
+    }
+
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))

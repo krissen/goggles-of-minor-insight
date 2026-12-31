@@ -387,6 +387,14 @@ enum StopSignalTime: String {
     static let recent = 20.0
 }
 
+/// How often the phone vibrates for a stop. Three times is the war's own, and is never offered for a stop.
+enum StopVibration: String {
+    case once, twice
+
+    static let standard = StopVibration.once
+    var times: Int { self == .once ? 1 : 2 }
+}
+
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
 /// While the item on screen has no exact quality it may be adorned, and OCR runs twice a second
 /// so that no adornment row scrolls past unread.
@@ -403,6 +411,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     static let stopSignalTimeKey = "stopSignalTime"
     private static var stopSignalTime: StopSignalTime {
         UserDefaults.standard.string(forKey: stopSignalTimeKey).flatMap(StopSignalTime.init) ?? .standard
+    }
+    static let stopVibrationKey = "stopVibration"
+    private static var stopVibration: StopVibration {
+        UserDefaults.standard.string(forKey: stopVibrationKey).flatMap(StopVibration.init) ?? .standard
     }
     /// The longest a notice of the war is held while frames wait to be read, which may call for a newer one.
     private static let warSettles = 2.0
@@ -744,9 +756,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         case .none:
             FrameSink.note("stop signal: none")
         case .vibration:
-            FrameSink.note("stop signal: vibration asked")
-            // The call says when it is done, not whether the phone moved.
-            AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate) { FrameSink.note("stop signal: vibration call returned") }
+            Self.vibrate(Self.stopVibration.times, for: "stop signal")
         case let way:
             let content = UNMutableNotificationContent()
             content.title = String(localized: "Stop taken")
@@ -761,6 +771,21 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound accepted")
                 }
             }
+        }
+    }
+
+    private static let vibrations = DispatchQueue(label: "goggles.vibrations")
+    /// One pattern at a time, with a pause after it, so that a stop's and the war's are never felt as one.
+    private static func vibrate(_ times: Int, for what: String) {
+        vibrations.async {
+            FrameSink.note("\(what): vibration asked, times: \(Int(times))")
+            for at in 0..<times {
+                if at > 0 { Thread.sleep(forTimeInterval: 0.4) }
+                // Felt over the game while a capture runs, which kSystemSoundID_Vibrate was not; the number is not in
+                // Apple's documentation. The call says when it is done, not whether the phone moved.
+                AudioServicesPlaySystemSoundWithCompletion(1521) { FrameSink.note("\(what): vibration call returned") }
+            }
+            Thread.sleep(forTimeInterval: 0.8)
         }
     }
 
@@ -1193,7 +1218,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows), before: before,
                                                         seen: log.places(on: rows)) }
         // That the reading has begun is told once for a visit, by the first reading that shows the page.
-        if let notice, notice != .begun || warVisit.begins(seen: seen) { timed("tell") { tell(notice, war: entry.id) } }
+        if let notice, notice != .begun || warVisit.begins(seen: seen) {
+            // A misread pair can make a war unread for a while, and then it is told as read again.
+            let anew = before.first { $0.id == entry.id }?.done != true
+            timed("tell") { tell(notice, war: entry.id, vibrates: anew) }
+        }
         if entry.isRead || entry.war.unplaced > 0 { awaitLookOver(of: entry.id) }
         if looks.sync(execute: { reader.waiting }) == 0 { tellWhole() }
         // A stop needs no receipt once the war is read, in this capture or an earlier one.
@@ -1225,7 +1254,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         tell(notice, war: war ?? log.wars.last?.id)
     }
 
-    private func tell(_ notice: WarNotice, war: UUID?) {
+    /// `vibrates` when a war that becomes read here has not been so before in this reading of it.
+    private func tell(_ notice: WarNotice, war: UUID?, vibrates: Bool = false) {
         let title, detail, logged: String
         switch notice {
         case let .already(_, closed, removed):
@@ -1273,7 +1303,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         case .begun, .already: true
         default: false
         }
-        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: first, logged: logged)
+        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, begins: first, vibrates: vibrates && notice.kind.vibrates(), logged: logged)
     }
 
     /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
@@ -1477,7 +1507,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, begins: Bool = false, logged: String) {
+    private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, begins: Bool = false, vibrates: Bool = false, logged: String) {
         // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
@@ -1491,6 +1521,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             Self.send(content, kind: kind, id: id) { error in
                 if let error { Self.note("notice refused: \(FrameSink.code(error))") }
             }
+            // With the notice and not before: while it is held, a frame that waits may show that the war lacks a pair.
+            if vibrates { Self.vibrate(3, for: "war read") }
         }
         // Frames that wait may each call for a notice of the war, and only the last is wanted. The app holds it and not
         // the system: a time trigger of 2 s showed it after 4 to 6 on the phone. Without frames that wait it goes at once.
