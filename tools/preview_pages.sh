@@ -12,6 +12,8 @@
 # up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
 # PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
 # where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
+# A new simulator's first start is a load of its own, so before installing the run waits for the load to fall below
+# PREVIEW_LOAD, at most PREVIEW_SETTLE seconds (300), and gives up if it does not.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
 # as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
 # A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
@@ -186,7 +188,7 @@ trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; r
 
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
-find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift -exec cp {} "$work/Sources/" \;
+find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
 # The app's first page and template page, without the capture that follows them in the file.
@@ -222,6 +224,7 @@ import SwiftUI
     func stop() {}
     func requestNotifications() async {}
     func inFront(_ on: Bool) {}
+    func app(_ state: String) {}
     func read(screenshots: [Any]) async {}
     var asksDay = false
     var chosenDay: String?
@@ -257,9 +260,16 @@ enum FrameSink {
     static func note(_ line: String, evenWhenOff: Bool = false) {}
     static func removeDiagnostics() {}
     static func removeScreenText() {}
+    static func send(_ content: Any, kind: Int?, id: String, trigger: Any? = nil) {}
+    static var hasSavedDiagnostics: Bool { false }
+    static func stageDiagnostics(into scratch: URL, also: [URL] = []) throws -> (folder: URL, files: Int) { (scratch, 0) }
+    static func code(_ error: Error) -> String { "\(error)" }
 }
 
-enum StopSignal: String { case none, silent, sound, vibration }
+// MetricKit's reports need a newer system than the simulator has.
+enum SystemReports { static func start() {} }
+
+enum StopSignal: String, CaseIterable { case none, silent, sound, vibration; static let standard = StopSignal.none }
 
 // An outcome that arrives under a sheet, which closes after longer than the notice lives.
 struct SheetPage: View {
@@ -319,6 +329,8 @@ struct SheetPage: View {
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
                 case "war": WarView(capture: capture)
+                case "notices": NoticeSettings()
+                case "stops": StopSettings()
                 // The notice over a page and over a sheet, to see where it shows.
                 case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
                 case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
@@ -362,6 +374,16 @@ grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build
 
 step "booting the simulator"
 boot
+step "waiting for the simulator to settle"
+limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+deadline=$((SECONDS + ${PREVIEW_SETTLE:-300}))
+while load=$(load_now); above "$load" "$limit"; do
+    if [ $SECONDS -ge $deadline ]; then
+        echo "load $load is still above the limit $limit after ${PREVIEW_SETTLE:-300} s: not installing" >&2
+        exit 1
+    fi
+    sleep 5
+done
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
 step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
@@ -371,7 +393,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"

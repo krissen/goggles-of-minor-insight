@@ -40,7 +40,7 @@ NOT_SHOWN = {
     "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
     "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
-    "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read",
+    "captureByStops", "stopSignal", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read", "capture-stopped",
     "stop on the war page", "eyeglasses", "backpack", "chart.line.uptrend.xyaxis", "shield.lefthalf.filled",
     "exclamationmark.triangle.fill", "checkmark.circle.fill",
     "Icon test", "Leaderboards", "MerriweatherSansRoman-Light", "PLAYER", "Player Record", "RANKINGS", "STATISTICS",

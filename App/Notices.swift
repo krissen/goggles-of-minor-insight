@@ -33,12 +33,19 @@ import UserNotifications
     nonisolated private static let readAgainAction = "read-again"
     /// The war to ask about, until the Kingdom tab has taken it up.
     @Published var readAgain: UUID?
+    /// Set when iOS's notification settings ask for the app's own.
+    @Published var showsSettings = false
 
     func register() {
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         let again = UNNotificationAction(identifier: Self.readAgainAction, title: String(localized: "Reset war"), options: [.foreground, .destructive])
         center.setNotificationCategories([UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: [])])
+    }
+
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, openSettingsFor notification: UNNotification?) {
+        FrameSink.note("notices: settings asked for from iOS")
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.showsSettings = true } }
     }
 
     // The system's completion takes a snapshot of the app and has to be called on the main thread. The async form of

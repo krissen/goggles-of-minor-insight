@@ -30,7 +30,7 @@ struct GogglesApp: App {
         if CommandLine.arguments.contains("-testNotification") {
             let content = UNMutableNotificationContent()
             content.title = "Icon test"
-            FrameSink.send(content, id: "icon-test", trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false))
+            FrameSink.send(content, kind: nil, id: "icon-test", trigger: UNTimeIntervalNotificationTrigger(timeInterval: 6, repeats: false))
         }
         #endif
     }
@@ -73,6 +73,11 @@ struct GogglesApp: App {
             .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
             .screenshotResult(capture)
+            .sheet(isPresented: $actions.showsSettings) {
+                NavigationStack {
+                    NoticeSettings().toolbar { Button("Done") { actions.showsSettings = false } }
+                }
+            }
             .modifier(NoticeBar())
             .themed()
         }
@@ -244,7 +249,7 @@ final class Capture: NSObject, ObservableObject {
 
     func requestNotifications() async {
         do {
-            let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])
+            let granted = try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .providesAppNotificationSettings])
             notificationsAllowed = granted
             notifications = granted ? String(localized: "allowed") : String(localized: "denied")
             FrameSink.note("notifications \(granted ? "allowed" : "denied")")
@@ -273,8 +278,10 @@ final class Capture: NSObject, ObservableObject {
 
     func stop() {
         Task {
-            try? await stream?.stopCapture()
+            // Let go of the stream first: a stop asked for here is not to be told as one by iOS.
+            let old = stream
             stream = nil
+            try? await old?.stopCapture()
             isCapturing = false
             FrameSink.note("capture stopped")
             status = String(localized: "Stopped")
@@ -282,9 +289,25 @@ final class Capture: NSObject, ObservableObject {
         }
     }
 
+    /// Told over the game, since the player sees nothing else of it. The app may have nothing to run for once the
+    /// capture has ended, so time is asked for until the system has taken the notice.
+    private static func tellStopped() {
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "Capture stopped")
+        content.body = String(localized: "Start it again in Goggles.")
+        content.sound = .default
+        let time = UIApplication.shared.beginBackgroundTask()
+        FrameSink.send(content, kind: .captureStopped, id: "capture-stopped") { error in
+            if let error { FrameSink.note("notice refused: \(FrameSink.code(error))") }
+            Task { @MainActor in UIApplication.shared.endBackgroundTask(time) }
+        }
+    }
+
     fileprivate func begin(with filter: SCContentFilter) async {
         if stream != nil { FrameSink.note("capture: replaces the one running") }
-        try? await stream?.stopCapture()
+        let old = stream
+        stream = nil
+        try? await old?.stopCapture()
         sink.reset()
         let config = SCStreamConfiguration()
         do {
@@ -292,11 +315,14 @@ final class Capture: NSObject, ObservableObject {
             try new.addStreamOutput(sink, type: .screen, sampleHandlerQueue: sink.looks)
             try await new.startCapture()
             FrameSink.note("capture started")
+            UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: ["capture-stopped"])
             stream = new
             isCapturing = true
             failed = false
             status = Catalog.bundled.items.isEmpty ? Self.noCatalog : String(localized: "Capturing. Switch to Orna.")
         } catch {
+            // The capture this one was to replace is stopped by now.
+            isCapturing = false
             // Saying no to the system's question is not a failure.
             if (error as? SCStreamError)?.code == .userDeclined {
                 status = String(localized: "Stopped")
@@ -334,13 +360,14 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
         Task { @MainActor in
             // A late word about a stream that has since been replaced says nothing about the one running.
             guard stream === self.stream else { return }
-            // The player ends a capture from the system's own controls too, and the system reports that as an error.
+            // A lock and the player's stop in iOS's own controls come with the same code, so both are told.
             let byPlayer = (error as? SCStreamError)?.code == .userStopped
-            FrameSink.note("capture stopped\(byPlayer ? " by the player" : " by the system"): \(FrameSink.code(error))")
+            FrameSink.note("capture stopped\(byPlayer ? " by the player or by a lock" : " by the system"): \(FrameSink.code(error))")
             sink.end(status: byPlayer ? "capture stopped" : "capture stopped: \(error.localizedDescription)")
             self.stream = nil
             isCapturing = false
             status = byPlayer ? String(localized: "Stopped") : String(localized: "Stopped by system: \(error.localizedDescription)")
+            Self.tellStopped()
         }
     }
 }
@@ -348,6 +375,9 @@ extension Capture: SCContentSharingPickerObserver, SCStreamDelegate {
 /// How a stop is told to the player while the game is in front. Which ways get through is found out on the phone.
 enum StopSignal: String, CaseIterable {
     case none, silent, sound, vibration
+
+    /// Until the player has chosen: nothing. One who has chosen has the choice stored, and keeps it.
+    static let standard = StopSignal.none
 }
 
 /// Receives frames on its own queue, runs OCR every two seconds and publishes the result.
@@ -362,7 +392,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         UserDefaults.standard.bool(forKey: diagnosticsKey) && UserDefaults.standard.bool(forKey: screenTextKey)
     }
     static let stopsKey = "captureByStops"
-    static let stopSignalKey = "stopSignal"
+    static let stopSignalKey = NoticeKind.stopSignalKey
     /// How long a notice of the war waits for a newer one.
     private static let warSettles = 2.0
     static let warQuietKey = "warQuiet"
@@ -629,9 +659,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // That the war is read is the last word on it: a second notice would take its place on the screen.
             FrameSink.note("no notice of the reading caught up: the war is read")
         } else if caught.missed == 0 {
-            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), id: "stops-read", logged: "that the reading has caught up")
+            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), kind: .stop, id: "stops-read", logged: "that the reading has caught up")
         } else if !warDone, caught.stops > 0 || warSeen != nil {
-            notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), id: "stops-read",
+            notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), kind: .warScrollAgain, id: "stops-read",
                    logged: "that \(Int(caught.missed)) stops were missed")
         } else {
             FrameSink.note("no notice of stops passed over: \(warDone ? "the war is read" : "no war page was read")")
@@ -680,7 +710,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
     private func signalStop() {
         guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
-        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .sound {
+        guard NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
+        switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
         case .none:
             FrameSink.note("stop signal: none")
         case .vibration:
@@ -694,7 +725,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             content.sound = way == .sound ? .default : nil
             let sound = way == .sound
             // The same identifier for every stop: one banner is replaced and none pile up.
-            Self.send(content, id: "stop") { error in
+            Self.send(content, kind: .stop, id: "stop") { error in
                 if let error {
                     FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
                 } else {
@@ -706,7 +737,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// What the phone lets the app's notices do, and the settings of the capture by stops.
     private static func noteStopSettings() {
-        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .sound)")
+        FrameSink.note("stops: \(byStops ? "on" : "off"), signal \(UserDefaults.standard.string(forKey: stopSignalKey).flatMap(StopSignal.init) ?? .standard)")
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             FrameSink.note("notices: banners \(settings.alertSetting == .enabled ? "allowed" : "off"), sounds \(settings.soundSetting == .enabled ? "allowed" : "off")")
         }
@@ -883,7 +914,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 let quality = scan.item.celestial ? "celestial" : none ? "quality untold" : "quality \(Int(scan.result.range.lowerBound)) to \(Int(scan.result.range.upperBound))%"
                 logged = "of \(scan.item.name), \(quality), level \(Int(scan.screen.level))\(lists.matches(item: scan.item.id).isEmpty ? "" : ", on a wishlist")"
             }
-            notify(told.title, detail: told.detail, logged: logged)
+            notify(told.title, detail: told.detail, kind: .item, logged: logged)
         }
         // Kept in muted lists too, and also when no notice goes out.
         if let reading, let scan = reading.scan, notice != nil || reading.slotsRead {
@@ -1089,25 +1120,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             logged = "that the war is read, \(Int(pairs)) pairs in each list"
             title = String(localized: "Kingdom war read")
             detail = String(localized: "\(pairs) pairs in each list.")
-        case .short(let list, let attack, let defence):
+        case .short(_, let attack, let defence):
             logged = "to scroll a list again, \(Int(attack)) pairs in Attack and \(Int(defence)) in Defense"
-            title = list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again")
-            detail = String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each.")
-        case let .unplaced(pairs, list):
+            (title, detail) = notice.scrollAgain!
+        case let .unplaced(pairs, _):
             logged = "that \(Int(pairs)) pairs have no list"
-            title = switch list {
-            case .attack: String(localized: "Scroll Attack again")
-            case .defence: String(localized: "Scroll Defense again")
-            case nil: String(localized: "Scroll both lists again")
-            }
-            detail = String(localized: "Pairs without a list: \(pairs). Scroll slower, so that each screen overlaps the one before.")
+            (title, detail) = notice.scrollAgain!
         }
         // A war read before may be read anew, from the notice itself.
         let again = switch notice {
         case .known, .changed: war
         default: UUID?.none
         }
-        notify(title, detail: detail, id: "war", readAgain: again, logged: logged)
+        notify(title, detail: detail, kind: notice.kind, id: "war", readAgain: again, logged: logged)
     }
 
     /// The page in grey, a byte a pixel, rendered once for all that is measured on it.
@@ -1183,7 +1208,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
                 ranksTold = true
                 notify(news.count == 3 ? String(localized: "Rank saved") : String(localized: "Rank read, same as earlier today"),
-                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), id: "rank",
+                       detail: String(localized: "Global #\(String(today[0])) · Regional #\(String(today[1])) · Competitive #\(String(today[2])). Keep scrolling to add the rest of the record."), kind: .record, id: "rank",
                        logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
             }
         }
@@ -1206,7 +1231,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func tellRecordSaved(values count: Int) {
         guard count != recordTold else { return }
         recordTold = count
-        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), id: "rank", logged: "that the record is saved, \(Int(count)) values")
+        notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), kind: .record, id: "rank", logged: "that the record is saved, \(Int(count)) values")
     }
 
     private func awaitRecordLookOver() {
@@ -1313,7 +1338,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// An error by its domain and number: a description can carry an address or a name.
     static func code(_ error: Error) -> String { "\((error as NSError).domain) \((error as NSError).code)" }
 
-    private func notify(_ item: String, detail: String, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
+    private func notify(_ item: String, detail: String, kind: NoticeKind, id: String = "latest-scan", readAgain: UUID? = nil, logged: String) {
         // The kind of notice in words of the log's own; send() adds the text itself.
         Self.note("notice \(logged)")
         let content = UNMutableNotificationContent()
@@ -1327,15 +1352,20 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // replaces a waiting one by its identifier, so only the last is shown.
         let trigger = id == "war" ? UNTimeIntervalNotificationTrigger(timeInterval: Self.warSettles, repeats: false) : nil
         if trigger != nil { Self.note("notice held, a newer one of the war takes its place") }
-        Self.send(content, id: id, trigger: trigger) { error in
+        Self.send(content, kind: kind, id: id, trigger: trigger) { error in
             if let error { Self.note("notice refused: \(FrameSink.code(error))") }
         }
     }
 
-    /// Every notice goes to the system here, and its words go to the log as they are sent: without them nobody can
+    /// Every notice goes to the system here, unless the player has turned its kind off or chosen no stop signal for one about stops, and its words go to the log as they are sent: without them nobody can
     /// say afterwards what the player was told. tools/check_log.py fails a request made anywhere else.
-    static func send(_ content: UNMutableNotificationContent, id: String, trigger: UNNotificationTrigger? = nil,
+    static func send(_ content: UNMutableNotificationContent, kind: NoticeKind?, id: String, trigger: UNNotificationTrigger? = nil,
                      done: (@Sendable (Error?) -> Void)? = nil) {
+        if let kind, !kind.isSent() {
+            note("notice not sent, turned off: \(kind.rawValue) [\(id)]")
+            done?(nil)
+            return
+        }
         note("notice sent [\(id)]: \(content.title) | \(content.body.replacingOccurrences(of: "\n", with: " / "))")
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger), withCompletionHandler: done)
     }

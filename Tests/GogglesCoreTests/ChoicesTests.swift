@@ -34,6 +34,13 @@ final class ChoicesTests: XCTestCase {
         XCTAssertEqual(new.double(forKey: "stopHold"), 0.5)
     }
 
+    func testTheNoticeSwitchesGoThroughAFile() throws {
+        old.set(false, forKey: NoticeChoice.war.key)
+        old.set(false, forKey: NoticeChoice.captureStopped.key)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual(NoticeChoice.allCases.filter { !$0.isOn(in: new) }, [.war, .captureStopped])
+    }
+
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))

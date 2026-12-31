@@ -59,7 +59,7 @@ Where the words alone do not show the fault (lightness, a banner's place, a fram
 
 ## What it does not reach
 
-`Capture` (starting and stopping, the picker, the notices about chosen screenshots), the notices shown inside the app and every page are not run. A notice is printed whole, so a banner that cuts it is not seen. Recognition is the Mac's, not the phone's, and a screen written as text has no frame lines. The stop detector sees the drawn or recorded pictures, not the phone's own frames.
+`Capture` (starting and stopping, the picker, the notices about chosen screenshots), the notices shown inside the app and every page are not run. A notification is printed whole, so a banner that cuts it is not seen. Recognition is the Mac's, not the phone's, and a screen written as text has no frame lines. The stop detector sees the drawn or recorded pictures, not the phone's own frames.
 
 ## Prior art
 

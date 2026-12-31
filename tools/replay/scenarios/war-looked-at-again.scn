@@ -1,5 +1,6 @@
 # A read war looked at again unchanged is told once, and not again within the quiet time.
 # Three screens read the war whole; two more looks follow, each over 20 s after the last reading. Names are invented.
+setting stopSignal sound
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
