@@ -78,7 +78,7 @@ struct Drawn: View {
     }
 
     static func war(_ lines: [Line], under: Double?) -> [String] {
-        guard lines.contains(where: { $0.text == "KINGDOM WAR" }) || lines.filter({ $0.text == "VS" }).count > 1, !War.isGauntlet(lines.map(\.text)) else { return [] }
+        guard lines.contains(where: { War.isHeading($0.text) }) || lines.filter({ $0.text == "VS" }).count > 1, !War.isGauntlet(lines.map(\.text)) else { return [] }
         var rows: [War.Row] = lines.map { (x: ($0.left + $0.right) / 2, y: $0.y, light: 0.5, text: $0.text) }
         if let under { rows = War.uncovered(rows, below: under) }
         return War().pairs(on: rows).flatMap { ["\($0.attacker) - \($0.defender)"] }

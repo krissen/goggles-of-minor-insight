@@ -32,7 +32,7 @@ done
 asked=${1:-}
 [ "$asked" != --wait ] || asked=${3:-}
 case $asked in --*) ;; *) "$(dirname "$0")/guard_write.sh" "${asked:-$(cd "$(dirname "$0")/.." && pwd)/build/preview}" >/dev/null ;; esac
-lock=/tmp/goggles-preview.lock
+lock=${PREVIEW_LOCK:-/tmp/goggles-preview.lock} # the test has its own
 load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
 above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
 swap_now() { LC_ALL=C sysctl -n vm.swapusage | sed -n 's/.*used = \([0-9]*\).*/\1/p'; }

@@ -166,7 +166,7 @@ public struct War: Equatable, Codable {
         var covered = Set<Int>()
         for (at, row) in rows.enumerated().sorted(by: { $0.element.y < $1.element.y }) {
             // The lines of one player are closer than this, and the two players' at one height closer still.
-            let player = (row.x < 0.4 || row.x > 0.6) && ![frameLine, heightLine, "KINGDOM WAR"].contains(row.text) && !isTab(row)
+            let player = (row.x < 0.4 || row.x > 0.6) && ![frameLine, heightLine].contains(row.text) && !isHeading(row.text) && !isTab(row)
             if row.y < end { covered.insert(at) } else if player, row.y - end < 0.03 { covered.insert(at) } else { continue }
             if player { end = max(end, row.y) }
         }
@@ -183,6 +183,13 @@ public struct War: Equatable, Codable {
             for row in down { for column in across { values.append(grey[row * width + column]) } }
         }
         return values.isEmpty ? 0 : Int(values.sorted()[values.count / 2])
+    }
+
+    /// The War page's heading, also with punctuation read after it, as in "KINGDOM WAR-", and nothing looser.
+    public static func isHeading(_ text: String) -> Bool {
+        var text = text[...]
+        while let last = text.last, last.isPunctuation || last.isWhitespace { text.removeLast() }
+        return text == "KINGDOM WAR"
     }
 
     static func showsTabs(_ rows: [Row]) -> Bool { rows.contains(where: isTab) }
@@ -217,7 +224,7 @@ public struct War: Equatable, Codable {
     /// The order to file a batch of screens in. A screen that does not name the kingdoms stays with the named
     /// one it follows, since it is read into the newest war; those before the first named one go with that one.
     public static func filingOrder(_ screens: [Screen]) -> [Screen] {
-        guard let first = screens.firstIndex(where: { $0.rows.contains { $0.text == "KINGDOM WAR" } }) else { return screens }
+        guard let first = screens.firstIndex(where: { $0.rows.contains { isHeading($0.text) } }) else { return screens }
         var screens = screens
         screens.insert(screens.remove(at: first), at: 0)
         return screens
@@ -225,7 +232,7 @@ public struct War: Equatable, Codable {
 
     /// The time left of the war in seconds, from "Ends: 20:48:07" beside the page's title. A finished war has none.
     static func timeLeft(_ rows: [Row]) -> TimeInterval? {
-        guard let top = rows.first(where: { $0.text == "KINGDOM WAR" }) else { return nil }
+        guard let top = rows.first(where: { isHeading($0.text) }) else { return nil }
         return rows.lazy.filter { abs($0.y - top.y) < level }.compactMap { row in
             // The word is misread at the edge of the screen; the digits have to be there in full.
             guard let match = row.text.wholeMatch(of: #/\D*(\d{1,2}):([0-5]\d):([0-5]\d)/#),
@@ -298,7 +305,7 @@ public struct War: Equatable, Codable {
     /// told how many pairs were not taken because no line of theirs could be a name.
     @discardableResult public mutating func read(_ rows: [Row], keeping kept: Set<String> = [], brought: (Int) -> Void = { _ in }, left: (Int) -> Void = { _ in }, note: (String) -> Void = { _ in }) -> Int {
         settle()
-        let top = rows.first { $0.text == "KINGDOM WAR" }
+        let top = rows.first { Self.isHeading($0.text) }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
         if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
@@ -1019,7 +1026,7 @@ public struct WarLog: Equatable, Codable {
         } else {
             // A screen caught between two apps can pass for the top of a page: every war's real top has had a countdown,
             // the player's own match or two pairs.
-            guard !rows.contains(where: { $0.text == "KINGDOM WAR" }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
+            guard !rows.contains(where: { War.isHeading($0.text) }) || War.timeLeft(rows) != nil || pairs >= 2 || rows.contains(where: { $0.text == "YOUR MATCH" }) else {
                 note("war: a screen with too little to begin a war, not taken")
                 return 0
             }

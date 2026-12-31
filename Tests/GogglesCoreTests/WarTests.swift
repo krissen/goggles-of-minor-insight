@@ -31,6 +31,11 @@ final class WarTests: XCTestCase {
         (0.46, 0.478, 0.67, "VS"), (0.46, 0.509, 0.86, "REPLAY"), (0.21, 0.510, 0.23, "Dogwood"), (0.75, 0.510, 0.93, "Cedar"),
     ]
 
+    func testTheHeadingTakesOnlyPunctuationAfterIt() {
+        for read in ["KINGDOM WAR", "KINGDOM WAR-", "KINGDOM WAR -", "KINGDOM WAR. "] { XCTAssert(War.isHeading(read), read) }
+        for other in ["Kingdom war read", "Kingdom War", "KINGDOM WARS", "KINGDOM WAR 2", "-KINGDOM WAR", "KINGDOM"] { XCTAssertFalse(War.isHeading(other), other) }
+    }
+
     func testARowUnderTheAppsBannerIsLeftUnread() {
         // Scrolled so that a pair of the Defense list lies half under the banner: its names are hidden, and the class
         // line left in view would be taken for one.

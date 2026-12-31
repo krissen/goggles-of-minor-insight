@@ -26,14 +26,23 @@ run() { code=0; out=$("$script" "$@" 2>&1) || code=$?; }
 linked() { [ -L "$1/$2" ] && [ "$(readlink "$1/$2")" = "$main/$2" ] || fail "$2 is not linked"; }
 tree=$main-worktrees/one
 
-run one
+# A new worktree takes exactly one of --issue and --no-issue, and says so before anything is made.
+for args in "" "--issue 3 --no-issue" "--issue" "--issue 0" "--issue x" "--issue -1"; do
+    # shellcheck disable=SC2086  # split on purpose
+    run one $args
+    [ "$code" != 0 ] && [ ! -e "$tree" ] && ! git show-ref --verify --quiet refs/heads/feat/one || fail "made or passed with: $args"
+    [ "$(printf '%s\n' "$out" | wc -l)" -eq 1 ] || fail "not one line for: $args"
+done
+
+run one --issue 12
 [ "$code" = 0 ] || fail "new worktree"
+[ "$(git config branch.feat/one.issue)" = 12 ] || fail "the issue is not saved"
 [ "$(git -C "$tree" branch --show-current)" = feat/one ] || fail "branch"
 for p in $items local/war local/diag-a local/yaco-1; do linked "$tree" "$p"; done
 [ ! -L "$tree/local" ] || fail "local/ itself must be the worktree's own"
 case $out in *"skipped: Tests/"*) ;; *) fail "a missing file is not said" ;; esac
 
-run one
+run one --no-issue
 [ "$code" != 0 ] || fail "a slug that exists must stop"
 
 # Broken: one link gone, one dangling, one pointing elsewhere.
@@ -108,8 +117,14 @@ echo ts >"$main/local/assess.ts"
 run none --relink
 [ "$code" != 0 ] || fail "relink of no worktree"
 git -C "$main" branch other
-run two --branch other
+run two --branch other --issue 7
 [ "$code" = 0 ] && [ "$(git -C "$main-worktrees/two" branch --show-current)" = other ] || fail "existing branch"
+[ "$(git config branch.other.issue)" = 7 ] || fail "the issue of an existing branch is not saved"
+git worktree remove --force "$main-worktrees/two"
+run two --branch other --no-issue
+[ "$code" = 0 ] && [ "$(git config branch.other.issue)" = 7 ] || fail "--no-issue changed a saved number"
+run two --relink --issue 8
+[ "$code" != 0 ] && [ "$(git config branch.other.issue)" = 7 ] || fail "--relink took --issue"
 
 # Every writer, in a worktree with links (refuses, main unchanged) and in the main checkout (writes as before).
 tools=$(dirname "$script")
@@ -136,7 +151,8 @@ with zipfile.ZipFile(sys.argv[1], "w") as z:
     z.writestr("xl/worksheets/s.xml", f'<worksheet {ns}><sheetData/></worksheet>')
 PY
 git add tools App Shared Keyboard Sources && git commit -qm "chore(test): tools"
-run writers --branch writers
+run writers --branch writers --no-issue
+! git config branch.writers.issue >/dev/null || fail "--no-issue saved a number"
 [ "$code" = 0 ] || fail "worktree for the writers"
 work=$main-worktrees/writers
 snapshot() { (cd "$main" && find local Sources Tests -type f | sort | tr '\n' '\0' | xargs -0 shasum); }
@@ -227,7 +243,7 @@ chmod +x "$tmp/stubs/"*
 (cd "$work/tools" && PATH="$tmp/stubs:$PATH" ./icon_probe.sh device team local/war/shot.png >/dev/null 2>&1) || fail "icon_probe with stand-ins"
 [ "$(snapshot)" = "$before" ] || fail "icon_probe wrote into the main checkout"
 [ -s "$work/tools/local/war/shot.png" ] || fail "icon_probe did not write where the caller meant"
-(cd "$work/tools" && PATH="$tmp/stubs:$PATH" PREVIEW_HEAVY_LOCK= PREVIEW_SWAP=100000000 PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 ./preview_pages.sh local/war/preview >/dev/null 2>&1) || fail "preview_pages with stand-ins"
+out=$(cd "$work/tools" && PATH="$tmp/stubs:$PATH" PREVIEW_LOCK="$tmp/preview.lock" PREVIEW_HEAVY_LOCK= PREVIEW_SWAP=100000000 PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 ./preview_pages.sh local/war/preview 2>&1) || fail "preview_pages with stand-ins"
 [ "$(snapshot)" = "$before" ] && [ -s "$work/tools/local/war/preview/game-war.png" ] || fail "preview_pages did not write where the caller meant"
 
 works() {

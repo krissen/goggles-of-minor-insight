@@ -1427,6 +1427,16 @@
         }
       }
     },
+    "Correct the name %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rätta namnet %@"
+          }
+        }
+      }
+    },
     "Crit" : {
       "localizations" : {
         "sv" : {

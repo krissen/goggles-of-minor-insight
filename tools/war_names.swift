@@ -134,7 +134,7 @@ func guarded(_ path: String) throws -> URL {
     static func early(_ arguments: [String]) throws {
         let list = arguments.contains("--list")
         for folder in arguments where folder != "--list" {
-            let screens = try rows(in: folder).filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            let screens = try rows(in: folder).filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
             var whole = War()
             for screen in screens { whole.read(rows(screen)) }
             let attacks = whole.battles.filter { whole.list(of: $0) == .attack }
@@ -182,7 +182,7 @@ func guarded(_ path: String) throws -> URL {
 
     static func edge(_ folders: [String]) throws {
         for folder in folders {
-            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
             var whole = War()
             for screen in screens { whole.read(screen) }
             func isDuel(_ pair: War.Battle) -> Bool {
@@ -292,7 +292,7 @@ func guarded(_ path: String) throws -> URL {
     /// for a name, and with --list the pairs themselves.
     static func replay(_ arguments: [String]) throws {
         for folder in arguments where !["--list", "--carried"].contains(folder) {
-            let screens = try rows(in: folder).filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }.map { rows($0) }
+            let screens = try rows(in: folder).filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }.map { rows($0) }
             var war = War(), whole = War(), tab: War.List?
             for screen in screens { whole.read(screen) }
             for screen in screens {
@@ -339,7 +339,7 @@ func guarded(_ path: String) throws -> URL {
         var found: [String: [Double]] = [:], tall: [String: [Double]] = [:]
         for folder in folders {
             let shape = folder.range(of: #"_s\d+$"#, options: .regularExpression).map { String(folder[$0].dropFirst()) } ?? "s100"
-            for screen in try rows(in: folder) where screen.contains(where: { $0.text == "KINGDOM WAR" }) || screen.filter({ $0.text == "VS" }).count > 1 {
+            for screen in try rows(in: folder) where screen.contains(where: { War.isHeading($0.text) }) || screen.filter({ $0.text == "VS" }).count > 1 {
                 // Attack has a level under its names, and there only the names are asked for.
                 let attack = screen.contains { ($0.text.contains("evel ") || $0.text.hasPrefix("Ascens")) && abs($0.x - 0.5) > 0.1 && $0.y > 0.45 }
                 // The page's own measure: from the middle of one tab to the middle of the other, as a share of the width.
@@ -431,7 +431,7 @@ func guarded(_ path: String) throws -> URL {
             for line in try String(contentsOf: url, encoding: .utf8).split(separator: "\n") {
                 guard let at = line.range(of: "]: ") else { continue }
                 let lines = line[at.upperBound...].components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
-                guard let top = lines.firstIndex(of: "KINGDOM WAR"), let versus = lines[top...].firstIndex(of: "VS"), versus + 2 < lines.count,
+                guard let top = lines.firstIndex(where: War.isHeading), let versus = lines[top...].firstIndex(of: "VS"), versus + 2 < lines.count,
                       !lines[versus + 1].hasPrefix("Level"), !lines[versus + 2].hasPrefix("Level") else { continue }
                 read[lines[versus + 2], default: 0] += 1
             }
@@ -636,7 +636,7 @@ func guarded(_ path: String) throws -> URL {
             var above: [War.List: Set<[String]>] = [.attack: [], .defence: []]
             for screen in screens {
                 let rows = Self.rows(screen)
-                guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
+                guard rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                 var war = War()
                 war.read(rows)
                 var previous: (list: War.List, players: [String])?
@@ -666,7 +666,7 @@ func guarded(_ path: String) throws -> URL {
                 if rosters { log.learn(saved.rosters) }
                 for screen in screens {
                     let rows = Self.rows(screen)
-                    guard rows.contains(where: { $0.text == "KINGDOM WAR" }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
+                    guard rows.contains(where: { War.isHeading($0.text) }) || rows.filter({ $0.text == "VS" }).count > 1 else { continue }
                     log.read(rows, at: Date(timeIntervalSince1970: 0), day: "")
                 }
                 var names: [Slot: String] = [:]
