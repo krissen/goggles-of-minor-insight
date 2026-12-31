@@ -58,7 +58,7 @@ struct NoticeSettings: View {
                                     .onChange(of: warReadVibration) { FrameSink.note("setting vibrate when the war is read: \(warReadVibration ? "on" : "off")") }
                             }
                         }
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notice. On: a notice of new outcomes, or that nothing is new.")
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notice. On: a notice at once that the war is read, then of new outcomes or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {

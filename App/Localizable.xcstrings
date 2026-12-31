@@ -141,12 +141,12 @@
         }
       }
     },
-    "Off: no notice. On: a notice of new outcomes, or that nothing is new." : {
+    "Off: no notice. On: a notice at once that the war is read, then of new outcomes or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."
+            "value" : "Av: ingen notis. På: en notis direkt om att kriget är läst, sedan om nya utfall eller om att inget är nytt."
           }
         }
       }

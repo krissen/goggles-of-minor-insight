@@ -11,7 +11,7 @@ The app sends notices of what it has read, and iOS shows them over the game. Cho
 | A list is read | A notice that Attack or Defense is read. |
 | The war is read | A notice when both lists are complete. |
 | Vibrate when the war is read | Three vibrations beside that notice, once for each war you scan. It is off until you turn it on, and the row is there while War notices and The war is read are on. |
-| War already read | A notice of new outcomes in a war that is already read, or that nothing is new. Repeat “nothing new” after sets how long it takes before you are told again that nothing is new. |
+| War already read | A notice at once when the page is of a war that is already read, and then one of new outcomes, or that nothing is new. Repeat “nothing new” after sets how long it takes before you are told again that nothing is new. |
 | Capture stopped | A notice when the system stops the capture. Nothing is sent when you stop it yourself. |
 
 A notice that asks you to scroll a list again has no switch of its own: it comes while War notices is on. With War notices off, the War page asks the same.
