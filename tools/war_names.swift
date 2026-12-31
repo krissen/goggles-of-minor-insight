@@ -182,7 +182,7 @@ func guarded(_ path: String) throws -> URL {
 
     static func edge(_ folders: [String]) throws {
         for folder in folders {
-            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { $0.text == "KINGDOM WAR" } || screen.filter { $0.text == "VS" }.count > 1 }
+            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
             var whole = War()
             for screen in screens { whole.read(screen) }
             func isDuel(_ pair: War.Battle) -> Bool {
