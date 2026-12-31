@@ -1,4 +1,5 @@
 # A tall banner of another app over a war page that stands still gives no stop, neither when it comes nor when it goes. Names are invented.
+setting stopSignal sound
 screen war ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.80 0.128 0.95 Ends: 20:00:00
