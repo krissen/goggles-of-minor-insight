@@ -207,6 +207,8 @@ final class RaidReaderTests: XCTestCase {
             var reader = RaidReader(names: names)
             let cost = reader.read(Self.cost(read), at: Date(timeIntervalSince1970: 1))
             XCTAssertEqual(cost.last, .costPage(raid: taken, cost: 650), read)
+            let raw = read.replacingOccurrences(of: " (BERSERK)", with: "")
+            XCTAssertEqual(cost.count, taken.uppercased() == raw ? 1 : 2, read)
         }
     }
 
@@ -224,9 +226,6 @@ final class RaidReaderTests: XCTestCase {
             _ = reader.read(Self.cost(cost), at: Date(timeIntervalSince1970: 1))
             XCTAssertEqual(Self.starts(reader.read(Self.started(started), at: Date(timeIntervalSince1970: 3))).count, counted ? 1 : 0, "\(cost), \(started)")
         }
-    }
-
-    func testAListedNameKeepsItsSpelling() {
         XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "Mimic King of Kings", cost: 1).name, "Mimic King of Kings")
         XCTAssertEqual(RaidLog.Entry(date: Date(), raid: "DRACON", cost: 1).name, "Dracon")
     }

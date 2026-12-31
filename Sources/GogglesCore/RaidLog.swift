@@ -168,6 +168,7 @@ extension RaidReader.Event {
         switch self {
         case .costPage(let raid, let cost): "raid: cost page of \(raid), \(cost) orns"
         case .startedPage(let raid): "raid: started page of \(raid)"
+        case .renamed(let read, let raid): "raid: name read as \(read), taken as \(raid)"
         case .started(let start): "raid: counted \(start.raid), \(start.cost) orns\(start.berserk ? ", berserk" : "")"
         case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
         case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
