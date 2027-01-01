@@ -1,18 +1,18 @@
 # Prior art
 
-This page says what exists, what we took from it and why we chose as we did. *Unverified* marks a claim that has not been tested on a device or read in the primary source.
+This page lists the projects and documentation we have looked at, what we took from them and the reasons for our choices. *Unverified* marks a claim that has not been tested on a device or read in the primary source.
 
 ## Orna projects
 
-| Project | What it is | Licence | Use for us |
+| Project | Description | Licence | Our use |
 |---|---|---|---|
 | [Pokrzywnik/Orna-Fight-Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) | Android companion app (Kotlin) with live item assessment through screen capture and OCR. | None stated | Read for how it parses the item screen. No code is copied. Our list of element words comes from its `ItemMatcher.kt`, and the words are the game's own. |
 | [67au/OrnaCodex](https://github.com/67au/OrnaCodex) (YACO) | Web codex with an assess view. | MIT | Assessment formula and types (`src/utils/assess.ts`, `src/types/assess.ts`). |
-| [67au/OrnaCodexCrawler](https://github.com/67au/OrnaCodexCrawler), [OrnaCodexEntries](https://github.com/67au/OrnaCodexEntries) | Crawler and build scripts for the codex data. | None / MIT | How the item base stats are obtained. |
+| [67au/OrnaCodexCrawler](https://github.com/67au/OrnaCodexCrawler), [OrnaCodexEntries](https://github.com/67au/OrnaCodexEntries) | Crawler and build scripts for the codex data. | None / MIT | Shows how YACO gets the base stats. |
 | [mauromaiodev/orna-item-quality](https://github.com/mauromaiodev/orna-item-quality) | Web app that reads a screenshot with Gemini. | None stated | States the formula compactly and tests it. We avoid a cloud LLM. |
 | [Ethiraric/ornaguide-rs](https://github.com/Ethiraric/ornaguide-rs) | Rust client for the orna.guide API. | MIT | A reference if the app should ever call orna.guide. |
 
-The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) 3.0 name tracking of proofs and keys, undo of the last scan, and start and stop from the overlay. Its live assessment is in English only. The source states no licence, so we take ideas only.
+The release notes of [Orna Fight Tracker](https://github.com/Pokrzywnik/Orna-Fight-Tracker) 3.0 mention tracking of proofs and keys, undo of the last scan, and start and stop from the overlay. Its live assessment is in English only. The source states no licence, so we take ideas only.
 
 ## The assessment formula
 
@@ -46,8 +46,8 @@ The assessor of Orna Fight Tracker (`ItemAssessor.kt`) differs from ours in thre
 
 - YACO serves static files. `https://yaco-api.fqegg.top/manifest.json` names the current `codex.<hash>.json` and `locales/en.<hash>.json`, and `https://yaco-extra.fqegg.top/manifest.json` names `boss_scaling.<hash>.json`.
 - Boss scaling is a hand-maintained table in [67au/OrnaCodexExtra](https://github.com/67au/OrnaCodexExtra) with 1 (boss), -1 (normal) and 0 (unknown). That repository states no licence.
-- We take the base stats from these community datasets, with origin and licence stated.
-- YACO has language files for English and for Chinese in two scripts. They hold the item names and a part of the labels on the item page. The words the app steers by are not among them.
+- Our base stats come from YACO's data, and the app credits YACO. The MIT licence in OrnaCodex covers its code. We found no licence stated for the data.
+- YACO has language files for English and for Chinese in two scripts. They hold the item names and a part of the labels on the item page. They do not have the words that the app recognizes a page by.
 - Arisen variants are separate items and element prefixes are not, so the lookup drops element words in front of a name and no other word. The 55 words are those in Fight Tracker's `ItemMatcher.kt`.
 - The catalogue and reference table are kept out of git and built by `tools/import_yaco.py` and `tools/yaco_reference.mjs`. Tests quote only single base values and lines of screen text.
 
@@ -59,7 +59,7 @@ The assessor of Orna Fight Tracker (`ItemAssessor.kt`) differs from ours in thre
 - The person starts capture through the system picker, and there is no silent start. Frames arrive in a callback, so no recording file is needed. `minimumFrameInterval` is unavailable on iOS, so the app drops frames itself.
 - Capture needs a physical device. A beta-era note says the framework does not build for the simulator ([Kavsoft](https://x.com/_Kavsoft/status/2070998684192677965)).
 - How capture holds over a long session, and what happens when the phone locks, are untested.
-- Poke Genie does the same for another game, with a keyboard and scanning from screenshots or recordings ([listing](https://apps.apple.com/se/app/poke-genie/id1143920524)).
+- Poke Genie works in the same way for another game. It has a keyboard, and scans screenshots and recordings ([listing](https://apps.apple.com/se/app/poke-genie/id1143920524)).
 
 The capture also sees notifications, the rename dialog and the keyboard. So the item name is taken from the body of the screen, the last valid scan is kept, and only a frame that parses as an item screen, with the name repeated under the picture, updates the result. Recordings and logs are replayed through the same code as the app (`Tracker`), and past misreadings are kept as tests.
 
@@ -81,7 +81,7 @@ The app times its readings in the diagnostics log, and test settings change the 
 
 ## Diagnostics and sharing a log
 
-The diagnostics are files in the folder `diagnostics` in the app's Documents, left out of backups, namely `log.txt`, `screen.txt`, pictures `frame-N.jpg` and crash and hang reports `report-*.json`. The keyboard keeps `keyboard-log.txt` in the shared folder, or in its own without Full Access. The text of the screen and the pictures are written only with the second switch on.
+The diagnostics are files in the folder `diagnostics` in the app's Documents, left out of backups, namely `log.txt`, `screen.txt`, pictures `frame-N.jpg` and crash and hang reports `report-*.json`. The keyboard keeps `keyboard-log.txt` in the shared folder, or in its own without Full Access. The text of the screen and the pictures are saved only when “Also save the text of the screen” is on.
 
 Files are used because system logging does not give the app its log back. [Logger](https://developer.apple.com/documentation/os/logging) [keeps messages only in part](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code) and [redacts strings](https://developer.apple.com/documentation/os/oslogprivacy), and on iOS [OSLogStore](https://developer.apple.com/documentation/oslog/oslogstore) reads only [the current process](https://developer.apple.com/documentation/oslog/oslogstore/scope/currentprocessidentifier). Whether a crashed run's messages and the keyboard's can be read back is not known.
 
@@ -97,7 +97,7 @@ Ways to hand over a file:
 
 Other apps: [Signal](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/Debugging/DebugLogs.swift#L372) (AGPL) zips its logs, warns that the upload [stays online for 30 days](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/Signal/translations/en.lproj/Localizable.strings) and [scrubs lines as they are written](https://github.com/signalapp/Signal-iOS/blob/8bbac7867195482f5f91d51aa5f2d93d323adeda/SignalServiceKit/Debugging/ScrubbingLogFormatter.swift#L9). [Element X](https://github.com/element-hq/element-x-ios/blob/de931f543aa1b80bf00e5e6ff780af7939d247a0/ElementX/Sources/Services/BugReport/BugReportService.swift#L87) (AGPL) uploads from a report form with an ["Allow logs" switch](https://github.com/element-hq/element-x-ios/blob/de931f543aa1b80bf00e5e6ff780af7939d247a0/ElementX/Sources/Screens/BugReportScreen/BugReportScreenViewModel.swift#L38). [Pocket Casts](https://github.com/Automattic/pocket-casts-ios/blob/e3d163a1ccf920b16998713aee89c67dbdc8ce58/podcasts/LogsView.swift#L108) (MPL) and [WordPress](https://github.com/wordpress-mobile/WordPress-iOS/blob/4a9153e06d15a307aa272c286c1ff77e0d997e46/Modules/Sources/Support/UI/Application%20Logs/ActivityLogDetailView.swift#L34) (GPL) offer the file with ShareLink. [Pulse](https://github.com/kean/Pulse/blob/37b4702fced8a829d5af29a13f9e48666885ea52/Sources/PulseUI/Views/ShareStoreViewModel.swift#L109) (MIT, a library) exports to the share sheet and can [redact chosen fields](https://github.com/kean/Pulse/blob/37b4702fced8a829d5af29a13f9e48666885ea52/Sources/Pulse/NetworkLogger/NetworkLogger.swift#L81).
 
-A keyboard must [work without full access and collect user activity only to improve the keyboard](https://developer.apple.com/app-store/review/guidelines/) (guideline 4.4.1). Ours logs when it is shown and what kind of thing its bar holds, and records nothing that is typed and no name. `screen.txt` and the pictures can hold other players' names, chat and notifications from other apps. The guidelines ask for consent when an app records user activity (2.5.14), and for the App Store label [data counts as collected when it leaves the phone and the developer can keep it](https://developer.apple.com/app-store/app-privacy-details/).
+A keyboard must [work without full access and collect user activity only to improve the keyboard](https://developer.apple.com/app-store/review/guidelines/) (guideline 4.4.1). Ours logs when it is shown and what kind of text its bar shows. It records nothing that is typed, and no names. `screen.txt` and the pictures can hold other players' names, chat and notifications from other apps. The guidelines ask for consent when an app records user activity (2.5.14), and for the App Store label [data counts as collected when it leaves the phone and the developer can keep it](https://developer.apple.com/app-store/app-privacy-details/).
 
 ## Notices in the app
 
@@ -113,12 +113,12 @@ From [the terms](https://playorna.com/terms) (read 2026-12-26).
 
 ## App Store name
 
-Guideline 5.2.1 covers third-party trademarks in names, and forum threads report rejections of "X for [game]" titles ([thread 84709](https://developer.apple.com/forums/thread/84709)). Northern Forge publishes its own "The Codex: Official Orna Guide". The repository is named `orna-goggles`, and the app can fall back to "Goggles" with Orna in the subtitle.
+Guideline 5.2.1 covers third-party trademarks in names, and forum threads report rejections of "X for [game]" titles ([thread 84709](https://developer.apple.com/forums/thread/84709)). Northern Forge publishes its own "The Codex: Official Orna Guide". The app was first called "Orna Goggles" and is now "Goggles of Minor Insight", with "Goggles" under its icon.
 
 ## Naming items
 
-- Players put quality first, as in "193% Swansong" or "129% Icy Swansong". Fight Tracker copies "name quality%", as does a button in YACO. Poke Genie has presets and a format of the player's own ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)).
-- In a handful of r/OrnaRPG posts, mostly from 2019 to 2022, the commonest habit is the quality in per cent in the name. Some add an emoji, and amities are named after what they do, as in "40% crit / bb1".
+- Players put quality first, as in "193% Swansong" or "129% Icy Swansong". Fight Tracker copies "name quality%", as does a button in YACO. Poke Genie has presets, and players can write their own format ([announcement](https://x.com/pokegenieinfo/status/1045346864604880896)).
+- In a handful of r/OrnaRPG posts, mostly from 2019 to 2022, most players put the quality in per cent in the name. Some add an emoji, and amities are named after what they do, as in "40% crit / bb1".
 - The rename field takes 64 characters, and an emoji counts as two or more.
 - We build the name from blocks, with presets and a live preview. The default template is `{quality}% {base}`, and `{element}` puts the element word back.
 
@@ -146,19 +146,19 @@ We therefore take the nearest key, use no letter probabilities and let the playe
 
 On iOS 27.3 the keyboard's area can stay empty when the field is tapped after a screenshot, and be whole again after the next one. The system's own keyboard does not do it. Testers of another keyboard, [EFKey](https://feedback.efkey.app/r/B1554), report the same on iOS 27.3, one of them also [with SwiftKey](https://feedback.efkey.app/r/B1193), and its developer's answer is that a keyboard cannot fix it. We found no published workaround and nothing in Apple's release notes up to the iOS 27.4 beta.
 
-Our logs and the system's show the keyboard's process alive and its view whole and in a window. At the tap after the screenshot the host releases the controller it still holds and asks for no new one. That this is why the area is empty is an inference from two occurrences.
+Our logs and the system's show the keyboard's process alive and its view whole and in a window. At the tap after the screenshot the host releases the controller it still holds and asks for no new one. We infer from two occurrences that this leaves the area empty.
 
-The one thing tried is a switch under Diagnostics, off by default: the keyboard closes itself with [`dismissKeyboard()`](https://developer.apple.com/documentation/uikit/uiinputviewcontroller/dismisskeyboard()) when its host comes back and it was not told it went away, so that the next tap asks for a new one. Whether it helps is not known. Closing the keyboard and tapping the field again brings it back.
+We first tried to close the keyboard with [`dismissKeyboard()`](https://developer.apple.com/documentation/uikit/uiinputviewcontroller/dismisskeyboard()) when its host came back. It did not help and was taken out. Now “Restart a stuck keyboard (test)” under Diagnostics, off by default, lets a keyboard that has begun to close and is not done after 1.5 seconds end its own process, so that a new one can start. Whether that helps is not known. Closing the keyboard and tapping the field again brings it back.
 
 ## Player record
 
-The app pairs each value with the label on the same line, because taking the numbers in reading order, as an earlier Scriptable shortcut did, shifts the values when one is misread. It can import that shortcut's file. The leaderboard lists other players and is not read.
+The app pairs each value with the label on the same line. An earlier Scriptable shortcut took the numbers in reading order, which shifts the values when one is misread. The app can import that shortcut's file. The leaderboard lists other players and is not read.
 
 [The Ultimate Orna User Interface Guide](https://ornalegends.com/home/the-ultimate-orna-ui-guide) (Shabbash, 6 September 2020) says that the regional board "filters players into a 10 x 10 lat/long grid" by the region of the origin town, which can be changed once every seven days. The app assumes that the squares start at whole tens of degrees and tells the player so. It saves where the phone is, which differs from the origin town when the player travels, since the origin town is not on this screen.
 
 ## Kingdom wars
 
-[Picsew](https://apps.apple.com/us/app/id1208145167) and [Scrollie](https://apps.apple.com/us/app/id6757146579) make one long screenshot from a recording of any app, which gives a picture of a war and no data. Kingdoms keep their own records, for instance a web page titled Orna War Tracker that holds one JSON object with members, wars and one row for each battle. The table the app shares has the columns of those rows, and the app takes the spelling of names from that page.
+[Picsew](https://apps.apple.com/us/app/id1208145167) and [Scrollie](https://apps.apple.com/us/app/id6757146579) make one long screenshot from a recording of any app, which gives a picture of a war and no data. Kingdoms keep their own records, for instance a web page titled “Orna War Tracker” that holds one JSON object with members, wars and one row for each battle. The table the app shares has the columns of those rows, and the app takes the spelling of names from that page.
 
 ### Joining a scrolled list into one picture
 
@@ -169,7 +169,7 @@ Besides Picsew and Scrollie, [Tailor](https://apps.apple.com/us/app/id1494098739
 Apple's [image registration request](https://developer.apple.com/documentation/vision/vntranslationalimageregistrationrequest) gives a wrong distance with full confidence for frames that hardly overlap, so the joining is our own.
 
 - Still frames are picked with ffmpeg's [freezedetect](https://ffmpeg.org/ffmpeg-filters.html#freezedetect) at 0.003 and 0.25 seconds, since the moving characters make its usual limit miss stops. `tools/measure_stills.py` repeats the measurement.
-- Frames are joined by the text lines that both hold, so a stretch scrolled past is noticed and not guessed. The pixels only correct the distance, and the seam goes where the frames differ least, as in seamshot.
+- Frames are joined by the text lines that both hold, so the tool notices when a stretch of the list is missing and does not guess. The pixels only correct the distance, and the seam goes where the frames differ least, as in seamshot.
 - The Attack and Defense lists look alike and are told apart by their heading. Lines above the tabs are compared only with each other.
 - A recording made in HDR converts to half the light, which a fixed factor measured on one phone corrects.
 
