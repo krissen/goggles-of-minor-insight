@@ -21,6 +21,16 @@
         }
       }
     },
+    "Assessing items, including base stats." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdering av föremål, inklusive grundvärden."
+          }
+        }
+      }
+    },
     "Capture" : {
       "localizations" : {
         "sv" : {
@@ -37,6 +47,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avläsningen avbröts"
+          }
+        }
+      }
+    },
+    "Developer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utvecklare"
           }
         }
       }
@@ -64,12 +84,32 @@
         }
       }
     },
+    "Headings in Cinzel Decorative, other text in Merriweather Sans." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubriker i Cinzel Decorative, övrig text i Merriweather Sans."
+          }
+        }
+      }
+    },
     "Item notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Föremålsnotis"
+          }
+        }
+      }
+    },
+    "MIT licence" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT-licens"
           }
         }
       }
@@ -3300,6 +3340,16 @@
         }
       }
     },
+    "Typefaces" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typsnitt"
+          }
+        }
+      }
+    },
     "Upgrade level" : {
       "localizations" : {
         "sv" : {
@@ -5846,16 +5896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om appen"
-          }
-        }
-      }
-    },
-    "Who makes it" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vem som gör den"
           }
         }
       }
