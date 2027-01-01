@@ -328,7 +328,8 @@ struct SheetPage: View {
             }
             raids.append(.init(date: today.addingTimeInterval(36000), raid: "ARIES", cost: 2300, berserk: true))
             for raid in raids.sorted(by: { $0.date < $1.date }) { _ = log.add(raid, calendar: .current) }
-            for days in [61, 31, 0] { log.reset(at: today.addingTimeInterval(Double(-days) * 86400 - 1)) }
+            // The period going on holds some 1500 of them.
+            for days in [800, 700, 560] { log.reset(at: today.addingTimeInterval(Double(-days) * 86400 - 1)) }
         }
         let file = """
             {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
@@ -494,9 +495,9 @@ for language in ${APP_LANGUAGE:-en}; do
             name=${page%-end}
             extra=()
             case $name in
+            raids) extra=(-open "Arisen Morrigan") ;;
             raids-*)
-                extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES)
-                [ "$name" != raids-total ] || extra+=(-open "Arisen Morrigan")
+                extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES -open "Arisen Morrigan")
                 [ "$name" != raids-all ] || extra=(-pane total -all YES)
                 name=raids ;;
             settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO) ;;
