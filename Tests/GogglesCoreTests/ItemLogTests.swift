@@ -1,0 +1,122 @@
+import XCTest
+@testable import GogglesCore
+
+final class ItemLogTests: XCTestCase {
+    private func entry(_ base: String = "Arisen Sword", word: String? = nil, level: Int? = 10, attack: Int = 100,
+                       quality: ClosedRange<Int>? = nil, day: String = "2027-01-01", read: TimeInterval = 0) -> ItemLog.Entry {
+        ItemLog.Entry(item: nil, base: base, word: word, name: quality.map { "\(base) \($0.lowerBound)%" } ?? base,
+                      read: Date(timeIntervalSince1970: read),
+                      copy: ScannedCopy(day: day, level: level, stats: ["Attack": attack], quality: quality))
+    }
+
+    func testAnItemReadAgainMovesToTheTopAndIsNotCountedAgain() {
+        var log = ItemLog()
+        let first = log.read(entry(quality: 150...150))
+        log.read(entry("Arisen Shield", word: "ornate"))
+        // Looked at again from the top, before the adornments: what was found before stays.
+        XCTAssertEqual(log.read(entry(read: 5)), first)
+        XCTAssertEqual(log.entries.map(\.base), ["Arisen Sword", "Arisen Shield"])
+        XCTAssertEqual(log.entries[0].name, "Arisen Sword 150%")
+        XCTAssertEqual(log.entries[0].copy.quality, 150...150)
+        XCTAssertEqual(log.total, 2)
+        XCTAssertEqual(log.byWord, ["": 1, "ornate": 1])
+        XCTAssertEqual(log.since, "2027-01-01")
+    }
+
+    func testAnotherLevelOrStatIsAnotherItem() {
+        var log = ItemLog()
+        log.read(entry())
+        log.read(entry(level: 11))
+        log.read(entry(attack: 101))
+        log.read(entry(word: "ornate"))
+        XCTAssertEqual(log.entries.count, 4)
+        XCTAssertEqual(log.total, 4)
+    }
+
+    func testLaterFramesFillInTheRowOfTheItemOnScreen() {
+        var log = ItemLog()
+        let row = log.read(entry())
+        XCTAssertEqual(log.read(entry(quality: 150...150, read: 1), current: row), row)
+        XCTAssertEqual(log.entries.count, 1)
+        XCTAssertEqual(log.entries[0].copy.quality, 150...150)
+        // Nothing new: the row keeps its time, and nothing has to be saved.
+        let before = log
+        log.read(entry(quality: 150...150, read: 9), current: row)
+        XCTAssertEqual(log, before)
+    }
+
+    func testAMisreadFirstFrameIsJoinedWithItsItem() {
+        var log = ItemLog()
+        log.read(entry())
+        let misread = log.read(entry(attack: 1000))
+        XCTAssertEqual(log.total, 2)
+        log.read(entry(), current: misread)
+        XCTAssertEqual(log.entries.count, 1)
+        XCTAssertEqual(log.total, 1)
+    }
+
+    func testARemovedRowStaysRemovedWhileItsItemIsOnScreen() {
+        var log = ItemLog()
+        let row = log.read(entry())
+        log.remove(row)
+        log.read(entry(read: 1), current: row)
+        XCTAssertTrue(log.entries.isEmpty)
+        XCTAssertEqual(log.total, 1)
+        log.removeAll()
+        XCTAssertEqual(log.total, 1)
+    }
+
+    func testTheOldestFallsOffAndTheCountStays() {
+        var log = ItemLog()
+        for level in 0...ItemLog.cap { log.read(entry(level: level)) }
+        XCTAssertEqual(log.entries.count, ItemLog.cap)
+        XCTAssertEqual(log.entries.last?.copy.level, 1)
+        XCTAssertEqual(log.total, ItemLog.cap + 1)
+        // Fallen off, it is new when read again.
+        log.read(entry(level: 0))
+        XCTAssertEqual(log.total, ItemLog.cap + 2)
+    }
+
+    func testAFileTakenInTwiceCountsOnce() {
+        var file = ItemLog()
+        file.read(entry(read: 2))
+        file.read(entry("Arisen Shield", day: "2026-12-31", read: 1))
+        var log = ItemLog()
+        XCTAssertEqual(log.merge(file), 2)
+        XCTAssertEqual(log.merge(file), 0)
+        XCTAssertEqual(log, file.sortedByTime)
+        // The same item read on this phone is one row, with the later time.
+        var other = ItemLog()
+        other.read(entry(quality: 150...150, read: 9))
+        XCTAssertEqual(other.merge(file), 1)
+        XCTAssertEqual(other.entries.map(\.read.timeIntervalSince1970), [9, 1])
+        XCTAssertEqual(other.total, 2)
+    }
+
+    func testTheFileIsWrittenAndReadBack() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let file = ItemFile(url: url, note: { _ in })
+        for level in 0..<50 { file.update { $0.read(entry(level: level)) } }
+        file.flush()
+        XCTAssertEqual(ItemFile(url: url, note: { _ in }).load().entries.count, 50)
+    }
+
+    func testAFileThatCannotBeReadIsNotWrittenOver() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: url) }
+        try Data("not a list".utf8).write(to: url)
+        let file = ItemFile(url: url, note: { _ in })
+        file.update { $0.read(entry()) }
+        file.flush()
+        XCTAssertEqual(try Data(contentsOf: url), Data("not a list".utf8))
+    }
+}
+
+private extension ItemLog {
+    var sortedByTime: ItemLog {
+        var copy = ItemLog()
+        copy.merge(self)
+        return copy
+    }
+}
