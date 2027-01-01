@@ -344,7 +344,7 @@ private struct Scenario {
             var given = 0, clumped = 0
             for said in lock.withLock({ said }) {
                 if said.line.contains("stop: frame kept") { given = 0 }
-                if said.line.contains("TOLD  Stop taken") {
+                if said.line.contains("TOLD  Picture taken") {
                     given += 1
                     if given > 1 { clumped += 1 }
                 }

@@ -31,8 +31,7 @@ let words: [(en: String, sv: String)] = [
     ("A read war is seen again", "Ett läst krig visas igen"),
     ("Off: no notifications. On: a notification of new outcomes, or that nothing is new.", "Av: ingen notis. På: en notis om nya utfall, eller om att inget är nytt."),
     ("Nothing new, said again after", "Inget nytt, sägs igen efter"),
-    ("Stops", "Stopp"),
-    ("Stop signal", "Stoppsignal"),
+    ("Scroll-on signal", "Signal att bläddra vidare"),
     ("Nothing", "Inget"),
     ("Silent notification", "Tyst notis"),
     ("Notification with sound", "Notis med ljud"),
@@ -63,7 +62,7 @@ struct WarRows: View {
         Row("The war is read", .on, words[18].en)
         Row("A read war is seen again", .on, words[20].en)
         Row("Nothing new, said again after", .picker("1 hr"))
-        Row("Stops", .link("Nothing"))
+        Row("Scroll-on signal", .link("Nothing"))
     }
 }
 
@@ -101,7 +100,7 @@ struct Sheet: View {
                         Row("Record notifications", .on, recordHelp)
                         Row("War notifications", .on, warHelp)
                         Row("War notification choices", .link("All"))
-                        Row("Stops", .link("Nothing"))
+                        Row("Scroll-on signal", .link("Nothing"))
                         Row("Raid notification", .on, raidHelp)
                         Foot(problems)
                         Refused()
@@ -119,7 +118,7 @@ struct Sheet: View {
                         Row("Stillness limit", .picker("0.5%"))
                         Row("War notifications", .on, warHelp)
                         Row("War notification choices", .link("All"))
-                        Row("Stops", .link("Nothing"))
+                        Row("Scroll-on signal", .link("Nothing"))
                         Row("Share the CSV as a file", .off)
                         Row("Share the Markdown table…", .off)
                         Head(title: "Raids")
@@ -146,14 +145,14 @@ struct Sheet: View {
                     }
                 }
                 Captioned(caption: "All variants: Stops, as it is until the player chooses.") {
-                    Phone(title: "Stops", back: true) {
-                        Row("Stop signal", .picker("Nothing"))
+                    Phone(title: "Scroll-on signal", back: true) {
+                        Row("Scroll-on signal", .picker("Nothing"))
                         Text("the page is reached only while Scan the war stop by stop is on").font(.system(size: 12)).foregroundStyle(.orange).padding(16)
                     }
                 }
                 Captioned(caption: "All variants: Stops with a signal. The second row is shown with any signal, Pattern only with Vibration.") {
-                    Phone(title: "Stops", back: true) {
-                        Row("Stop signal", .picker("Vibration"))
+                    Phone(title: "Scroll-on signal", back: true) {
+                        Row("Scroll-on signal", .picker("Vibration"))
                         Row("The signal comes", .picker("At once"))
                         Row("Pattern", .picker("Twice"))
                         Foot(words[33].en)

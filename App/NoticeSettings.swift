@@ -53,7 +53,7 @@ struct NoticeSettings: View {
             }
             if kingdom || others {
                 Section {
-                    if kingdom { NoticeSwitch(.war, "War notifications", "Off: no notifications or stop signal from the war. On: the ones chosen below.") }
+                    if kingdom { NoticeSwitch(.war, "War notifications", "Off: no notifications or scroll-on signals from the war. On: the ones chosen below.") }
                     if kingdom, war {
                         NoticeSwitch(.warStart, "The scan starts", "Off: no notifications. On: a notification when the war page is seen.")
                         NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
@@ -76,7 +76,7 @@ struct NoticeSettings: View {
                         .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
                     }
                     if kingdom && war && byStops || others {
-                        NavigationLink { StopSettings() } label: { LabeledContent("Stops") { Text(stopSignal.title) } }
+                        NavigationLink { StopSettings() } label: { LabeledContent("Scroll-on signal") { Text(stopSignal.title) } }
                     }
                 } header: {
                     Heading("Kingdom war")
@@ -148,7 +148,7 @@ struct StopSettings: View {
         ThemedForm {
             Section {
                 Explained("You feel a vibration at once. A notification comes with a delay.") {
-                    Picker("Stop signal", selection: $stopSignal) {
+                    Picker("Scroll-on signal", selection: $stopSignal) {
                         ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
                     .onChange(of: stopSignal) { FrameSink.note("setting stop signal: \(stopSignal)") }
@@ -181,7 +181,7 @@ struct StopSettings: View {
                 Text("With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }
         }
-        .themedTitle("Stops")
+        .themedTitle("Scroll-on signal")
     }
 }
 

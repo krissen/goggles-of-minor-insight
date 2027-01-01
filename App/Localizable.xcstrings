@@ -84,12 +84,12 @@
         }
       }
     },
-    "Off: no notifications or stop signal from the war. On: the ones chosen below." : {
+    "Off: no notifications or scroll-on signals from the war. On: the ones chosen below." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: inga notiser eller stoppsignaler om kriget. På: det du väljer nedan."
+            "value" : "Av: inga notiser om kriget och inga signaler att bläddra vidare där. På: det du väljer nedan."
           }
         }
       }
@@ -184,12 +184,12 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on." : {
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare."
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en signal att bläddra vidare vald under Notiser får du veta när bilden är tagen."
           }
         }
       }
@@ -250,16 +250,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starta den igen i Goggles."
-          }
-        }
-      }
-    },
-    "Stops" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stopp"
           }
         }
       }
@@ -3640,12 +3630,12 @@
         }
       }
     },
-    "Stop taken" : {
+    "Picture taken" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppet är taget"
+            "value" : "Bilden är tagen"
           }
         }
       }
@@ -4350,12 +4340,12 @@
         }
       }
     },
-    "Stop signal" : {
+    "Scroll-on signal" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppsignal"
+            "value" : "Signal att bläddra vidare"
           }
         }
       }

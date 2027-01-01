@@ -24,7 +24,7 @@ let notices: [(kind: String, title: String, body: String)] = [
     ("item", "190% Asgard Helmet", "Ornate Shocking Asgard Helmet, level 1."),
     ("item, more lines", "97% Balor Helmet", "Ornate Balor Helmet, level 11.\nDef: 814 (-572) Res: 162 (-561)\nWishlist: Tank, Mage"),
     ("item not assessed", "Enchanted Heimdall's Shield", "A randomly generated item cannot be assessed."),
-    ("stop", "Stop taken", "Scroll on."), ("stops read", "All stops are read", "The scanning has caught up."),
+    ("stop", "Picture taken", "Scroll on."), ("stops read", "All stops are read", "The scanning has caught up."),
     ("stops missed", "Some stops were missed", "Scroll through the lists again: 3 stops were not read."),
     ("record stops missed", "Some stops were missed", "Scroll through the record again: 3 stops were not read."),
     ("item stops missed", "Some stops were missed", "Scroll through the adornments again: 3 stops were not read."),

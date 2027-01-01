@@ -1,6 +1,6 @@
 # The player record
 
-Start a capture. In the game, tap Achievements in the menu and then the Player Record tab. Scroll slowly to the bottom. A notification tells you when your ranks are saved and asks you to keep scrolling. With a stop signal chosen under Notifications, Stops, the phone signals each stop on the way down, so that you know when to scroll on. A second one tells you how many values were read when you reach the end.
+Start a capture. In the game, tap Achievements in the menu and then the Player Record tab. Scroll slowly to the bottom. A notification tells you when your ranks are saved and asks you to keep scrolling. With a scroll-on signal chosen under Notifications, the phone signals each stop on the way down, so that you know when to scroll on. A second one tells you how many values were read when you reach the end.
 
 The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
 

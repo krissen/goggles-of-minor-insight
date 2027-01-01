@@ -831,7 +831,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             Self.vibrate(Self.stopVibration.times, for: "stop signal", due: seen)
         case let way:
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "Stop taken")
+            content.title = String(localized: "Picture taken")
             content.body = String(localized: "Scroll on.")
             content.sound = way == .sound ? .default : nil
             let sound = way == .sound
