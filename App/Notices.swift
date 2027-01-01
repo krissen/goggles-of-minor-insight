@@ -32,7 +32,7 @@ import UserNotifications
     nonisolated static let category = "war-read"
     nonisolated static let warKey = "war"
     nonisolated private static let readAgainAction = "read-again"
-    /// A raid's notice offers what the raid is not: Duo for one counted as Alone, and the other way round.
+    /// A raid's notice offers what the raid is not: Duo for one counted as Single, and the other way round.
     nonisolated static let raidAlone = "raid-alone", raidDuo = "raid-duo", raidKey = "raid"
     nonisolated private static let thisRaidAction = "this-raid", fromNowOnAction = "from-now-on"
     /// The war to ask about, until the Kingdom tab has taken it up.
@@ -66,7 +66,7 @@ import UserNotifications
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.category, actions: [again], intentIdentifiers: []),
             raid(Self.raidAlone, String(localized: "Duo, only this raid"), String(localized: "Duo, from now on")),
-            raid(Self.raidDuo, String(localized: "Alone, only this raid"), String(localized: "Alone, from now on")),
+            raid(Self.raidDuo, String(localized: "Single, only this raid"), String(localized: "Single, from now on")),
         ])
     }
 

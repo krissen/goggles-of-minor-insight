@@ -133,6 +133,43 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(log.mark(log.entries[0].id, duo: false, calendar: calendar)?.sum, 650)
     }
 
+    func testARowAName() {
+        func raid(_ name: String, _ time: String, _ cost: Int, duo: Bool = false) -> RaidLog.Entry {
+            .init(date: at("2026-12-29", time), raid: name, cost: cost, duo: duo)
+        }
+        // The game's capitals and the list's spelling are one raid.
+        let entries = [raid("DRACON", "10:00", 650), raid("FOMOR", "11:00", 650), raid("Dracon", "12:00", 650),
+                       raid("DRACON", "13:00", 650), raid("FOMOR", "14:00", 650, duo: true)]
+        let kinds = RaidLog.kinds(entries, keeping: 2)
+        XCTAssertEqual(kinds.map(\.name), ["Dracon", "Fomor"])
+        XCTAssertEqual(kinds.map(\.count), [3, 2])
+        XCTAssertEqual(kinds.map(\.sum), [1950, 975])
+        // A Duo among them: they did not cost the same.
+        XCTAssertEqual(kinds.map(\.share), [650, nil])
+        XCTAssertEqual(kinds[0].entries, [entries[3], entries[2]])
+        XCTAssertEqual(RaidLog.kinds(entries)[0].entries, [entries[3], entries[2], entries[0]])
+    }
+
+    func testStartingTheTotalAgainRemovesNoRaid() throws {
+        var log = log([entry("2026-12-28"), entry("2026-12-29", "09:00"), entry("2026-12-29", "15:00")])
+        let before = log
+        log.restartTotal(at: at("2026-12-29"), calendar: calendar)
+        XCTAssertEqual(log.entries, before.entries)
+        XCTAssertEqual(log.counted, Array(before.entries.dropFirst()))
+        XCTAssertEqual(try JSONDecoder().decode(RaidLog.self, from: JSONEncoder().encode(log)), log)
+        // A file from before the restart does not undo it.
+        _ = log.merge(before)
+        XCTAssertEqual(log.counted.count, 2)
+    }
+
+    /// raids.json as the versions before Total wrote it.
+    func testReadsAFileWithoutTheStartOfTheTotal() throws {
+        let file = #"{"version":1,"noticed":[],"resets":[],"entries":[{"id":"00000000-0000-0000-0000-000000000001","date":800000000,"raid":"DRACON","cost":650,"unit":"orns","duo":false,"byHand":false,"berserk":false}]}"#
+        let log = try JSONDecoder().decode(RaidLog.self, from: Data(file.utf8))
+        XCTAssertNil(log.totalFrom)
+        XCTAssertEqual(log.counted.count, 1)
+    }
+
     func testSurvivesCoding() throws {
         var log = log([entry("2026-12-29", duo: true)])
         log.allowance = .init(amount: 100, period: .day)

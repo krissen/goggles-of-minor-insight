@@ -36,15 +36,24 @@ final class ChoicesTests: XCTestCase {
 
     func testTheRaidCountGoesThroughAFile() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).raids)
-        for key in [RaidLog.key, RaidLog.periodsKey, RaidLog.duoKey] { old.set(true, forKey: key) }
-        old.set(false, forKey: RaidLog.calendarKey)
+        for key in [RaidLog.key, RaidLog.Pane.week.key, RaidLog.duoKey] { old.set(true, forKey: key) }
+        old.set(false, forKey: RaidLog.Pane.day.key)
         let file = try throughAFile(Choices.current(in: old))
         XCTAssertTrue(file.changesSections(in: new))
         file.restore(to: new)
         XCTAssertTrue(RaidLog.isOn(in: new))
         XCTAssertEqual(Choices.current(in: new), file)
-        XCTAssertEqual([file.raidCalendar, file.raidPeriods, file.raidsDuo], [false, true, true])
+        XCTAssertEqual(file.raidViews, ["day": false, "week": true])
+        XCTAssertEqual(file.raidsDuo, true)
+        XCTAssertEqual(RaidLog.Pane.allCases.filter { $0.isOn(in: new) }, [.week, .period, .total])
         XCTAssertFalse(file.changesSections(in: new))
+    }
+
+    /// An export from before the views: the two switches it holds are no longer read.
+    func testReadsTheRaidSwitchesOfAnEarlierExport() throws {
+        let file = try JSONDecoder().decode(Choices.self, from: Data(#"{"raids":true,"raidCalendar":false,"raidPeriods":true,"raidsDuo":true}"#.utf8))
+        XCTAssertEqual([file.raids, file.raidsDuo], [true, true])
+        XCTAssertNil(file.raidViews)
     }
 
     func testTheNoticeSwitchesGoThroughAFile() throws {
