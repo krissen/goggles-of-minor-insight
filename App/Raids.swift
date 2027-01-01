@@ -174,13 +174,16 @@ struct RaidsView: View {
             if raids.log.entries.isEmpty, !kept.locked {
                 Text("No raid has been counted yet. Start a capture, open a raid of your kingdom in the game and start it.").foregroundStyle(.secondary)
             }
-            switch pane {
-            case .day: calendar(.day)
-            case .week: calendar(.week)
-            case .month: calendar(.month)
-            case .period: periods
-            case .total: everything
-            case nil: Text("Every view is off. Turn one on behind the gear.").foregroundStyle(.secondary)
+            // A file that cannot be read has no sums: none would be true.
+            if !kept.locked {
+                switch pane {
+                case .day: calendar(.day)
+                case .week: calendar(.week)
+                case .month: calendar(.month)
+                case .period: periods
+                case .total: everything
+                case nil: Text("Every view is off. Turn one on behind the gear.").foregroundStyle(.secondary)
+                }
             }
         }
         .themedPage()
