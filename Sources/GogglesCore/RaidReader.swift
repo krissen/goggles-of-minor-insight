@@ -79,7 +79,7 @@ public struct RaidReader {
 
     /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list or the counted
     /// start before it and at most `limit` seconds apart.
-    private func page(at time: Date) -> (raid: String, cost: Int, seen: Date)? {
+    private func page(at time: Date) -> (raid: String, cost: Int, unsure: Bool, seen: Date)? {
         let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
         guard let last = before.last else { return nil }
         var (first, votes, from) = (last.raid, [last.cost: 1], last.seen)
@@ -91,13 +91,14 @@ public struct RaidReader {
             votes[read.cost, default: 0] += 1
             if read.signed { signed.insert(read.cost) }
         }
-        return (first, Self.most(votes, signed: signed), last.seen)
+        let cost = Self.most(votes, signed: signed)
+        return (first, cost, signed.isEmpty && 1_000..<10_000 ~= cost, last.seen)
     }
 
     private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
         let new = showing.map { !same($0, raid) } ?? true
         showing = raid
-        let events: [Event] = new ? [.startedPage(raid: raid)] : []
+        var events: [Event] = new ? [.startedPage(raid: raid)] : []
         func not(_ reason: Reason) -> [Event] { new ? events + [.notCounted(raid: raid, reason)] : events }
         guard let page = page(at: time) else {
             // A kept stop can be read late, and show what was on the screen before the cost page.
@@ -110,7 +111,8 @@ public struct RaidReader {
         guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
         counted.append(time)
         saidCost = nil
-        return events + [.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk))]
+        events.append(.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk)))
+        return page.unsure ? events + [.noCoinRead(raid: page.raid, cost: page.cost)] : events
     }
 
     private mutating func forget(before time: Date) {
@@ -155,7 +157,8 @@ public struct RaidReader {
     }
 
     /// The number before "orns", and whether anything was read between "Costs:" and it: the coin as a sign or a digit.
-    /// The coin can also be read as a 9 with nothing else before it, and 650 orns then reads as 9 650. A leading zero
+    /// CostLine writes a coin read as a digit as a sign where the picture shows it; a line without the picture can still
+    /// say 9 650 for 650 orns. A leading zero
     /// is a misreading.
     private static func cost(_ line: String) -> (orns: Int, signed: Bool)? {
         guard let number = line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression),
@@ -184,5 +187,7 @@ extension RaidReader {
         case startedPage(raid: String)
         case started(Start)
         case notCounted(raid: String, Reason)
+        /// A counted cost of four digits that no look had a coin's sign before: its first digit may be the coin.
+        case noCoinRead(raid: String, cost: Int)
     }
 }

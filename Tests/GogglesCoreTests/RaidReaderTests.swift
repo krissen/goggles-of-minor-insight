@@ -267,7 +267,10 @@ final class RaidReaderTests: XCTestCase {
             rows.append((at, Self.started(raid)))
             at += 20
         }
-        XCTAssertEqual(Self.starts(Self.events(rows)).map(\.cost), visits.map(\.2))
+        let events = Self.events(rows)
+        XCTAssertEqual(Self.starts(events).map(\.cost), visits.map(\.2))
+        // The one page whose looks all lacked a coin is said to.
+        XCTAssertEqual(events.filter { $0 == .noCoinRead(raid: "SCRUUG", cost: 1300) }.count, 1)
     }
 
     func testNoStartIsAwaitedAfterTheList() {
