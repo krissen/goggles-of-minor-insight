@@ -37,6 +37,8 @@ import UserNotifications
     nonisolated private static let thisRaidAction = "this-raid", fromNowOnAction = "from-now-on"
     /// The war to ask about, until the Kingdom tab has taken it up.
     @Published var readAgain: UUID?
+    /// The page of Kingdom asked for from outside the tab, until the tab has taken it up.
+    @Published var side: KingdomSide?
     /// Set when iOS's notification settings ask for the app's own.
     @Published var showsSettings = false
 
@@ -101,11 +103,14 @@ import UserNotifications
                 FrameSink.note("setting new raids as Duo: \(duo ? "on" : "off"), from the notice")
             }
         }
+        // A tap on the notice itself, not on one of its buttons.
+        let tapped = response.actionIdentifier == UNNotificationDefaultActionIdentifier
         let war = asked ? (request.content.userInfo[Self.warKey] as? String).flatMap(UUID.init) : nil
         nonisolated(unsafe) let done = completionHandler
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 if let war { self.readAgain = war }
+                if tapped, let side = KingdomSide.of(notice: kind) { self.side = side }
                 done()
             }
         }

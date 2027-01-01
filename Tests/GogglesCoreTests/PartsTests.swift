@@ -46,4 +46,15 @@ final class PartsTests: XCTestCase {
         Part.adopt(hasWars: true, in: defaults)
         XCTAssertFalse(Part.kingdom.isOn(in: defaults))
     }
+
+    func testATappedNoticeOpensItsPageOfKingdomWhenThatPartIsOn() {
+        XCTAssertNil(KingdomSide.of(notice: "raid", in: defaults))
+        XCTAssertNil(KingdomSide.of(notice: "war", in: defaults))
+        defaults.set(true, forKey: RaidLog.key)
+        defaults.set(true, forKey: Part.kingdom.key)
+        XCTAssertEqual(KingdomSide.of(notice: "raid", in: defaults), .raids)
+        for id in ["war", "stop", "stops-read"] { XCTAssertEqual(KingdomSide.of(notice: id, in: defaults), .war, id) }
+        XCTAssertNil(KingdomSide.of(notice: "rank", in: defaults))
+        XCTAssertNil(KingdomSide.of(notice: "capture-stopped", in: defaults))
+    }
 }

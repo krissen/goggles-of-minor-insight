@@ -49,7 +49,7 @@ enum RaidStore {
 
 /// The Kingdom tab: the war and the raids, one at a time, with a choice at the top when both are on.
 struct KingdomView: View {
-    enum Side { case war, raids }
+    typealias Side = KingdomSide
     @ObservedObject var capture: Capture
     @AppStorage(Part.kingdom.key) private var war = Part.kingdom.onByDefault
     @AppStorage(RaidLog.key) private var raids = false
@@ -62,6 +62,10 @@ struct KingdomView: View {
             if raids, side == .raids || !war { RaidsView(choice: choice) } else { WarView(capture: capture, choice: choice) }
         }
         .themedTitle(choice != nil ? "Kingdom" : raids ? "Kingdom raids" : "Kingdom war")
+        .onChange(of: actions.side, initial: true) { _, asked in
+            guard let asked else { return }
+            (side, actions.side) = (asked, nil)
+        }
         // A notice of a war asks about that war, which only its own page can answer.
         .onChange(of: actions.readAgain, initial: true) { _, asked in
             guard asked != nil else { return }

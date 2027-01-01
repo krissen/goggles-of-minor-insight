@@ -29,3 +29,17 @@ public enum Part: String, CaseIterable {
         if hasWars, defaults.object(forKey: kingdom.key) == nil { defaults.set(true, forKey: kingdom.key) }
     }
 }
+
+/// The two pages of Kingdom's tab.
+public enum KingdomSide {
+    case war, raids
+
+    /// The page a tap on a notification opens: nil for one that is not about Kingdom, or whose part is off.
+    public static func of(notice id: String, in defaults: UserDefaults = .standard) -> KingdomSide? {
+        switch id {
+        case "war", "stop", "stops-read": Part.kingdom.isOn(in: defaults) ? .war : nil
+        case "raid": RaidLog.isOn(in: defaults) ? .raids : nil
+        default: nil
+        }
+    }
+}
