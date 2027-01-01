@@ -12,12 +12,27 @@ public struct Announcer {
     public private(set) var outcome: ItemOutcome?
     /// True while the item on screen has no exact quality, so that its rows are read more often.
     public private(set) var searching = false
+    /// A name the player chose from the item list; held until another item is read.
+    public private(set) var chosen: String?
+    /// What the keyboard is handed.
+    public var offered: String { chosen ?? insert }
+    /// The tracker's count of held items, now and when the name was chosen.
+    private var seen = 0, chosenAt = 0
     private var lastUnknown = ""
     private var lastHeld = 0
     /// The last notice asked for the scroll to Slots and said nothing else of the stats.
     private var asked = false
 
     public init() {}
+
+    public mutating func choose(_ name: String) { (chosen, chosenAt) = (name, seen) }
+
+    /// Begins again, with a new tracker: nothing is held but a chosen name.
+    public mutating func restart() {
+        let kept = chosen
+        self = Announcer()
+        chosen = kept
+    }
 
     public struct Notice: Equatable {
         public let title: String
@@ -27,6 +42,8 @@ public struct Announcer {
 
     /// `items` is the tracker's count of held items. Nil when there is nothing new to tell.
     public mutating func take(_ reading: Tracker.Reading, items: Int, template: String, quality: QualityChoice = .lowest) -> Notice? {
+        seen = items
+        if items != chosenAt { chosen = nil }
         if let scan = reading.scan {
             // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
             let open = !scan.result.exact && !scan.item.celestial

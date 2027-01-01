@@ -1,4 +1,5 @@
-// Rows that lists of the app share: one that opens and closes, the swipes of a row, and a long list made in parts.
+// What lists of the app share: rows that open and close, the swipes of a row, a long list made in parts, and a list's
+// search and filters.
 
 import SwiftUI
 
@@ -47,6 +48,51 @@ struct PartedRows<Item: Identifiable, Row: View>: View {
         ForEach(part) { item in
             row(item).onAppear { if item.id == part.last?.id, shown < items.count { shown += 100 } }
         }
+    }
+}
+
+/// A date as the head of its rows.
+func dayTitle(_ day: Date) -> Text {
+    if Calendar.current.isDateInToday(day) { return Text("Today") }
+    if Calendar.current.isDateInYesterday(day) { return Text("Yesterday") }
+    return Text(day, format: .dateTime.weekday(.wide).day().month(.wide))
+}
+
+/// The search field over a list.
+struct ListSearch: View {
+    let prompt: LocalizedStringKey
+    @Binding var words: String
+
+    var body: some View {
+        HStack {
+            Image(systemName: "magnifyingglass").accessibilityHidden(true)
+            TextField(prompt, text: $words).autocorrectionDisabled().submitLabel(.search)
+            if !words.isEmpty {
+                Button { words = "" } label: { Label("Clear the search", systemImage: "xmark.circle.fill").labelStyle(.iconOnly) }
+                    .bareButton()
+            }
+        }
+    }
+}
+
+/// A filter with several choices, the first of which is all of the list.
+struct FilterMenu<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [(Value, Text)]
+
+    var body: some View {
+        let chosen = options.first { $0.0 == selection } ?? options[0]
+        Menu {
+            Picker(selection: $selection) {
+                ForEach(options, id: \.0) { $0.1.tag($0.0) }
+            } label: { EmptyView() }
+        } label: {
+            HStack(spacing: 4) {
+                chosen.1.lineLimit(1)
+                Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
+            }
+        }
+        .filterChip(on: selection != options[0].0)
     }
 }
 

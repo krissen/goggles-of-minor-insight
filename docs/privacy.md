@@ -19,6 +19,7 @@ I, Kristian Niemi, make Goggles of Minor Insight (GoMI). It has no analytics and
 - Your player record, its banner, and the place if you chose that.
 - Kingdom wars with the players' names and levels, and member lists if you use Fetch names.
 - Your raids, your wishlists and the scans for them, and the last item read.
+- Up to 5,000 items the app has read, each with its name, quality, level, stats, adornments and the time it was read, and how many new items were read each day, by quality word.
 - Your settings, the keyboard calibration, the address for Fetch names, and the text of the last 40 notifications from the app.
 
 Other players' names that the app reads from the game's screen are saved on your phone, and the app sends them nowhere.
@@ -39,7 +40,7 @@ Diagnostics stays out of backups. The log and the text can grow to about 10 MB e
 
 - **Backups** of your phone, as above.
 - **Fetch names** downloads the page at the address you entered. That site sees your IP address and the app's name and version, and gets nothing the app has read.
-- **Sharing** a war, a wishlist, **Export all data** or **Share the debug log** opens the share sheet, and you choose where it goes. The export holds your record, place, wars with other players' names, raids, wishlists, last item, calibration and settings. The debug log is not cleaned: look through it first.
+- **Sharing** a war, a wishlist, **Export all data** or **Share the debug log** opens the share sheet, and you choose where it goes. The export holds your record, place, wars with other players' names, raids, wishlists, last item, the items read and their counts, calibration and settings. The debug log is not cleaned: look through it first.
 - **Links** you tap open outside the app, under that site's own policy.
 
 With a TestFlight or App Store build, Apple may give me crash reports and usage figures, as set in your phone's privacy settings. If you write to me or send TestFlight feedback, I get what you send.
