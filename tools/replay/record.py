@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--jobs N] [--source DIR] REC.mp4 ...
+"""Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--screens FILE [--gap S]] [--jobs N] [--source DIR] REC.mp4 ...
 
 The frames, what was read from them and the output stay under local/replay/rec/, which git ignores: recordings
 show other players' names. A second run recognizes nothing again, and recordings already recognized play at once.
 A file REC.NAME.scn beside REC.mp4 has lines to add to its scenario, such as what to expect, and each such file is a run of
-its own. Without recordings, those under local/ that have such files are played. See docs/developer/replay.md.
+its own. --screens writes what the app read of one recording as the screens of a scenario, at most one in --gap seconds and
+none like the one before, for a file under tools/replay/scenarios once its expectations are added by hand. Without recordings, those under local/ that have such files are played. See docs/developer/replay.md.
 """
 import argparse
+import json
 import pathlib
 import subprocess
 import sys
@@ -23,6 +25,8 @@ parser.add_argument("--ocr", type=int, default=400, help="milliseconds a reading
 parser.add_argument("--again", action="append", default=[], metavar="FROM-TO",
                     help="then look once more at these seconds of it, after a pause long enough to end the look before; repeatable")
 parser.add_argument("--source", help="passed on to run.py")
+parser.add_argument("--screens", type=pathlib.Path, help="write the screens the app read of the recording to this scenario file")
+parser.add_argument("--gap", type=float, default=1.5, help="seconds between two screens of --screens, at least")
 jobs.add_argument(parser, 4)
 parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"),
                     help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
@@ -38,6 +42,10 @@ def beside(recording):
     return sorted(recording.parent.glob(f"{recording.stem}.*.scn"))
 
 
+if args.screens:
+    if len(args.recordings) != 1:
+        parser.error("--screens takes one recording")
+    args.screens, = guard_write.check(args.screens)
 recordings = args.recordings or sorted(film for film in local.glob("*/*.m[op][v4]") if beside(film))
 
 
@@ -108,4 +116,26 @@ for number, (recording, name, scenario, seconds) in enumerate(prepared):
                     or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught", "raid", "vibration"))))
     if run.returncode:
         print(run.stderr or run.stdout[-2000:])
+
+
+def screens(out):
+    """A scenario's screens and their times from the readings of a run. The first line of a reading holds the clock."""
+    written, times, before, last = [], [], None, -args.gap
+    for line in out.splitlines():
+        words = line.split()
+        if len(words) < 3 or words[1] != "read" or float(words[0]) - last < args.gap:
+            continue
+        rows = json.loads((rec / (words[2] + ".vision")).read_text())
+        texts = [row["string"] for row in rows if row["box"][1] < 0.94]
+        if texts == before:
+            continue
+        before, last, name = texts, float(words[0]), f"s{len(times) + 1}"
+        written += [f"screen {name} ocr={args.ocr}", "plain"] + [
+            f"{x + w / 2:.3f} {1 - y - h / 2:.3f} 0.90 {row['string']}" for row in rows if row["box"][1] < 0.94 for x, y, w, h in [row["box"]]]
+        times.append(f"at {max(last - args.ocr / 1000, 0.1):.1f} {name}")
+    return "\n".join(written + times + [f"end {last + 5:.0f}"]) + "\n"
+
+
+if args.screens:
+    args.screens.write_text(screens(run.stdout))
 sys.exit(failed)

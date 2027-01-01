@@ -1,0 +1,588 @@
+# A film of 2027-01-01, written with tools/replay/record.py --screens: a harp with twelve eyes of one name in five
+# qualities, whose box of anguished stats looks like an adornment's row.
+screen s1 ocr=400
+plain
+0.956 0.087 0.90 1026
+0.188 0.104 0.90 51 121 409 612
+0.438 0.104 0.90 121 751 674
+0.901 0.105 0.90 INBOX
+0.109 0.182 0.90 tatus
+0.099 0.219 0.90 Swan
+0.297 0.185 0.90 Inventory
+0.497 0.182 0.90 Runeshop
+0.522 0.217 0.90 Default -
+0.699 0.181 0.90 Arena
+0.678 0.218 0.90 MORE
+0.897 0.183 0.90 Dungeon
+0.096 0.293 0.90 New
+0.129 0.332 0.90 Curatives
+0.104 0.371 0.90 Items
+0.517 0.293 0.90 •Godforged Wild
+0.473 0.312 0.90 Swansong
+0.446 0.330 0.90 Level 13
+0.468 0.349 0.90 • Anguished 3
+0.554 0.384 0.90 129% Icy Swansong
+0.446 0.402 0.90 Level 13
+0.480 0.420 0.90 Anguished 1
+0.528 0.456 0.90 100% Swansong
+0.448 0.474 0.90 Level 12
+0.909 0.319 0.90 VIEW
+0.909 0.401 0.90 VIEW
+0.126 0.412 0.90 Weapons
+0.098 0.450 0.90 Head
+0.109 0.490 0.90 Armor
+0.131 0.528 0.90 Off-hand
+0.094 0.570 0.90 Legs
+0.145 0.606 0.90 Accessories
+0.909 0.464 0.90 VIEW
+0.118 0.647 0.90 Amities
+0.129 0.685 0.90 Materials
+0.150 0.726 0.90 Adornments
+0.137 0.764 0.90 Currencies
+0.074 0.804 0.90 * Fish
+0.106 0.844 0.90 Other
+0.074 0.883 0.90 st Junk
+screen s2 ocr=400
+plain
+0.207 0.095 0.90 Demonforged Swansong
+0.131 0.116 0.90 Inventory
+0.498 0.238 0.90 0000600000
+0.500 0.258 0.90 Demonforged Swansong
+0.499 0.275 0.90 100% Swansong
+0.497 0.293 0.90 Level 12
+0.497 0.321 0.90 Locked
+0.503 0.358 0.90 * 10
+0.500 0.395 0.90 Golden harp of Medea.
+0.125 0.435 0.90 STATS
+0.229 0.462 0.90 Att: 714 (+426)
+0.465 0.463 0.90 Mag: 714 (+426)
+0.486 0.488 0.90 Two handed
+0.735 0.463 0.90 Ward: 99% (+99)
+0.145 0.538 0.90 ABILITY
+0.498 0.566 0.90 Swansong
+0.500 0.595 0.90 Use both your magic and attack stats to cast the
+0.494 0.621 0.90 famous song of the Swansong.
+0.129 0.672 0.90 DETAILS
+0.472 0.702 0.90 Equip place Weapon
+0.530 0.735 0.90 Acquired 2025-04-14
+0.524 0.770 0.90 Category Instruments
+0.500 0.804 0.90 Slots 0/11
+0.550 0.833 0.90 Max: 11
+0.494 0.866 0.90 Useable by All classes
+0.399 0.899 0.90 Mater
+0.650 0.899 0.90 Waterstone
+0.683 0.926 0.90 Lightningstone
+0.642 0.952 0.90 Darkstone
+screen s3 ocr=400
+plain
+0.207 0.095 0.90 Demonforged Swansong
+0.131 0.116 0.90 Inventory
+0.498 0.238 0.90 00000600000
+0.500 0.258 0.90 Demonforged Swansong
+0.499 0.275 0.90 100% Swansong
+0.497 0.293 0.90 Level 12
+0.497 0.321 0.90 Locked
+0.503 0.358 0.90 * 10
+0.500 0.395 0.90 Golden harp of Medea.
+0.125 0.435 0.90 STATS
+0.229 0.462 0.90 Att: 714 (+426)
+0.465 0.463 0.90 Mag: 714 (+426)
+0.486 0.488 0.90 Two handed
+0.735 0.463 0.90 Ward: 99% (+99)
+0.145 0.538 0.90 ABILITY
+0.498 0.566 0.90 Swansong
+0.500 0.595 0.90 Use both your magic and attack stats to cast the
+0.494 0.621 0.90 famous song of the Swansong.
+0.129 0.672 0.90 DETAILS
+0.472 0.702 0.90 Equip place Weapon
+0.530 0.735 0.90 Acquired 2025-04-14
+0.524 0.770 0.90 Category Instruments
+0.500 0.804 0.90 Slots 0/11
+0.550 0.833 0.90 Max: 11
+0.494 0.866 0.90 Useable by All classes
+0.399 0.899 0.90 Mater
+0.650 0.899 0.90 Waterstone
+0.683 0.926 0.90 Lightningstone
+0.642 0.952 0.90 Darkstone
+screen s4 ocr=400
+plain
+0.956 0.087 0.90 1026
+0.188 0.104 0.90 51 121 409 612
+0.438 0.104 0.90 121 751 674
+0.902 0.105 0.90 INBOX
+0.107 0.181 0.90 tatus
+0.099 0.219 0.90 Swan
+0.297 0.185 0.90 Inventory
+0.497 0.182 0.90 Runeshop
+0.506 0.218 0.90 Default
+0.699 0.182 0.90 Arena
+0.678 0.218 0.90 MORE
+0.897 0.183 0.90 Dungeon
+0.096 0.293 0.90 New
+0.129 0.332 0.90 Curatives
+0.104 0.371 0.90 Items
+0.128 0.412 0.90 Weapons
+0.099 0.450 0.90 Head
+0.519 0.293 0.90 Godforged Wild
+0.473 0.313 0.90 Swansong
+0.446 0.330 0.90 Level 13
+0.483 0.349 0.90 Anguished 3
+0.544 0.384 0.90 • 129% Icy Swansong
+0.447 0.402 0.90 Level 13
+0.481 0.421 0.90 Anguished 1
+0.528 0.456 0.90 100% Swansong
+0.448 0.474 0.90 Level 12
+0.909 0.319 0.90 VIEW
+0.909 0.401 0.90 VIEW
+0.909 0.464 0.90 VIEW
+0.109 0.490 0.90 Armor
+0.131 0.528 0.90 Off-hand
+0.094 0.570 0.90 Legs
+0.145 0.607 0.90 Accessories
+0.118 0.647 0.90 Amities
+0.129 0.685 0.90 Materials
+0.150 0.726 0.90 Adornments
+0.137 0.764 0.90 Currencies
+0.074 0.803 0.90 * Fish
+0.106 0.844 0.90 Other
+0.074 0.884 0.90 st Junk
+screen s5 ocr=400
+plain
+0.221 0.095 0.90 Godforged Wild Swansong
+0.129 0.116 0.90 Inventory
+0.415 0.240 0.90 99992
+0.601 0.240 0.90 9 9 9 9
+0.498 0.262 0.90 Godforged Wild Swansong
+0.497 0.279 0.90 Level 13
+0.498 0.298 0.90 Anguished 3
+0.498 0.328 0.90 Locked Rating: 99.0/100
+0.502 0.361 0.90 * 10
+0.500 0.399 0.90 Golden harp of Medea.
+0.125 0.439 0.90 STATS
+0.218 0.467 0.90 Att: 1 654 (+1 366)
+0.514 0.467 0.90 Mag: 1 654 (+1 366)
+0.774 0.466 0.90 Def: 135 (+135)
+0.487 0.493 0.90 Res: 135 (+135) Dex: 96 (+96) Ward: 202% (+202)
+0.486 0.518 0.90 Crit: 24% (+24) Two handed
+0.498 0.549 0.90 DRAGON
+0.145 0.601 0.90 ABILITY
+0.498 0.630 0.90 Swansong
+0.500 0.658 0.90 Use both your magic and attack stats to cast the
+0.494 0.684 0.90 famous song of the Swansong.
+0.237 0.734 0.90 ANGUISHED STATS-
+0.486 0.761 0.90 Att: 1 720 Mag: 1 720 Def: 135 Res: 135 Dex: 96
+0.498 0.787 0.90 + Def/Res Penetration: +6%
+0.498 0.828 0.90 This item receives alternate stats when equipped in its
+0.498 0.855 0.90 relevant Anguish Level. When equipped in lower
+0.498 0.882 0.90 Anguish Levels, it will use downgraded versions of
+0.183 0.958 0.90 ANGUI
+0.413 0.958 0.90 RUCIRIE
+0.653 0.958 0.90 DARKRIF
+0.830 0.957 0.90 CRUCIBIE
+screen s6 ocr=400
+plain
+0.221 0.095 0.90 Godforged Wild Swansong
+0.129 0.116 0.90 Inventory
+0.415 0.240 0.90 99992
+0.604 0.240 0.90 2 9 9 9
+0.498 0.262 0.90 Godforged Wild Swansong
+0.497 0.279 0.90 Level 13
+0.498 0.298 0.90 Anguished 3
+0.334 0.326 0.90 Locked
+0.562 0.328 0.90 Rating: 99.0/100
+0.503 0.361 0.90 * 10
+0.500 0.399 0.90 Golden harp of Medea.
+0.125 0.439 0.90 STATS-
+0.218 0.467 0.90 Att: 1 654 (+1 366)
+0.513 0.467 0.90 Mag: 1 654 (+1 366)
+0.776 0.466 0.90 Def: 135 (+135)
+0.487 0.493 0.90 Res: 135 (+135) Dex: 96 (+96) Ward: 202% (+202)
+0.486 0.518 0.90 Crit: 24% (+24) Two handed
+0.498 0.549 0.90 DRAGON
+0.145 0.601 0.90 ABILITY
+0.498 0.630 0.90 Swansong
+0.500 0.658 0.90 Use both your magic and attack stats to cast the
+0.494 0.684 0.90 famous song of the Swansong.
+0.237 0.734 0.90 ANGUISHED STATS
+0.486 0.761 0.90 Att: 1 720 Mag: 1 720 Def: 135 Res: 135 Dex: 96
+0.498 0.787 0.90 + Def/Res Penetration: +6%
+0.498 0.828 0.90 This item receives alternate stats when equipped in its
+0.498 0.855 0.90 relevant Anguish Level. When equipped in lower
+0.498 0.882 0.90 Anguish Levels, it will use downgraded versions of
+0.183 0.958 0.90 ANGUI
+0.413 0.958 0.90 RUCIRIE
+0.655 0.958 0.90 DARKRIF
+0.830 0.957 0.90 CRUCIBIE
+screen s7 ocr=400
+plain
+0.121 0.080 0.90 STATS
+0.218 0.108 0.90 Att: 1 654 (+1 366)
+0.226 0.134 0.90 Res: 135 (+135)
+0.513 0.108 0.90 Mag: 1 654 (+1 366)
+0.781 0.107 0.90 Def: 135 (+135)
+0.603 0.133 0.90 Dex: 96 (+96) Ward: 202% (+202)
+0.484 0.159 0.90 Crit: 24% (+24) Two handed
+0.498 0.190 0.90 DRAGON
+0.145 0.241 0.90 ABILITY
+0.498 0.271 0.90 Swansong
+0.498 0.298 0.90 Use both your magic and attack stats to cast the
+0.494 0.325 0.90 famous song of the Swansong.
+0.237 0.375 0.90 ANGUISHED STATS
+0.486 0.402 0.90 Att: 1 720 Mag: 1 720 Def: 135 Res: 135 Dex: 96
+0.498 0.427 0.90 +Def/Res Penetration: +6%
+0.498 0.469 0.90 This item receives alternate stats when equipped in its
+0.498 0.496 0.90 relevant Anguish Level. When equipped in lower
+0.498 0.522 0.90 Anguish Levels, it will use downgraded versions of
+0.500 0.548 0.90 these stats.
+0.303 0.601 0.90 ANGUISHED CRUCIBLE
+0.741 0.601 0.90 DARKRIFT CRUCIBLE
+0.304 0.659 0.90 HALLOWED CRUCIBLE
+0.744 0.659 0.90 TITAN CRUCIBLE
+0.304 0.717 0.90 YELMOGUS CRUCIBLE
+0.743 0.717 0.90 YGGDRASIL CRUCIBLE
+0.207 0.782 0.90 ADORNMENTS
+0.519 0.818 0.90 Legendary Eye of the Morrigan
+0.498 0.849 0.90 A decaying adornment capable of increasing many
+0.498 0.875 0.90 attributes of a piece of equipment when adorned upon
+0.282 0.929 0.90 Att: 20 Mag: 20 Def!
+0.707 0.929 0.90 13 Dex: 8 Crit: 2%
+screen s8 ocr=400
+plain
+0.656 0.074 0.90 1100. 122
+0.498 0.097 0.90 +Def/Res Penetration: +6%
+0.498 0.138 0.90 This item receives alternate stats when equipped in its
+0.497 0.164 0.90 relevant Anguish Level. When equipped in lower
+0.498 0.193 0.90 Anguish Levels, it will use downgraded versions of
+0.500 0.218 0.90 these stats.
+0.304 0.270 0.90 ANGUISHED CRUCIBLE
+0.743 0.270 0.90 DARKRIFT CRUCIBLE
+0.304 0.328 0.90 HALLOWED CRUCIBLE
+0.743 0.328 0.90 TITAN CRUCIBLE
+0.300 0.386 0.90 YELMOGUS CRUCIBLE
+0.743 0.386 0.90 YGGDRASIL CRUCIBLE
+0.207 0.451 0.90 ADORNMENTS
+0.519 0.487 0.90 Legendary Eye of the Morrigan
+0.497 0.518 0.90 A decaying adornment capable of increasing many
+0.498 0.545 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.600 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.500 0.642 0.90 * Legendary Eye of the Morrigan
+0.498 0.673 0.90 A decaying adornment capable of increasing many
+0.497 0.699 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.754 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.525 0.796 0.90 Legendary Eye of the Morrigan
+0.498 0.827 0.90 A decaying adornment capable of increasing many
+0.498 0.854 0.90 attributes of a piece of equipment when adorned upon
+0.284 0.908 0.90 Att: 19 Mag: 19 Def
+0.700 0.907 0.90 13 Dex: 8 Crit: 2%
+0.525 0.951 0.90 Legendary Eye of the Morrigan
+screen s9 ocr=400
+plain
+0.205 0.109 0.90 ADORNMENTS
+0.519 0.146 0.90 Legendary Eye of the Morrigan
+0.498 0.176 0.90 A decaying adornment capable of increasing many
+0.498 0.203 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.257 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.300 0.90 Legendary Eye of the Morrigan
+0.497 0.331 0.90 A decaying adornment capable of increasing many
+0.497 0.358 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.384 0.90 It.
+0.487 0.411 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.514 0.454 0.90 • Legendary Eye of the Morrigan
+0.497 0.486 0.90 A decaying adornment capable of increasing many
+0.497 0.512 0.90 attributes of a piece of equipment when adorned upon
+0.495 0.538 0.90 it.
+0.486 0.566 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.608 0.90 Legendary Eye of the Morrigan
+0.497 0.640 0.90 A decaying adornment capable of increasing many
+0.498 0.666 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.720 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.763 0.90 Legendary Eye of the Morrigan
+0.497 0.794 0.90 A decaying adornment capable of increasing many
+0.497 0.821 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.874 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.344 0.916 0.90 t Famed E
+0.664 0.918 0.90 le Morrigan
+0.497 0.949 0.90 A decaying adornment capable of increasing many
+screen s10 ocr=400
+plain
+0.498 0.095 0.90 A decaying adornment capable of increasing many
+0.497 0.122 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.175 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.218 0.90 Legendary Eye of the Morrigan
+0.498 0.249 0.90 A decaying adornment capable of increasing many
+0.497 0.276 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.302 0.90 It.
+0.487 0.329 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.524 0.372 0.90 Legendary Eye of the Morrigan
+0.497 0.404 0.90 A decaying adornment capable of increasing many
+0.497 0.430 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.456 0.90 It.
+0.487 0.483 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.516 0.527 0.90 • Legendary Eye of the Morrigan
+0.497 0.558 0.90 A decaying adornment capable of increasing many
+0.498 0.584 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.639 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.525 0.681 0.90 Famed Eye of the Morrigan
+0.498 0.713 0.90 A decaying adornment capable of increasing many
+0.497 0.739 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.793 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.519 0.835 0.90 Famed Eye of the Morrigan
+0.497 0.866 0.90 A decaying adornment capable of increasing many
+0.263 0.892 0.90 attributes of a piece of e
+0.730 0.893 0.90 Rent when adorned upon
+0.304 0.947 0.90 Att: 16 Mag: 16 Def: 11
+0.678 0.946 0.90 es: 11 Dex: 8 Crit: 2%
+screen s11 ocr=400
+plain
+0.497 0.097 0.90 A decaying adornment capable of increasing many
+0.497 0.124 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.177 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.221 0.90 Legendary Eye of the Morrigan
+0.498 0.251 0.90 A decaying adornment capable of increasing many
+0.498 0.278 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.304 0.90 it.
+0.487 0.332 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.503 0.375 0.90 Legendary Eye of the Morrigan
+0.497 0.405 0.90 A decaying adornment capable of increasing many
+0.498 0.432 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.459 0.90 It.
+0.487 0.486 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.524 0.529 0.90 Legendary Eye of the Morrigan
+0.498 0.560 0.90 A decaying adornment capable of increasing many
+0.497 0.586 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.640 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.524 0.683 0.90 Famed Eye of the Morrigan
+0.498 0.714 0.90 A decaying adornment capable of increasing many
+0.497 0.741 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.767 0.90 It.
+0.486 0.794 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.525 0.837 0.90 Famed Eye of the Morrigan
+0.497 0.868 0.90 A decaying adornment capable of increasing many
+0.257 0.895 0.90 attributes of a piece of,
+0.737 0.894 0.90 ent when adorned upon
+0.304 0.949 0.90 Att: 16 Mag: 16 Def: 11
+0.670 0.948 0.90 Res: 11 Dex: 8 Crit: 2%
+screen s12 ocr=400
+plain
+0.497 0.081 0.90 A decaying adornment capable of increasing many
+0.498 0.108 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.162 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.204 0.90 • Legendary Eye of the Morrigan
+0.498 0.235 0.90 A decaying adornment capable of increasing many
+0.497 0.262 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.316 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.524 0.358 0.90 Legendary Eye of the Morrigan
+0.498 0.389 0.90 A decaying adornment capable of increasing many
+0.498 0.416 0.90 attributes of a piece of equipment when adorned upon
+0.502 0.443 0.90 IT.
+0.486 0.470 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.527 0.512 0.90 Famed Eye of the Morrigan
+0.497 0.544 0.90 A decaying adornment capable of increasing many
+0.498 0.571 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.623 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.505 0.668 0.90 Famed Eye of the Morrigan
+0.497 0.698 0.90 A decaying adornment capable of increasing many
+0.498 0.725 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.779 0.90 Att: 16 Mag: 16 Det: 11 Res: 11 Dex: 8 Crit: 2%
+0.521 0.822 0.90 Famed Eye of the Morrigan
+0.497 0.853 0.90 A decaying adornment capable of increasing many
+0.498 0.879 0.90 attributes of a piece of equipment when adorned upon
+0.289 0.934 0.90 Att: 16 Mag: 16 Def:
+0.699 0.932 0.90 11 Dex: 8 Crit: 2%
+screen s13 ocr=400
+plain
+0.487 0.079 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.519 0.121 0.90 • Legendary Eye of the Morrigan
+0.498 0.152 0.90 A decaying adornment capable of increasing many
+0.498 0.178 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.232 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.503 0.274 0.90 Famed Eye of the Morrigan
+0.498 0.307 0.90 A decaying adornment capable of increasing many
+0.498 0.333 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.359 0.90 it.
+0.486 0.387 0.90 Att: 16 Mag: 16 Det: 11 Res: 11 Dex: 8 Crit: 2%
+0.503 0.429 0.90 Famed Eye of the Morrigan
+0.497 0.461 0.90 A decaying adornment capable of increasing many
+0.498 0.487 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.514 0.90 It.
+0.486 0.542 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.524 0.584 0.90 Famed Eye of the Morrigan
+0.497 0.615 0.90 A decaying adornment capable of increasing many
+0.498 0.641 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.668 0.90 it.
+0.486 0.696 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.508 0.738 0.90 • Superior Eye of the Morrigan
+0.498 0.769 0.90 A decaying adornment capable of increasing many
+0.498 0.795 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.850 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.352 0.892 0.90 * Superior E
+0.650 0.893 0.90 ‹the Morrigan
+0.268 0.924 0.90 A decaying adornmer
+0.727 0.924 0.90 le of increasing many
+0.497 0.950 0.90 attributes of a piece of equipment when adorned upon
+screen s14 ocr=400
+plain
+0.486 0.119 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.505 0.161 0.90 Famed Eye of the Morrigan
+0.498 0.192 0.90 A decaying adornment capable of increasing many
+0.498 0.218 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.245 0.90 It.
+0.486 0.273 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.505 0.316 0.90 Famed Eye of the Morrigan
+0.500 0.347 0.90 A decaying adornment capable of increasing many
+0.498 0.374 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.426 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.500 0.469 0.90 Superior Eye of the Morrigan
+0.498 0.501 0.90 A decaying adornment capable of increasing many
+0.498 0.528 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.580 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.506 0.624 0.90 • Superior Eye of the Morrigan
+0.497 0.656 0.90 A decaying adornment capable of increasing many
+0.498 0.682 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.736 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.506 0.778 0.90 * Superior Eye of the Morrigan
+0.497 0.810 0.90 A decaying adornment capable of increasing many
+0.498 0.836 0.90 attributes of a piece of equipment when adorned upon
+0.295 0.890 0.90 Att: 14 Mag: 14 Def:
+0.401 0.933 0.90 Eye c
+0.683 0.889 0.90 : 9 Dex: 8 Crit: 2%
+0.623 0.933 0.90 Morrigan
+screen s15 ocr=400
+plain
+0.486 0.084 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.505 0.126 0.90 Famed Eye of the Morrigan
+0.497 0.158 0.90 A decaying adornment capable of increasing many
+0.498 0.185 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.239 0.90 Att: 16 Mag: 16 Det: 11 Res: 11 Dex: 8 Crit: 2%
+0.525 0.281 0.90 Famed Eye of the Morrigan
+0.497 0.312 0.90 A decaying adornment capable of increasing many
+0.498 0.339 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.365 0.90 it.
+0.487 0.393 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.500 0.435 0.90 Superior Eye of the Morrigan
+0.498 0.466 0.90 A decaying adornment capable of increasing many
+0.498 0.493 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.547 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.506 0.589 0.90 * Superior Eye of the Morrigan
+0.497 0.621 0.90 A decaying adornment capable of increasing many
+0.498 0.647 0.90 attributes of a piece of equipment when adorned upon
+0.495 0.674 0.90 It.
+0.486 0.701 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.511 0.744 0.90 * Superior Eye of the Morrigan
+0.497 0.775 0.90 A decaying adornment capable of increasing many
+0.497 0.801 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.828 0.90 IC.
+0.486 0.855 0.90 Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%
+0.401 0.899 0.90 Lye g
+0.624 0.899 0.90 Morrigan
+0.270 0.930 0.90 A decaying adornmer
+0.727 0.930 0.90 e of increasing many
+0.497 0.956 0.90 attributes of a piece of equipment when adorned upon
+screen s16 ocr=400
+plain
+0.497 0.081 0.90 A decaying adornment capable of increasing many
+0.498 0.108 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.162 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.508 0.205 0.90 * Superior Eye of the Morrigan
+0.497 0.236 0.90 A decaying adornment capable of increasing many
+0.497 0.263 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.316 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.500 0.360 0.90 * Superior Eye of the Morrigan
+0.498 0.391 0.90 A decaying adornment capable of increasing many
+0.498 0.417 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.444 0.90 It.
+0.486 0.470 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.500 0.514 0.90 Superior Eye of the Morrigan
+0.497 0.545 0.90 A decaying adornment capable of increasing many
+0.498 0.571 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.626 0.90 Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%
+0.525 0.668 0.90 Eye of the Morrigan
+0.498 0.699 0.90 A decaying adornment capable of increasing many
+0.497 0.725 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.780 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.147 0.836 0.90 DETAILS
+0.472 0.867 0.90 Equip place Weapon
+0.396 0.901 0.90 ACquI
+0.396 0.935 0.90 Categ
+0.637 0.899 0.90 5-08-20
+0.623 0.935 0.90 truments
+screen s17 ocr=400
+plain
+0.497 0.081 0.90 A decaying adornment capable of increasing many
+0.498 0.109 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.161 0.90 Att: 16 Mag: 16 Def: 11 Res: 11 Dex: 8 Crit: 2%
+0.506 0.205 0.90 * Superior Eye of the Morrigan
+0.497 0.236 0.90 A decaying adornment capable of increasing many
+0.497 0.263 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.316 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.506 0.360 0.90 * Superior Eye of the Morrigan
+0.497 0.391 0.90 A decaying adornment capable of increasing many
+0.498 0.417 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.444 0.90 It.
+0.486 0.470 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.502 0.514 0.90 Superior Eye of the Morrigan
+0.497 0.545 0.90 A decaying adornment capable of increasing many
+0.498 0.571 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.626 0.90 Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%
+0.525 0.668 0.90 Eye of the Morrigan
+0.498 0.699 0.90 A decaying adornment capable of increasing many
+0.497 0.725 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.780 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.147 0.836 0.90 DETAILS
+0.472 0.867 0.90 Equip place Weapon
+0.395 0.901 0.90 ACqu
+0.396 0.935 0.90 Categ
+0.637 0.899 0.90 5-08-20
+0.623 0.935 0.90 truments
+screen s18 ocr=400
+plain
+0.500 0.089 0.90 Superior Eye of the Morrigan
+0.498 0.121 0.90 A decaying adornment capable of increasing many
+0.497 0.147 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.174 0.90 it.
+0.487 0.201 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.500 0.243 0.90 Superior Eye of the Morrigan
+0.497 0.275 0.90 A decaying adornment capable of increasing many
+0.497 0.301 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.328 0.90 it.
+0.486 0.355 0.90 Att: 14 Mag: 14 Def: 9 Res: 9 Dex: 8 Crit: 2%
+0.527 0.398 0.90 Eye of the Morrigan
+0.497 0.429 0.90 A decaying adornment capable of increasing many
+0.497 0.456 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.483 0.90 It.
+0.487 0.509 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.147 0.566 0.90 DETAILS
+0.472 0.597 0.90 Equip place Weapon
+0.533 0.631 0.90 Acquired 2025-08-20
+0.524 0.665 0.90 Category Instruments
+0.501 0.699 0.90 Slots 12/12
+0.554 0.726 0.90 Max: 12
+0.492 0.762 0.90 Causes Blight
+0.494 0.795 0.90 Useable by All classes
+0.420 0.828 0.90 Materials
+0.651 0.828 0.90 Waterstone
+0.678 0.855 0.90 Lightningstone
+0.642 0.881 0.90 Darkstone
+0.634 0.908 0.90 Firestone
+0.645 0.933 0.90 Earthstone
+at 0.1 s1
+at 2.9 s2
+at 4.9 s3
+at 6.9 s4
+at 8.9 s5
+at 10.9 s6
+at 13.0 s7
+at 17.0 s8
+at 19.0 s9
+at 21.0 s10
+at 23.0 s11
+at 25.0 s12
+at 27.0 s13
+at 29.1 s14
+at 31.1 s15
+at 33.1 s16
+at 35.1 s17
+at 37.1 s18
+end 42
+once 35 end adornment qualities told, 12 pieces, 12 with a per cent
+once 35 end TOLD  195% Swansong: Eye of the Morrigan: 92–100%, Superior 109–112%, 2 × 113–116%, 3 × Famed 126–133%, 4 × Legendary 151–158%, 159–162%.
