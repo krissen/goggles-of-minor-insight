@@ -11,7 +11,8 @@
 # It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
 # up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
 # PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
-# where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
+# where, when the load passes PREVIEW_STOP_LOAD (six times the cores), or, while the simulator boots and settles,
+# which is a load spike of its own, PREVIEW_BOOT_LOAD (eight times). Each step is printed with time and load.
 # A new simulator's first start is a load of its own, so before installing the run waits for the load to fall below
 # PREVIEW_LOAD, at most PREVIEW_SETTLE seconds (300), and gives up if it does not.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
@@ -54,8 +55,10 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     check "swap before the start" $status 1 '^swap in use .* MB is above the limit -1'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
     check "load before the start" $status 1 '^load .* is above the limit 0'
-    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_BOOT_LOAD=100000 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
     check "load during the run" $status 143 '^stopped: load .* above 0 during hold'
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 PREVIEW_BOOT_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim PREVIEW_HOLD_STEP="booting the simulator"
+    check "load during the boot" $status 143 '^stopped: load .* above 0 during booting'
     # shellcheck disable=SC2016 # written into the script as they stand
     printf '#!/bin/sh\necho "$1 $2" >"%s.args"\nshift 2\nexec "$@"\n' "$fake" >"$fake"
     chmod +x "$fake"
@@ -141,8 +144,12 @@ step() {
 }
 # $PPID is the run's `timeout`, which passes the signal to every process of the run, the build included.
 watch() {
-    local load stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))}
+    local load stop
     while sleep "${PREVIEW_STOP_EVERY:-5}"; do
+        case $(cat "$work/step") in
+        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$((8 * $(sysctl -n hw.ncpu)))} ;;
+        *) stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))} ;;
+        esac
         load=$(load_now)
         if above "$load" "$stop"; then
             echo "stopped: load $load is above $stop during $(cat "$work/step")" >&2
@@ -154,7 +161,7 @@ watch() {
 if [ "${PREVIEW_HOLD:-}" = nosim ]; then # the self-test: no simulator at all
     trap 'rm -rf "$work" $lock' EXIT
     trap 'exit 143' TERM
-    step hold
+    step "${PREVIEW_HOLD_STEP:-hold}"
     watch &
     sleep 60
     exit 1
