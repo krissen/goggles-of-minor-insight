@@ -10,6 +10,8 @@ struct NoticeSettings: View {
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     @AppStorage(RaidLog.key) private var raids = false
+    @AppStorage(NoticeChoice.item.key) private var itemNotices = true
+    @AppStorage(NoticeChoice.record.key) private var recordNotices = true
     @AppStorage(NoticeChoice.war.key) private var war = true
     @AppStorage(NoticeChoice.warRead.key) private var warRead = true
     @AppStorage(NoticeKind.warReadVibrationKey) private var warReadVibration = false
@@ -20,6 +22,9 @@ struct NoticeSettings: View {
     @State private var refused = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+
+    /// The signal at a stop and the three vibrations stand under Kingdom war, and are the items' and the record's too.
+    private var others: Bool { inventory && itemNotices || record && recordNotices }
 
     var body: some View {
         ThemedForm {
@@ -46,19 +51,21 @@ struct NoticeSettings: View {
                     Heading("Player record")
                 }
             }
-            if kingdom {
+            if kingdom || others {
                 Section {
-                    NoticeSwitch(.war, "War notifications", "Off: no notifications or stop signal from the war. On: the ones chosen below.")
-                    if war {
+                    if kingdom { NoticeSwitch(.war, "War notifications", "Off: no notifications or stop signal from the war. On: the ones chosen below.") }
+                    if kingdom, war {
                         NoticeSwitch(.warStart, "The scan starts", "Off: no notifications. On: a notification when the war page is seen.")
                         NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
                         NoticeSwitch(.warRead, "The war is read", "Off: no notifications. On: a notification when both lists are complete.")
-                        if warRead {
-                            Explained("Off: only the notification. On: the phone also vibrates three times when both lists are complete, and when the player record or an adorned item has been read.") {
-                                Toggle("Vibrate when the war is read", isOn: $warReadVibration)
-                                    .onChange(of: warReadVibration) { FrameSink.note("setting vibrate when the war is read: \(warReadVibration ? "on" : "off")") }
-                            }
+                    }
+                    if kingdom && war && warRead || others {
+                        Explained("Off: only the notification. On: the phone also vibrates three times when both lists are complete, and when the player record or an adorned item has been read.") {
+                            Toggle("Vibrate when the war is read", isOn: $warReadVibration)
+                                .onChange(of: warReadVibration) { FrameSink.note("setting vibrate when the war is read: \(warReadVibration ? "on" : "off")") }
                         }
+                    }
+                    if kingdom, war {
                         NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
@@ -67,9 +74,9 @@ struct NoticeSettings: View {
                             }
                         }
                         .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
-                        if byStops {
-                            NavigationLink { StopSettings() } label: { LabeledContent("Stops") { Text(stopSignal.title) } }
-                        }
+                    }
+                    if kingdom && war && byStops || others {
+                        NavigationLink { StopSettings() } label: { LabeledContent("Stops") { Text(stopSignal.title) } }
                     }
                 } header: {
                     Heading("Kingdom war")
