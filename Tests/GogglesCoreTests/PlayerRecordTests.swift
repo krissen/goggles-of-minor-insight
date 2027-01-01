@@ -228,23 +228,40 @@ final class PlayerRecordTests: XCTestCase {
     func testAMisreadEventGetsItsListedName() {
         let misread = ["Beasttelled": "Beastfelled", "Reactfelled": "Beastfelled", "Rittfall": "Riftfall", "Kingstall": "Kingsfall", "a Wyrmhunt": "Wyrmhunt",
                        "Ornaversary:": "Ornaversary!", "The Plight of Apollyor": "The Plight of Apollyon"]
-        for (read, event) in misread { XCTAssertEqual(PlayerScreen.event(read, in: listed), event, read) }
-        for event in listed { XCTAssertEqual(PlayerScreen.event(event, in: listed), event) }
+        for (read, event) in misread { XCTAssertEqual(PlayerScreen.listed(read, in: listed), event, read) }
+        for event in listed { XCTAssertEqual(PlayerScreen.listed(event, in: listed), event) }
         // Not on the list, another name that is alike, and an event that follows a listed one.
         for other in ["Frostfallen", "Frosttallen", "ste Froctfallen", "King's Guard", "Riftfall II", "Riftfall 2", "Rittfall 2", "Ragnarok: Chapter 2", "Level"] {
-            XCTAssertNil(PlayerScreen.event(other, in: listed), other)
+            XCTAssertNil(PlayerScreen.listed(other, in: listed), other)
         }
-        XCTAssertNil(PlayerScreen.event("Riftfald", in: ["Riftfall", "Riftfalx"]), "two as near")
-        XCTAssertNil(PlayerScreen.event("Rittfall", in: []))
+        XCTAssertNil(PlayerScreen.listed("Riftfald", in: ["Riftfall", "Riftfalx"]), "two as near")
+        XCTAssertNil(PlayerScreen.listed("Rittfall", in: []))
     }
 
-    func testOnlyEventsAreCorrectedOnTheScreen() {
+    /// From the recordings and the phone's saved readings, as above.
+    func testAMisreadLineOfTheGameGetsItsName() {
+        let misread = ["Bosses slair": "Bosses slain", "bosses slam": "Bosses slain", "Bossi, slain": "Bosses slain", "Monaters slaim": "Monsters slain",
+                       "Plavers defeated": "Players defeated", "Quests conaleted": "Quests completed", "Fish Crught": "Fish caught",
+                       "Path of lorment": "Path of Torment", "Path of Melancholy.": "Path of Melancholy", "Titantelled Guild": "Titanfelled Guild"]
+        let all = PlayerScreen.names(under: nil, events: listed)
+        for (read, name) in misread { XCTAssertEqual(PlayerScreen.listed(read, in: all), name, read) }
+        for name in all { XCTAssertEqual(PlayerScreen.listed(name, in: all), name) }
+        // Read from a row half hidden, other rows of the record, and lines the game may get.
+        for other in ["Bosses sram", "Busses oran", "Monster", "Level 10", "Level", "Class", "Kingdom", "Global Rank", "Regional rank", "Bosses slain twice",
+                      "Areas lost", "Path of Sorrow", "Hunter's Guild"] {
+            XCTAssertNil(PlayerScreen.listed(other, in: all), other)
+        }
+        // No two names are near enough to be taken for each other.
+        for (at, a) in all.enumerated() { for b in all[(at + 1)...] { XCTAssertGreaterThanOrEqual(RaidReader.distance(War.letters(a), War.letters(b)), 4, a + ", " + b) } }
+    }
+
+    func testALineIsComparedWithThoseUnderItsHeading() {
         func row(_ y: Double, _ label: String, _ value: String) -> [Row] { [(0.04, 0.3, y, label), (0.8, 0.96, y, value)] }
         var page = PlayerScreen(rows: [(0.4, 0.6, 0.15, "EVENTS")] + row(0.2, "Kingstall", "Rank 11") + row(0.3, "Beasttelled", "Rank 26")
-            + row(0.35, "Beastfelled", "Rank 27") + [(0.4, 0.6, 0.4, "GUILDS")] + row(0.5, "Wyrmhumt", "Level 3"))
-        XCTAssertEqual(page.correct(events: listed).map { $0.read + " " + $0.event }, ["Kingstall Kingsfall"])
+            + row(0.35, "Beastfelled", "Rank 27") + [(0.4, 0.6, 0.4, "GUILDS")] + row(0.5, "Wyrmhumt", "Level 3") + row(0.55, "Titantelled Guild", "Level 54"))
+        XCTAssertEqual(page.correct(events: listed).map { $0.read + " " + $0.name }, ["Kingstall Kingsfall", "Titantelled Guild Titanfelled Guild"])
         // Two rows are two, and a guild is not compared with events.
-        XCTAssertEqual(page.stats, ["Kingsfall": "Rank 11", "Beasttelled": "Rank 26", "Beastfelled": "Rank 27", "Wyrmhumt": "Level 3"])
+        XCTAssertEqual(page.stats, ["Kingsfall": "Rank 11", "Beasttelled": "Rank 26", "Beastfelled": "Rank 27", "Wyrmhumt": "Level 3", "Titanfelled Guild": "Level 54"])
         XCTAssertEqual(page.under["Kingsfall"], "EVENTS")
         XCTAssertNil(page.under["Kingstall"])
         // Scrolled past the heading, and at the lower edge.
@@ -263,7 +280,7 @@ final class PlayerRecordTests: XCTestCase {
         """
         var log = try JSONDecoder().decode(RankLog.self, from: Data(file.utf8))
         let done = log.correct(events: listed)
-        XCTAssertEqual(done.map { [$0.read, $0.event, "\($0.days)", "\($0.kept)"] }, [["Kingstall", "Kingsfall", "2", "0"]])
+        XCTAssertEqual(done.map { [$0.read, $0.name, "\($0.days)", "\($0.kept)"] }, [["Kingstall", "Kingsfall", "2", "0"]])
         XCTAssertEqual(log.measurements.map { $0.number("Kingsfall") }, [12, 11])
         XCTAssertEqual(log.measurements.map { $0.stats["Kingstall"] }, [nil, nil])
         XCTAssertEqual(log.measurements[1].seen, ["Kingsfall": 11])

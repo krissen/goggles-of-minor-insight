@@ -35,7 +35,7 @@ enum RankStore {
         let before = log
         change(&log)
         for line in log.correct(events: Catalog.bundled.events) where line.days > 0 {
-            FrameSink.note("record: saved line '\(line.read)' merged into '\(line.event)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both")
+            FrameSink.note("record: saved line '\(line.read)' merged into '\(line.name)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both")
         }
         if later {
             if log != before { held = log }

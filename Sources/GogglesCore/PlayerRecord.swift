@@ -4,6 +4,16 @@ import Foundation
 /// right, whatever the label is. The game adds statistics now and then, and none of them needs to be known here.
 public struct PlayerScreen: Equatable {
     public static let headers: Set<String> = ["PLAYER", "RANKINGS", "EQUIPMENT", "EVENTS", "GUILDS", "ANGUISH", "STATISTICS"]
+    /// The lines the game has had under these headings, as they stand in recordings of the whole record. The player's own
+    /// details and the ranks are not here: "Level", "Class" and "Kingdom" are short, and words of other pages are near them.
+    static let lines = [
+        "GUILDS": ["Traveler's Guild", "Angler's Guild", "Circle of Anguish", "Titanfelled Guild", "Blades of Finesse", "Spelunking Guild",
+                   "Seer's Guild", "Conqueror's Guild", "Monumental Guild", "King's Guard"],
+        "ANGUISH": ["Path of Despair", "Path of Melancholy", "Path of Agony", "Path of Torment"],
+        "STATISTICS": ["Monsters slain", "Bosses slain", "Players defeated", "Quests completed", "Areas explored", "Areas taken", "Dungeons cleared",
+                       "Monuments cleared", "Towers cleared", "Coliseum wins", "Items upgraded", "Fish caught", "Distance travelled", "Reputation",
+                       "Endless record", "Entries completed"],
+    ]
     public var stats: [String: String] = [:]
     /// The heading each label stood under, for the labels that had one in view.
     public var under: [String: String] = [:]
@@ -59,34 +69,40 @@ public struct PlayerScreen: Equatable {
         }
     }
 
-    /// Gives the misread labels of events their listed names, and returns what was corrected. A label without a heading in
-    /// view can be an event's too. One whose right name is on the screen as well is left, since they are two rows.
+    /// Gives misread labels their listed names, and returns what was corrected. A label is compared with the names under its
+    /// heading, or with all of them when no heading is in view. One whose right name is on the screen as well is left, since they are two rows.
     @discardableResult
-    public mutating func correct(events: [String]) -> [(read: String, event: String)] {
-        var corrected: [(read: String, event: String)] = []
-        for label in stats.keys.sorted() where under[label] ?? "EVENTS" == "EVENTS" {
-            guard let event = Self.event(label, in: events), event != label, stats[event] == nil else { continue }
-            (stats[event], under[event]) = (stats.removeValue(forKey: label), under.removeValue(forKey: label))
-            if atEdge.remove(label) != nil { atEdge.insert(event) }
-            corrected.append((label, event))
+    public mutating func correct(events: [String]) -> [(read: String, name: String)] {
+        var corrected: [(read: String, name: String)] = []
+        for label in stats.keys.sorted() {
+            guard let name = Self.listed(label, in: Self.names(under: under[label], events: events)), name != label, stats[name] == nil else { continue }
+            (stats[name], under[name]) = (stats.removeValue(forKey: label), under.removeValue(forKey: label))
+            if atEdge.remove(label) != nil { atEdge.insert(name) }
+            corrected.append((label, name))
         }
         return corrected
     }
 
-    /// The listed event that a label stands for: the only nearest one, at most two letters and a fourth of the name away.
-    /// No two listed names are less than four letters apart, and no misread event in the saved readings was more than two
-    /// from its name. Nil for a label with more after the name or with other digits, "Riftfall II": an event of its own.
-    static func event(_ label: String, in events: [String]) -> String? {
-        if events.contains(label) { return label }
+    static func names(under heading: String?, events: [String]) -> [String] {
+        guard let heading else { return events + lines.values.joined() }
+        return heading == "EVENTS" ? events : lines[heading] ?? []
+    }
+
+    /// The listed name that a label stands for: the only nearest one, at most two letters and a fourth of the name away.
+    /// No two listed names are less than four letters apart. Further than two from its name stood mostly what was half
+    /// hidden, and its value is wrong too: "Bosses sram" with 70 303 for 98 363. Nil for a label with more after the name
+    /// or with other digits, "Riftfall II": a line of its own.
+    static func listed(_ label: String, in names: [String]) -> String? {
+        if names.contains(label) { return label }
         let read = War.letters(label)
         func digits(_ text: String) -> String { text.filter(\.isNumber) }
-        let near = events.compactMap { event in
-            let name = War.letters(event), apart = RaidReader.distance(read, name)
+        let near = names.compactMap { listed in
+            let name = War.letters(listed), apart = RaidReader.distance(read, name)
             return apart <= min(2, min(read.count, name.count) / 4) && digits(read) == digits(name) && (apart == 0 || !read.hasPrefix(name))
-                ? (apart: apart, event: event) : nil
+                ? (apart: apart, name: listed) : nil
         }.sorted { $0.apart < $1.apart }
         guard let best = near.first, near.count == 1 || near[1].apart > best.apart else { return nil }
-        return best.event
+        return best.name
     }
 }
 
@@ -293,27 +309,26 @@ public struct RankLog: Equatable, Codable {
         if !measurements.contains(where: { $0.stats[label] != nil }) { sections?[label] = nil }
     }
 
-    /// Merges saved lines under a misread event into the event's, day by day, and returns what was corrected. A day where
+    /// Merges saved lines under a misread name into the right one's, day by day, and returns what was corrected. A day where
     /// the two have different values keeps both lines: which one is right is not known here.
-    public mutating func correct(events: [String]) -> [(read: String, event: String, days: Int, kept: Int)] {
-        let labels = Set(measurements.flatMap(\.stats.keys)).filter { sections?[$0] ?? "EVENTS" == "EVENTS" }
-        return labels.sorted().compactMap { label in
-            guard let event = PlayerScreen.event(label, in: events), event != label else { return nil }
+    public mutating func correct(events: [String]) -> [(read: String, name: String, days: Int, kept: Int)] {
+        Set(measurements.flatMap(\.stats.keys)).sorted().compactMap { label in
+            guard let name = PlayerScreen.listed(label, in: PlayerScreen.names(under: sections?[label], events: events)), name != label else { return nil }
             var (days, kept) = (0, 0)
             for at in measurements.indices {
                 guard let value = measurements[at].stats[label] else { continue }
-                if let own = measurements[at].stats[event], own != value, Self.number(own) == nil || Self.number(own) != Self.number(value) {
+                if let own = measurements[at].stats[name], own != value, Self.number(own) == nil || Self.number(own) != Self.number(value) {
                     kept += 1
                     continue
                 }
-                if measurements[at].stats[event] == nil { measurements[at].stats[event] = value }
+                if measurements[at].stats[name] == nil { measurements[at].stats[name] = value }
                 measurements[at].stats[label] = nil
-                if let times = measurements[at].seen?.removeValue(forKey: label) { measurements[at].seen?[event, default: 0] += times }
+                if let times = measurements[at].seen?.removeValue(forKey: label) { measurements[at].seen?[name, default: 0] += times }
                 days += 1
             }
-            if let heading = sections?[label], sections?[event] == nil { sections?[event] = heading }
+            if let heading = sections?[label], sections?[name] == nil { sections?[name] = heading }
             if kept == 0 { sections?[label] = nil }
-            return (label, event, days, kept)
+            return (label, name, days, kept)
         }
     }
 

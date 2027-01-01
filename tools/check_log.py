@@ -100,7 +100,7 @@ NOT_LOGGED = {
 # what that is. A line that changes is asked about again.
 VALUES = {
     "App/Rank.swift": {
-        r'''"record: saved line '\(line.read)' merged into '\(line.event)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both"''': "a label at most two letters from an event of the catalog, and the event",
+        r'''"record: saved line '\(line.read)' merged into '\(line.name)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both"''': "a label at most two letters from a line the game has, and that line",
     },
     "App/GogglesApp.swift": {
         r'"item read under \(cover)"': "one of the app's two names for what lay over the screen",
@@ -119,7 +119,7 @@ VALUES = {
         r'"\(line) battery \(Int(device.batteryLevel * 100))%, \(how)"': "the caller's words, the battery's level and whether it charges",
         r'"readings back to speed after \(Int(seconds)) s, \(Int(slow)) slow readings; \(record.state), queue \(record.queue)"': "counts, the phone's state and a queue's class",
         r'''"no number read for '\(label)'"''': "a label of the player record, the game's own words",
-        r'''"record: event read as '\(line.read)' is '\(line.event)'"''': "a label at most two letters from an event of the catalog, and the event",
+        r'''"record: line read as '\(line.read)' is '\(line.name)'"''': "a label at most two letters from a line the game has, and that line",
         r'''"thousands separator '\(separator)' in '\(tracker.held?.displayName ?? "")'"''': "one punctuation mark and the name of the item on screen",
         r'''"rating \(doubt.rawValue)"''': "one of the app's three words for a doubted rating, no value",
         r'''"keyboard is given the outcome \(barOutcome.rawValue)"''': "one of the app's outcomes of an item, no name",

@@ -183,7 +183,7 @@ final class Capture: NSObject, ObservableObject {
     @Published var notifications = String(localized: "not asked")
     @Published var notificationsAllowed = false
     @Published var seen = "–"
-    /// Written once at the start, so that misread events saved by an earlier build are merged.
+    /// Written once at the start, so that misread lines saved by an earlier build are merged.
     @Published var rank = RankStore.update { _ in }
     @Published var wars = WarStore.load()
     /// Counts the banners saved, so that the picture on the record page is read again.
@@ -504,8 +504,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
     private var raids = RaidReader(names: Catalog.bundled.raids)
-    /// The misread events already said in the log in this capture.
-    private var correctedEvents: Set<String> = []
+    /// The misread lines of the record already said in the log in this capture.
+    private var correctedLines: Set<String> = []
     private var waiting: (CMSampleBuffer, Date)?
     /// When the player record last gave something, whether its last section has been in view, and how many
     /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
@@ -595,7 +595,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
             raids = RaidReader(names: Catalog.bundled.raids)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
-            correctedEvents = []
+            correctedLines = []
             (awayFromWar, warSighted) = (0, .distantPast)
             (recordSeen, recordRead, scrolled, followed, awayFromPage, lastShown, announced, itemAwaited) = (false, false, nil, nil, 0, .distantPast, 0, false)
             (recordDay, recordUnsaved) = (nil, false)
@@ -1508,8 +1508,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool, seen: Date = Date()) {
         var screen = Self.screen(found)
-        for line in screen.correct(events: Catalog.bundled.events) where correctedEvents.insert(line.read).inserted {
-            Self.note("record: event read as '\(line.read)' is '\(line.event)'")
+        for line in screen.correct(events: Catalog.bundled.events) where correctedLines.insert(line.read).inserted {
+            Self.note("record: line read as '\(line.read)' is '\(line.name)'")
         }
         if !screen.unread.isEmpty {
             for label in RankStore.load().unread(screen) { Self.note("no number read for '\(label)'") }
