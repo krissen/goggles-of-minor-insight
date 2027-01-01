@@ -51,6 +51,16 @@
         }
       }
     },
+    "Developer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utvecklare"
+          }
+        }
+      }
+    },
     "Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
       "localizations" : {
         "sv" : {
@@ -3436,16 +3446,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vilken dag?"
-          }
-        }
-      }
-    },
-    "Who makes it" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vem som gör den"
           }
         }
       }

@@ -30,7 +30,7 @@ struct AboutView: View {
             Section {
                 Text("I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you’ll find some of it useful, too?")
             } header: {
-                Heading("Who makes it")
+                Heading("Developer")
             }
             Section {
                 link("Documentation", Self.repository + "#documentation")

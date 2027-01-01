@@ -41,7 +41,7 @@ private struct Contact: View {
         HStack {
             Text(name).foregroundStyle(Game.tint)
             Spacer()
-            Text(value).foregroundStyle(.secondary)
+            Text(value).foregroundStyle(Game.tint)
             Image(systemName: sign).foregroundStyle(Game.tint)
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
@@ -54,7 +54,7 @@ private struct About: View {
         Phone(title: "About", back: true) {
             Name()
             Words(words: "GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (199% Gnome's Hat). GoMI also keeps your player record, your kingdom's wars and the raids you start. Everything happens on your phone.")
-            Head(title: "Who makes it")
+            Head(title: "Developer")
             Words(words: "I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you\u{2019}ll find some of it useful, too?")
                 .padding(.top, 10)
             Head(title: "Help")
