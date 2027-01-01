@@ -24,11 +24,12 @@ for name in war_names measure_tabs; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/../Sources/GogglesCore/War.swift" "$tools/$name.swift"
 done
 swiftc -parse-as-library -o "$tmp/built/bar_icons" "$tools/../Sources/GogglesCore/KeyboardText.swift" "$tools/bar_icons.swift"
+swiftc -parse-as-library -o "$tmp/built/measure_cost" "$tools/../Sources/GogglesCore/CostLine.swift" "$tmp/repo/tools/measure_cost.swift"
 swiftc -parse-as-library -o "$tmp/built/replay_stops" "$tools/../Sources/GogglesCore/Stops.swift" "$tools/replay_stops.swift"
 swiftc -parse-as-library -o "$tmp/built/read_item" "$tools"/../Sources/GogglesCore/*.swift "$tools/read_item.swift"
 swiftc -parse-as-library -o "$tmp/built/notice_matrix" "$tools"/../Sources/GogglesCore/*.swift "$tools/notice_matrix.swift"
 swiftc -parse-as-library -o "$tmp/built/measure_raid_log" "$tools"/../Sources/GogglesCore/*.swift "$tools/measure_raid_log.swift"
-for name in notice_mock raid_views_mock start_heading stops_mock; do
+for name in about_mock notice_mock raid_views_mock start_heading stops_mock; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/mock_kit.swift" "$tools/$name.swift"
 done
 swiftc -parse-as-library -o "$tmp/built/start_rows" "$tools/../App/ScanRow.swift" "$tools/mock_kit.swift" "$tools/start_rows.swift"
@@ -56,7 +57,7 @@ for tool in "$tmp"/repo/tools/* "$tmp"/repo/tools/replay/*; do
         # The replay runner's folder, scenarios and the two sources run.py builds into it; a table of data; what
         # measure_assessment.sh and check_notices_sv.py build; and those tried below, built as their heads say.
         replay | scenarios | Main.swift | Shim.swift | specializations.json | measure_assessment.swift | notices_sv.swift) continue ;;
-        bar_icons.swift | measure_raid_log.swift | measure_tabs.swift | notice_matrix.swift | notice_mock.swift | raid_views_mock.swift | read_item.swift | replay_stops.swift | start_heading.swift | start_rows.swift | stops_mock.swift | war_names.swift) continue ;;
+        about_mock.swift | bar_icons.swift | measure_cost.swift | measure_raid_log.swift | measure_tabs.swift | notice_matrix.swift | notice_mock.swift | raid_views_mock.swift | read_item.swift | replay_stops.swift | start_heading.swift | start_rows.swift | stops_mock.swift | war_names.swift) continue ;;
         # Not run by themselves: a module, the sourced lines, and the part of measure_assess.py that it builds.
         guard_write.py | jobs.py | usage.py | usage.sh | measure_assess.swift | war_count.swift | war_lines.swift | measure_raid.swift | mock_kit.swift) continue ;;
         *.py) set -- python3 -I "$tool" ;;
@@ -70,7 +71,7 @@ for tool in "$tmp"/repo/tools/* "$tmp"/repo/tools/replay/*; do
     # test_local.sh hands its arguments to swift test.
     [ "${tool##*/}" = test_local.sh ] || try 2 --no-such-option "$@"
 done
-for name in war_count war_lines measure_raid measure_raid_log war_names measure_tabs replay_stops read_item bar_icons notice_matrix notice_mock raid_views_mock start_heading start_rows stops_mock; do
+for name in war_count war_lines measure_raid measure_raid_log measure_cost war_names measure_tabs replay_stops read_item bar_icons about_mock notice_matrix notice_mock raid_views_mock start_heading start_rows stops_mock; do
     try 0 --help "$tmp/built/$name"
     try 0 -h "$tmp/built/$name"
     try 2 --no-such-option "$tmp/built/$name"

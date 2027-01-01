@@ -167,6 +167,7 @@ extension RaidReader.Event {
     public var line: String {
         switch self {
         case .costPage(let raid, let cost): "raid: cost page of \(raid), \(cost) orns"
+        case .noCoinRead(let raid, let cost): "raid: \(raid), \(cost) orns: no coin read before it in any look"
         case .startedPage(let raid): "raid: started page of \(raid)"
         case .renamed(let read, let raid): "raid: name read as \(read), taken as \(raid)"
         case .started(let start): "raid: counted \(start.raid), \(start.cost) orns\(start.berserk ? ", berserk" : "")"

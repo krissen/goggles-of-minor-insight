@@ -5819,6 +5819,206 @@
           }
         }
       }
+    },
+    "About" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om appen"
+          }
+        }
+      }
+    },
+    "Who makes it" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vem som gör den"
+          }
+        }
+      }
+    },
+    "I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you’ll find some of it useful, too?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jag heter Kristian Niemi (IGN: ShaidarHaran). Gjorde appen för att stilla mina egna, högst subjektiva behov. Kanske har du också nytta av något i den?"
+          }
+        }
+      }
+    },
+    "Help" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjälp"
+          }
+        }
+      }
+    },
+    "Documentation" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokumentation"
+          }
+        }
+      }
+    },
+    "Report a fault" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapportera ett fel"
+          }
+        }
+      }
+    },
+    "Source code" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Källkod"
+          }
+        }
+      }
+    },
+    "All faults in the app are mine. I will gladly fix them if I hear of them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla fel i appen är mina. Jag rättar dem gärna om jag får veta om dem."
+          }
+        }
+      }
+    },
+    "Assessment formulas and base stats. MIT licence." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formler för värderingen och grundvärden. MIT-licens."
+          }
+        }
+      }
+    },
+    "The list of element words." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listan med elementord."
+          }
+        }
+      }
+    },
+    "Typefaces. SIL Open Font License 1.1." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typsnitt. SIL Open Font License 1.1."
+          }
+        }
+      }
+    },
+    "Licences" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Licenser"
+          }
+        }
+      }
+    },
+    "Thanks to" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tack till"
+          }
+        }
+      }
+    },
+    "Privacy" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Integritet"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kopierat"
+          }
+        }
+      }
+    },
+    "Version" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version"
+          }
+        }
+      }
+    },
+    "A fan project, not affiliated with Northern Forge Studios. The game, its names and its art belong to them. GoMI is free software under the MIT licence." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ett fanprojekt utan koppling till Northern Forge Studios. Spelet, dess namn och dess grafik tillhör dem. GoMI är fri programvara under MIT-licensen."
+          }
+        }
+      }
+    },
+    "GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (%@). GoMI also keeps your player record, your kingdom's wars and the raids you start. Everything happens on your phone." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GoMI är en app vid sidan av Orna. Den läser av din skärm och säger om ett föremål är gomi (japanska: skräp) eller ornate. Dess tangentbord kan sätta in namnet åt dig (%@). GoMI håller också reda på din spelarstatistik, ditt rikes krig och raiderna du startar. Allt sker på din telefon."
+          }
+        }
+      }
+    },
+    "Contact" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kontakt"
+          }
+        }
+      }
+    },
+    "Email" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mejl"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
