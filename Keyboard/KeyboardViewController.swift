@@ -137,6 +137,9 @@ final class KeyboardViewController: UIInputViewController {
         self.icon = icon
         stack.inert = icon
         top.spacing = 6
+        // Set in from the rows of keys, since the keyboard's background curves in at this height.
+        top.isLayoutMarginsRelativeArrangement = true
+        top.directionalLayoutMargins = .init(top: 0, leading: 8, bottom: 0, trailing: 8)
 
         // Laid out as the system keyboard, so that it need not be switched for searching and small edits.
         // shortcut: no word suggestions or swipe typing; add them if the keyboard is used for more than names and searches
