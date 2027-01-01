@@ -92,6 +92,7 @@ binary = package / ".build/debug/Replay"
 
 def play(numbered):
     number, scenario = numbered
+    # shortcut: a run.py that is killed leaves ~/Library/Preferences/replay-*.plist behind; delete them by hand if they pile up.
     # The app's settings are kept by the program's name, not under CFFIXED_USER_HOME, so each run at once needs its own.
     name = f"replay-{os.getpid()}-{number}"
     with tempfile.TemporaryDirectory() as home:
