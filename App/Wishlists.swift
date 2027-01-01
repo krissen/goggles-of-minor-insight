@@ -11,6 +11,8 @@ enum WishlistStore {
     static let markKey = "wishlistMark"
     static let standardMark = "🥳"
 
+    static func removeOld() { file.removeOld() }
+
     static func load() -> [Wishlist] { file.load() }
 
     /// A list is imported here and files of all data behind the gear, so a change reads and writes the file in one go.

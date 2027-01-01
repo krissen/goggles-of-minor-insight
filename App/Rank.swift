@@ -17,6 +17,8 @@ enum RankStore {
     /// Nil when the file cannot be read.
     private static func current() -> RankLog? { held ?? file.read() }
 
+    static func removeOld() { file.removeOld() }
+
     static func load() -> RankLog {
         lock.lock()
         defer { lock.unlock() }

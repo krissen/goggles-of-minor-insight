@@ -25,7 +25,7 @@ Other players' names that the app reads from the game's screen are saved on your
 
 All of it stays until you remove it or delete the app. A backup of your phone, to iCloud or a computer, includes it, but not the diagnostics.
 
-If the app cannot understand the file of your record, wars, raids or wishlists, it renames the file and starts a new one. The old file stays on your phone, and in its backups, until you delete the app. It is not part of **Export all data** or the debug log.
+If the app cannot read one of its saved files, it starts a new one and keeps the old one for 90 days. This leaves time for an update that might restore your data.
 
 ## Diagnostics
 

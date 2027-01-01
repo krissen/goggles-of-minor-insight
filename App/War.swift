@@ -7,6 +7,8 @@ enum WarStore {
     private static let lock = NSLock()
     private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wars.json"), empty: WarLog()) { FrameSink.note($0) }
 
+    static func removeOld() { file.removeOld() }
+
     static func load() -> WarLog { file.load() }
 
     /// Where the kingdom keeps its wars on the web, as the player has typed it. Empty until then.

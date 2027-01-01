@@ -7,6 +7,8 @@ enum RaidStore {
     private static let lock = NSLock()
     private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("raids.json"), empty: RaidLog()) { FrameSink.note($0) }
 
+    static func removeOld() { file.removeOld() }
+
     static func load() -> RaidLog { file.load() }
 
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
