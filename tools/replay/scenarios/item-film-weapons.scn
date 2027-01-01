@@ -1,0 +1,974 @@
+# Two weapons from a film of 2027-01-01, written with tools/replay/record.py --screens: their adornments are placed with
+# the weapons in the source, and one bullet is read as "i". The list between them names no adornment.
+screen s1 ocr=400
+plain
+0.289 0.095 0.90 Godforged Angelic Arisen Qatvanga
+0.131 0.116 0.90 Inventory
+0.413 0.240 0.90 ... *
+0.590 0.240 0.90 ...
+0.498 0.262 0.90 Godforged Angelic Arisen Qatvanga
+0.497 0.279 0.90 Level 13
+0.497 0.308 0.90 Locked
+0.500 0.344 0.90 * 10
+0.500 0.383 0.90 Archistaff of Mammon, the demon of hubris.
+0.125 0.422 0.90 STATS-
+0.219 0.448 0.90 Mana: 918 (+918)
+0.467 0.448 0.90 Att: 166 (-122)
+0.738 0.449 0.90 Mag: 1 822 (+1 534)
+0.254 0.475 0.90 Def: 99 (+99)
+0.595 0.474 0.90 Res: 99 (+99) Dex: 140 (+140)
+0.240 0.501 0.90 Ward: 169% (+169)
+0.628 0.501 0.90 Foresight: 7 (+7) Crit: 23% (+23)
+0.486 0.527 0.90 Two handed
+0.498 0.557 0.90 HOLY
+0.145 0.610 0.90 ABILITY
+0.499 0.638 0.90 Despair
+0.500 0.666 0.90 Deals great arcane damage to all opponents.
+0.203 0.716 0.90 ADORNMENTS
+0.503 0.753 0.90 • Legendary Blackened Eye of Kerberos
+0.498 0.784 0.90 Crystallized eye of the Kerberos. It can grant a weapon
+0.498 0.811 0.90 additional properties when adorned upon it.
+0.486 0.838 0.90 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.525 0.881 0.90 Legendary Arisen Teardrop
+0.268 0.911 0.90 A relic of Mammon
+0.726 0.912 0.90 f granting a piece of
+0.293 0.938 0.90 equipment addition.
+0.708 0.937 0.90 er while occasionally
+screen s2 ocr=400
+plain
+0.254 0.092 0.90 Def: 99 (+99)
+0.593 0.092 0.90 Res: 99 (+99) Dex: 140 (+140)
+0.240 0.119 0.90 Ward: 169% (+169)
+0.628 0.119 0.90 Foresight: 7 (+7) Crit: 23% (+23)
+0.486 0.144 0.90 Two handed
+0.498 0.175 0.90 HOLY
+0.145 0.227 0.90 ABILITY
+0.498 0.255 0.90 Despair
+0.500 0.283 0.90 Deals great arcane damage to all opponents.
+0.205 0.334 0.90 ADORNMENTS
+0.503 0.370 0.90 • Legendary Blackened Eye of Kerberos
+0.497 0.401 0.90 Crystallized eye of the Kerberos. It can grant a weapon
+0.498 0.429 0.90 additional properties when adorned upon it.
+0.486 0.456 0.90 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.521 0.498 0.90 Legendary Arisen Teardrop
+0.498 0.529 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.556 0.90 equipment additional power while occasionally
+0.498 0.583 0.90 lowering an opponent's attack or magical power.
+0.487 0.610 0.90 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.486 0.634 0.90 Crit: 1%
+0.502 0.679 0.90 if Superior Arisen Teardrop
+0.498 0.710 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.737 0.90 equipment additional power while occasionally
+0.498 0.763 0.90 lowering an opponent's attack or magical power.
+0.487 0.791 0.90 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.486 0.815 0.90 Crit: 1%
+0.500 0.859 0.90 if Superior Arisen Teardrop
+0.282 0.889 0.90 A relic of Mammon ca
+0.716 0.891 0.90 of granting a piece of
+0.284 0.917 0.90 equipment additior
+0.719 0.917 0.90 while occasionally
+0.287 0.944 0.90 lowering an opponent
+0.707 0.944 0.90 ack or magical power.
+screen s3 ocr=400
+plain
+0.254 0.092 0.90 Def: 99 (+99)
+0.476 0.092 0.90 Res: 99 (+99)
+0.699 0.092 0.90 Dex: 140 (+140)
+0.240 0.119 0.90 Ward: 169% (+169)
+0.628 0.119 0.90 Foresight: 7 (+7) Crit: 23% (+23)
+0.486 0.144 0.90 Two handed
+0.498 0.175 0.90 HOLY
+0.145 0.227 0.90 ABILITY
+0.499 0.255 0.90 Despair
+0.500 0.283 0.90 Deals great arcane damage to all opponents.
+0.205 0.334 0.90 ADORNMENTS
+0.503 0.370 0.90 • Legendary Blackened Eye of Kerberos
+0.497 0.401 0.90 Crystallized eye of the Kerberos. It can grant a weapon
+0.498 0.429 0.90 additional properties when adorned upon it.
+0.486 0.456 0.90 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.521 0.498 0.90 Legendary Arisen Teardrop
+0.498 0.529 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.556 0.90 equipment additional power while occasionally
+0.498 0.583 0.90 lowering an opponent's attack or magical power.
+0.487 0.610 0.90 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.486 0.634 0.90 Crit: 1%
+0.502 0.679 0.90 if Superior Arisen Teardrop
+0.498 0.710 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.737 0.90 equipment additional power while occasionally
+0.498 0.763 0.90 lowering an opponent's attack or magical power.
+0.487 0.791 0.90 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.486 0.815 0.90 Crit: 1%
+0.500 0.859 0.90 i Superior Arisen Teardrop
+0.284 0.889 0.90 A relic of Mammon ca
+0.716 0.891 0.90 of granting a piece of
+0.284 0.917 0.90 equipment additior
+0.719 0.917 0.90 while occasionally
+0.287 0.944 0.90 lowering an opponent
+0.707 0.944 0.90 ack or magical power.
+screen s4 ocr=400
+plain
+0.486 0.097 0.90 Att: 16 Mag: 16 Def: 16 Res: 16 Ward: 2% Foresight: 7
+0.525 0.140 0.90 Legendary Arisen Teardrop
+0.498 0.170 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.198 0.90 equipment additional power while occasionally
+0.500 0.225 0.90 lowering an opponent's attack or magical power.
+0.487 0.250 0.90 Att: 14 Mag: 14 Def: 11 Res: 11 Dex: 16 Ward: 2%
+0.487 0.277 0.90 Crit: 1%
+0.522 0.320 0.90 Superior Arisen Teardrop
+0.498 0.351 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.378 0.90 equipment additional power while occasionally
+0.500 0.404 0.90 lowering an opponent's attack or magical power.
+0.487 0.431 0.90 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.486 0.456 0.90 Crit: 1%
+0.519 0.501 0.90 • Superior Arisen Teardrop
+0.498 0.531 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.558 0.90 equipment additional power while occasionally
+0.498 0.585 0.90 lowering an opponent's attack or magical power.
+0.487 0.613 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.637 0.90 Crit: 1%
+0.525 0.681 0.90 Superior Arisen Teardrop
+0.498 0.713 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.740 0.90 equipment additional power while occasionally
+0.500 0.765 0.90 lowering an opponent's attack or magical power.
+0.487 0.792 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.818 0.90 Crit: 1%
+0.525 0.862 0.90 Superior Arisen Teardrop
+0.279 0.892 0.90 A relic of Mammon ca
+0.727 0.894 0.90 † granting a piece of
+0.281 0.920 0.90 equipment additio
+0.721 0.920 0.90 while occasionally
+0.289 0.947 0.90 lowering an opponent
+0.702 0.946 0.90 tack or magical power.
+screen s5 ocr=400
+plain
+0.498 0.078 0.90 lowering an opponent's attack or magical power.
+0.487 0.104 0.90 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.486 0.129 0.90 Crit: 1%
+0.525 0.173 0.90 Superior Arisen Teardrop
+0.498 0.204 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.231 0.90 equipment additional power while occasionally
+0.498 0.257 0.90 lowering an opponent's attack or magical power.
+0.487 0.284 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.487 0.310 0.90 Crit: 1%
+0.521 0.353 0.90 Superior Arisen Teardrop
+0.498 0.384 0.90 A relic of Mammon capable of granting a piece of
+0.497 0.411 0.90 equipment additional power while occasionally
+0.498 0.437 0.90 lowering an opponent's attack or magical power.
+0.487 0.464 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.491 0.90 Crit: 1%
+0.519 0.533 0.90 Superior Arisen Teardrop
+0.498 0.565 0.90 A relic of Mammon capable of granting a piece of
+0.497 0.592 0.90 equipment additional power while occasionally
+0.497 0.618 0.90 lowering an opponent's attack or magical power.
+0.487 0.646 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.671 0.90 Crit: 1%
+0.525 0.714 0.90 Superior Arisen Teardrop
+0.498 0.746 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.772 0.90 equipment additional power while occasionally
+0.498 0.799 0.90 lowering an opponent's attack or magical power.
+0.487 0.826 0.90 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.851 0.90 Crit: 1%
+0.339 0.895 0.90 i Superior y
+0.661 0.894 0.90 the Morrigan
+0.268 0.926 0.90 A decaying adornmer
+0.726 0.925 0.90 le of increasing many
+0.498 0.953 0.90 attributes of a piece of equipment when adorned upon
+screen s6 ocr=400
+plain
+0.498 0.078 0.90 lowering an opponent's attack or magical power.
+0.487 0.104 0.90 Att: 11 Mag: 11 Def: 9 Res: 9 Dex: 16 Ward: 2%
+0.486 0.129 0.90 Crit: 1%
+0.525 0.173 0.90 Superior Arisen Teardrop
+0.498 0.204 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.231 0.90 equipment additional power while occasionally
+0.498 0.257 0.90 lowering an opponent's attack or magical power.
+0.487 0.284 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.487 0.310 0.90 Crit: 1%
+0.522 0.353 0.90 Superior Arisen Teardrop
+0.498 0.384 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.411 0.90 equipment additional power while occasionally
+0.498 0.437 0.90 lowering an opponent's attack or magical power.
+0.487 0.464 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.491 0.90 Crit: 1%
+0.521 0.533 0.90 Superior Arisen Teardrop
+0.498 0.565 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.592 0.90 equipment additional power while occasionally
+0.497 0.618 0.90 lowering an opponent's attack or magical power.
+0.487 0.645 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.671 0.90 Crit: 1%
+0.525 0.714 0.90 Superior Arisen Teardrop
+0.498 0.746 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.772 0.90 equipment additional power while occasionally
+0.498 0.799 0.90 lowering an opponent's attack or magical power.
+0.487 0.826 0.90 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.851 0.90 Crit: 1%
+0.339 0.895 0.90 * Superior p
+0.661 0.894 0.90 the Morrigan
+0.270 0.926 0.90 A decaying adornmer
+0.726 0.925 0.90 le of increasing many
+0.498 0.953 0.90 attributes of a piece of equipment when adorned upon
+screen s7 ocr=400
+plain
+0.524 0.110 0.90 Superior Arisen Teardrop
+0.498 0.141 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.168 0.90 equipment additional power while occasionally
+0.500 0.195 0.90 lowering an opponent's attack or magical power.
+0.487 0.222 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.246 0.90 Crit: 1%
+0.519 0.291 0.90 Superior Arisen Teardrop
+0.498 0.322 0.90 A relic of Mammon capable of granting a piece of
+0.500 0.349 0.90 equipment additional power while occasionally
+0.497 0.374 0.90 lowering an opponent's attack or magical power.
+0.487 0.402 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.487 0.427 0.90 Crit: 1%
+0.498 0.471 0.90 if Superior Arisen Teardrop
+0.498 0.502 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.529 0.90 equipment additional power while occasionally
+0.500 0.555 0.90 lowering an opponent's attack or magical power.
+0.487 0.582 0.90 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.608 0.90 Crit: 1%
+0.500 0.652 0.90 Superior Eye of the Morrigan
+0.497 0.682 0.90 A decaying adornment capable of increasing many
+0.497 0.709 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.762 0.90 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.519 0.806 0.90 Legendary Eye of the Morrigan
+0.497 0.837 0.90 A decaying adornment capable of increasing many
+0.498 0.863 0.90 attributes of a piece of equipment when adorned upon
+0.279 0.918 0.90 Att: 20 Mag: 20 Def
+0.707 0.917 0.90 13 Dex: 8 Crit: 2%
+0.508 0.957 0.90 • Sunerior Ferocious Rull's Eve
+screen s8 ocr=400
+plain
+0.498 0.089 0.90 lowering an opponent's attack or magical power.
+0.487 0.115 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.141 0.90 Crit: 1%
+0.525 0.185 0.90 Superior Arisen Teardrop
+0.498 0.216 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.243 0.90 equipment additional power while occasionally
+0.497 0.269 0.90 lowering an opponent's attack or magical power.
+0.486 0.295 0.90 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.322 0.90 Crit: 1%
+0.500 0.366 0.90 Superior Eye of the Morrigan
+0.498 0.397 0.90 A decaying adornment capable of increasing many
+0.498 0.423 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.476 0.90 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.506 0.520 0.90 * Legendary Eye of the Morrigan
+0.498 0.551 0.90 A decaying adornment capable of increasing many
+0.498 0.577 0.90 attributes of a piece of equipment when adorned upon
+0.500 0.604 0.90 it.
+0.486 0.632 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.505 0.673 0.90 • Superior Ferocious Bull's Eye
+0.498 0.705 0.90 A celestial adornment capable of increasing many
+0.498 0.731 0.90 attributes of a piece of equipment when adorned upon
+0.489 0.786 0.90 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.527 0.827 0.90 Ferocious Bull's Eye
+0.498 0.859 0.90 A celestial adornment capable of increasing many
+0.497 0.886 0.90 attributes of a piece of equiament when adorned upon
+0.333 0.939 0.90 Mana: 60 Att:
+0.643 0.940 0.90 g: 12 Crit: 4%
+screen s9 ocr=400
+plain
+0.500 0.089 0.90 lowering an opponent's attack or magical power.
+0.487 0.115 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.141 0.90 Crit: 1%
+0.525 0.185 0.90 Superior Arisen Teardrop
+0.498 0.216 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.243 0.90 equipment additional power while occasionally
+0.497 0.269 0.90 lowering an opponent's attack or magical power.
+0.486 0.295 0.90 Att: 10 Mag: 10 Def: 8 Res: 8 Dex: 16 Ward: 2%
+0.486 0.321 0.90 Crit: 1%
+0.500 0.366 0.90 Superior Eye of the Morrigan
+0.498 0.397 0.90 A decaying adornment capable of increasing many
+0.498 0.423 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.476 0.90 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.519 0.520 0.90 Legendary Eye of the Morrigan
+0.498 0.551 0.90 A decaying adornment capable of increasing many
+0.498 0.577 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.604 0.90 it.
+0.486 0.632 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.505 0.673 0.90 • Superior Ferocious Bull's Eye
+0.498 0.705 0.90 A celestial adornment capable of increasing many
+0.498 0.731 0.90 attributes of a piece of equipment when adorned upon
+0.489 0.786 0.90 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.527 0.827 0.90 Ferocious Bull's Eye
+0.497 0.859 0.90 A celestial adornment capable of increasing many
+0.498 0.886 0.90 attributes of a piece of equiament when adorned upon
+0.333 0.939 0.90 Mana: 60 Att:
+0.643 0.940 0.90 g: 12 Crit: 4%
+screen s10 ocr=400
+plain
+0.500 0.113 0.90 Superior Eye of the Morrigan
+0.498 0.144 0.90 A decaying adornment capable of increasing many
+0.498 0.170 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.223 0.90 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.524 0.267 0.90 Legendary Eye of the Morrigan
+0.497 0.298 0.90 A decaying adornment capable of increasing many
+0.498 0.324 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.379 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.511 0.421 0.90 • Superior Ferocious Bull's Eye
+0.498 0.452 0.90 A celestial adornment capable of increasing many
+0.497 0.478 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.506 0.90 it.
+0.492 0.533 0.90 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.527 0.574 0.90 Ferocious Bull's Eye
+0.498 0.606 0.90 A celestial adornment capable of increasing many
+0.497 0.634 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.687 0.90 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.527 0.729 0.90 Gorgon's Eye
+0.498 0.762 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.788 0.90 critical strike and your ability to resist negative status
+0.500 0.813 0.90 effects.
+0.487 0.842 0.90 Mana: -30 Crit: 4%
+0.524 0.883 0.90 Famed Jewel of Avalon
+0.265 0.914 0.90 A small adornment o
+0.263 0.942 0.90 many attributes of a piec
+0.730 0.916 0.90 capable of increasing
+0.737 0.942 0.90 quipment when adorned
+screen s11 ocr=400
+plain
+0.500 0.113 0.90 Superior Eye of the Morrigan
+0.498 0.144 0.90 A decaying adornment capable of increasing many
+0.497 0.170 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.223 0.90 Att: 15 Mag: 15 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.524 0.267 0.90 Legendary Eye of the Morrigan
+0.497 0.298 0.90 A decaying adornment capable of increasing many
+0.498 0.324 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.379 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.511 0.421 0.90 • Superior Ferocious Bull's Eye
+0.498 0.453 0.90 A celestial adornment capable of increasing many
+0.497 0.478 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.506 0.90 It.
+0.491 0.533 0.90 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.527 0.574 0.90 Ferocious Bull's Eye
+0.497 0.606 0.90 A celestial adornment capable of increasing many
+0.497 0.633 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.687 0.90 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.527 0.729 0.90 Gorgon's Eye
+0.498 0.762 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.788 0.90 critical strike and your ability to resist negative status
+0.500 0.813 0.90 effects.
+0.487 0.842 0.90 Mana: -30 Crit: 4%
+0.525 0.883 0.90 Famed Jewel of Avalon
+0.265 0.914 0.90 A small adornment o
+0.263 0.942 0.90 many attributes of a piec
+0.730 0.916 0.90 capable of increasing
+0.737 0.942 0.90 quipment when adorned
+screen s12 ocr=400
+plain
+0.486 0.117 0.90 Att: 20 Mag: 20 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.511 0.159 0.90 • Superior Ferocious Bull's Eye
+0.498 0.190 0.90 A celestial adornment capable of increasing many
+0.498 0.217 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.244 0.90 It.
+0.491 0.271 0.90 Mana: 67 Att: 14 Mag: 14 Crit: 4%
+0.525 0.312 0.90 Ferocious Bull's Eye
+0.498 0.344 0.90 A celestial adornment capable of increasing many
+0.497 0.372 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.398 0.90 It.
+0.489 0.425 0.90 Mana: 60 Att: 12 Mag: 12 Crit: 4%
+0.525 0.468 0.90 Gorgon's Eye
+0.498 0.500 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.526 0.90 critical strike and your ability to resist negative status
+0.500 0.552 0.90 effects.
+0.486 0.580 0.90 Mana: -30 Crit: 4%
+0.514 0.622 0.90 / Famed Jewel of Avalon
+0.497 0.654 0.90 A small adornment of Avalon capable of increasing
+0.497 0.681 0.90 many attributes of a piece of equipment when adorned
+0.501 0.707 0.90 upon it.
+0.486 0.735 0.90 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.511 0.775 0.90 i Famed Mammon's Teardrop
+0.498 0.808 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.836 0.90 equipment additional power while occasionally
+0.498 0.862 0.90 lowering an opponent's attack or magical power.
+0.267 0.889 0.90 Att: 11 Mag: 11 Def: 8 Res:
+0.713 0.887 0.90 Dex: 12 Ward: 2% Crit: 1%
+0.147 0.945 0.90 DETAILS
+screen s13 ocr=400
+plain
+0.500 0.096 0.90 effects.
+0.487 0.124 0.90 Mana: -30 Crit: 4%
+0.524 0.166 0.90 Famed Jewel of Avalon
+0.498 0.198 0.90 A small adornment of Avalon capable of increasing
+0.497 0.225 0.90 many attributes of a piece of equipment when adorned
+0.502 0.251 0.90 upon it.
+0.486 0.279 0.90 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.509 0.320 0.90 I Famed Mammon's Teardrop
+0.498 0.352 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.379 0.90 equipment additional power while occasionally
+0.498 0.405 0.90 lowering an opponent's attack or magical power.
+0.487 0.433 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.144 0.490 0.90 DETAILS
+0.472 0.520 0.90 Equip place Weapon
+0.533 0.554 0.90 Acquired 2024-04-22
+0.513 0.588 0.90 Category Archistaffs
+0.501 0.623 0.90 Slots 14/14
+0.554 0.652 0.90 Max: 14
+0.637 0.686 0.90 Causes Blind, T. Mag V, T. Att
+0.691 0.711 0.90 VV, T. Mag V V, T. Att
+0.691 0.738 0.90 VV, T. Mag v, T. Att
+0.691 0.766 0.90 vv, T. Mag vv, T. Att
+0.691 0.791 0.90 Vv, T. Mag VV, T. Att
+0.691 0.818 0.90 VV, T. Mag Vd, T. Att
+0.694 0.844 0.90 + V, T. Att V, T. Mag V
+0.506 0.877 0.90 Useable by Magic users
+0.385 0.910 0.90 Mate
+0.626 0.910 0.90 Ortanite
+screen s14 ocr=400
+plain
+0.499 0.095 0.90 effects.
+0.486 0.123 0.90 Mana: -30 Crit: 4%
+0.524 0.164 0.90 Famed Jewel of Avalon
+0.498 0.196 0.90 A small adornment of Avalon capable of increasing
+0.497 0.224 0.90 many attributes of a piece of equipment when adorned
+0.498 0.251 0.90 upon it.
+0.487 0.277 0.90 Mana: 10 Att: 10 Mag: 10 Dex: 16 Ward: 2%
+0.510 0.319 0.90 i Famed Mammon's Teardrop
+0.498 0.351 0.90 A relic of Mammon capable of granting a piece of
+0.498 0.378 0.90 equipment additional power while occasionally
+0.500 0.404 0.90 lowering an opponent's attack or magical power.
+0.487 0.432 0.90 Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%
+0.147 0.488 0.90 DETAILS
+0.472 0.519 0.90 Equip place Weapon
+0.533 0.554 0.90 Acquired 2024-04-22
+0.513 0.587 0.90 Category Archistaffs
+0.502 0.622 0.90 Slots 14/14
+0.554 0.650 0.90 Max: 14
+0.637 0.685 0.90 Causes Blind, T. Mag VV, T. Att
+0.691 0.711 0.90 VV, T. Mag Vd, T. Att
+0.691 0.738 0.90 vv, T. Mag v, T. Att
+0.691 0.764 0.90 vv, T. Mag Vv, T. Att
+0.691 0.791 0.90 VV, T. Mag Vd, T. Att
+0.691 0.817 0.90 VV, T. Mag Vd, T. Att
+0.694 0.843 0.90 VV, T. Att V, T. Mag V
+0.506 0.876 0.90 Useable by Magic users
+0.386 0.909 0.90 Mate
+0.628 0.909 0.90 Ortanite
+screen s15 ocr=400
+plain
+0.186 0.104 0.90 51 121 409 612
+0.439 0.104 0.90 121 751 674
+0.956 0.089 0.90 1025
+0.901 0.105 0.90 INBOX
+0.109 0.180 0.90 tatus
+0.121 0.219 0.90 Search...
+0.297 0.185 0.90 Inventory
+0.497 0.182 0.90 Runeshop
+0.522 0.217 0.90 Default •
+0.699 0.182 0.90 Arena
+0.678 0.218 0.90 MORE
+0.897 0.183 0.90 Dungeon
+0.096 0.293 0.90 New
+0.129 0.332 0.90 Curatives
+0.104 0.371 0.90 Items
+0.128 0.412 0.90 Weapons
+0.099 0.450 0.90 Head
+0.109 0.490 0.90 Armor
+0.131 0.528 0.90 Off-hand
+0.094 0.570 0.90 Legs
+0.145 0.607 0.90 Accessories
+0.118 0.647 0.90 Amities
+0.129 0.685 0.90 Materials
+0.150 0.726 0.90 Adornments
+0.139 0.763 0.90 Currencies
+0.093 0.803 0.90 Fish
+0.106 0.843 0.90 Other
+0.077 0.884 0.90 Junk
+0.525 0.293 0.90 193% Swansong
+0.446 0.311 0.90 Level 13
+0.483 0.329 0.90 Anguished 3
+0.599 0.365 0.90 Godforged Angelic Arisen
+0.464 0.385 0.90 Qatvanga
+0.440 0.402 0.90 Level 13
+0.573 0.439 0.90 189% Crook and Flail
+0.448 0.456 0.90 Level 10
+0.503 0.492 0.90 Celestial Lute
+0.451 0.511 0.90 Level 20
+0.573 0.549 0.90 169% Eastern Regalia
+0.448 0.565 0.90 Level 10
+0.557 0.602 0.90 129% Icy Swansong
+0.446 0.620 0.90 Level 13
+0.481 0.639 0.90 Anguished 1
+0.609 0.674 0.90 193% Fey Gerd's Bullwhip
+0.448 0.692 0.90 Level 12
+0.576 0.729 0.90 Demonforged Chimeric
+0.568 0.747 0.90 Ymir Brilliant Feathers
+0.438 0.766 0.90 Level 12
+0.547 0.804 0.90 195% Realmspikes
+0.448 0.821 0.90 Level 12
+0.566 0.856 0.90 Ornate Arisen Labrys
+0.448 0.875 0.90 Level 10
+0.407 0.911 0.90 Ce
+0.415 0.930 0.90 Pro
+0.421 0.950 0.90 Leve
+0.614 0.911 0.90 ute of
+0.909 0.309 0.90 VIEW
+0.909 0.382 0.90 VIEW
+0.909 0.446 0.90 VIEW
+0.910 0.500 0.90 VIEW
+0.909 0.555 0.90 VIEW
+0.909 0.619 0.90 VIEW
+0.909 0.682 0.90 VIEW
+0.909 0.746 0.90 VIEW
+0.909 0.810 0.90 VIEW
+0.909 0.865 0.90 VIEW
+0.909 0.930 0.90 VIEW
+screen s16 ocr=400
+plain
+0.300 0.095 0.90 Demonforged Chimeric Ymir Brilliant
+0.093 0.108 0.90 Feathers
+0.129 0.130 0.90 Inventory
+0.401 0.254 0.90 • 000091
+0.610 0.253 0.90 1 1 000
+0.498 0.275 0.90 Demonforged Chimeric Ymir Brilliant Feathers
+0.497 0.293 0.90 Level 12
+0.472 0.317 0.90 Exotic
+0.325 0.346 0.90 Locked
+0.580 0.347 0.90 Rating: 89.0/100
+0.517 0.382 0.90 10
+0.498 0.420 0.90 Chapter IX: Quetzalcoatl flew high, shedding her feathers in
+0.497 0.444 0.90 the air. As the sun melted her teathers, they filled the
+0.498 0.467 0.90 craters Bashe left behind, forming our lakes and rivers. Her
+0.497 0.490 0.90 remaining feathers form this scythe, and it will better align
+0.492 0.512 0.90 you with your faction's might.
+0.125 0.555 0.90 STATS
+0.487 0.581 0.90 Mana: -90 (-90) Att: 1 449 (+1 161) Mag: 69 (-219)
+0.487 0.607 0.90 Def: 47 (+47) Res: 47 (+47) Dex: 40 (+40)
+0.486 0.633 0.90 Ward: 141% (+141) Crit: 38% (+38) Two handed
+0.500 0.661 0.90 Faction Element Damage: +10%
+0.498 0.690 0.90 DRAGON
+0.144 0.742 0.90 ABILITY
+0.498 0.769 0.90 Slice
+0.500 0.798 0.90 Deals damage and may cause bleeding. Additionally, it
+0.502 0.824 0.90 may hit an additional opponent.
+0.205 0.874 0.90 ADORNMENTS
+0.372 0.911 0.90 • Orr
+0.268 0.943 0.90 Red eye of the Behemot
+0.623 0.912 0.90 pal Eye
+0.726 0.944 0.90 orning it upon a weapon
+screen s17 ocr=400
+plain
+0.300 0.095 0.90 Demonforged Chimeric Ymir Brilliant
+0.093 0.108 0.90 Feathers
+0.129 0.130 0.90 Inventory
+0.388 0.254 0.90 • 00029
+0.612 0.253 0.90 11 1009
+0.498 0.275 0.90 Demonforged Chimeric Ymir Brilliant Feathers
+0.497 0.293 0.90 Level 12
+0.472 0.317 0.90 Exotic
+0.325 0.346 0.90 Locked
+0.580 0.347 0.90 Rating: 89.0/100
+0.517 0.382 0.90 10
+0.498 0.420 0.90 Chapter IX: Quetzalcoatl flew high, shedding her feathers in
+0.497 0.444 0.90 the air. As the sun melted her teathers, they filled the
+0.498 0.467 0.90 craters Bashe left behind, forming our lakes and rivers. Her
+0.497 0.490 0.90 remaining feathers form this scythe, and it will better align
+0.492 0.512 0.90 you with your faction's might.
+0.125 0.555 0.90 STATS
+0.487 0.581 0.90 Mana: -90 (-90) Att: 1 449 (+1 161) Mag: 69 (-219)
+0.487 0.607 0.90 Def: 47 (+47) Res: 47 (+47) Dex: 40 (+40)
+0.486 0.633 0.90 Ward: 141% (+141) Crit: 38% (+38) Two handed
+0.500 0.661 0.90 Faction Element Damage: +10%
+0.498 0.690 0.90 DRAGON
+0.144 0.742 0.90 ABILITY
+0.498 0.769 0.90 Slice
+0.500 0.798 0.90 Deals damage and may cause bleeding. Additionally, it
+0.502 0.824 0.90 may hit an additional opponent.
+0.205 0.874 0.90 ADORNMENTS
+0.371 0.911 0.90 • Orr
+0.268 0.943 0.90 Red eye of the Behemot
+0.623 0.912 0.90 pal Eye
+0.726 0.944 0.90 orning it upon a weapon
+screen s18 ocr=400
+plain
+0.497 0.081 0.90 the air. As the sun melted her feathers, they filled the
+0.498 0.105 0.90 craters Bashe left behind, forming our lakes and rivers. Her
+0.497 0.128 0.90 remaining feathers form this scythe, and it will better aligh
+0.492 0.150 0.90 you with your faction's might.
+0.125 0.191 0.90 STATS
+0.487 0.219 0.90 Mana: -90 (-90) Att: 1 449 (+1 161) Mag: 69 (-219)
+0.487 0.245 0.90 Def: 47 (+47) Res: 47 (+47) Dex: 40 (+40)
+0.486 0.270 0.90 Ward: 141% (+141) Crit: 38% (+38) Two handed
+0.500 0.297 0.90 Faction Element Damage: +10%
+0.498 0.328 0.90 DRAGON
+0.145 0.379 0.90 ABILITY
+0.498 0.406 0.90 Slice
+0.500 0.436 0.90 Deals damage and may cause bleeding. Additionally, it
+0.503 0.462 0.90 may hit an additional opponent.
+0.207 0.513 0.90 ADORNMENTS
+0.505 0.549 0.90 • Ornate Bestial Eye
+0.497 0.580 0.90 Red eye of the Behemoth. Adorning it upon a weapon
+0.498 0.606 0.90 will increase the action rate and stats of your follower.
+0.525 0.650 0.90 Gorgon's Eye
+0.498 0.682 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.709 0.90 critical strike and your ability to resist negative status
+0.499 0.734 0.90 effects.
+0.486 0.762 0.90 Mana: -30 Crit: 4%
+0.527 0.804 0.90 Gorgon's Eye
+0.498 0.837 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.863 0.90 critical strike and your ability to resist negative status
+0.388 0.916 0.90 Mana:
+0.606 0.917 0.90 4%
+0.527 0.956 0.90 Gorgon's Eve
+screen s19 ocr=400
+plain
+0.498 0.080 0.90 Slice
+0.500 0.110 0.90 Deals damage and may cause bleeding. Additionally, it
+0.500 0.135 0.90 may hit an additional opponent.
+0.207 0.186 0.90 ADORNMENTS
+0.505 0.222 0.90 • Ornate Bestial Eye
+0.498 0.254 0.90 Red eye of the Behemoth. Adorning it upon a weapon
+0.500 0.281 0.90 will increase the action rate and stats of your follower.
+0.525 0.324 0.90 Gorgon's Eye
+0.498 0.355 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.382 0.90 critical strike and your ability to resist negative status
+0.499 0.407 0.90 effects.
+0.487 0.436 0.90 Mana: -30 Crit: 4%
+0.525 0.478 0.90 Gorgon's Eye
+0.498 0.510 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.536 0.90 critical strike and your ability to resist negative status
+0.500 0.562 0.90 effects.
+0.486 0.590 0.90 Mana: -30 Crit: 4%
+0.502 0.632 0.90 • Gorgon's Eye
+0.498 0.664 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.691 0.90 critical strike and your ability to resist negative status
+0.499 0.716 0.90 effects.
+0.487 0.745 0.90 Mana: -30 Crit: 4%
+0.519 0.788 0.90 Legendary Eye of the Morrigan
+0.498 0.819 0.90 A decaying adornment capable of increasing many
+0.498 0.845 0.90 attributes of a piece of equipment when adorned upon
+0.287 0.899 0.90 Att: 19 Mag: 19 Def:
+0.703 0.898 0.90 13 Dex: 8 Crit: 2%
+0.345 0.943 0.90 * Superior L
+0.662 0.943 0.90 the Morrigan
+screen s20 ocr=400
+plain
+0.498 0.087 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.113 0.90 critical strike and your ability to resist negative status
+0.500 0.139 0.90 effects.
+0.486 0.167 0.90 Mana: -30 Crit: 4%
+0.527 0.209 0.90 Gorgon's Eye
+0.498 0.241 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.267 0.90 critical strike and your ability to resist negative status
+0.500 0.293 0.90 effects.
+0.486 0.321 0.90 Mana: -30 Crit: 4%
+0.527 0.363 0.90 Gorgon's Eye
+0.498 0.395 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.422 0.90 critical strike and your ability to resist negative status
+0.500 0.447 0.90 effects.
+0.487 0.475 0.90 Mana: -30 Crit: 4%
+0.524 0.519 0.90 Legendary Eye of the Morrigan
+0.498 0.550 0.90 A decaying adornment capable of increasing many
+0.497 0.577 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.602 0.90 It.
+0.486 0.630 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.508 0.674 0.90 Superior Eye of the Morrigan
+0.497 0.704 0.90 A decaying adornment capable of increasing many
+0.498 0.731 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.784 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.528 0.828 0.90 Legendary Soul of Achlys
+0.498 0.860 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.884 0.90 within your weapon will increase light and dark
+0.413 0.938 0.90 Att: 12
+0.579 0.938 0.90 2%
+screen s21 ocr=400
+plain
+0.527 0.099 0.90 Gorgon's Eye
+0.498 0.131 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.157 0.90 critical strike and your ability to resist negative status
+0.499 0.183 0.90 effects.
+0.486 0.211 0.90 Mana: -30 Crit: 4%
+0.524 0.254 0.90 Legendary Eye of the Morrigan
+0.498 0.285 0.90 A decaying adornment capable of increasing many
+0.498 0.311 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.366 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.511 0.409 0.90 • Superior Eye of the Morrigan
+0.497 0.440 0.90 A decaying adornment capable of increasing many
+0.498 0.466 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.519 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.524 0.563 0.90 Legendary Soul of Achlys
+0.498 0.595 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.621 0.90 within your weapon will increase light and dark
+0.499 0.647 0.90 damage.
+0.486 0.674 0.90 Att: 14 Crit: 2%
+0.527 0.717 0.90 Legendary Soul of Achlys
+0.497 0.749 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.775 0.90 within your weapon will increase light and dark
+0.500 0.802 0.90 damage.
+0.487 0.828 0.90 Att: 13 Crit: 2%
+0.527 0.871 0.90 Legendary Soul of Achlys
+0.271 0.903 0.90 Soul of Achlys, the R
+0.722 0.903 0.90 er. Adorning this soul
+0.282 0.931 0.90 within your weapon
+0.718 0.929 0.90 ease light and dark
+0.498 0.956 0.90 damage.
+screen s22 ocr=400
+plain
+0.527 0.099 0.90 Gorgon's Eye
+0.498 0.131 0.90 Eye of a gorgon. It increases both your chance to land a
+0.498 0.157 0.90 critical strike and your ability to resist negative status
+0.500 0.183 0.90 effects.
+0.486 0.211 0.90 Mana: -30 Crit: 4%
+0.524 0.254 0.90 Legendary Eye of the Morrigan
+0.498 0.285 0.90 A decaying adornment capable of increasing many
+0.498 0.311 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.338 0.90 It.
+0.486 0.366 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.511 0.408 0.90 * Superior Eye of the Morrigan
+0.497 0.440 0.90 A decaying adornment capable of increasing many
+0.498 0.466 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.519 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.524 0.563 0.90 Legendary Soul of Achlys
+0.497 0.595 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.621 0.90 within your weapon will increase light and dark
+0.499 0.647 0.90 damage.
+0.486 0.674 0.90 Att: 14 Crit: 2%
+0.527 0.717 0.90 Legendary Soul of Achlys
+0.497 0.749 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.775 0.90 within your weapon will increase light and dark
+0.499 0.802 0.90 damage.
+0.487 0.828 0.90 Att: 13 Crit: 2%
+0.527 0.871 0.90 Legendary Soul of Achlys
+0.271 0.903 0.90 Soul of Achlys, the R
+0.722 0.903 0.90 er. Adorning this soul
+0.282 0.931 0.90 within your weapon
+0.718 0.929 0.90 ease light and dark
+0.498 0.956 0.90 damage.
+screen s23 ocr=400
+plain
+0.486 0.120 0.90 Att: 19 Mag: 19 Def: 13 Res: 13 Dex: 8 Crit: 2%
+0.500 0.162 0.90 * Superior Eye of the Morrigan
+0.497 0.193 0.90 A decaying adornment capable of increasing many
+0.498 0.219 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.274 0.90 Att: 14 Mag: 14 Def: 10 Res: 10 Dex: 8 Crit: 2%
+0.513 0.317 0.90 • Legendary Soul of Achlys
+0.497 0.349 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.374 0.90 within your weapon will increase light and dark
+0.500 0.402 0.90 damage.
+0.486 0.427 0.90 Att: 14 Crit: 2%
+0.519 0.471 0.90 Legendary Soul of Achlys
+0.498 0.503 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.528 0.90 within your weapon will increase light and dark
+0.500 0.556 0.90 damage.
+0.487 0.582 0.90 Att: 13 Crit: 2%
+0.521 0.625 0.90 Legendary Soul of Achlys
+0.497 0.658 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.683 0.90 within your weapon will increase light and dark
+0.501 0.710 0.90 damage.
+0.486 0.735 0.90 Att: 12 Crit: 2%
+0.505 0.780 0.90 • Superior Soul of Achlys
+0.497 0.811 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.500 0.837 0.90 within your weapon will increase light and dark
+0.498 0.864 0.90 damage.
+0.415 0.890 0.90 Att: 1°
+0.576 0.890 0.90 2%
+0.364 0.935 0.90 * Superi
+0.647 0.934 0.90 of Achlys
+screen s24 ocr=400
+plain
+0.497 0.081 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.106 0.90 within your weapon will increase light and dark
+0.498 0.134 0.90 damage.
+0.486 0.160 0.90 Att: 14 Crit: 2%
+0.525 0.204 0.90 Legendary Soul of Achlys
+0.497 0.235 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.261 0.90 within your weapon will increase light and dark
+0.500 0.288 0.90 damage.
+0.487 0.315 0.90 Att: 13 Crit: 2%
+0.521 0.358 0.90 Legendary Soul of Achlys
+0.497 0.390 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.416 0.90 within your weapon will increase light and dark
+0.502 0.442 0.90 damage.
+0.486 0.468 0.90 Att: 12 Crit: 2%
+0.503 0.512 0.90 * Superior Soul of Achlys
+0.498 0.544 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.500 0.570 0.90 within your weapon will increase light and dark
+0.500 0.597 0.90 damage.
+0.486 0.623 0.90 Att: 10 Crit: 2%
+0.502 0.666 0.90 • Superior Soul of Achlys
+0.497 0.699 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.725 0.90 within your weapon will increase light and dark
+0.500 0.752 0.90 damage.
+0.486 0.777 0.90 Att: 10 Crit: 2%
+0.503 0.820 0.90 • Superior Soul of Achlys
+0.498 0.854 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.879 0.90 within your weapon will increase light and dark
+0.401 0.932 0.90 Att:
+0.579 0.931 0.90 2%
+screen s25 ocr=400
+plain
+0.487 0.097 0.90 Att: 13 Crit: 2%
+0.527 0.140 0.90 Legendary Soul of Achlys
+0.498 0.172 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.198 0.90 within your weapon will increase light and dark
+0.500 0.224 0.90 damage.
+0.486 0.251 0.90 Att: 12 Crit: 2%
+0.503 0.294 0.90 • Superior Soul of Achlys
+0.497 0.326 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.352 0.90 within your weapon will increase light and dark
+0.501 0.380 0.90 damage.
+0.486 0.405 0.90 Att: 10 Crit: 2%
+0.503 0.448 0.90 • Superior Soul of Achlys
+0.497 0.482 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.507 0.90 within your weapon will increase light and dark
+0.501 0.534 0.90 damage.
+0.486 0.559 0.90 Att: 10 Crit: 2%
+0.505 0.602 0.90 • Superior Soul of Achlys
+0.497 0.635 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.497 0.661 0.90 within your weapon will increase light and dark
+0.499 0.688 0.90 damage.
+0.486 0.713 0.90 Att: 10 Crit: 2%
+0.527 0.757 0.90 Eye of the Morrigan
+0.497 0.789 0.90 A decaying adornment capable of increasing many
+0.498 0.815 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.868 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.386 0.912 0.90 Lye
+0.278 0.943 0.90 A decaying adornment
+0.628 0.912 0.90 lorrigan
+0.715 0.943 0.90 ole of increasing many
+screen s26 ocr=400
+plain
+0.500 0.095 0.90 within your weapon will increase light and dark
+0.500 0.121 0.90 damage.
+0.486 0.146 0.90 Att: 10 Crit: 2%
+0.503 0.190 0.90 * Superior Soul of Achlys
+0.497 0.222 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.249 0.90 within your weapon will increase light and dark
+0.500 0.275 0.90 damage.
+0.486 0.300 0.90 Att: 10 Crit: 2%
+0.505 0.343 0.90 • Superior Soul of Achlys
+0.498 0.377 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.403 0.90 within your weapon will increase light and dark
+0.500 0.429 0.90 damage.
+0.486 0.456 0.90 Att: 10 Crit: 2%
+0.525 0.499 0.90 Eye of the Morrigan
+0.497 0.531 0.90 A decaying adornment capable of increasing many
+0.498 0.557 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.609 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.653 0.90 Eye of the Morrigan
+0.497 0.685 0.90 A decaying adornment capable of increasing many
+0.498 0.711 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.738 0.90 It.
+0.487 0.765 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.807 0.90 Eye of the Morrigan
+0.497 0.839 0.90 A decaying adornment capable of increasing many
+0.497 0.865 0.90 attributes of a piece of equipment when adorned upon
+0.286 0.920 0.90 Att: 12 Mag: 12 De
+0.715 0.918 0.90 Dex: 8 Crit: 2%
+screen s27 ocr=400
+plain
+0.498 0.095 0.90 within your weapon will increase light and dark
+0.502 0.121 0.90 damage.
+0.486 0.146 0.90 Att: 10 Crit: 2%
+0.503 0.190 0.90 * Superior Soul of Achlys
+0.497 0.222 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.249 0.90 within your weapon will increase light and dark
+0.500 0.275 0.90 damage.
+0.486 0.300 0.90 Att: 10 Crit: 2%
+0.505 0.343 0.90 • Superior Soul of Achlys
+0.498 0.377 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.403 0.90 within your weapon will increase light and dark
+0.502 0.429 0.90 damage.
+0.486 0.456 0.90 Att: 10 Crit: 2%
+0.525 0.499 0.90 Eye of the Morrigan
+0.497 0.531 0.90 A decaying adornment capable of increasing many
+0.498 0.557 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.609 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.653 0.90 Eye of the Morrigan
+0.497 0.685 0.90 A decaying adornment capable of increasing many
+0.498 0.711 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.765 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.807 0.90 Eye of the Morrigan
+0.497 0.839 0.90 A decaying adornment capable of increasing many
+0.498 0.865 0.90 attributes of a piece of equipment when adorned upon
+0.286 0.920 0.90 Att: 12 Mag: 12 De
+0.715 0.918 0.90 Dex: 8 Crit: 2%
+screen s28 ocr=400
+plain
+0.503 0.088 0.90 • Superior Soul of Achlys
+0.498 0.121 0.90 Soul of Achlys, the Red Dagger. Adorning this soul
+0.498 0.146 0.90 within your weapon will increase light and dark
+0.500 0.173 0.90 damage.
+0.486 0.198 0.90 Att: 10 Crit: 2%
+0.527 0.243 0.90 Eye of the Morrigan
+0.497 0.274 0.90 A decaying adornment capable of increasing many
+0.498 0.300 0.90 attributes of a piece of equipment when adorned upon
+0.497 0.326 0.90 it.
+0.486 0.353 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.397 0.90 Eye of the Morrigan
+0.497 0.428 0.90 A decaying adornment capable of increasing many
+0.498 0.454 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.508 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.551 0.90 Eye of the Morrigan
+0.497 0.583 0.90 A decaying adornment capable of increasing many
+0.498 0.609 0.90 attributes of a piece of equipment when adorned upon
+0.487 0.663 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.145 0.719 0.90 DETAILS
+0.472 0.751 0.90 Equip place Weapon
+0.533 0.784 0.90 Acquired 2024-04-28
+0.500 0.819 0.90 Category Polearms
+0.508 0.853 0.90 Slots 15/15
+0.552 0.881 0.90 Max: 15
+0.585 0.914 0.90 ht
+0.410 0.949 0.90 Useable Dy
+0.601 0.947 0.90 Thief classes
+screen s29 ocr=400
+plain
+0.487 0.090 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.527 0.132 0.90 Eye of the Morrigan
+0.498 0.164 0.90 A decaying adornment capable of increasing many
+0.498 0.190 0.90 attributes of a piece of equipment when adorned upon
+0.486 0.245 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.525 0.287 0.90 Eye of the Morrigan
+0.498 0.319 0.90 A decaying adornment capable of increasing many
+0.498 0.344 0.90 attributes of a piece of equipment when adorned upon
+0.498 0.371 0.90 it.
+0.487 0.398 0.90 Att: 12 Mag: 12 Def: 8 Res: 8 Dex: 8 Crit: 2%
+0.147 0.455 0.90 DETAILS
+0.472 0.487 0.90 Equip place Weapon
+0.533 0.520 0.90 Acquired 2024-04-28
+0.500 0.554 0.90 Category Polearms
+0.500 0.590 0.90 Slots 15/15
+0.552 0.617 0.90 Max: 15
+0.492 0.651 0.90 Causes Blight
+0.513 0.685 0.90 Useable by Thief classes
+0.420 0.717 0.90 Materials
+0.598 0.717 0.90 Hide
+0.675 0.743 0.90 Pure Draconite
+0.287 0.810 0.90 DEMONWORKING TOOLS
+0.762 0.810 0.90 GODMAKING TOOLS
+0.287 0.868 0.90 RENAME
+0.733 0.867 0.90 TO UNLOCK
+0.287 0.927 0.90 SEND TO STORAGE
+at 0.1 s1
+at 1.9 s2
+at 3.4 s3
+at 4.9 s4
+at 6.4 s5
+at 7.9 s6
+at 9.4 s7
+at 11.0 s8
+at 12.5 s9
+at 14.0 s10
+at 15.5 s11
+at 17.5 s12
+at 20.5 s13
+at 22.5 s14
+at 24.5 s15
+at 26.6 s16
+at 28.6 s17
+at 30.6 s18
+at 32.6 s19
+at 36.6 s20
+at 38.7 s21
+at 40.7 s22
+at 42.7 s23
+at 46.8 s24
+at 48.8 s25
+at 50.8 s26
+at 52.8 s27
+at 54.8 s28
+at 56.9 s29
+end 62
+once 18 25 adornment qualities told, 14 pieces, 14 with a per cent
+once 54 61 adornment qualities told, 15 pieces, 14 with a per cent
+once 54 61 TOLD  176% Ymir Brilliant Feathers: Eye of the Morrigan: 3 × 92–100%, Superior 113–116%, Legendary 151–158%.

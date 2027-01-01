@@ -133,11 +133,32 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
         }
         let today = try catalog(items) { $0 }, both = try catalog(items) { _ in 0 }, other = try catalog(items) { -$0 }
         selfCheck(today)
-        if paths.count > 3 { return names(sources, notices: notices, today) }
+        if paths.count > 3 { return paths[3] == "--adornments" ? adornments(sources, today) : names(sources, notices: notices, today) }
         for hidden in [false, true] { scaling(sources, today: today, both: both, other: other, hidden: hidden) }
         bands(run(sources, today, hideRating: false), today)
         separators(sources)
         header(sources, notices: notices)
+    }
+
+    /// --adornments: every item whose Slots were read, with what it was told to wear.
+    static func adornments(_ sources: [(String, [String])], _ catalog: Catalog) {
+        var rows: [String: String] = [:]
+        for (source, frames) in sources {
+            var tracker = Tracker(), announcer = Announcer()
+            for frame in frames {
+                let parts = frame.components(separatedBy: " | ")
+                let reading = tracker.read(lines: parts.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 },
+                                           whole: parts.filter { !$0.hasPrefix("~") }, catalog: catalog)
+                let notice = announcer.take(reading, items: tracker.items, template: NameTemplate.standard)
+                guard reading.slotsRead, let scan = reading.scan, let wearing = scan.wearing else { continue }
+                let slot = catalog.matches(name: scan.item.name).first?.place ?? "?"
+                let named = wearing.worn.map { "\($0.count) \($0.quality.map { $0 + " " } ?? "")\($0.name)" }.joined(separator: ", ")
+                let told = wearing.qualityLines.joined(separator: " ")
+                rows["\(source) | \(scan.screen.displayName) L\(scan.screen.level)"] = "slot \(slot) | slots \(tracker.adornments.used ?? -1), unread \(wearing.unread) | named: \(named) | told: \(told) | quality \(said(scan)) | notice \(notice != nil || !told.isEmpty ? "yes" : "NO")"
+            }
+        }
+        print("items with Slots read: \(rows.count)")
+        for (key, row) in rows.sorted(by: { $0.key < $1.key }) { print("\(key) | \(row)") }
     }
 
     /// --names: every name read on an item page, as built, and in how many frames, so that two versions of the parser

@@ -13,7 +13,7 @@ DIR holds the downloaded files: manifest.json, extra.json (the extra manifest), 
 en.*.json and boss.json. The output keeps only what assessment needs: the English name, the base
 stats that scale with quality, the boss-scaling flag (1 boss, -1 normal, 0 unknown), a
 celestial flag on celestial weapons, which scale by their own rule, and the place the item goes
-when the source gives one. The names of the raids and the events are kept beside the items. An item without any such stat is kept only when it is equipment, with
+when the source gives one ("weapon__for_adornments_" for a weapon's adornment, which the source tells apart by its item type). The names of the raids and the events are kept beside the items. An item without any such stat is kept only when it is equipment, with
 empty stats: it cannot be assessed from stats, but it can be recognized by name.
 """
 
@@ -29,6 +29,8 @@ import guard_write
 
 ASSESS_STATS = ("hp", "mana", "attack", "magic", "defense", "resistance", "dexterity", "ward", "crit", "foresight")
 EQUIPMENT_PLACES = ("weapon", "off_hand", "head", "torso", "legs", "accessory")
+# A weapon's adornments go in "weapon" like the weapons. Named like the armour's here, so that the app can tell them apart.
+WEAPON_ADORNMENT = "weapon__for_adornments_"
 
 
 def load(directory: Path, pattern: str) -> dict:
@@ -80,7 +82,7 @@ def build(directory: Path, dropped: list | None = None) -> dict:
             continue
         item = {"id": entry["id"], "name": names[entry["id"]], "stats": stats, "boss": boss.get(entry["id"], 0)}
         if place:
-            item["place"] = place
+            item["place"] = WEAPON_ADORNMENT if entry.get("item_type") == "adornment" and place == "weapon" else place
         # Same test as YACO's isCelestialWeapon (src/utils/codex.ts).
         if entry.get("item_type") == "weapon" and entry.get("rarity") == "celestial":
             item["celestial"] = True
@@ -117,7 +119,7 @@ def main() -> None:
         if args.dropped:
             args.dropped.write_text(json.dumps({"items": dropped}, ensure_ascii=False) + "\n", encoding="utf-8")
         return
-    assert all(i["name"] and (i["stats"] or i.get("place") in EQUIPMENT_PLACES) for i in catalog["items"]), "item without name, or neither stats nor equipment"
+    assert all(i["name"] and (i["stats"] or i.get("place") in EQUIPMENT_PLACES + (WEAPON_ADORNMENT,)) for i in catalog["items"]), "item without name, or neither stats nor equipment"
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(catalog, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"{len(catalog['items'])} items and {len(catalog['raids'])} raid names and {len(catalog['events'])} event names written to {args.output}")

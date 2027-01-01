@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure what another rule for scaling, quality bands, number separators or the header would change, on stored item screens.
 
-Usage: python3 -I tools/measure_assess.py [--names] SOURCE...
+Usage: python3 -I tools/measure_assess.py [--names | --adornments] SOURCE...
 
 A SOURCE is a file or folder. Folders are searched for: diagnostics logs and screen.txt (the lines of a tick, one reading each), the ocr.txt that tools/ocr.swift printed, replay scenarios (*.scn), test files (*.swift, their screens) and images, which are read with tools/ocr.swift once each. The frames of one log, scenario or test function go through the app's Tracker in order.
 
@@ -14,6 +14,8 @@ Output (also local/assess/result.txt), from tools/measure_assess.swift:
   header      how many frames are read as an item's, wrongly and not at all, when the header "Inventory" is asked for, when a toast over it is allowed, and when any line that looks like a name would do.
 
 --names prints, instead of all that and in seconds rather than the better part of an hour on a month of logs, every name read on an item page with the app's own notices taken into account, and in how many frames, then the names the catalog lacks, with those one letter from a name it has. Run it on two versions of the parser and compare the outputs.
+
+--adornments prints, instead of the above and as quickly as --names, every item whose Slots were read: its slot, what was named of what it wears, the quality lines, the assessed quality and whether the reading of Slots gave a notice by itself or by those lines. Run it on two versions of the app or of the catalog and compare the outputs.
 """
 import collections
 import pathlib
@@ -146,9 +148,9 @@ def column(source):
 
 
 def main():
-    usage.check(__doc__, "--names")
-    names = sys.argv[1:2] == ["--names"]
-    sources = sys.argv[2:] if names else sys.argv[1:]
+    usage.check(__doc__, "--names", "--adornments")
+    mode = sys.argv[1:2] if sys.argv[1:2] in (["--names"], ["--adornments"]) else []
+    sources = sys.argv[1 + len(mode):]
     if not sources:
         sys.exit(__doc__)
     self_check()
@@ -175,7 +177,7 @@ def main():
         if not frames:
             continue
         path.write_text("\n".join(frames) + "\n")
-        run = subprocess.run([str(binary), str(catalog), str(path), *(["--names"] if names else [])], capture_output=True, text=True, check=True)
+        run = subprocess.run([str(binary), str(catalog), str(path), *mode], capture_output=True, text=True, check=True)
         result += f"# {name}\nframes read: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + "\n" + run.stdout + "\n"
     out.write_text(result)
     print(result)

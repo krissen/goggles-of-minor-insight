@@ -125,7 +125,7 @@ def adornments_of(value):
     others under "or". Count and quality are the choice's, whichever of them they are written at.
     """
     # A bracket is read as "or ...", and what it joins with "+" is one choice, not two adornments.
-    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASEGNORECASE)
+    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASE)
     # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
     value = re.sub(r"(^|[,\n+]\s*)((?:\d+x\s+)?[A-Za-z']+)/(?=[A-Za-z']+\s*(?:$|[,\n+]))", r"\1\2 ", value)
     # "ashen/crimson pinions" is Ashen Pinions or Crimson Pinions.
@@ -211,15 +211,15 @@ def candidates(short, names):
     return []
 
 
-# The catalog's place for what goes on a slot. A slot not listed rules nothing out.
-FITS = {"weapon": "augment__for_celestial_weapons_", **dict.fromkeys(("armor", "head", "torso", "legs"), "armor__for_adornments_")}
+# The catalog's places for what goes on a slot. A slot not listed rules nothing out.
+FITS = {"weapon": ("weapon__for_adornments_", "augment__for_celestial_weapons_"), **dict.fromkeys(("armor", "head", "torso", "legs"), ("armor__for_adornments_",))}
 # The candidates chosen so far are written 9 and 17 times and their rivals never, so any limit up to 9 chooses the same.
 WRITTEN = 3
 
 
 def by_context(found, slots, places, full):
     """The one candidate that the sheets' own context points to, and why, or (None, "")."""
-    fits = [n for n in found if all(FITS.get(s, places[n]) == places[n] for s in slots)]
+    fits = [n for n in found if all(places[n] in FITS.get(s, (places[n],)) for s in slots)]
     if len(fits) == 1:
         return fits[0], f"the only one that can go on {', '.join(sorted(slots))}"
     written = [n for n in fits if full[n]]
@@ -355,7 +355,7 @@ def self_test():
     with tempfile.TemporaryDirectory() as folder:
         table = pathlib.Path(folder) / "short.tsv"
         counts = Counter({"jocs": 3, "bristles": 2, "opal": 1})
-        slots, places, full = defaultdict(set, bristles={"head"}), dict.fromkeys(names, FITS["head"]), Counter()
+        slots, places, full = defaultdict(set, bristles={"head"}), dict.fromkeys(names, FITS["head"][0]), Counter()
         propose = lambda: propose_short_forms(table, counts, names, slots, places, full)
         assert propose() == {"mapped": 3, "ambiguous": 2, "missing": 1}
         table.write_text(table.read_text().replace("bristles\t\t", "bristles\tBeard Bristle\t"))
@@ -370,7 +370,10 @@ def self_test():
     both = ["beard bristle", "lyncus' bristle"]
     assert by_context(both, {"head"}, places, Counter(dict.fromkeys(both, WRITTEN))) == (None, "")
     assert by_context(both, {"head"}, places, Counter({both[0]: WRITTEN - 1})) == (None, "")
-    assert by_context(both, {"head"}, {**places, both[0]: FITS["weapon"]}, Counter())[0] == both[1]
+    assert by_context(both, {"head"}, {**places, both[0]: FITS["weapon"][1]}, Counter())[0] == both[1]
+    # A weapon takes its own adornments as well as a celestial's augments.
+    for place in FITS["weapon"]:
+        assert by_context(both, {"weapon"}, {**places, both[0]: place}, Counter())[0] == both[0], place
     print("ok")
 
 
