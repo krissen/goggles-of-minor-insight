@@ -485,6 +485,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var atWar = true
     /// Touched only on `looks`: until then a raid may start, and its started page may only be in a stop.
     private var raidStartBy = Date.distantPast
+    /// Touched only on `looks`: what was seen of START RAID, when the frame last looked at came, and the time the looks took.
+    private var raidHold = RaidHold()
+    private var raidLooked = Date.distantPast, raidLooks = (count: 0, seconds: 0.0)
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -580,6 +583,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (latest, pageSeen, scrolls, warDone) = (nil, nil, nil, false)
             (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
+            (raidHold, raidLooked, raidLooks) = (RaidHold(), .distantPast, (0, 0))
             (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
@@ -620,6 +624,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if let lastFrame {
                 FrameSink.note("frames: \(Int(delivered)) delivered, the last \(Int(Date().timeIntervalSince(lastFrame))) s before the end, \(Int(idle)) samples without a picture since")
             }
+            if raidLooks.count > 0 { FrameSink.note("raid: \(Int(raidLooks.count)) looks for a hold, \(Int(raidLooks.seconds * 1_000_000 / Double(raidLooks.count))) microseconds each") }
             if reader.waiting > 0 {
                 leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
@@ -698,6 +703,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
+        lookForHold()
         // A stop is for the war while its page is on screen, for the record or an adorned item while it is scrolled, and for
         // the raids while one may start: each by its own switch.
         let war = Self.byStops && atWar && Part.kingdom.isOn(), raid = Date() <= raidStartBy && RaidLog.isOn()
@@ -746,6 +752,30 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 stopDone(counted: read != nil, seen: seen)
             }
         }
+    }
+
+    /// Every new frame, since a hold can be over before the raid's page has been read.
+    private func lookForHold() {
+        guard let latest, let pixels = latest.imageBuffer, arrived != raidLooked, RaidLog.isOn() else { return }
+        let began = Date()
+        if raidLooks.count == 0 { FrameSink.note("raid: frames come as \(Self.format(of: pixels))") }
+        raidLooked = arrived
+        let image = CIImage(cvPixelBuffer: pixels), size = image.extent.size, area = RaidHold.area
+        // Core Image counts from the foot.
+        let part = image.transformed(by: CGAffineTransform(translationX: -area.minX * size.width, y: -(1 - area.maxY) * size.height)
+            .concatenating(CGAffineTransform(scaleX: Double(RaidHold.width) / (area.width * size.width), y: Double(RaidHold.height) / (area.height * size.height))))
+        var rgba = [UInt8](repeating: 0, count: RaidHold.width * RaidHold.height * 4)
+        ciContext.render(part, toBitmap: &rgba, rowBytes: RaidHold.width * 4, bounds: CGRect(x: 0, y: 0, width: RaidHold.width, height: RaidHold.height),
+                         format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+        raidHold.look(rgba, at: Self.shown(latest) ?? arrived)
+        raidLooks = (raidLooks.count + 1, raidLooks.seconds + Date().timeIntervalSince(began))
+    }
+
+    /// The pixels' format and the curve of their light, which tells HDR from SDR.
+    private static func format(of pixels: CVPixelBuffer) -> String {
+        let type = CVPixelBufferGetPixelFormatType(pixels)
+        let code = String(decoding: [24, 16, 8, 0].map { UInt8(type >> $0 & 255) }, as: UTF8.self)
+        return "\(code), \(CVBufferCopyAttachment(pixels, kCVImageBufferTransferFunctionKey, nil) as? String ?? "no transfer function")"
     }
 
     /// One kept frame is read. Runs on `looks`.
@@ -814,7 +844,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             read(image, from: nil, stop: (found: $0, seen: seen, took: took))
         })
         // Also when a newer frame has been read: the started page may be in this one only.
-        if !onPage { timed("raid") { raid(found.map(\.text), at: seen) } }
+        if !onPage { timed("raid") { raid(found, at: seen) } }
         finishReading(found, war: onPage)
         if onPage {
             lastWarStop = seen
@@ -996,7 +1026,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         let lines = read.map(\.1)
         // Not of a screenshot: a start is two pages after each other in time. A stop's text has been given already.
-        if let sampleBuffer { timed("raid") { raid(lines, at: Self.shown(sampleBuffer) ?? started) } }
+        if let sampleBuffer { timed("raid") { raid(found, at: Self.shown(sampleBuffer) ?? started) } }
         // Only of a screenshot, which is being read while `warScreens` collects: a capture's frames pass by the header.
         if warScreens == nil || !Part.inventory.isOn() {
         } else if ItemScreen.isHeadless(lines, underNotice: covered != nil) {
@@ -1147,9 +1177,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Counts a kingdom raid that the player starts.
-    private func raid(_ lines: [String], at time: Date) {
+    private func raid(_ found: [(box: CGRect, text: String)], at time: Date) {
         guard RaidLog.isOn() else { return }
-        for event in raids.read(lines, at: time) {
+        let button = found.first { $0.text.contains("START RAID") }.map { Double(1 - $0.box.midY) }
+        for event in raids.read(found.map(\.text), at: time, button: button, hold: looks.sync { raidHold }) {
             Self.note(event.line)
             guard case .started(let start) = event else { continue }
             let raid = RaidLog.Entry(date: start.time, raid: start.raid, cost: start.cost,

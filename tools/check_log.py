@@ -131,6 +131,7 @@ VALUES = {
         "TextReading.setup()": "Vision's settings and the kinds of processor",
         "TextReading.modelCache()": "a cache directory's name and count of entries",
         "event.line": "a page of the raid reading: a raid's name as the game writes it and its cost, made in Sources",
+        r'"raid: frames come as \(Self.format(of: pixels))"': "the code of the pixels' format and the name of a transfer function, both the system's",
         "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
         "$0": "a line of the war reading, checked where it is written, in Sources",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
