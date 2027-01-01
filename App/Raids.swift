@@ -22,7 +22,8 @@ enum RaidStore {
         do {
             if log != before {
                 try JSONEncoder().encode(log).write(to: file, options: .atomic)
-                DispatchQueue.main.async { MainActor.assumeIsolated { Raids.shared.log = load() } }
+                let changed = log
+                DispatchQueue.main.async { MainActor.assumeIsolated { Raids.shared.log = changed } }
             }
         } catch {
             FrameSink.note("raid: the count was not saved: \(FrameSink.code(error))")
@@ -30,7 +31,7 @@ enum RaidStore {
         return log
     }
 
-    /// Marks a raid as Duo or Alone. It may have been removed since its notice was sent.
+    /// Marks a raid as Duo or Single. It may have been removed since its notice was sent.
     static func mark(_ id: UUID, duo: Bool) {
         var passed: RaidLog.Passed?
         guard let raid = update({ passed = $0.mark(id, duo: duo, calendar: .current) }).entries.first(where: { $0.id == id }) else {
@@ -44,7 +45,48 @@ enum RaidStore {
 /// The count as the page shows it. A raid is counted during a capture and marked from a notice, both behind the page's back.
 @MainActor final class Raids: ObservableObject {
     static let shared = Raids()
-    @Published var log = RaidStore.load()
+    @Published var log = RaidStore.load() {
+        didSet { (periods, everything) = (nil, nil) }
+    }
+    private var periods: [RaidLog.Span]?
+    private var everything: Count?
+    private var current: Count?
+
+    /// A count of raids with its rows, made when the log has changed and not at every drawing of the page.
+    struct Count {
+        let raids: Int
+        let sum: Decimal
+        let since: Date?
+        let kinds: [RaidLog.Kind]
+
+        /// The ten newest raids of a kind: the log can hold thousands.
+        init(_ entries: [RaidLog.Entry], since: Date? = nil) {
+            (raids, sum, self.since) = (entries.count, RaidLog.orns(entries), since ?? entries.first?.date)
+            kinds = RaidLog.kinds(entries, keeping: 10)
+        }
+    }
+
+    var spans: [RaidLog.Span] {
+        if let periods { return periods }
+        let spans = log.spans
+        (periods, current) = (spans, nil)
+        return spans
+    }
+
+    var thisPeriod: Count {
+        let now = spans[0]
+        if let current { return current }
+        let count = Count(now.entries, since: now.start)
+        current = count
+        return count
+    }
+
+    var total: Count {
+        if let everything { return everything }
+        let count = Count(log.counted, since: log.totalFrom)
+        everything = count
+        return count
+    }
 }
 
 /// The Kingdom tab: the war and the raids, one at a time, with a choice at the top when both are on.
@@ -91,140 +133,131 @@ struct KingdomChoice: View {
     }
 }
 
-/// What the player's raids have cost: the blocks chosen behind the gear, one under the other.
+/// What the player's raids have cost, in the view chosen at the top.
 struct RaidsView: View {
     var choice: Binding<KingdomView.Side>?
     @ObservedObject private var raids = Raids.shared
-    @AppStorage(RaidLog.calendarKey) private var byCalendar = true
-    @AppStorage(RaidLog.periodsKey) private var byPeriod = false
-    @State private var length = RaidLog.Period.week
-    /// A day in the week or month in view, nil for the one going on.
-    @State private var day: Date?
-    /// Whether the raids of the period going on are listed. Until the player chooses, only when the calendar does not list them.
-    @State private var listed: Bool?
+    @AppStorage(RaidLog.Pane.day.key) private var day = RaidLog.Pane.day.onByDefault
+    @AppStorage(RaidLog.Pane.week.key) private var week = RaidLog.Pane.week.onByDefault
+    @AppStorage(RaidLog.Pane.month.key) private var month = RaidLog.Pane.month.onByDefault
+    @AppStorage(RaidLog.Pane.period.key) private var period = RaidLog.Pane.period.onByDefault
+    @AppStorage(RaidLog.Pane.total.key) private var total = RaidLog.Pane.total.onByDefault
+    @State var chosen = RaidLog.Pane.day
+    /// A date in the day, week or month in view, nil for the one going on.
+    @State private var date: Date?
+    /// The rows that are not as they start: today starts open, and all else folded.
+    @State private var turned: Set<String> = []
     @State private var asksPeriod = false
+    @State private var showsAll = false
     @Environment(\.look) private var look
 
+    private var panes: [RaidLog.Pane] { zip(RaidLog.Pane.allCases, [day, week, month, period, total]).filter(\.1).map(\.0) }
+
     var body: some View {
+        let panes = panes
+        let pane = panes.contains(chosen) ? chosen : panes.first
         List {
-            KingdomChoice(choice: choice)
+            // A section of their own: in the system's look the card under them then has round corners.
+            Section {
+                KingdomChoice(choice: choice)
+                if panes.count > 1 {
+                    Picker("View", selection: Binding(get: { pane ?? chosen }, set: { (chosen, date) = ($0, nil) })) {
+                        ForEach(panes, id: \.self) { Self.name($0).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+            }
             if raids.log.entries.isEmpty {
                 Text("No raid has been counted yet. Start a capture, open a raid of your kingdom in the game and start it.").foregroundStyle(.secondary)
             }
-            if byCalendar { calendar }
-            if byPeriod { periods }
-            if !byCalendar && !byPeriod {
-                Text("Calendar and Periods are both off. Turn one on behind the gear.").foregroundStyle(.secondary)
+            switch pane {
+            case .day: calendar(.day)
+            case .week: calendar(.week)
+            case .month: calendar(.month)
+            case .period: periods
+            case .total: everything
+            case nil: Text("Every view is off. Turn one on behind the gear.").foregroundStyle(.secondary)
             }
         }
         .themedPage()
+        .navigationDestination(isPresented: $showsAll) { AllRaidsView() }
     }
 
-    // MARK: Calendar
+    static func name(_ pane: RaidLog.Pane) -> Text {
+        switch pane {
+        case .day: Text("Day")
+        case .week: Text("Week")
+        case .month: Text("Month")
+        case .period: Text("Period")
+        case .total: Text("Total")
+        }
+    }
 
-    @ViewBuilder private var calendar: some View {
-        let shown = length.interval(of: day ?? .now, calendar: .current)
+    // MARK: Day, week and month
+
+    @ViewBuilder private func calendar(_ length: RaidLog.Period) -> some View {
+        let shown = length.interval(of: date ?? .now, calendar: .current)
         let days = raids.log.days(length, of: shown.start, calendar: .current)
-        Section {
-            Picker("Length", selection: $length) {
-                Text("Day").tag(RaidLog.Period.day)
-                Text("Week").tag(RaidLog.Period.week)
-                Text("Month").tag(RaidLog.Period.month)
-            }
-            .pickerStyle(.segmented)
-            .listRowSeparator(.hidden)
-            HStack {
-                step(-1, "Earlier", "chevron.left", from: shown.start)
-                sum(days.flatMap(\.entries), Text(verbatim: "\(title(shown)) · \(Self.count(days.flatMap(\.entries)))"))
-                step(1, "Later", "chevron.right", from: shown.start).disabled(shown.end > .now)
-            }
-            // The line under a row starts under its first text, which here is centred.
-            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        let all = days.flatMap(\.entries)
+        SteppedSum(length: length, date: $date, sum: RaidLog.orns(all), detail: Text(verbatim: "\(title(shown, length)) · \(raidCount(all.count))"))
+        if length == .day {
+            ForEach(days, id: \.day) { day, entries in kindRows(RaidLog.kinds(entries.reversed()), in: "\(day)", dated: false) }
+        } else {
             ForEach(days, id: \.day) { day, entries in
-                HStack {
-                    VStack(alignment: .leading) {
-                        name(day)
-                        Text(verbatim: Self.count(entries)).lookFont(.footnote).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Text(RaidLog.orns(entries), format: .number).monospacedDigit()
+                let open = isOpen("\(day)", from: Calendar.current.isDateInToday(day))
+                FoldRow(isOpen: open) { turned.formSymmetricDifference(["\(day)"]) } label: {
+                    CountLabel(title: dayName(day), count: entries.count, sum: RaidLog.orns(entries)).bold()
                 }
-                .bold()
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(.isHeader)
-                ForEach(entries) { RaidRow(raid: $0, dated: false) }
+                if open { kindRows(RaidLog.kinds(entries.reversed()), in: "\(day)", dated: false) }
             }
-        } header: {
-            Heading("Calendar")
         }
     }
 
-    private func step(_ count: Int, _ label: LocalizedStringKey, _ image: String, from start: Date) -> some View {
-        Button {
-            let to = length.step(count, from: start, calendar: .current)
-            // Back at the one going on, the page follows the date again.
-            day = length.interval(of: to, calendar: .current).contains(.now) ? nil : to
-        } label: {
-            Label(label, systemImage: image).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-        }
-        .bareButton()
-        .foregroundStyle(.tint)
-    }
-
-    private func title(_ shown: DateInterval) -> String {
+    private func title(_ shown: DateInterval, _ length: RaidLog.Period) -> String {
         switch length {
         case .day: shown.start.formatted(date: .long, time: .omitted)
-        case .week: Self.dates(shown.start, shown.end.addingTimeInterval(-1))
+        case .week: raidDates(shown.start, shown.end.addingTimeInterval(-1))
         case .month: shown.start.formatted(.dateTime.month(.wide).year())
         }
     }
 
-    private func name(_ day: Date) -> Text {
+    private func dayName(_ day: Date) -> Text {
         if Calendar.current.isDateInToday(day) { return Text("Today") }
         if Calendar.current.isDateInYesterday(day) { return Text("Yesterday") }
         return Text(day, format: .dateTime.weekday(.wide).day().month(.wide))
     }
 
-    // MARK: Periods
+    // MARK: Period and total
 
     @ViewBuilder private var periods: some View {
-        let spans = raids.log.spans
-        if let now = spans.first {
-            Section {
-                let since = now.start ?? now.entries.first?.date
-                sum(now.entries, since.map { Text("\(now.entries.count) raids since \($0.formatted(date: .long, time: .omitted))") } ?? Text(verbatim: Self.count(now.entries)))
-                if !now.entries.isEmpty {
-                    DisclosureGroup("Raids", isExpanded: Binding(get: { listed ?? !byCalendar }, set: { listed = $0 })) { rows(now) }
+        let spans = raids.spans
+        let now = raids.thisPeriod
+        SumRow(sum: now.sum, detail: since(now))
+        kindRows(now.kinds, in: "now", dated: true)
+        Button { asksPeriod = true } label: { Text("Start a new period").frame(maxWidth: .infinity) }
+            .secondaryButton().controlSize(.large).buttonRow(look)
+            .disabled(now.raids == 0)
+            .confirmationDialog("Start a new period?", isPresented: $asksPeriod, titleVisibility: .visible) {
+                Button("Start a new period") {
+                    RaidStore.update { $0.reset(at: Date()) }
+                    FrameSink.note(RaidLog.resetLine)
                 }
-                Button { asksPeriod = true } label: { Text("Start a new period").frame(maxWidth: .infinity) }
-                    .secondaryButton().controlSize(.large).buttonRow(look)
-                    .disabled(now.entries.isEmpty)
-                    .confirmationDialog("Start a new period?", isPresented: $asksPeriod, titleVisibility: .visible) {
-                        Button("Start a new period") {
-                            RaidStore.update { $0.reset(at: Date()) }
-                            FrameSink.note(RaidLog.resetLine)
-                        }
-                    } message: {
-                        Text("The count starts again from 0. The raids so far are kept under Earlier periods.")
-                    }
-            } header: {
-                Heading("This period")
+            } message: {
+                Text("The count starts again from 0. The raids so far are kept under Earlier periods.")
             }
-        }
+        allRaids
         if spans.count > 1 {
             Section {
                 ForEach(spans.dropFirst(), id: \.end) { span in
-                    DisclosureGroup { rows(span) } label: {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(verbatim: Self.dates(span.start ?? span.entries[0].date, span.end ?? .now))
-                                Text(verbatim: Self.count(span.entries)).lookFont(.footnote).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(RaidLog.orns(span.entries), format: .number).foregroundStyle(.secondary).monospacedDigit()
-                        }
-                        .accessibilityElement(children: .combine)
+                    let id = "\(span.end ?? .distantPast)"
+                    let open = isOpen(id, from: false)
+                    FoldRow(isOpen: open) { turned.formSymmetricDifference([id]) } label: {
+                        CountLabel(title: Text(verbatim: raidDates(span.start ?? span.entries[0].date, span.end ?? .now)),
+                                   count: span.entries.count, sum: RaidLog.orns(span.entries))
                     }
+                    if open { kindRows(RaidLog.kinds(span.entries, keeping: 10), in: id, dated: true) }
                 }
             } header: {
                 Heading("Earlier periods")
@@ -232,59 +265,203 @@ struct RaidsView: View {
         }
     }
 
-    private func rows(_ span: RaidLog.Span) -> some View {
-        ForEach(span.entries.reversed()) { RaidRow(raid: $0, dated: true) }
+    @ViewBuilder private var everything: some View {
+        let total = raids.total
+        SumRow(sum: total.sum, detail: since(total))
+        kindRows(total.kinds, in: "total", dated: true)
+        allRaids
     }
 
-    // MARK: Both
+    private func since(_ count: Raids.Count) -> Text {
+        guard let since = count.since else { return Text(verbatim: raidCount(count.raids)) }
+        return Text("\(count.raids) raids since \(since.formatted(date: .long, time: .omitted))")
+    }
 
-    private func sum(_ entries: [RaidLog.Entry], _ detail: Text) -> some View {
-        VStack(spacing: 4) {
-            Text("\(RaidLog.orns(entries).formatted()) orns").lookFont(.title2).monospacedDigit()
-            detail.lookFont(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    private var allRaids: some View {
+        Button { showsAll = true } label: { Text("All raids").frame(maxWidth: .infinity) }
+            .secondaryButton().controlSize(.large).buttonRow(look)
+    }
+
+    // MARK: Rows of a kind
+
+    private func isOpen(_ id: String, from start: Bool) -> Bool { start != turned.contains(id) }
+
+    /// A row a kind, which opens to its raids; a kind of one raid is that raid. `place` parts one list's rows from another's.
+    private func kindRows(_ kinds: [RaidLog.Kind], in place: String, dated: Bool) -> some View {
+        ForEach(kinds) { kind in
+            let id = "\(place) \(kind.id)"
+            if kind.count == 1, let raid = kind.entries.first {
+                RaidRow(raid: raid, style: .alone, dated: dated)
+            } else {
+                let open = isOpen(id, from: false)
+                FoldRow(isOpen: open) { turned.formSymmetricDifference([id]) } label: {
+                    HStack {
+                        SideBySide {
+                            Text(verbatim: kind.name)
+                            Text(verbatim: kind.share.map { "\(kind.count.formatted()) × \($0.formatted())" } ?? raidCount(kind.count))
+                                .lookFont(.footnote).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 4)
+                        Text(kind.sum, format: .number).monospacedDigit().fixedSize()
+                    }
+                }
+                if open {
+                    ForEach(kind.entries) { RaidRow(raid: $0, style: .opened, dated: dated) }
+                }
+            }
         }
-        .frame(maxWidth: .infinity)
-        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-        .accessibilityElement(children: .combine)
-    }
-
-    private static func count(_ entries: [RaidLog.Entry]) -> String { String(localized: "\(entries.count) raids") }
-
-    private static func dates(_ start: Date, _ end: Date) -> String {
-        (start..<max(start, end)).formatted(.interval.day().month(.abbreviated).year())
     }
 }
 
-/// A raid with the player's own part of its cost. A swipe marks it as Duo or Alone, or removes it.
+/// Every raid, a month at a time, the newest first under its date.
+struct AllRaidsView: View {
+    @ObservedObject private var raids = Raids.shared
+    @State private var date: Date?
+
+    private enum Line: Identifiable {
+        case day(Date), raid(RaidLog.Entry)
+
+        var id: String {
+            switch self {
+            case .day(let day): "\(day.timeIntervalSince1970)"
+            case .raid(let raid): raid.id.uuidString
+            }
+        }
+    }
+
+    var body: some View {
+        let shown = RaidLog.Period.month.interval(of: date ?? .now, calendar: .current)
+        let days = raids.log.days(.month, of: shown.start, calendar: .current)
+        let all = days.flatMap(\.entries)
+        List {
+            SteppedSum(length: .month, date: $date, sum: RaidLog.orns(all),
+                       detail: Text(verbatim: "\(shown.start.formatted(.dateTime.month(.wide).year())) · \(raidCount(all.count))"))
+            PartedRows(items: days.flatMap { [Line.day($0.day)] + $0.entries.map(Line.raid) }) { line in
+                switch line {
+                case .day(let day): SubHeading(verbatim: day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                case .raid(let raid): RaidRow(raid: raid, style: .full, dated: false)
+                }
+            }
+            // A month of its own starts at its first part again.
+            .id(shown.start)
+        }
+        .themedPage()
+        .themedTitle("All raids")
+    }
+}
+
+/// The sum at the head of a view.
+private struct SumRow: View {
+    let sum: Decimal
+    let detail: Text
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text("\(sum.formatted()) orns").lookFont(.title2).monospacedDigit()
+            detail.lookFont(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        // The line under a row starts under its first text, which here is centred.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// The sum of a day, week or month between the arrows to the one before and after.
+private struct SteppedSum: View {
+    let length: RaidLog.Period
+    @Binding var date: Date?
+    let sum: Decimal
+    let detail: Text
+
+    var body: some View {
+        let shown = length.interval(of: date ?? .now, calendar: .current)
+        HStack {
+            step(-1, "Earlier", "chevron.left", from: shown.start)
+            SumRow(sum: sum, detail: detail)
+            step(1, "Later", "chevron.right", from: shown.start).disabled(shown.end > .now)
+        }
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+    }
+
+    private func step(_ count: Int, _ label: LocalizedStringKey, _ image: String, from start: Date) -> some View {
+        Button {
+            let to = length.step(count, from: start, calendar: .current)
+            // Back at the one going on, the page follows the date again.
+            date = length.interval(of: to, calendar: .current).contains(.now) ? nil : to
+        } label: {
+            Label(label, systemImage: image).labelStyle(.iconOnly).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        }
+        .bareButton()
+        .foregroundStyle(.tint)
+    }
+}
+
+/// A date or a span of dates with its number of raids and their sum.
+private struct CountLabel: View {
+    let title: Text
+    let count: Int
+    let sum: Decimal
+
+    var body: some View {
+        HStack {
+            VStack(alignment: .leading) {
+                title
+                Text(verbatim: raidCount(count)).lookFont(.footnote).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Text(sum, format: .number).monospacedDigit()
+        }
+    }
+}
+
+/// A raid with the player's own part of its cost. A swipe marks it as Duo or Single, or removes it.
 private struct RaidRow: View {
+    /// A row of its kind that stands for itself, one under its opened kind, or one among raids of every kind.
+    enum Style { case alone, opened, full }
+
     let raid: RaidLog.Entry
+    let style: Style
     /// Whether the row says which day, for a list that is not parted by day.
     let dated: Bool
 
     var body: some View {
         HStack {
-            VStack(alignment: .leading) {
-                Text(verbatim: raid.name)
-                Text(verbatim: detail).lookFont(.footnote).foregroundStyle(.secondary)
+            switch style {
+            case .alone:
+                SideBySide {
+                    Text(verbatim: raid.name)
+                    Text(verbatim: detail()).lookFont(.footnote).foregroundStyle(.secondary)
+                }
+            case .opened:
+                Text(verbatim: detail()).foregroundStyle(Look.quiet).padding(.leading, 16)
+            case .full:
+                VStack(alignment: .leading) {
+                    Text(verbatim: raid.name)
+                    Text(verbatim: detail(inAll: true)).lookFont(.footnote).foregroundStyle(.secondary)
+                }
             }
-            Spacer()
-            Text(raid.share, format: .number).foregroundStyle(.secondary).monospacedDigit()
+            Spacer(minLength: 4)
+            Text(raid.share, format: .number).foregroundStyle(style == .opened ? Look.quiet : .primary).monospacedDigit().fixedSize()
         }
         .accessibilityElement(children: .combine)
-        .swipeActions(edge: .leading) {
-            Button(raid.duo ? "Alone" : "Duo") { RaidStore.mark(raid.id, duo: !raid.duo) }
-        }
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button("Remove", role: .destructive) {
-                RaidStore.update { $0.remove(raid.id) }
-                FrameSink.note(RaidLog.removedLine(raid))
-            }
+        // The space of the chevron of the rows that open, so that the sums stand under each other.
+        .padding(.trailing, style == .full ? 0 : FoldRow<Text>.chevronSpace)
+        .rowSwipes(raid.duo ? "Single" : "Duo", action: { RaidStore.mark(raid.id, duo: !raid.duo) }) {
+            RaidStore.update { $0.remove(raid.id) }
+            FrameSink.note(RaidLog.removedLine(raid))
         }
     }
 
-    private var detail: String {
+    private func detail(inAll: Bool = false) -> String {
         [raid.date.formatted(date: dated ? .abbreviated : .omitted, time: .shortened),
          raid.berserk ? String(localized: "berserk") : nil,
-         raid.duo ? String(localized: "Duo, \(raid.cost.formatted()) in all") : nil].compactMap { $0 }.joined(separator: " · ")
+         !raid.duo ? nil : inAll ? String(localized: "Duo, \(raid.cost.formatted()) in all") : String(localized: "Duo")].compactMap { $0 }.joined(separator: " · ")
     }
+}
+
+private func raidCount(_ count: Int) -> String { String(localized: "\(count) raids") }
+
+private func raidDates(_ start: Date, _ end: Date) -> String {
+    (start..<max(start, end)).formatted(.interval.day().month(.abbreviated).year())
 }

@@ -5260,36 +5260,6 @@
         }
       }
     },
-    "Calendar" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalender"
-          }
-        }
-      }
-    },
-    "Periods" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perioder"
-          }
-        }
-      }
-    },
-    "Length" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Längd"
-          }
-        }
-      }
-    },
     "Week" : {
       "localizations" : {
         "sv" : {
@@ -5350,16 +5320,6 @@
         }
       }
     },
-    "This period" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pågående period"
-          }
-        }
-      }
-    },
     "Earlier periods" : {
       "localizations" : {
         "sv" : {
@@ -5410,16 +5370,6 @@
         }
       }
     },
-    "Calendar and Periods are both off. Turn one on behind the gear." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Både Kalender och Perioder är av. Slå på en av dem bakom kugghjulet."
-          }
-        }
-      }
-    },
     "%@, %@ orns" : {
       "localizations" : {
         "sv" : {
@@ -5436,16 +5386,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ orns"
-          }
-        }
-      }
-    },
-    "Alone" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensam"
           }
         }
       }
@@ -5486,26 +5426,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öppna en av rikets raider, vänta tills kostnaden syns och starta den."
-          }
-        }
-      }
-    },
-    "Off: hidden. On: the orns by day, week and month." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av: döljs. På: orns per dag, vecka och månad."
-          }
-        }
-      }
-    },
-    "Off: hidden. On: a count that goes on until you start a new period, and the earlier periods." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av: döljs. På: en räkning som pågår tills du startar en ny period, och de tidigare perioderna."
           }
         }
       }
@@ -5630,26 +5550,6 @@
         }
       }
     },
-    "Alone, only this raid" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensam, bara denna"
-          }
-        }
-      }
-    },
-    "Alone, from now on" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ensam, nu och framöver"
-          }
-        }
-      }
-    },
     "%@ of %@ orns, Duo. %@ today." : {
       "localizations" : {
         "sv" : {
@@ -5666,16 +5566,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nya raider som Duo"
-          }
-        }
-      }
-    },
-    "Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: en ny raid räknas som Duo, med halva kostnaden, som när du delar den med en annan spelare."
           }
         }
       }
@@ -6076,6 +5966,156 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mejl"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vy"
+          }
+        }
+      }
+    },
+    "Period" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Period"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt"
+          }
+        }
+      }
+    },
+    "All raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla raider"
+          }
+        }
+      }
+    },
+    "Every view is off. Turn one on behind the gear." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla vyer är av. Slå på en bakom kugghjulet."
+          }
+        }
+      }
+    },
+    "Expanded" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utfälld"
+          }
+        }
+      }
+    },
+    "Collapsed" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hopfälld"
+          }
+        }
+      }
+    },
+    "Single" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam"
+          }
+        }
+      }
+    },
+    "Single, only this raid" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, bara denna"
+          }
+        }
+      }
+    },
+    "Single, from now on" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, nu och framöver"
+          }
+        }
+      }
+    },
+    "Views on the Raids page." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyer på sidan Raider."
+          }
+        }
+      }
+    },
+    "Off: a new raid counts as Single, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: en ny raid räknas som Duo, med halva kostnaden, som när du delar den med en annan spelare."
+          }
+        }
+      }
+    },
+    "Start the total again" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja om totalen"
+          }
+        }
+      }
+    },
+    "Start the total again?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Börja om totalen?"
+          }
+        }
+      }
+    },
+    "Total counts the raids from today. No raid is removed." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Totalt räknar raiderna från i dag. Ingen raid tas bort."
           }
         }
       }
