@@ -1,21 +1,12 @@
-// Draws two variants of the page About (behind the gear, issue #71), short and fuller, in the game's look:
+// Draws the page About (behind the gear, issue #71) as App/About.swift has it, kept like it by hand, in the game's look:
 //
 //   swiftc -parse-as-library -o local/about_mock tools/mock_kit.swift tools/about_mock.swift
 //   local/about_mock local/about-mock.png                                   (run from the repository root)
 //
-// A mock to choose from, not the app's code; the texts are English only until one is chosen. What the sources do not say
-// is written as [MISSING: …] in orange.
+// A drawing, not a picture of the app: tools/preview_pages.sh takes those in the simulator.
 
 import AppKit
 import SwiftUI
-
-private struct Missing: View {
-    let what: String
-    var body: some View {
-        Text("[MISSING: \(what)]").font(Game.text(12)).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 16).padding(.vertical, 6)
-    }
-}
 
 /// The name as the heading of Start has it.
 private struct Name: View {
@@ -43,68 +34,53 @@ private struct Words: View {
 
 private func link(_ caption: String) -> some View { Row(caption).foregroundStyle(Game.tint) }
 
-private let what = "GoMI is my companion app for Orna. It reads your screen and tells how good an item is, gomi (trash) or gold, and its keyboard types the name for you. GoMI also keeps your player record and your kingdom's wars and raids."
-private let fan = "A fan project, not affiliated with Northern Forge Studios."
-private var privacy: some View {
-    VStack(spacing: 0) {
-        link("Privacy")
-        Missing(what: "a privacy policy; App Review 5.1.1 asks for one")
-    }
-}
-
-private struct Short: View {
+/// A row that copies or leads away, with its sign at the end.
+private struct Contact: View {
+    let name, value, sign: String
     var body: some View {
-        Phone(title: "About", back: true) {
-            Name()
-            Words(words: what)
-            Row("Made by", .value("Kristian Niemi"))
-            Row("Version", .value("0.1.0"))
-            link("Documentation")
-            link("Report a fault")
-            link("Source code")
-            privacy
-            link("Sponsor me on GitHub")
-            Foot("Formulas and base stats from YACO (OrnaCodex) by 67au. \(fan)")
+        HStack {
+            Text(name).foregroundStyle(Game.tint)
+            Spacer()
+            Text(value).foregroundStyle(.secondary)
+            Image(systemName: sign).foregroundStyle(Game.tint)
         }
+        .padding(.horizontal, 16).padding(.vertical, 8)
+        .overlay(alignment: .bottom) { Color.white.opacity(0.12).frame(height: 0.5).padding(.leading, 16) }
     }
 }
 
-private struct Full: View {
+private struct About: View {
     var body: some View {
         Phone(title: "About", back: true) {
             Name()
-            Words(words: what + " Everything happens on your phone.")
+            Words(words: "GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (199% Gnome's Hat). GoMI also keeps your player record and your kingdom's wars and raids. Everything happens on your phone.")
             Head(title: "Who makes it")
-            Words(words: "I am Kristian Niemi (krissen), a player. I built GoMI to scratch my personal, highly subjective needs, and I share it with other players.")
+            Words(words: "I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you\u{2019}ll find some of it useful, too?")
                 .padding(.top, 10)
-            Missing(what: "a line about you, in your words")
             Head(title: "Help")
             link("Documentation")
             link("Report a fault")
-            Foot("All faults in the app are mine. I will gladly fix them if I hear of them.")
             link("Source code")
-            Head(title: "Support")
-            link("Sponsor me on GitHub")
-            Foot("A gift, entirely optional.")
+            Foot("All faults in the app are mine. I will gladly fix them if I hear of them.")
+            Head(title: "Contact")
+            Contact(name: "Discord", value: "krissen.", sign: "doc.on.doc")
+            Contact(name: "Reddit", value: "u/krisniem", sign: "arrow.up.right")
+            Contact(name: "Bluesky", value: "@hurlumhei.bsky.social", sign: "arrow.up.right")
+            Contact(name: "Email", value: "goggles.gomi.app@gmail.com", sign: "arrow.up.right")
             Head(title: "Thanks to")
             Row("YACO (OrnaCodex), 67au", .nothing, "Assessment formulas and base stats. MIT licence.")
             Row("Orna Fight Tracker, Pokrzywnik", .nothing, "The list of element words.")
             Row("Cinzel Decorative, Merriweather Sans", .nothing, "Typefaces. SIL Open Font License 1.1.")
             link("Licences")
-            privacy
-            Row("Version", .value("0.1.0"))
-            Foot("\(fan) The game, its names and its art belong to them. GoMI is free software under the MIT licence.")
+            link("Privacy")
+            Contact(name: "Version", value: "0.1.0", sign: "doc.on.doc")
+            Foot("A fan project, not affiliated with Northern Forge Studios. The game, its names and its art belong to them. GoMI is free software under the MIT licence.")
         }
     }
 }
 
 @main struct AboutMock {
     @MainActor static func main() {
-        draw("about_mock") {
-            HStack(alignment: .top, spacing: 34) {
-                Captioned(caption: "A: short") { Short() }
-                Captioned(caption: "B: fuller") { Full() }
-            }
-        }
+        draw("about_mock") { Captioned(caption: "About, drawn") { About() } }
     }
 }
