@@ -60,6 +60,9 @@ KNOWN_GAPS = {}
 
 # Sites that are rightly not logged, or are logged elsewhere, with the reason. One entry for one line.
 NOT_LOGGED = {
+    "App/Kept.swift": {
+        'ShareLink("Share the file", item: aside.url)': "logged by the tap gesture on it",
+    },
     "App/GogglesApp.swift": {
         "UserDefaults.standard.set(Date(), forKey: key)": "when the build was first started, which each reading's line counts from",
         "@Published var rank = RankStore.update { _ in }": "the store logs the lines it merges",
@@ -99,7 +102,7 @@ NOT_LOGGED = {
 # Lines that are let through although the form does not show what they take in, by file and the line as written, with
 # what that is. A line that changes is asked about again.
 VALUES = {
-    "Sources/GogglesCore/KeptFile.swift": {r'"\(url.lastPathComponent): the file cannot be read and is left as it is"': "the app's own file name", r'"\(url.lastPathComponent): the file cannot be read and is moved to \(aside.lastPathComponent)"': "the app's own file names and the time", r'"\(url.lastPathComponent): removed \(name), set aside 90 days ago or more"': "the app's own file names and the time"},
+    "Sources/GogglesCore/KeptFile.swift": {r'"\(url.lastPathComponent): the file cannot be read and is left as it is"': "the app's own file name", r'"\(url.lastPathComponent): the file cannot be read and is moved to \(aside.lastPathComponent)"': "the app's own file names and the time", r'"\(url.lastPathComponent): removed \(aside.url.lastPathComponent), set aside 90 days ago or more"': "the app's own file names and the time", r'"\(url.lastPathComponent): removed \(aside.url.lastPathComponent), as the player asked"': "the app's own file names and the time"},
     "App/Rank.swift": {
         "$0": "KeptFile's line, with the app's own file name",
         r'''"record: saved line '\(line.read)' merged into '\(line.name)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both"''': "a label at most two letters from a line the game has, and that line",

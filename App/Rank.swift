@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 enum RankStore {
     private static let lock = NSLock()
     private static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    private static let file = KeptFile(documents.appendingPathComponent("rank.json"), empty: RankLog()) { FrameSink.note($0) }
+    static let file = KeptFile(documents.appendingPathComponent("rank.json"), empty: RankLog()) { FrameSink.note($0) }
     static let banner = documents.appendingPathComponent("banner.jpg")
 
     /// What a look at the record has read and not yet written. Touched only under the lock.
@@ -122,8 +122,12 @@ struct Backup: Codable, Transferable {
     }
 
     static var current: Backup {
-        Backup(
-            rank: RankStore.load(), wars: WarStore.load(), raids: RaidStore.load(), wishlists: WishlistStore.load(),
+        // A file that cannot be read is left out, not handed on as empty; the page says so.
+        func read<V, F>(_ value: V, _ file: KeptFile<F>) -> V? { file.lastReadFailed ? nil : value }
+        let (rank, wars, raids, lists) = (RankStore.load(), WarStore.load(), RaidStore.load(), WishlistStore.load())
+        let items = FrameSink.readItems.load()
+        return Backup(
+            rank: read(rank, RankStore.file), wars: read(wars, WarStore.file), raids: read(raids, RaidStore.file), wishlists: read(lists, WishlistStore.file),
             wishlistMark: UserDefaults.standard.string(forKey: WishlistStore.markKey), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
             layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
@@ -132,7 +136,7 @@ struct Backup: Codable, Transferable {
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
             choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner), lastItem: LastItem.load(),
-            items: FrameSink.readItems.load())
+            items: read(items, FrameSink.readItems.file))
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -245,6 +249,7 @@ struct RankView: View {
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
     @AppStorage("chartScale") private var scale = "auto"
     @AppStorage("chartRange") private var range = "1Y"
+    @State private var kept = KeptState()
     /// The times the chart can show, back from today. A year is the default: long enough for a trend, short
     /// enough to leave out a step from an old change in how the game counts.
     private static let ranges: [(tag: String, days: Int?, label: String)] = [
@@ -325,10 +330,11 @@ struct RankView: View {
             return values.count > 1 && values[values.count - 1] != values[values.count - 2]
         }
         List {
+            KeptRow(kind: .record, file: RankStore.file, state: kept)
             if let banner = UIImage(contentsOfFile: RankStore.banner.path) {
                 Image(uiImage: banner).resizable().scaledToFit().listRowInsets(EdgeInsets()).id(capture.banners)
             }
-            if days.isEmpty {
+            if days.isEmpty, !kept.locked {
                 Section {
                     Text("Your ranks, a chart of them over time and every value of the Player Record will be here.")
                     Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead.")
@@ -338,7 +344,7 @@ struct RankView: View {
                         openStart()
                     }
                 }
-            } else {
+            } else if !days.isEmpty {
                 Section {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack {
@@ -458,6 +464,7 @@ struct RankView: View {
                 }
             }
         }
+        .keptWarning(RankStore.file, $kept) { capture.rank = RankStore.load() }
         .themedPage()
         .themedTitle("Player record")
         // The values are many and short: their lines are lower than a list's usual ones. The game's look has 32,
