@@ -77,15 +77,15 @@ public struct RaidReader {
         return said + [.costPage(raid: page.raid, cost: page.cost)]
     }
 
-    /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list before it and
-    /// at most `limit` seconds apart.
+    /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list or the counted
+    /// start before it and at most `limit` seconds apart.
     private func page(at time: Date) -> (raid: String, cost: Int, seen: Date)? {
         let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
         guard let last = before.last else { return nil }
         var (first, votes, from) = (last.raid, [last.cost: 1], last.seen)
         for read in before.dropLast().reversed() {
             guard same(read.raid, last.raid), from.timeIntervalSince(read.seen) <= Self.limit,
-                  !lists.contains(where: { $0 > read.seen && $0 < from }) else { break }
+                  !(lists + counted).contains(where: { $0 > read.seen && $0 < from }) else { break }
             (first, from) = (read.raid, read.seen)
             votes[read.cost, default: 0] += 1
         }
