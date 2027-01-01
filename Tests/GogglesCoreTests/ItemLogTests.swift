@@ -66,6 +66,36 @@ final class ItemLogTests: XCTestCase {
         XCTAssertEqual(log.total, 1)
     }
 
+    private func read(_ stats: [String: Int], at: TimeInterval, level: Int? = 10) -> ItemLog.Entry {
+        ItemLog.Entry(item: nil, base: "Arisen Sword", word: nil, name: "Arisen Sword", read: Date(timeIntervalSince1970: at),
+                      copy: ScannedCopy(day: "2027-01-01", level: level, stats: stats))
+    }
+
+    /// Part of the page scrolled out of sight: the row keeps what only an earlier reading had, and a later value wins.
+    func testStatsOfAnEarlierReadingStay() {
+        let both = ["attack": 100, "ward": 7], later = ["attack": 100, "dexterity": 3]
+        let all = ["attack": 100, "ward": 7, "dexterity": 3]
+        // Read again.
+        var log = ItemLog()
+        log.read(read(both, at: 1))
+        log.read(read(later, at: 2))
+        XCTAssertEqual(log.entries.map(\.copy.stats), [all])
+        // The row on screen turns out to be one that was read before.
+        log = ItemLog()
+        log.read(read(both, at: 1))
+        let current = log.read(read(["attack": 9], at: 2))
+        log.read(read(later, at: 3), current: current)
+        XCTAssertEqual(log.entries.map(\.copy.stats), [all])
+        // From a file, whichever of the two is the later.
+        for (ours, theirs) in [(1.0, 2.0), (2.0, 1.0)] {
+            var mine = ItemLog(), file = ItemLog()
+            mine.read(read(["attack": 100, "ward": ours == 2 ? 8 : 7], at: ours))
+            file.read(read(["attack": 100, "dexterity": 3], at: theirs))
+            mine.merge(file)
+            XCTAssertEqual(mine.entries.map(\.copy.stats), [["attack": 100, "dexterity": 3, "ward": ours == 2 ? 8 : 7]])
+        }
+    }
+
     func testTheOldestFallsOffAndTheCountStays() {
         var log = ItemLog()
         for level in 0...ItemLog.cap { log.read(entry(level: level)) }
