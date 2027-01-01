@@ -2,13 +2,13 @@
 
 Last updated 1 January 2027.
 
-**In short:** Goggles has no account, no server of mine, no ads and no tracking. What it reads is worked on and kept on your phone, and the app sends me none of it. It leaves the phone only in your own backups and in what you choose to share. The one thing the app fetches from the web is a page whose address you give it.
+Goggles has no account, no server of mine, no ads and no tracking. What it reads is processed and stored on your phone, and the app sends me none of it. It leaves the phone only in your own backups and in what you choose to share. The one thing the app fetches from the web is a page whose address you give it.
 
 I, Kristian Niemi, make Goggles of Minor Insight (GoMI). It has no analytics and no third-party code that sends anything.
 
 ## What the app reads
 
-- The screen, while a capture that you started runs. That is whatever the screen shows, also other apps and notifications. No sound, no microphone, no camera. Apple's text recognition reads it on the phone.
+- The screen, while a capture that you started runs. That is whatever the screen shows, including other apps and notifications. No sound, no microphone, no camera. Apple's text recognition reads it on the phone.
 - The screenshots you pick, and nothing else in your photo library.
 - The files you import, such as an export or a wishlist.
 - Your approximate position, only if you turn on saving the place of a measurement. It is rounded to a hundredth of a degree.
@@ -27,11 +27,11 @@ All of it stays until you remove it or delete the app. A backup of your phone, t
 
 ## Diagnostics
 
-**Save diagnostics** is off until you turn it on. It saves a log of what the app and keyboard do, every notification as it was worded, and the system's reports of crashes and hangs.
+**Save diagnostics** is off until you turn it on. It saves a log of what the app and the keyboard do, the wording of every notification from the app, and the system's reports of crashes and hangs.
 
 **Also save the text of the screen** adds all text on the screen, from any app, and the five latest pictures of it. That can include names, chat and messages.
 
-Diagnostics stays out of backups. The log and the text are capped at about 10 MB each, oldest lines first, with no time limit. Turning the second switch off removes the text and pictures. **Remove the log and the frames** removes all of it, except the small log that the keyboard keeps without Full Access; deleting the app removes that.
+Diagnostics stays out of backups. The log and the text can grow to about 10 MB each. After that the oldest lines are removed. Nothing is removed because of its age. Turning the second switch off removes the text and pictures. **Remove the log and the frames** removes all of it, except the small log that the keyboard keeps without Full Access; deleting the app removes that.
 
 ## What leaves the phone
 
