@@ -88,6 +88,8 @@ public struct Adornments: Equatable {
     /// The quality word of a line that names an adornment, and the rest of it.
     private static func parted(_ line: String) -> (name: String, quality: String?) {
         var words = line.drop { !$0.isLetter }.split(separator: " ")
+        // The bullet before a name is also read as a letter or two: "i Famed Mammon's Teardrop".
+        if words.count > 1, words[0].count <= 2, qualities.contains(words[1].lowercased()) { words.removeFirst() }
         let quality = words.first.map { $0.lowercased() }.flatMap { qualities.contains($0) ? $0 : nil }
         if quality != nil { words.removeFirst() }
         return (words.joined(separator: " "), quality)

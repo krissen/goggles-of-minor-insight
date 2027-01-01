@@ -44,6 +44,16 @@ final class WeaponAdornmentTests: XCTestCase {
         XCTAssertEqual(scan.result.quality, 190)
     }
 
+    func testABulletReadAsLettersIsNoPartOfTheName() throws {
+        try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
+        for bullet in ["i", "if"] {
+            var adornments = Adornments()
+            adornments.add(lines: ["\(bullet) Famed Mammon's Teardrop", "A relic of Mammon capable of granting a piece of",
+                                   "Att: 11 Mag: 11 Def: 8 Res: 8 Dex: 12 Ward: 2% Crit: 1%", "DETAILS", "Slots 1/14"])
+            XCTAssertEqual(adornments.wearing(sum: nil).map(worn), ["1 famed Mammon's Teardrop"], bullet)
+        }
+    }
+
     func testTheItemsOwnNameAndAListOfNamesAreNoAdornments() throws {
         try XCTSkipIf(Catalog.bundled.items.isEmpty, "no catalog: run tools/import_yaco.py")
         var adornments = Adornments()
