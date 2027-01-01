@@ -157,14 +157,17 @@ struct RaidsView: View {
         let panes = panes
         let pane = panes.contains(chosen) ? chosen : panes.first
         List {
-            KingdomChoice(choice: choice)
-            if panes.count > 1 {
-                Picker("View", selection: Binding(get: { pane ?? chosen }, set: { (chosen, date) = ($0, nil) })) {
-                    ForEach(panes, id: \.self) { Self.name($0).tag($0) }
+            // A section of their own: in the system's look the card under them then has round corners.
+            Section {
+                KingdomChoice(choice: choice)
+                if panes.count > 1 {
+                    Picker("View", selection: Binding(get: { pane ?? chosen }, set: { (chosen, date) = ($0, nil) })) {
+                        ForEach(panes, id: \.self) { Self.name($0).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
                 }
-                .pickerStyle(.segmented)
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
             }
             if raids.log.entries.isEmpty {
                 Text("No raid has been counted yet. Start a capture, open a raid of your kingdom in the game and start it.").foregroundStyle(.secondary)
