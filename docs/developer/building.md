@@ -31,13 +31,13 @@ Node 22.13 or later is only needed for the optional check in [Check the port aga
 1. Clone the repository:
 
    ```sh
-   git clone https://github.com/krissen/orna-goggles.git
+   git clone https://github.com/krissen/goggles-of-minor-insight.git
    ```
 
 2. Go into it. Run all the commands below from here.
 
    ```sh
-   cd orna-goggles
+   cd goggles-of-minor-insight
    ```
 
 ## Get the item data
@@ -92,7 +92,7 @@ The item data is not kept in the repository, so you download it yourself.
    curl -f -o local/yaco/boss.json https://yaco-extra.fqegg.top/boss_scaling.BOSS_HASH.json
    ```
 
-9. Build the catalog, which also holds the names of raids and events. You should see a number of items, raid names and event names, `written to` and the path of `items.json`.
+9. Build the catalog, which also holds the names of raids and events. You should see how many items, raid names and event names were written, and the path of `items.json`.
 
    ```sh
    tools/import_yaco.py local/yaco
@@ -118,7 +118,7 @@ Run the tests to check that the data is in. You should see `0 failures`. Some te
 swift test
 ```
 
-With the recordings and other files of your own in `local/`, run `tools/test_local.sh` instead. It stops if the item catalog or the reference table is missing, where `swift test` skips those tests, and it ends with what was skipped and why.
+If you have recordings of your own in `local/`, run `tools/test_local.sh` instead. `swift test` skips tests when the item catalog or the reference table is missing. The script stops instead and names the missing file. It ends with the number of skipped tests for each reason.
 
 ## Work in a second worktree
 
@@ -128,36 +128,36 @@ A worktree made by hand has none of the files that git ignores, and many tests t
 tools/new_worktree.sh my-change --branch fix/my-change --issue 123
 ```
 
-A new worktree needs `--issue <N>`, the number of the issue the branch is for, or `--no-issue` for work that has none. The number is saved as `git config branch.<name>.issue` and is not looked up on GitHub.
+A new worktree needs `--issue <N>` with the number of the branch's issue, or `--no-issue` if there is none. The number is saved as `git config branch.<name>.issue` and is not looked up on GitHub.
 
-The worktree is placed in `orna-goggles-worktrees/my-change` beside your checkout, on a new branch from `dev`, or on the branch you name if it exists. The item catalog, the reference table and your recordings and lists in `local/` are links to the files in your main checkout. Run the tools that write these files in the main checkout: in the worktree they stop before writing. Builds and the rest of `local/` belong to the worktree. The script prints one line for each path.
+The worktree is placed beside your checkout, in `goggles-of-minor-insight-worktrees/my-change`. It gets a new branch from `dev`, or the branch you name if that exists. The item catalog, the reference table and your recordings and lists in `local/` are links to the files in your main checkout. Run the tools that write these files in the main checkout: in the worktree they stop before writing. Builds and the rest of `local/` belong to the worktree. The script prints one line for each path.
 
-To give an existing worktree the links, run `tools/new_worktree.sh my-change --relink`. It never removes a file that differs from the one in the main checkout, or a folder. It names what is in the way and you move it yourself. The script itself is checked with `tools/test_new_worktree.sh`.
+To give an existing worktree the links, run `tools/new_worktree.sh my-change --relink`. It never removes a folder, or a file that differs from the one in the main checkout. If one is in the way, the script names it and you move it yourself. The script itself is checked with `tools/test_new_worktree.sh`.
 
 ## Draw a mock of a page
 
-A change in how a page looks is shown as a mock first. `tools/mock_kit.swift` holds the game's look, the phone and its rows, and a mock such as `tools/notice_mock.swift` (the settings for notifications) is built with it, from the repository root:
+Draw a mock before you change how a page looks. `tools/mock_kit.swift` has the game's colours and typefaces, a phone and its rows. These commands build and run `tools/notice_mock.swift`, a mock of the settings for notifications. Run them from the repository root:
 
 ```sh
 swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_mock.swift
 /tmp/notice_mock local/notice-mock.png
 ```
 
-The bar above the keyboard's keys has a mock of its own, `tools/bar_icons.swift`. With `--corner` it draws the ends of the bar against the keyboard's rounded background, beside a screenshot, and prints the distance to the curve and how many names each variant cuts. Its head says how to build it.
+`tools/bar_icons.swift` draws the bar above the keyboard's keys. With `--corner` it draws the ends of the bar against the keyboard's rounded background, beside a screenshot, and prints the distance to the curve and how many names each variant cuts. The comment at the top of the file says how to build it.
 
-The pages as the app draws them are another thing: `tools/preview_pages.sh`.
+To see the app's real pages, run `tools/preview_pages.sh`.
 
 ## Clean up
 
-After a pull request is merged, run `tools/post_merge_cleanup.sh <PR>`, with `--channel <id>` for each further coms channel of the work. It removes the branch's worktree, deletes the branch in your checkout and on GitHub, closes the channels named with `--channel` (an open channel with the branch's name is mentioned and left) and brings `dev` up to date. It refuses a pull request that is not merged, and deletes a branch only when its tip is the commit that was merged. Exit status 3 means that it did what it could and left something for you: each such thing is on a line that starts with `left:`. Deal with it and run the command again. Files of the worktree's own in `local/replay`, `local/stitch` and `local/notices-sv` are deleted with it, since a run makes them again; a file of its own anywhere else under `local/` keeps the worktree.
+After a pull request is merged, run `tools/post_merge_cleanup.sh <PR>`, and add `--channel <id>` for each coms channel to close. It removes the branch's worktree, deletes the branch in your checkout and on GitHub, closes those channels and brings `dev` up to date. It refuses a pull request that is not merged, and deletes a branch only when its tip is the commit that was merged. An open channel with the branch's name is mentioned but not closed. Exit status 3 means that something is left for you to do. Each such thing has a line that starts with `left:`. Do it and run the command again. The worktree's own files in `local/replay`, `local/stitch` and `local/notices-sv` are deleted, since the tools can make them again. If it has files of its own elsewhere under `local/`, the worktree is not removed.
 
-Run `tools/cleanup_sweep.sh` now and then, for example after a day of merges, to find what was never cleaned: branches, worktrees, commits that are only on `test/*` branches, open channels and old processes. It removes nothing and prints the command for each line where there is one. Both scripts are checked with `tools/test_cleanup.sh`.
+Run `tools/cleanup_sweep.sh` now and then, for example after a day of merges, to find what was never cleaned up: branches, worktrees, commits that are only on `test/*` branches, open channels and old processes. It removes nothing and prints the command for each line where there is one. Both scripts are checked with `tools/test_cleanup.sh`.
 
 ## Use your own identifiers
 
 The identifiers in the project belong to the developer's team, so change them to your own.
 
-1. Replace `io.github.krissen` with a prefix of your own. Put your prefix where it says `com.example.yourname`.
+1. Replace `io.github.krissen` with your own prefix. Write it where the command says `com.example.yourname`.
 
    ```sh
    /usr/bin/sed -i '' 's/io\.github\.krissen/com.example.yourname/g' project.yml Shared/SharedStore.swift
@@ -189,13 +189,13 @@ To the phone, a build with other identifiers is a different app. It is installed
 
 4. Under Signing & Capabilities, pick your team for both targets, `Goggles` and `GogglesKeyboard`.
 
-XcodeGen writes the project anew each time. Pick the team again after every `xcodegen generate`.
+Every `xcodegen generate` replaces the project, so pick the team again afterwards.
 
 ## Put the app on the phone
 
 1. Turn on Developer Mode on the phone, under Settings › Privacy & Security › Developer Mode.
 
-2. In Xcode, choose your phone as the destination, then build and run. The simulator will not do.
+2. In Xcode, choose your phone as the destination, then build and run. The app does not build for the simulator.
 
 3. The first time, trust the developer on the phone, under Settings › General › VPN & Device Management. You should then see Orna Goggles open on the phone.
 
@@ -213,11 +213,9 @@ XcodeGen writes the project anew each time. Pick the team again after every `xco
 
 The Diagnostics page behind the gear shows which build you run: the version, the commit as `git describe` names it, the branch and the time of the build.
 
-Do not hand out builds. The catalog that a build bundles is third-party data.
-
 ## TestFlight
 
-This needs a paid Apple Developer membership. Internal testing is for your own devices. It is not a way to hand out builds: the catalog that a build bundles is third-party data.
+This needs a paid Apple Developer membership. The steps make a build for [internal testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/), up to 100 App Store Connect users with access to the app. Such a build cannot be given to external testers.
 
 1. Start from `dev` or `main` with nothing uncommitted. The build number is the number of commits on the branch, so numbers from other branches cannot be compared with it.
 
@@ -243,9 +241,9 @@ This needs a paid Apple Developer membership. Internal testing is for your own d
 
 ### Upload from the command line
 
-This replaces steps 4 to 6, with `tools/upload_testflight.sh`. There is no separate validation step as in the Organizer. It needs an App Store Connect API key: the `.p8` file, its key ID and the issuer ID.
+Instead of steps 4 to 6 you can run `tools/upload_testflight.sh`. It uploads for internal testing only, without a separate validation step. It needs an App Store Connect API key: the `.p8` file, its key ID and the issuer ID.
 
-Name the three in a file of your own, outside the repository:
+Write the three in a file outside the repository:
 
 ```sh
 APP_STORE_CONNECT_API_KEY_KEY_ID='YOUR_KEY_ID'
@@ -265,11 +263,11 @@ The app record in App Store Connect has to exist before the upload. The build nu
 ## If it goes wrong
 
 - The app says `No item catalog in this build`. Go through [Get the item data](#get-the-item-data) again, then generate the project and run it again.
-- Xcode has lost your team. You have run `xcodegen generate`, so pick the team again.
+- Xcode has lost your team. This happens every time you run `xcodegen generate`. Pick the team again.
 - The build fails for the simulator. Screen capture does not build there, so use a phone.
 - The app does not find your items. The game has to be set to English.
 - Validating or distributing an archive from Xcode's Organizer fails at the IPA step with `Copy failed`, and the log says `rsync: --extended-attributes: unknown option`. Xcode was started from a shell and has taken the shell's `PATH`, so it runs the `rsync` from Homebrew instead of the one in macOS. Quit Xcode and start it from the Dock or Finder, or with `open -a Xcode --env PATH=/usr/bin:/bin:/usr/sbin:/sbin`.
 
 ## Data
 
-Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also records the slot of the item when YACO gives it. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The names of raids and events are in the catalog too, and a misread name is corrected against them. Without them the app keeps the names as they were read. The catalog is generated locally and is not part of this repository.
+Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also has the item's slot, when YACO gives one. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The names of raids and events are in the catalog too, and a misread name is corrected against them. Without them the app keeps the names as they were read. The catalog is generated locally and is not part of this repository.
