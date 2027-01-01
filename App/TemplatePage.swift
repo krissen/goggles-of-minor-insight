@@ -81,7 +81,7 @@ struct TemplatePage: View {
                     } label: {
                         VStack(alignment: .leading) {
                             Text(verbatim: "{\(variable.name)}").monospaced()
-                            Text(variable.meaning).lookFont(.footnote).foregroundStyle(.secondary)
+                            Text(variable.meaning).lookFont(.footnote).buttonAside()
                         }
                     }
                 }

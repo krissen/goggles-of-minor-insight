@@ -33,10 +33,12 @@ public struct Catalog {
     public let items: [CatalogItem]
     /// The raids' names as YACO spells them.
     public let raids: [String]
+    /// The events' names as YACO spells them. Not every event is there: "Frostfallen" is not.
+    public let events: [String]
     private let byName: [String: [CatalogItem]]
 
-    public init(items: [CatalogItem], raids: [String] = []) {
-        (self.items, self.raids) = (items, raids)
+    public init(items: [CatalogItem], raids: [String] = [], events: [String] = []) {
+        (self.items, self.raids, self.events) = (items, raids, events)
         byName = Dictionary(grouping: items) { Self.key($0.name) }
     }
 
@@ -45,11 +47,11 @@ public struct Catalog {
 
     /// The catalog built by tools/import_yaco.py.
     public static let bundled: Catalog = {
-        struct File: Decodable { let items: [CatalogItem]; let raids: [String]? }
+        struct File: Decodable { let items: [CatalogItem]; let raids, events: [String]? }
         guard let url = Bundle.module.url(forResource: "items", withExtension: "json"),
               let file = try? JSONDecoder().decode(File.self, from: Data(contentsOf: url))
         else { return Catalog(items: []) }
-        return Catalog(items: file.items, raids: file.raids ?? [])
+        return Catalog(items: file.items, raids: file.raids ?? [], events: file.events ?? [])
     }()
 
     /// Items whose name is `name` without the element words in front of it. "Angelic Arisen Qatvanga" finds

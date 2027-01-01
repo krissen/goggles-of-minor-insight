@@ -92,7 +92,7 @@ The item data is not kept in the repository, so you download it yourself.
    curl -f -o local/yaco/boss.json https://yaco-extra.fqegg.top/boss_scaling.BOSS_HASH.json
    ```
 
-9. Build the catalog, which also holds the raid names. You should see a number of items and raid names, `written to` and the path of `items.json`.
+9. Build the catalog, which also holds the names of raids and events. You should see a number of items, raid names and event names, `written to` and the path of `items.json`.
 
    ```sh
    tools/import_yaco.py local/yaco
@@ -142,6 +142,8 @@ A change in how a page looks is shown as a mock first. `tools/mock_kit.swift` ho
 swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_mock.swift
 /tmp/notice_mock local/notice-mock.png
 ```
+
+The bar above the keyboard's keys has a mock of its own, `tools/bar_icons.swift`. With `--corner` it draws the ends of the bar against the keyboard's rounded background, beside a screenshot, and prints the distance to the curve and how many names each variant cuts. Its head says how to build it.
 
 The pages as the app draws them are another thing: `tools/preview_pages.sh`.
 
@@ -270,4 +272,4 @@ The app record in App Store Connect has to exist before the upload. The build nu
 
 ## Data
 
-Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also records the slot of the item when YACO gives it. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The catalog is generated locally and is not part of this repository.
+Base stats and boss scaling come from [YACO (OrnaCodex)](https://github.com/67au/OrnaCodex) by 67au. `tools/import_yaco.py` turns YACO's published files into the small catalog the app bundles. Each entry also records the slot of the item when YACO gives it. Equipment whose stats cannot be assessed is kept with empty stats, so that the app still recognizes it by name. The names of raids and events are in the catalog too, and a misread name is corrected against them. Without them the app keeps the names as they were read. The catalog is generated locally and is not part of this repository.
