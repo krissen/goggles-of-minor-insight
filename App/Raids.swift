@@ -31,6 +31,15 @@ enum RaidStore {
         return log
     }
 
+    /// A change the player asks for on a page. False when the file cannot be read: nothing is changed, and the player is told.
+    @MainActor static func asked(_ change: (inout RaidLog) -> Void) -> Bool {
+        update(change)
+        guard file.lastReadFailed else { return true }
+        FrameSink.note("raid: nothing changed, the saved raids cannot be read")
+        Notices.shared.show(Notice(KeptKind.raids.locked, failed: true))
+        return false
+    }
+
     /// Marks a raid as Duo or Single. It may have been removed since its notice was sent.
     static func mark(_ id: UUID, duo: Bool) {
         var passed: RaidLog.Passed?
@@ -251,8 +260,7 @@ struct RaidsView: View {
             .disabled(now.raids == 0)
             .confirmationDialog("Start a new period?", isPresented: $asksPeriod, titleVisibility: .visible) {
                 Button("Start a new period") {
-                    RaidStore.update { $0.reset(at: Date()) }
-                    FrameSink.note(RaidLog.resetLine)
+                    if RaidStore.asked({ $0.reset(at: Date()) }) { FrameSink.note(RaidLog.resetLine) }
                 }
             } message: {
                 Text("The count starts again from 0. The raids so far are kept under Earlier periods.")
@@ -458,8 +466,7 @@ private struct RaidRow: View {
         // The space of the chevron of the rows that open, so that the sums stand under each other.
         .padding(.trailing, style == .full ? 0 : FoldRow<Text>.chevronSpace)
         .rowSwipes(raid.duo ? "Single" : "Duo", action: { RaidStore.mark(raid.id, duo: !raid.duo) }) {
-            RaidStore.update { $0.remove(raid.id) }
-            FrameSink.note(RaidLog.removedLine(raid))
+            if RaidStore.asked({ $0.remove(raid.id) }) { FrameSink.note(RaidLog.removedLine(raid)) }
         }
     }
 

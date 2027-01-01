@@ -136,8 +136,7 @@ struct SettingsView: View {
                     Button("Start the total again") { asksTotal = true }
                         .confirmationDialog("Start the total again?", isPresented: $asksTotal, titleVisibility: .visible) {
                             Button("Start the total again") {
-                                RaidStore.update { $0.restartTotal(at: Date(), calendar: .current) }
-                                FrameSink.note(RaidLog.totalLine)
+                                if RaidStore.asked({ $0.restartTotal(at: Date(), calendar: .current) }) { FrameSink.note(RaidLog.totalLine) }
                             }
                         } message: {
                             Text("Total counts the raids from today. No raid is removed.")
@@ -146,8 +145,7 @@ struct SettingsView: View {
                     DestructiveButton("Remove all raids") { asksRaids = true }
                         .confirmationDialog("Remove all raids?", isPresented: $asksRaids, titleVisibility: .visible) {
                             Button("Remove all raids", role: .destructive) {
-                                RaidStore.update { $0.removeAll() }
-                                FrameSink.note(RaidLog.removedAllLine)
+                                if RaidStore.asked({ $0.removeAll() }) { FrameSink.note(RaidLog.removedAllLine) }
                             }
                         } message: {
                             Text("All raids, the earlier periods and the count in Total are removed. This cannot be undone. Export all data first if you want to keep the raids.")
