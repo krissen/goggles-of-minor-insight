@@ -499,6 +499,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Touched only on `looks`: what was seen of START RAID, when the frame last looked at came, and the time the looks took.
     private var raidHold = RaidHold()
     private var raidLooked = Date.distantPast, raidLooks = (count: 0, seconds: 0.0), stopLooks = (count: 0, seconds: 0.0)
+    /// When the newest stop was kept. Touched only on `looks`.
+    private var stopKept = Date.distantPast
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -756,6 +758,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
+        stopKept = seen
         // The record or an item may have been closed since it was last read: told at once only if the page has been scrolled.
         var fits = page == .war && !warDone
         if scrolls != nil, let before = reader.detector.before {
@@ -1008,9 +1011,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if scrolled != nil, arrival < lastShown, !tracker.doubtful { waiting = nil; return }
         let behind = scrolled != nil && !raids.awaitsStart(at: Date()) && looks.sync { reader.waiting } > 0
         // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
-        // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
+        // stops are read, or it would only hold those up, and is not dropped: the page may now stand still. It waits for 10 s
+        // from the newest stop kept, and not only from the one last read: read slowly, the stops lag far behind the player.
         if Self.byStops, arrival < lastWarStop { waiting = nil; return }
-        let held = Self.byStops ? lastWarStop.addingTimeInterval(10).timeIntervalSinceNow : 0
+        let kept = lastWarStop > .distantPast && !raids.awaitsStart(at: Date()) ? looks.sync { reader.waiting > 0 ? stopKept : .distantPast } : .distantPast
+        let held = Self.byStops ? max(lastWarStop, kept).addingTimeInterval(10).timeIntervalSinceNow : 0
         let wait = max(pace - Date().timeIntervalSince(lastOCR), held, behind ? 0.5 : 0)
         guard wait > 0 else { read(frame); return }
         waiting = (frame, arrival)
