@@ -1113,6 +1113,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             // Felt like a war read, where the item had to be scrolled.
             if awaited || itemAwaited, ended, announced == held, NoticeKind.item.vibrates() {
                 Self.vibrate(3, for: "item read", due: Self.due(queued: shownAt))
+                // A buzz with no notice says nothing: where no adornment gave a line, the item is told as it is.
+                if notice == nil, let scan = reading?.scan {
+                    let level = String(scan.screen.level)
+                    notice = Announcer.Notice(title: announcer.insert, detail: scan.item.celestial
+                        ? String(localized: "Level \(level). Celestial weapons have no quality.")
+                        : String(localized: "\(scan.screen.displayName), level \(level)"))
+                }
             }
             itemAwaited = awaits
         }
