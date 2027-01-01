@@ -181,7 +181,7 @@ struct StopSettings: View {
                 Text("With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }
         }
-        .themedTitle("Scroll-on signal")
+        .themedTitle("Scroll-on signal", small: true)
     }
 }
 
