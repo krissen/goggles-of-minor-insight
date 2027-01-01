@@ -37,7 +37,7 @@ Diagnostics stays out of backups. The log and the text are capped at about 10 MB
 
 - **Backups** of your phone, as above.
 - **Fetch names** downloads the page at the address you entered. That site sees your IP address and the app's name and version, and gets nothing the app has read.
-- **Sharing** a war, a wishlist, **Export all data** or **Share the debug log** opens the share sheet, and you choose where it goes. The export holds what is listed above, other players' names included. The debug log is not cleaned: look through it first.
+- **Sharing** a war, a wishlist, **Export all data** or **Share the debug log** opens the share sheet, and you choose where it goes. The export holds your record, place, wars with other players' names, raids, wishlists, last item, calibration and settings. The debug log is not cleaned: look through it first.
 - **Links** you tap open outside the app, under that site's own policy.
 
 With a TestFlight or App Store build, Apple may give me crash reports and usage figures, as set in your phone's privacy settings. If you write to me or send TestFlight feedback, I get what you send.
