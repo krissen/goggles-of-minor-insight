@@ -57,7 +57,7 @@ for tool in "$tmp"/repo/tools/* "$tmp"/repo/tools/replay/*; do
         replay | scenarios | Main.swift | Shim.swift | specializations.json | measure_assessment.swift | notices_sv.swift) continue ;;
         bar_icons.swift | measure_tabs.swift | notice_matrix.swift | notice_mock.swift | read_item.swift | replay_stops.swift | start_rows.swift | stops_mock.swift | war_names.swift) continue ;;
         # Not run by themselves: a module, the sourced lines, and the part of measure_assess.py that it builds.
-        guard_write.py | usage.py | usage.sh | measure_assess.swift | war_count.swift | war_lines.swift | measure_raid.swift | mock_kit.swift) continue ;;
+        guard_write.py | jobs.py | usage.py | usage.sh | measure_assess.swift | war_count.swift | war_lines.swift | measure_raid.swift | mock_kit.swift) continue ;;
         *.py) set -- python3 -I "$tool" ;;
         *.sh) set -- "$tool" ;;
         *.swift) set -- swift "$tool" ;;
