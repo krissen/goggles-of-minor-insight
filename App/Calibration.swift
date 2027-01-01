@@ -69,8 +69,8 @@ final class CalibrationRun: ObservableObject {
         (at, touches, saved) = (0, [], SavedCalibration())
         let layout = KeyboardLayout.named(SharedStore.layout)
         result = saved.offsets.isEmpty ? String(localized: "No calibration yet.")
-            : saved.layout != layout ? String(localized: "The calibration in use is for the \(saved.layout.name) letters. One saved for \(layout.name) replaces it.")
-            : saved.rounds == 0 ? String(localized: "A calibration is in use, from before touches were kept. The next one saved replaces it.")
+            : saved.layout != layout ? String(localized: "The calibration in use is for the \(saved.layout.name) letters. A new calibration for \(layout.name) replaces it.")
+            : saved.rounds == 0 ? String(localized: "The calibration in use is from before touches were kept. A new calibration replaces it when saved.")
             : String(localized: "A calibration is in use. Typing the text again adds to it.")
     }
 
@@ -109,8 +109,8 @@ final class CalibrationRun: ObservableObject {
         // A calibration that gives more wrong keys than none, on touches it has not seen, would make typing worse.
         guard checked <= plain else {
             FrameSink.note("calibration not saved: \(all.count) touches, wrong keys \(Int(plain)) without it and \(Int(checked)) with it")
-            result = String(localized: "Not saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction and \(checked) with a calibration like this one, so it would not help. Typing the text again may give another result.")
-                + (earlier.isEmpty ? "" : " " + String(localized: "The calibration from before is unchanged. If you now hold the phone in another way, remove it first."))
+            result = String(localized: "Not saved. Of \(all.count) touches, \(plain) would have hit the wrong key with no correction and \(checked) with a calibration like this one, so it would not help. Type the text again and the result may differ.")
+                + (earlier.isEmpty ? "" : " " + String(localized: "The old calibration is unchanged. If you now hold the phone differently, remove it first."))
             return
         }
         SharedStore.calibration = fitted.mapValues { CGPoint(x: $0.dx, y: $0.dy) }
@@ -123,7 +123,7 @@ final class CalibrationRun: ObservableObject {
         let x = Int(abs(mean.dx).rounded()), y = Int(abs(mean.dy).rounded())
         let across = mean.dx < 0 ? String(localized: "\(x) pt to the left of") : String(localized: "\(x) pt to the right of")
         let down = mean.dy < 0 ? String(localized: "\(y) pt above") : String(localized: "\(y) pt below")
-        result = String(localized: "Saved. Of \(all.count) touches, the wrong key would have come from \(plain) with no correction\(lift) and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(across) and \(down) the key's centre.")
+        result = String(localized: "Saved. Of \(all.count) touches, \(plain) would have hit the wrong key with no correction\(lift) and \(checked) with a calibration like this one (each half judged by the other half). On average you land \(across) and \(down) the key's centre.")
         #if DEBUG
         // Debug builds keep the touches, to compare ways of choosing the key later.
         let lines = touches.map { "\($0.aimed) \($0.x) \($0.y)" } + frames.sorted { $0.key < $1.key }.map { "# \($0.key) \($0.value.minX) \($0.value.minY) \($0.value.width) \($0.value.height)" }
@@ -149,7 +149,7 @@ private struct CalibrationSummary: View {
                 let rounds = String(localized: "\(saved.rounds) rounds"), touches = String(localized: "\(kept.count) touches")
                 let stray = saved.touches.count - kept.count
                 let left = stray == 0 ? "" : String(localized: ", with \(stray) stray ones left out")
-                Text("Rests on \(rounds) and \(touches)\(left).")
+                Text("Based on \(rounds) and \(touches)\(left).")
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             ForEach(saved.layout.rows, id: \.self) { row in
@@ -159,7 +159,7 @@ private struct CalibrationSummary: View {
                     }
                 }
             }
-            Text("The dot shows where each key has been moved from its centre, drawn twice as far.")
+            Text("Each dot shows how far its key has been moved from the centre, drawn twice as far.")
                 .foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
             if saved.rounds > 0, !few.isEmpty {
                 Text("Too few touches for an offset of their own, so moved mostly or wholly by the average (dashed): \(few.joined(separator: " "))")

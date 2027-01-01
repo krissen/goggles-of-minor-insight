@@ -89,7 +89,7 @@ struct WishlistsPage: View {
             } header: {
                 Heading("Lists")
             } footer: {
-                Text("A list is a file of items wanted for a build. A notification about an item on a list names the list.").footerFont()
+                Text("A list is a file of the items you want for a build. A notification about an item on a list names the list.").footerFont()
             }
             Section {
                 LabeledContent("Found-it emoji") {
@@ -103,7 +103,7 @@ struct WishlistsPage: View {
                         .noteEdit("wishlist mark changed", of: mark, editing: typingMark)
                 }
             } footer: {
-                Text("The emoji that begins the title of such a notification. Leave it empty for none.").footerFont()
+                Text("The emoji before the title of a wishlist notification. Leave it empty for none.").footerFont()
             }
         }
         .themedTitle("Wishlists")
@@ -259,7 +259,7 @@ struct WishlistPage: View {
             .confirmationDialog("Clear the scans?", isPresented: $asksClearing, titleVisibility: .visible) {
                 Button("Clear", role: .destructive) { clear() }
             } message: {
-                Text("What has been scanned of the items on this list is forgotten.")
+                Text("The scans of the items on this list are deleted.")
             }
     }
 
@@ -316,7 +316,7 @@ struct WishlistPage: View {
         .confirmationDialog("Remove this copy?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             Button("Remove", role: .destructive) { remove() }
         } message: {
-            Text("What was scanned of it is forgotten. The count of times seen stays.")
+            Text("The scans of this item are deleted. The count of times seen stays.")
         }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: WishlistStore.changed).receive(on: DispatchQueue.main)) { _ in refresh() }

@@ -85,7 +85,7 @@ final class AdornmentQualityTests: XCTestCase {
             Piece(name: "Soul of Rhada", quality: "legendary", percent: 157...162),
             Piece(name: "Jewel of the End", quality: "legendary", percent: 157...162)])
         XCTAssertEqual(told([list("Bulwark", [.init(name: "Manticore Eye", count: 6, quality: "ornate")])], eyes).notice.detail,
-                       "Wishlist: Bulwark. 0 of 6 Ornate Manticore Eye, 6 missing. On it below that: Legendary 134–150%, 2 × Legendary 151–166%. Soul of Rhada: Legendary 151–156%, 157–162%. Jewel of the End: Legendary 157–162%.")
+                       "Wishlist: Bulwark. 0 of 6 Ornate Manticore Eye, 6 missing. Lower quality: Legendary 134–150%, 2 × Legendary 151–166%. Soul of Rhada: Legendary 151–156%, 157–162%. Jewel of the End: Legendary 157–162%.")
         XCTAssertEqual(three.itemLines(item: "lute", wearing: lute).map(\.kind), [.lists, .onIt])
     }
 
@@ -95,6 +95,6 @@ final class AdornmentQualityTests: XCTestCase {
         let wearing = Adornments.Wearing(worn: [.init(name: "Tide Gem", quality: "legendary", count: 1)],
                                          pieces: [Piece(name: "Tide Gem", quality: "legendary", percent: 142...142)])
         XCTAssertEqual([list].adornmentLines(item: "ash-wand", wearing: wearing),
-                       ["0 of 2 Ornate Tide Gem, 2 missing. On it below that: Legendary 142%."])
+                       ["0 of 2 Ornate Tide Gem, 2 missing. Lower quality: Legendary 142%."])
     }
 }

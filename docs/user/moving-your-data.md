@@ -4,4 +4,4 @@ Export and import are behind the gear at the top right. Export all data makes on
 
 Deleting the app deletes its data, so export first if you want to keep it.
 
-If the app cannot read one of your saved files, the page that belongs to it says so at the top: Items, Raids, War, Player Record or Wishlists. Tap the row to share the old file or to remove it. The app starts a new file and keeps the old for 90 days. If the row has no date and does not open, the app cannot read the file right now and saves nothing to it. The export then leaves that file out.
+If the app cannot read one of your saved files, that file's page says so at the top: Inventory, Kingdom (under War or Raids), Record or Wishlists. Tap the row to share the old file or to remove it. The app starts a new file and keeps the old for 90 days. If the row has no date and does not open, the app cannot read the file right now and saves nothing to it. The export then leaves that file out.

@@ -258,7 +258,7 @@ struct WarView: View {
                     Heading("War")
                 } footer: {
                     if lines.isEmpty {
-                        Text("No pairs of this war are read. Scroll Attack and Defense in the game to their ends.").footerFont()
+                        Text("No pairs of this war are read. Scroll Attack and Defense to their ends in the game.").footerFont()
                     }
                 }
                 if !lines.isEmpty {
@@ -303,7 +303,7 @@ struct WarView: View {
                         shareTable(entry, .markdown, asFile: markdownAsFile, label: "Share as a Markdown table")
                             .secondaryButton().controlSize(.large).buttonRow(look)
                     } footer: {
-                        Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it.")
+                        Text("A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe a pair without a list right to move it.")
                             .footerFont()
                     }
                 }
@@ -338,7 +338,7 @@ struct WarView: View {
                                 if entry.isRead { reset(entry.id) } else { remove(entry, shown: true) }
                             }
                         } message: {
-                            Text("What was read of it is deleted from this phone.")
+                            Text("Everything read from this war is deleted from this phone.")
                         }
                 }
             }
@@ -414,7 +414,7 @@ struct TrackerNamesPage: View {
             } header: {
                 Heading("Names")
             } footer: {
-                Text("A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it.")
+                Text("If your kingdom lists its wars on a web page, the app can take the spelling of the names from it. The app fetches the page only when you tap the button. A name you have corrected stays as you wrote it.")
                     .footerFont()
             }
         }
