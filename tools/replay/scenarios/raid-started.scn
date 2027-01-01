@@ -19,6 +19,19 @@ screen cost ocr=400
 0.24 0.609 0.90 BATTLE LOG
 0.44 0.645 0.90 Alder
 0.37 0.674 0.90 34 190 000 damage
+screen held ocr=400
+like cost
+start 0.511 0.9
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: % 1 300 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
 screen coin ocr=400
 0.14 0.038 0.90 06:34
 0.35 0.227 0.90 Kingdom Raid
@@ -55,6 +68,7 @@ screen fight ocr=400
 at 0.5 list
 at 3 cost
 moving 7 7.8 cost
+at 7.3 held
 at 7.8 jump
 at 8.9 coin
 moving 9 10.6 cost

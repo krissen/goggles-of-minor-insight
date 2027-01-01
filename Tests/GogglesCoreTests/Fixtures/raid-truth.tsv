@@ -1,5 +1,5 @@
 # The raids started and the holds let go in the recordings, read off their frames (tools/raid_states.py), not from
-# any rule. hold: the amber of the held button first seen. page: "Started:"
+# any rule. other: a raid that another player started while its page was open, with no hold. hold: the amber of the held button first seen. page: "Started:"
 # first on the screen. gone: the started page no longer there. readable: the longest the cost page stood readable
 # before the start. All in seconds from the start of the recording. The five of 1447 are clips of one film, measured ten
 # times a second.
@@ -41,3 +41,4 @@ recording	kind	hold	page	gone	readable	cost	raid
 1447-5	aborted	16.60	-	-	-	-	SISTER MACHA
 1447-5	aborted	19.50	-	-	-	-	SISTER MACHA
 1447-5	start	24.90	28.61	36.41	5.3	5300	SISTER MACHA
+1620	other	-	16.32	35.73	16.3	2650	FALLEN KING ARTHUS

@@ -7,6 +7,7 @@
 //
 // --fill measures only the column "fill" anew and copies the rest of the rows, which takes a minute and not an hour.
 //   local/raid-measure/measure_raid --looks recording.mov > recording.tsv             only ten frames a second, as often as the app looks
+//   local/raid-measure/measure_raid --holds recording.mov       one digit for each of ten looks a second: how many tenths of a START RAID anywhere in RaidHold.area are orange, 9 when all. Its line in raid-holds.tsv of the fixtures
 //   local/raid-measure/measure_raid --ways old.tsv local/raid/recording.mp4     the looks for a hold compared: 420f, 420v, BGRA and Core Image
 // A recording that "cannot be opened" is made over first: ffmpeg -i REC -an -fps_mode passthrough -c:v h264_videotoolbox -b:v 12M NEW.mov
 //
@@ -141,6 +142,20 @@ import Vision
         }
     }
 
+    static func printHolds(_ generator: AVAssetImageGenerator, _ times: [CMTime]) async throws {
+        var digits = "", due = 0.0
+        for time in times where time.seconds >= due {
+            guard let drawn = try? await generator.image(at: time).image else { continue }
+            let part = RaidHold.filled(RaidHold.rows(RaidHold.pixels(of: frame(CIImage(cgImage: drawn), .full))!))
+            // A frame that stands longer is what every look until the next sees.
+            while due <= time.seconds {
+                digits += String(min(9, Int(part * 10)))
+                due += 0.1
+            }
+        }
+        print(digits)
+    }
+
     /// The mean difference of two pictures of the same size, 0 to 1.
     static func difference(_ a: [UInt8], _ b: [UInt8]) -> Double {
         var sum = 0
@@ -160,16 +175,16 @@ import Vision
     static func main() async throws {
         setvbuf(stdout, nil, _IOLBF, 0)
         // -h and --help say how to run it; any other argument with "-" is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }), !["--fill", "--ways", "--looks"].contains(flag) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }), !["--fill", "--ways", "--looks", "--holds"].contains(flag) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --ways rows.tsv recording   (built as the head of tools/measure_raid.swift says)")
+            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --holds recording | --ways rows.tsv recording   (built as the head of tools/measure_raid.swift says)")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
         let compares = CommandLine.arguments[1...].first == "--ways", refills = compares || CommandLine.arguments[1...].first == "--fill"
-        let looks = CommandLine.arguments[1...].first == "--looks"
+        let holds = CommandLine.arguments[1...].first == "--holds", looks = holds || CommandLine.arguments[1...].first == "--looks"
         guard refills ? CommandLine.arguments.count == 4 : (2...3).contains(CommandLine.arguments.count) else {
-            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --ways rows.tsv recording")
+            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --holds recording | --ways rows.tsv recording")
             exit(64)
         }
         var greys: FileHandle?
@@ -189,6 +204,7 @@ import Vision
         generator.dynamicRangePolicy = .forceSDR
         if compares { return try await compare(CommandLine.arguments[2], generator, times(asset)) }
         if refills { return try await refill(CommandLine.arguments[2], generator, times(asset)) }
+        if holds { return try await printHolds(generator, times(asset)) }
         print("t\tlight\tdiffer\tbutton\tbox\ty\tr\tg\tb\thue\thead\tbattle\tstop\tfill\ttext")
         var still: Double?, told = false, kept: [UInt8]?
         var last: (time: Double, grey: [UInt8])?

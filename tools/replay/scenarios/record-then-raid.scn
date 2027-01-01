@@ -199,6 +199,20 @@ plain
 0.24 0.609 0.90 BATTLE LOG
 0.44 0.645 0.90 Alder
 0.37 0.674 0.90 34 190 000 damage
+screen held ocr=1500
+like cost
+start 0.511 0.9
+plain
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: % 1 300 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
 screen jump ocr=1500
 plain
 0.14 0.038 0.90 06:34
@@ -228,6 +242,7 @@ at 4.6 r3
 at 5.2 r4
 at 5.8 cost
 moving 9 10 cost
+at 9.3 held
 at 10.5 started
 at 13.5 list
 end 40

@@ -2,7 +2,7 @@
 
 The app counts the kingdom raids you start and what they cost in orns. Turn on Kingdom raids behind the gear, under Sections. The count is under the Kingdom tab, beside the war when that is on too.
 
-Start a capture and open a raid of your kingdom in the game. Wait until the page shows what the raid costs, and then start it as usual. When the raid has started, the app sends a notification with its cost and your total for the day. You can turn the notification off on the Notifications page, behind the gear; see [Notifications](notifications.md). The buttons for Duo are on the notification, so with it off you change a raid on the page. The app does not count a raid that you only look at. A raid that somebody else has started is not counted either, even if you share its cost.
+Start a capture and open a raid of your kingdom in the game. Wait until the page shows what the raid costs, and then start it as usual. When the raid has started, the app sends a notification with its cost and your total for the day. You can turn the notification off on the Notifications page, behind the gear; see [Notifications](notifications.md). The buttons for Duo are on the notification, so with it off you change a raid on the page. The app does not count a raid that you only look at. If another player starts a raid while you have its page open, the app tells it from your own start by whether START RAID was held. It can still count the raid as yours if you let go of START RAID just before, or if the phone was too busy to keep up. A raid that somebody else has started is not counted either, even if you share its cost.
 
 ## Duo: a shared cost
 

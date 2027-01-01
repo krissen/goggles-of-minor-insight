@@ -96,38 +96,60 @@ final class RaidHoldTests: XCTestCase {
         ["Kingdom Raid", raid] + (started ? ["Difficulty: Easy Started: 2026-12-29", "HOLD TO BATTLE"] : ["Costs: $ 650 orns", "START RAID"])
     }
 
-    /// The events of a cost page read at 0 s and a started page at 6 s, with the button held from 2 to 4 s.
-    private func events(held: ClosedRange<Double>? = 2...4, button: Double? = 0.511, list: Double? = nil, startedAt: Double = 6) -> [RaidReader.Event] {
+    /// The events of a cost page read at 0 s, and at `again`, and a started page at 6 s, with the button held at `place` from 2
+    /// to 4 s. The screen is looked at ten times a second, but not in `away`, and is as in a fight, orange, from `fight` on.
+    private func events(held: ClosedRange<Double>? = 2...4, place: Double = 0.511, list: Double? = nil, again: Double? = nil, away: ClosedRange<Double>? = nil,
+                        fight: Double = .infinity, startedAt: Double = 6) -> [RaidReader.Event] {
         func at(_ seconds: Double) -> Date { Date(timeIntervalSince1970: seconds) }
         var hold = RaidHold(), reader = RaidReader()
-        let (full, rest) = (pixels(0.511, 0.9), pixels(0.511, 0))
-        for tenth in 0...Int(startedAt * 10) + 10 { hold.look(held?.contains(Double(tenth) / 10) == true ? full : rest, at: at(Double(tenth) / 10)) }
-        var events = reader.read(Self.page("DRACON", started: false), at: at(0), button: button, hold: hold)
-        if let list { events += reader.read(["KINGDOM RAIDS"], at: at(list), hold: hold) + reader.read(Self.page("DRACON", started: false), at: at(list + 0.5), button: button, hold: hold) }
+        let (full, rest) = (pixels(place, 0.9), pixels(0.511, 0))
+        for tenth in -70...Int(startedAt * 10) + 10 {
+            let now = Double(tenth) / 10
+            if away?.contains(now) != true { hold.look(held?.contains(now) == true || now >= fight ? full : rest, at: at(now)) }
+        }
+        var events = reader.read(Self.page("DRACON", started: false), at: at(0), hold: hold)
+        if let list { events += reader.read(["KINGDOM RAIDS"], at: at(list), hold: hold) + reader.read(Self.page("DRACON", started: false), at: at(list + 0.5), hold: hold) }
+        if let again { events += reader.read(Self.page("DRACON", started: false), at: at(again), hold: hold) }
         // The started page is read again and again, and the hold is said once.
-        for more in [0, 0.5] { events += reader.read(Self.page("DRACON", started: true), at: at(startedAt + more), hold: hold) }
+        for more in [0, 0.5, 1] { events += reader.read(more == 0.5 ? ["ATTACK"] : Self.page("DRACON", started: true), at: at(startedAt + more), hold: hold) }
         return events
     }
 
     private func seen(_ events: [RaidReader.Event]) -> [RaidHold.Seen] { events.compactMap { if case .held(_, let seen) = $0 { seen } else { nil } } }
 
+    private func counted(_ events: [RaidReader.Event]) -> Int { events.count { if case .started = $0 { true } else { false } } }
+
     func testWhatWasSeenOfAHoldIsSaidOnceForEachStart() throws {
         let seen = try XCTUnwrap(seen(events()).first)
-        XCTAssertEqual([seen.orange, seen.looks], [21, 60])
-        XCTAssertEqual([seen.most, seen.first, seen.last], [0.9, 4, 2], accuracy: 0.03)
+        XCTAssertEqual([seen.orange, seen.looks], [21, 119])
+        XCTAssertEqual([seen.most, seen.first, seen.last, seen.gap], [0.9, 4, 2, 0.1], accuracy: 0.03)
         XCTAssertEqual(self.seen(events()).count, 1)
         XCTAssertEqual(events().first { if case .held = $0 { true } else { false } }?.line,
-                       "raid: hold on DRACON: orange in 21 of 60 looks, up to \(Int(seen.most * 100)) %, from 4.0 to 2.0 s before its started page was seen")
+                       "raid: hold on DRACON: orange in 21 of 119 looks, up to \(Int(seen.most * 100)) %, from 4.0 to 2.0 s before its started page was seen, at most 0.1 s between looks")
     }
 
-    func testNoOrangeBeforeAStartIsSaidToo() {
-        XCTAssertEqual(seen(events(held: nil)).map(\.orange), [0])
-        XCTAssertEqual(seen(events(button: nil)).map(\.orange), [0])
-        // Before the list, more than ten seconds ago, and after the started page.
-        XCTAssertEqual(seen(events(held: 0...1, list: 2)).map(\.orange), [0])
-        XCTAssertEqual(seen(events(held: 0...0.5, startedAt: 11)).map(\.orange), [0])
-        XCTAssertEqual(seen(events(held: 6.1...6.5)).map(\.orange), [0])
-        XCTAssertEqual(events(held: nil).compactMap { if case .held = $0 { $0.line } else { nil } }, ["raid: hold on DRACON: no orange, 60 looks"])
+    func testARaidStartedWithoutAHoldIsNotCounted() {
+        XCTAssertEqual(counted(events()), 1)
+        // Let go before the list, long before the cost page was last read, and orange after the started page.
+        for (kind, events) in [("none", events(held: nil)), ("list", events(held: 0...1, list: 2)), ("old", events(held: 0...1, again: 8, startedAt: 10)),
+                               ("after", events(held: nil, fight: 6.1))] {
+            XCTAssertEqual(seen(events).map(\.orange), [0], kind)
+            XCTAssertEqual(counted(events), 0, kind)
+            XCTAssertEqual(events.count { $0 == .notCounted(raid: "DRACON", .noHold) }, 1, kind)
+        }
+        XCTAssertEqual(events(held: nil).compactMap { if case .held = $0 { $0.line } else { nil } }, ["raid: hold on DRACON: no orange, 119 looks, at most 0.1 s between looks"])
+    }
+
+    func testAHoldCountsWhereTheButtonWasNotRead() {
+        XCTAssertEqual(counted(events(place: 0.805)), 1)
+    }
+
+    func testARaidCountsWhenAHoldCanHaveBeenMissed() {
+        XCTAssertEqual(counted(events(away: 1.9...4.1)), 1)
+        XCTAssertEqual(counted(events(away: -7...6)), 1)
+        XCTAssertEqual(counted(events(held: nil, away: 2...2.4)), 0)
+        XCTAssertEqual(events(away: 1.95...4.05).compactMap { if case .held = $0 { $0.line } else { nil } },
+                       ["raid: hold on DRACON: no orange, 98 looks, at most 2.2 s between looks, so a hold can have been missed"])
     }
 }
 

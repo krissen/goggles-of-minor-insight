@@ -1,0 +1,109 @@
+0.000	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+0.300	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+0.600	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+1.100	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+1.400	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+1.700	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+2.100	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+2.634	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+2.901	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+3.201	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+3.501	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+3.801	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+4.101	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+4.401	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+4.801	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+5.101	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+5.401	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+5.701	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+6.001	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+6.301	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+6.801	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+7.101	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+7.501	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+7.801	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+8.335	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+8.701	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+9.002	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+9.302	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+9.602	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+9.902	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+10.202	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+10.702	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+11.002	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+11.302	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+11.702	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+12.202	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+12.502	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+12.802	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+13.102	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+13.402	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+13.702	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+14.002	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+14.402	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+14.703	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+15.003	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+15.303	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+15.602	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+15.902	Kingdom Raid | FALLEN KING ARTHUS | Costs: 9 2 650 orns | START RAID
+16.319	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+16.736	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+17.036	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+17.336	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+17.703	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+18.119	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+18.503	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+18.903	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+19.320	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+19.620	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+19.920	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+20.220	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+20.520	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+20.820	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+21.203	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+21.503	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+21.803	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+22.103	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+22.403	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+22.803	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+23.104	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+23.404	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+23.704	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+24.004	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+24.304	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+24.604	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+25.021	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+25.321	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+25.621	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+25.921	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+26.221	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+26.521	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+26.821	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+27.121	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+27.421	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+27.838	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+28.204	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+28.504	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+28.805	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+29.105	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+29.405	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+29.821	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.121	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.421	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.721	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+31.021	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+31.321	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+31.621	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+31.921	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+32.221	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+32.521	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+32.821	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+33.121	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+33.421	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+33.721	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+34.021	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+34.322	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+34.738	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+35.105	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+35.522	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+35.705	Kingdom Raid | FALLEN KING ARTHUS | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
