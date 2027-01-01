@@ -83,11 +83,12 @@ public struct ItemScreen: Equatable {
         }.first
     }
 
-    /// The rename dialog and the loupe's result dim the item screen behind them, and what is read through them
-    /// is not to be trusted. The loupe's result also lists the item's stats in a row of its own.
+    /// The rename dialog, the loupe's result and the question before a dismantle dim the item screen behind them, and
+    /// what is read through them is not to be trusted. The loupe's result also lists the item's stats in a row of its own.
     public static func isRenaming(_ lines: [String]) -> Bool {
         lines.contains {
             $0.hasPrefix("RENAME ITEM") || $0.hasPrefix("Please enter a new name") || $0.hasPrefix("You have found")
+                || $0.hasPrefix("DISMANTLE ITEM") || $0.hasPrefix("Are you sure you would like to dismantle")
         }
     }
 

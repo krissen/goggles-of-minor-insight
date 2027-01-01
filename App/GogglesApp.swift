@@ -1008,7 +1008,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // On a page read by stops everything is read in the order it was seen: a frame older than the newest stop shows nothing
         // the stop did not, unless a doubted reading asks for a second look, and a later one waits for the stops. Not while a
         // raid may start: the stops then wait for the live frames.
-        if scrolled != nil, arrival < lastShown, !tracker.doubtful { waiting = nil; return }
+        if scrolled != nil, arrival < lastShown, !tracker.doubtful, !announcer.doubtful { waiting = nil; return }
         let behind = scrolled != nil && !raids.awaitsStart(at: Date()) && looks.sync { reader.waiting } > 0
         // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
         // stops are read, or it would only hold those up, and is not dropped: the page may now stand still. It waits for 10 s
@@ -1095,7 +1095,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // The slot count ends a scroll through the adornments: what is missing is told then, also when the
         // item's quality was known before and there is nothing else new.
         let (awaited, held) = (announcer.outcome == .scroll, tracker.items)
-        var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template, quality: choice) }
+        var notice = reading.flatMap {
+            announcer.take($0, items: tracker.items, template: template, quality: choice, still: sampleBuffer == nil && stop == nil)
+        }
         if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
             let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
             if !compared.isEmpty {
@@ -1126,7 +1128,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         announced = held
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         // Where no name was read, the item before is still the one read last.
-        if let outcome = announcer.outcome, outcome != .unread, reading?.screen != nil || reading?.scan != nil {
+        // Nor an item that awaits its second reading: the outcome and the name are still those of the item before.
+        if !announcer.doubtful, let outcome = announcer.outcome, outcome != .unread, reading?.screen != nil || reading?.scan != nil {
             let item = LastItem(name: announcer.insert, outcome: outcome, read: stop?.seen ?? Date())
             item.save()
             onItem?(item)
@@ -1205,7 +1208,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.
         // Before another frame is taken up, which begins a record of its own.
         finishReading(found, war: isWar)
-        if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
+        if assesses, tracker.doubtful || announcer.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
     }
 
