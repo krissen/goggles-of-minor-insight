@@ -49,6 +49,28 @@ final class KeptFileTests: XCTestCase {
         XCTAssertEqual(notes.lines.count, removed.count)
     }
 
+    /// What the warning on a page is made from: the files set aside, until they are removed.
+    func testTheFilesSetAsideAreListedUntilRemoved() throws {
+        let url = folder.appendingPathComponent("raids.json")
+        let file = KeptFile<[String]>(url, empty: [], note: { _ in })
+        XCTAssertEqual(file.asides(), [])
+        for (seconds, text) in [(2000, "newer"), (1000, "older")] {
+            try Data(text.utf8).write(to: folder.appendingPathComponent("raids-unreadable-\(seconds).json"))
+        }
+        let both = file.asides()
+        XCTAssertEqual(both.map(\.date), [Date(timeIntervalSince1970: 1000), Date(timeIntervalSince1970: 2000)])
+        XCTAssertEqual(both.first?.removed, Date(timeIntervalSince1970: 1000 + 90 * 86400))
+        XCTAssertFalse(file.lastReadFailed)
+        file.remove(both[0])
+        XCTAssertEqual(file.asides(), [both[1]])
+        // Only a file of its own is removed.
+        try Data("[]".utf8).write(to: url)
+        file.remove(KeptAside(url: url, date: .distantPast))
+        XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
+        file.remove(both[1])
+        XCTAssertEqual(file.asides(), [])
+    }
+
     /// A folder where the file should be stands for bytes that cannot be read.
     func testAFileThatCannotBeReadIsLeft() throws {
         let url = folder.appendingPathComponent("raids.json")
@@ -56,10 +78,14 @@ final class KeptFileTests: XCTestCase {
         let notes = Notes()
         let file = KeptFile<[String]>(url, empty: [], note: { notes.lines.append($0) })
         XCTAssertNil(file.read())
+        XCTAssertTrue(file.lastReadFailed, "what says that nothing was saved")
         XCTAssertNil(file.read())
         XCTAssertEqual(file.load(), [])
         XCTAssertTrue(FileManager.default.fileExists(atPath: url.path))
         XCTAssertEqual(try aside(), [])
+        try FileManager.default.removeItem(at: url)
+        XCTAssertEqual(file.read(), [])
+        XCTAssertFalse(file.lastReadFailed)
         XCTAssertEqual(notes.lines, ["raids.json: the file cannot be read and is left as it is"])
     }
 }
