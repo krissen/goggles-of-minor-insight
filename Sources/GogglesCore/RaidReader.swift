@@ -158,8 +158,7 @@ public struct RaidReader {
 
     /// The number before "orns", and whether anything was read between "Costs:" and it: the coin as a sign or a digit.
     /// CostLine writes a coin read as a digit as a sign where the picture shows it; a line without the picture can still
-    /// say 9 650 for 650 orns. A leading zero
-    /// is a misreading.
+    /// say 9 650 for 650 orns. A leading zero is a misreading.
     private static func cost(_ line: String) -> (orns: Int, signed: Bool)? {
         guard let number = line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression),
               let orns = Int(line[number].filter { $0 != " " }) else { return nil }
