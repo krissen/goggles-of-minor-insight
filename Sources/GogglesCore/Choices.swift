@@ -2,7 +2,7 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
+    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
     /// The switches of the Notifications page, by name.
@@ -17,6 +17,10 @@ public struct Choices: Codable, Equatable {
                 stopSignal: defaults.string(forKey: "stopSignal"), chartLines: defaults.string(forKey: "chartLines"),
                 chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
                 warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
+        chosen.raids = defaults.object(forKey: RaidLog.key) as? Bool
+        chosen.raidCalendar = defaults.object(forKey: RaidLog.calendarKey) as? Bool
+        chosen.raidPeriods = defaults.object(forKey: RaidLog.periodsKey) as? Bool
+        chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         (chosen.stopSignalTime, chosen.stopVibration) = (defaults.string(forKey: "stopSignalTime"), defaults.string(forKey: "stopVibration"))
         chosen.warReadVibration = defaults.object(forKey: NoticeKind.warReadVibrationKey) as? Bool
@@ -29,7 +33,7 @@ public struct Choices: Codable, Equatable {
 
     /// Whether taking these in would turn a section on or off.
     public func changesSections(in defaults: UserDefaults = .standard) -> Bool {
-        parts.contains { part, on in on.map { $0 != part.isOn(in: defaults) } ?? false }
+        parts.contains { part, on in on.map { $0 != part.isOn(in: defaults) } ?? false } || raids.map { $0 != RaidLog.isOn(in: defaults) } ?? false
     }
 
     public func restore(to defaults: UserDefaults = .standard) {
@@ -38,7 +42,8 @@ public struct Choices: Codable, Equatable {
                                       "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
                                       "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
                                       NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
-                                      QualityChoice.key: qualityChoice]
+                                      QualityChoice.key: qualityChoice, RaidLog.key: raids,
+                                      RaidLog.calendarKey: raidCalendar, RaidLog.periodsKey: raidPeriods, RaidLog.duoKey: raidsDuo]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
         for choice in NoticeChoice.allCases { if let on = notices?[choice.rawValue] { defaults.set(on, forKey: choice.key) } }
     }

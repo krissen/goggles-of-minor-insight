@@ -85,6 +85,7 @@ final class Place: NSObject, CLLocationManagerDelegate, @unchecked Sendable {
 struct Backup: Codable, Transferable {
     var rank: RankLog?
     var wars: WarLog?
+    var raids: RaidLog?
     var wishlists: [Wishlist]?
     var wishlistMark: String?
     var template, layout, calibrationLayout: String?
@@ -116,7 +117,7 @@ struct Backup: Codable, Transferable {
 
     static var current: Backup {
         Backup(
-            rank: RankStore.load(), wars: WarStore.load(), wishlists: WishlistStore.load(),
+            rank: RankStore.load(), wars: WarStore.load(), raids: RaidStore.load(), wishlists: WishlistStore.load(),
             wishlistMark: UserDefaults.standard.string(forKey: WishlistStore.markKey), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
             layout: SharedStore.layout, calibrationLayout: SharedStore.calibrationLayout,
             haptics: SharedStore.haptics, typesOnTouch: SharedStore.typesOnTouch, autocorrect: SharedStore.autocorrect,
@@ -152,6 +153,11 @@ struct Backup: Codable, Transferable {
     func restore() {
         if let rank { RankStore.update { $0.merge(rank) } }
         if let wars { WarStore.update { $0.merge(wars) } }
+        if let raids {
+            var added = 0
+            RaidStore.update { added = $0.merge(raids) }
+            FrameSink.note("raid restore: \(Int(added)) raids added")
+        }
         restoreWishlists()
         lastItem?.restore()
         choices?.restore()

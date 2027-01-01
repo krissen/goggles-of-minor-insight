@@ -58,11 +58,15 @@ sink = change(sink, line, line + '        if file == DiagnosticsLog.file { Repla
 front = "inFront(on)" if "func inFront(_ on: Bool)" in sink else 'Replay.out("front: this build has no notion of it")'
 sink += f"\nextension FrameSink {{\n    func harnessFront(_ on: Bool) {{ {front} }}\n}}\n"
 # What the rows of Start would say, printed each time it changes. An older checkout has no such rows.
-rows = """[LastItem.load().map { ("items", $0.lastRead) }, RankStore.load().lastRead(now: Date()).map { ("record", $0) }, WarStore.load().lastRead(now: Date()).map { ("war", $0) }]
+rows = """[LastItem.load().map { ("items", $0.lastRead) }, RankStore.load().lastRead(now: Date()).map { ("record", $0) }, WarStore.load().lastRead(now: Date()).map { ("war", $0) }RAIDROW]
             .compactMap { $0 }.map { "ROW   \\($0.0): \\($0.1.isLeft ? "left" : "read") \\($0.1.what)" }""" if (source / "Sources/GogglesCore/LastRead.swift").is_file() else "[]"
+rows = rows.replace("RAIDROW", ', RaidStore.load().lastRead.map { ("raids", $0) }' if (source / "App/Raids.swift").is_file() else "")
 sink += f"\nextension FrameSink {{\n    func harnessRows() -> [String] {{\n        {rows}\n    }}\n}}\n"
 sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreImage\nimport CoreMedia\nimport Foundation\nimport GogglesCore\nimport os\n\n" + sink
 
+shim = (here / "Shim.swift").read_text()
+if not (source / "App/Raids.swift").is_file():
+    shim = shim[:shim.index("// Raids. ")]
 package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
 if not args.no_build:
     (package / "Sources").mkdir(parents=True, exist_ok=True)
@@ -74,7 +78,7 @@ let package = Package(name: "Replay", platforms: [.macOS(.v14)],
     targets: [.executableTarget(name: "Replay", dependencies: [.product(name: "GogglesCore", package: "GogglesCore")], path: "Sources")])
 """,
         "Sources/FrameSink.swift": sink,
-        "Sources/Shim.swift": (here / "Shim.swift").read_text(),
+        "Sources/Shim.swift": shim,
         "Sources/Main.swift": (here / "Main.swift").read_text(),
     }
     for name, text in files.items():

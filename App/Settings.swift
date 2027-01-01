@@ -11,6 +11,10 @@ struct SettingsView: View {
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @AppStorage(RaidLog.key) private var raids = false
+    @AppStorage(RaidLog.calendarKey) private var raidCalendar = true
+    @AppStorage(RaidLog.periodsKey) private var raidPeriods = false
+    @AppStorage(RaidLog.duoKey) private var raidsDuo = false
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
@@ -32,12 +36,14 @@ struct SettingsView: View {
                     }
                 Toggle("Record", isOn: $record)
                     .onChange(of: record) { FrameSink.note("setting section record: \(record ? "on" : "off")") }
-                Toggle("Kingdom", isOn: $kingdom)
+                Toggle("Kingdom war", isOn: $kingdom)
                     .onChange(of: kingdom) { FrameSink.note("setting section kingdom: \(kingdom ? "on" : "off")") }
+                Toggle("Kingdom raids", isOn: $raids)
+                    .onChange(of: raids) { FrameSink.note("setting section raids: \(raids ? "on" : "off")") }
             } header: {
                 Heading("Sections")
             } footer: {
-                Text("A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+                Text("A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Notifications") { NoticeSettings() }
@@ -100,7 +106,7 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on. The scanning may finish after you have.")
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
@@ -110,6 +116,21 @@ struct SettingsView: View {
                     Heading("Kingdom war")
                 } footer: {
                     Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
+                }
+            }
+            if raids {
+                Section {
+                    Toggle("Calendar", isOn: $raidCalendar)
+                        .onChange(of: raidCalendar) { FrameSink.note("setting raids by calendar: \(raidCalendar ? "on" : "off")") }
+                    explained("Off: hidden. On: the orns by day, week and month.")
+                    Toggle("Periods", isOn: $raidPeriods)
+                        .onChange(of: raidPeriods) { FrameSink.note("setting raids by period: \(raidPeriods ? "on" : "off")") }
+                    explained("Off: hidden. On: a count that goes on until you start a new period, and the earlier periods.")
+                    Toggle("New raids as Duo", isOn: $raidsDuo)
+                        .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
+                    explained("Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
+                } header: {
+                    Heading("Raids")
                 }
             }
             Section {
@@ -137,7 +158,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
@@ -164,6 +185,10 @@ struct SettingsView: View {
         } message: { asked in
             Text(verbatim: asked.losses.joined(separator: "\n"))
         }
+    }
+
+    private func explained(_ text: LocalizedStringKey) -> some View {
+        Text(text).lookFont(.footnote).foregroundStyle(.secondary)
     }
 
     private func take(_ file: Import) {

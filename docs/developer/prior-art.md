@@ -177,7 +177,7 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 
 We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
 
-The rule rests on eleven starts in eight recordings and three holds that were let go:
+The rule rests on eleven starts in eight recordings and three holds that were let go, and on a ninth recording where three raids are opened and none is started:
 
 - The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
 - A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.

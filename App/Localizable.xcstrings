@@ -144,6 +144,16 @@
         }
       }
     },
+    "Off: no notifications; raids are still counted. On: a notification for each raid you start." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: inga notiser; raiderna räknas ändå. På: en notis för varje raid du startar."
+          }
+        }
+      }
+    },
     "Off: no notifications; the name still goes to the keyboard. On: a notification for each item." : {
       "localizations" : {
         "sv" : {
@@ -174,12 +184,12 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on. The scanning may finish after you have." : {
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare. Skanningen kan bli klar efter dig."
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare."
           }
         }
       }
@@ -190,6 +200,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öppna iOS-inställningar"
+          }
+        }
+      }
+    },
+    "Raid notifications" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raidnotiser"
           }
         }
       }
@@ -4120,12 +4140,12 @@
         }
       }
     },
-    "The export holds the record and its banner, the wars, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+    "The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, önskelistorna, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, raiderna, önskelistorna, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
           }
         }
       }
@@ -4526,16 +4546,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att skanna en skärmbild av sidan."
-          }
-        }
-      }
-    },
-    "A section that is off has no tab and scans for nothing. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En avstängd del har ingen flik och skannar inte efter något. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
           }
         }
       }
@@ -5146,6 +5156,456 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa visas inte, så att namnet får mer plats."
+          }
+        }
+      }
+    },
+    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+          }
+        }
+      }
+    },
+    "Kingdom raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom Raids"
+          }
+        }
+      }
+    },
+    "Raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raider"
+          }
+        }
+      }
+    },
+    "Calendar" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalender"
+          }
+        }
+      }
+    },
+    "Periods" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perioder"
+          }
+        }
+      }
+    },
+    "Length" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Längd"
+          }
+        }
+      }
+    },
+    "Week" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vecka"
+          }
+        }
+      }
+    },
+    "Month" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Månad"
+          }
+        }
+      }
+    },
+    "Earlier" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidigare"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senare"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I dag"
+          }
+        }
+      }
+    },
+    "Yesterday" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I går"
+          }
+        }
+      }
+    },
+    "This period" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pågående period"
+          }
+        }
+      }
+    },
+    "Earlier periods" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidigare perioder"
+          }
+        }
+      }
+    },
+    "Start a new period" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en ny period"
+          }
+        }
+      }
+    },
+    "Start a new period?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Starta en ny period?"
+          }
+        }
+      }
+    },
+    "The count starts again from 0. The raids so far are kept under Earlier periods." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Räkningen börjar om från 0. Raiderna hittills finns kvar under Tidigare perioder."
+          }
+        }
+      }
+    },
+    "No raid has been counted yet. Start a capture, open a raid of your kingdom in the game and start it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingen raid har räknats än. Starta en avläsning, öppna en av rikets raider i spelet och starta den."
+          }
+        }
+      }
+    },
+    "Calendar and Periods are both off. Turn one on behind the gear." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Både Kalender och Perioder är av. Slå på en av dem bakom kugghjulet."
+          }
+        }
+      }
+    },
+    "%@, %@ orns" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@ orns"
+          }
+        }
+      }
+    },
+    "%@ orns" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ orns"
+          }
+        }
+      }
+    },
+    "Alone" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam"
+          }
+        }
+      }
+    },
+    "berserk" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "berserk"
+          }
+        }
+      }
+    },
+    "Raid started: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raid startad: %@"
+          }
+        }
+      }
+    },
+    "%@ orns. %@ today." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ orns. %2$@ i dag."
+          }
+        }
+      }
+    },
+    "Open a raid of your kingdom, wait until its cost shows, and start it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna en av rikets raider, vänta tills kostnaden syns och starta den."
+          }
+        }
+      }
+    },
+    "Off: hidden. On: the orns by day, week and month." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: döljs. På: orns per dag, vecka och månad."
+          }
+        }
+      }
+    },
+    "Off: hidden. On: a count that goes on until you start a new period, and the earlier periods." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: döljs. På: en räkning som pågår tills du startar en ny period, och de tidigare perioderna."
+          }
+        }
+      }
+    },
+    "%lld raids" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raid"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raids"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raid"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raider"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld raids since %@" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raid since %@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld raids since %@"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld raid sedan %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld raider sedan %2$@"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Duo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo"
+          }
+        }
+      }
+    },
+    "Duo, %@ in all" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, %@ totalt"
+          }
+        }
+      }
+    },
+    "Duo, only this raid" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, bara denna"
+          }
+        }
+      }
+    },
+    "Duo, from now on" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duo, nu och framöver"
+          }
+        }
+      }
+    },
+    "Alone, only this raid" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, bara denna"
+          }
+        }
+      }
+    },
+    "Alone, from now on" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ensam, nu och framöver"
+          }
+        }
+      }
+    },
+    "%@ of %@ orns, Duo. %@ today." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ av %2$@ orns, Duo. %3$@ i dag."
+          }
+        }
+      }
+    },
+    "New raids as Duo" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nya raider som Duo"
+          }
+        }
+      }
+    },
+    "Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Av: en ny raid räknas som Ensam, med hela kostnaden. På: en ny raid räknas som Duo, med halva kostnaden, som när du delar den med en annan spelare."
           }
         }
       }

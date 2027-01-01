@@ -14,22 +14,36 @@ public struct RaidLog: Codable, Equatable {
             case .month: .month
             }
         }
+
+        public func interval(of date: Date, calendar: Calendar) -> DateInterval {
+            calendar.dateInterval(of: component, for: date) ?? DateInterval(start: date, duration: 0)
+        }
+
+        /// The start of the period `count` periods away. From its start, since a month on from the 31st can be no day.
+        public func step(_ count: Int, from date: Date, calendar: Calendar) -> Date {
+            calendar.date(byAdding: component, value: count, to: interval(of: date, calendar: calendar).start) ?? date
+        }
     }
 
     public struct Entry: Codable, Equatable, Identifiable {
         public var id: UUID
         public var date: Date
         public var raid: String
-        /// What the whole raid cost, also when two share it.
+        /// What the whole raid cost, also when it is shared, a Duo.
         public var cost: Int
         public var unit: Unit
-        public var two: Bool
+        /// Whether another player shares the cost. Only one starts the raid.
+        public var duo: Bool
         public var byHand: Bool
+        public var berserk: Bool
         /// The player's own part. A decimal, so that half of an odd cost is exact and sums lose nothing.
-        public var share: Decimal { two ? Decimal(cost) / 2 : Decimal(cost) }
+        public var share: Decimal { duo ? Decimal(cost) / 2 : Decimal(cost) }
+        /// The game writes the names of raids in capitals only. A listed name has the list's spelling.
+        public var name: String { byHand || raid != raid.uppercased() ? raid : raid.capitalized }
 
-        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, two: Bool = false, byHand: Bool = false) {
-            (self.id, self.date, self.raid, self.cost, self.unit, self.two, self.byHand) = (id, date, raid, cost, unit, two, byHand)
+        public init(id: UUID = UUID(), date: Date, raid: String, cost: Int, unit: Unit = .orns, duo: Bool = false, byHand: Bool = false, berserk: Bool = false) {
+            (self.id, self.date, self.raid, self.cost, self.unit, self.duo, self.byHand) = (id, date, raid, cost, unit, duo, byHand)
+            self.berserk = berserk
         }
     }
 
@@ -48,10 +62,17 @@ public struct RaidLog: Codable, Equatable {
         public let sum: Decimal
     }
 
+    /// The raids between two resets.
+    public struct Span: Equatable {
+        /// The reset it began with, nil for the first, and the one it ended with, nil for the one going on.
+        public let start, end: Date?
+        public let entries: [Entry]
+    }
+
     public var version = 1
     public private(set) var entries: [Entry] = []
-    /// Sums count the entries after this. None is deleted by a reset.
-    public private(set) var resetAt: Date?
+    /// Every reset, in order. They part the periods; the calendar's sums go on across them, and no raid is deleted.
+    public private(set) var resets: [Date] = []
     public var allowance: Allowance? {
         didSet { if allowance != oldValue { noticed = [] } }
     }
@@ -60,50 +81,79 @@ public struct RaidLog: Codable, Equatable {
 
     public init() {}
 
+    /// The settings of the page: which blocks it shows, and whether a new raid is taken to be a Duo.
+    public static let calendarKey = "raidCalendar", periodsKey = "raidPeriods", duoKey = "raidsDuo"
+
+    /// Whether raids are counted. Off until the player turns it on.
+    public static let key = "part-raids"
+    public static func isOn(in defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: key) as? Bool ?? false }
+
     /// Not nil when this entry takes its period's sum past the allowance, once a period.
     public mutating func add(_ entry: Entry, calendar: Calendar) -> Passed? {
         entries.append(entry)
         return passed(by: entry, calendar: calendar)
     }
 
-    /// Marks a raid as shared by two or not. Taking the mark off can take the sum past the allowance.
-    public mutating func mark(_ id: UUID, two: Bool, calendar: Calendar) -> Passed? {
+    /// Marks a raid as Duo or Alone. Alone can take the sum past the allowance.
+    public mutating func mark(_ id: UUID, duo: Bool, calendar: Calendar) -> Passed? {
         guard let i = entries.firstIndex(where: { $0.id == id }) else { return nil }
-        entries[i].two = two
+        entries[i].duo = duo
         return passed(by: entries[i], calendar: calendar)
     }
 
-    public mutating func reset(at time: Date) {
-        resetAt = time
+    public mutating func remove(_ id: UUID) {
+        entries.removeAll { $0.id == id }
     }
 
-    /// Takes in an exported log: the raids not already here, its allowance when it has one, and the later reset.
+    public mutating func reset(at time: Date) {
+        resets = (resets + [time]).sorted()
+    }
+
+    /// The periods that the resets part, the newest first. The one going on is there also when it is empty.
+    public var spans: [Span] {
+        let parted = Dictionary(grouping: entries) { entry in resets.count { $0 < entry.date } }
+        return (0...resets.count).reversed().compactMap { at in
+            guard let raids = parted[at] ?? (at == resets.count ? [] : nil) else { return nil }
+            return Span(start: at > 0 ? resets[at - 1] : nil, end: at < resets.count ? resets[at] : nil, entries: raids)
+        }
+    }
+
+    /// Takes in an exported log: the raids not already here, its allowance when it has one, and its resets.
     /// Returns how many raids were added.
     public mutating func merge(_ other: RaidLog) -> Int {
         let known = Set(entries.map(\.id))
         let new = other.entries.filter { !known.contains($0.id) }
         entries = (entries + new).sorted { $0.date < $1.date }
         if let theirs = other.allowance { allowance = theirs }
-        resetAt = [resetAt, other.resetAt].compactMap { $0 }.max()
+        resets = Set(resets + other.resets).sorted()
         noticed.formUnion(other.noticed)
         return new.count
     }
 
     /// The player's own part of the period that holds `date`; weeks and months are the calendar's.
     public func sum(_ period: Period, of date: Date, calendar: Calendar, unit: Unit = .orns) -> Decimal {
-        guard let span = calendar.dateInterval(of: period.component, for: date) else { return 0 }
-        return entries.filter { $0.unit == unit && $0.date >= span.start && $0.date < span.end && counts($0) }
-            .reduce(0) { $0 + $1.share }
+        Self.orns(raids(period, of: date, calendar: calendar), unit: unit)
     }
 
-    private func counts(_ entry: Entry) -> Bool {
-        resetAt.map { entry.date > $0 } ?? true
+    public static func orns(_ entries: [Entry], unit: Unit = .orns) -> Decimal {
+        entries.filter { $0.unit == unit }.reduce(0) { $0 + $1.share }
+    }
+
+    /// The days with raids of the period that holds `date`, and the raids of each, the newest first.
+    public func days(_ period: Period, of date: Date, calendar: Calendar) -> [(day: Date, entries: [Entry])] {
+        Dictionary(grouping: raids(period, of: date, calendar: calendar)) { calendar.startOfDay(for: $0.date) }
+            .map { ($0, $1.sorted { $0.date > $1.date }) }.sorted { $0.0 > $1.0 }
+    }
+
+    private func raids(_ period: Period, of date: Date, calendar: Calendar) -> [Entry] {
+        let span = period.interval(of: date, calendar: calendar)
+        return entries.filter { $0.date >= span.start && $0.date < span.end }
     }
 
     private mutating func passed(by entry: Entry, calendar: Calendar) -> Passed? {
-        guard let allowance, entry.unit == .orns, counts(entry),
-              let start = calendar.dateInterval(of: allowance.period.component, for: entry.date)?.start,
-              !noticed.contains(start) else { return nil }
+        guard let allowance, entry.unit == .orns else { return nil }
+        let start = allowance.period.interval(of: entry.date, calendar: calendar).start
+        guard !noticed.contains(start) else { return nil }
         let sum = sum(allowance.period, of: entry.date, calendar: calendar)
         guard sum > Decimal(allowance.amount) else { return nil }
         noticed.insert(start)
@@ -118,6 +168,7 @@ extension RaidReader.Event {
         switch self {
         case .costPage(let raid, let cost): "raid: cost page of \(raid), \(cost) orns"
         case .startedPage(let raid): "raid: started page of \(raid)"
+        case .renamed(let read, let raid): "raid: name read as \(read), taken as \(raid)"
         case .started(let start): "raid: counted \(start.raid), \(start.cost) orns\(start.berserk ? ", berserk" : "")"
         case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
         case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
@@ -129,14 +180,16 @@ extension RaidReader.Event {
 
 extension RaidLog {
     public static func addedLine(_ entry: Entry) -> String {
-        "raid: added by hand, \(entry.cost) \(entry.unit.rawValue)\(entry.two ? ", by two" : "")"
+        "raid: added by hand, \(entry.cost) \(entry.unit.rawValue)\(entry.duo ? ", Duo" : "")"
     }
 
     public static func markedLine(_ entry: Entry) -> String {
-        "raid: marked \(entry.two ? "by two" : "solo"), \(entry.cost) \(entry.unit.rawValue)"
+        "raid: marked \(entry.duo ? "Duo" : "Alone"), \(entry.cost) \(entry.unit.rawValue)"
     }
 
-    public static let resetLine = "raid: the count was reset"
+    public static func removedLine(_ entry: Entry) -> String { "raid: removed, \(entry.cost) \(entry.unit.rawValue)" }
+
+    public static let resetLine = "raid: a new period was started"
 
     public static func passedLine(_ passed: Passed) -> String {
         "raid: the allowance of \(passed.allowance.amount) orns a \(passed.allowance.period.rawValue) is passed, at \(passed.sum)"

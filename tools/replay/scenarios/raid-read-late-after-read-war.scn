@@ -1,0 +1,118 @@
+# As raid-read-late, after a war is read and closed: the raid is counted from a stop all the same.
+# Raid and player names are invented or the game's.
+screen top ocr=400
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen further ocr=400
+0.53 0.336 0.66 VS
+0.28 0.350 0.85 Cedar
+0.27 0.365 0.76 Level 250 Realmshifter Dorado
+0.76 0.344 0.91 Dogwood
+0.56 0.416 0.64 VS
+0.56 0.448 0.85 REPLAY
+0.27 0.440 0.9 Elm
+0.79 0.440 0.23 Fir
+0.56 0.716 0.64 VS
+0.20 0.730 0.9 Elm
+0.80 0.730 0.23 Fir
+line 0.794
+screen defence ocr=400
+0.28 0.275 0.99 Attack
+0.72 0.275 0.99 Defense
+0.18 0.334 0.94 - SOUTHMARCH
+0.65 0.363 0.99 KING
+0.66 0.382 0.65 VS
+0.65 0.401 0.99 QUEEN
+0.66 0.429 0.85 REPLAY
+0.32 0.413 0.89 Birch the Tall
+0.32 0.429 0.76 Beowulf Hydrus
+0.84 0.413 0.25 Alder
+0.84 0.429 0.19 Deity Ursa
+0.46 0.478 0.67 VS
+0.46 0.509 0.86 REPLAY
+0.21 0.510 0.23 Dogwood
+0.75 0.510 0.93 Cedar
+0.56 0.586 0.64 VS
+0.20 0.600 0.90 Hazel
+0.80 0.600 0.90 Ivy
+0.21 0.730 0.90 Dogwood
+0.75 0.730 0.90 Cedar
+0.48 0.717 0.60 VS
+line 0.783
+screen cost ocr=2500
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: % 1 300 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
+screen jump ocr=2500
+0.14 0.038 0.90 06:34
+0.33 0.259 0.90 Costs: % 1 300 orns
+0.74 0.259 0.90 START RAID
+0.24 0.357 0.90 BATTLE LOG
+0.44 0.393 0.90 Alder
+0.37 0.422 0.90 34 190 000 damage
+screen started ocr=2500
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 SCRUUG
+0.52 0.396 0.90 Difficulty: Easy Started: 2026-12-29
+0.59 0.435 0.90 + Raid options
+0.60 0.526 0.90 HOLD TO BATTLE
+0.40 0.595 0.90 Battle alone
+0.74 0.596 0.90 Battle with Kingdom
+screen fight ocr=2500
+0.14 0.038 0.90 06:34
+0.5 0.2 0.90 SCRUUG
+0.3 0.8 0.90 ATTACK
+0.6 0.8 0.90 SPELL
+0.8 0.9 0.90 FLEE
+screen blow ocr=2500
+0.14 0.038 0.90 06:34
+0.5 0.2 0.90 SCRUUG
+0.3 0.8 0.90 ATTACK
+0.6 0.8 0.90 SPELL 2
+0.8 0.9 0.90 FLEE
+at 0.5 top
+at 3 further
+at 5.5 defence
+moving 30 31 cost
+at 31.8 jump
+moving 32.9 35 cost
+at 35.3 started
+at 36.8 fight
+at 37.3 blow
+at 37.6 fight
+at 38.2 blow
+at 38.8 fight
+at 39.4 blow
+at 40 fight
+end 54
+once 0 20 pairs in each list.
+once 30 end log   raid: counted Scruug, 1300 orns
+once 30 end RAID  Scruug 1300

@@ -34,6 +34,19 @@ final class ChoicesTests: XCTestCase {
         XCTAssertEqual(new.double(forKey: "stopHold"), 0.5)
     }
 
+    func testTheRaidCountGoesThroughAFile() throws {
+        XCTAssertNil(try throughAFile(Choices.current(in: old)).raids)
+        for key in [RaidLog.key, RaidLog.periodsKey, RaidLog.duoKey] { old.set(true, forKey: key) }
+        old.set(false, forKey: RaidLog.calendarKey)
+        let file = try throughAFile(Choices.current(in: old))
+        XCTAssertTrue(file.changesSections(in: new))
+        file.restore(to: new)
+        XCTAssertTrue(RaidLog.isOn(in: new))
+        XCTAssertEqual(Choices.current(in: new), file)
+        XCTAssertEqual([file.raidCalendar, file.raidPeriods, file.raidsDuo], [false, true, true])
+        XCTAssertFalse(file.changesSections(in: new))
+    }
+
     func testTheNoticeSwitchesGoThroughAFile() throws {
         old.set(false, forKey: NoticeChoice.war.key)
         old.set(false, forKey: NoticeChoice.captureStopped.key)

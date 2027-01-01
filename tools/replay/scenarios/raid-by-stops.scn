@@ -1,0 +1,31 @@
+# With the war read stop by stop, a raid seen both as a stop and as a frame is counted and told once, and gets no receipt for the stop.
+# Raid names are the game's; the player in the battle log is invented. Places and times are from recordings of 2026-12-28 and 29.
+screen cost ocr=400
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 DRACON
+0.36 0.396 0.90 Difficulty: Easy
+0.59 0.435 0.90 + Raid options
+0.33 0.511 0.90 Costs: $ 650 orns
+0.74 0.511 0.90 START RAID
+0.24 0.609 0.90 BATTLE LOG
+0.44 0.645 0.90 Alder
+0.37 0.674 0.90 34 190 000 damage
+screen started ocr=400
+0.14 0.038 0.90 06:34
+0.35 0.227 0.90 Kingdom Raid
+0.44 0.250 0.90 DRACON (BERSERK)
+0.52 0.396 0.90 Difficulty: Easy Started: 2026-12-29
+0.59 0.435 0.90 + Raid options
+0.60 0.526 0.90 HOLD TO BATTLE
+0.40 0.595 0.90 Battle alone
+0.74 0.596 0.90 Battle with Kingdom
+at 0.5 cost
+moving 3 6.5 cost
+at 7 started
+end 12
+expect 0 end stop: frame kept
+once 0 end log   raid: counted Dracon, 650 orns, berserk
+once 0 end RAID  Dracon 650 berserk
+never 0 end TOLD  Stop
+once 0 end TOLD  Raid started: Dracon

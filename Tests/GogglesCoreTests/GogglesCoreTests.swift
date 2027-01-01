@@ -687,6 +687,33 @@ final class ReplayTests: XCTestCase {
         return names
     }
 
+    /// Everything the phone has read in the logged runs, none of which starts a raid. The list of raids is among it, and
+    /// the Gauntlet page, which says HOLD TO BATTLE as a started raid does.
+    func testNoRaidIsReadInTheLoggedRuns() throws {
+        let local = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent().appendingPathComponent("local")
+        let runs = ((try? FileManager.default.contentsOfDirectory(atPath: local.path)) ?? []).filter { $0.hasPrefix("diag-") }.sorted()
+        // A later log holds the lines of the ones before it.
+        var seen: Set<Substring> = [], lists = 0, battles = 0, events: [String] = []
+        for file in runs.flatMap({ ["\($0)/log.txt", "\($0)/screen.txt"] }) {
+            guard let text = try? String(contentsOf: local.appendingPathComponent(file), encoding: .utf8) else { continue }
+            var reader = RaidReader()
+            for line in text.split(separator: "\n") where line.contains(" tick ") && seen.insert(line).inserted {
+                guard let colon = line.range(of: "]: ") ?? line.range(of: " ms: ") else { continue }
+                let clock = line.prefix { $0 != " " }.split(separator: ":").compactMap { Double($0) }
+                guard clock.count == 3 else { continue }
+                let read = lines(String(line[colon.upperBound...])).map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                lists += read.contains { $0.contains("KINGDOM RAIDS") } ? 1 : 0
+                battles += read.contains { $0.contains("HOLD TO BATTLE") } ? 1 : 0
+                let time = Date(timeIntervalSince1970: clock[0] * 3600 + clock[1] * 60 + clock[2])
+                events += reader.read(read, at: time).map { "\(file): \($0.line)" }
+            }
+        }
+        try XCTSkipIf(seen.isEmpty, "no logs")
+        print("\(seen.count) logged readings, \(lists) of the list of raids, \(battles) with HOLD TO BATTLE")
+        XCTAssertEqual(events, [])
+    }
+
     func testAdornedCoatRecordedOn20261227() throws {
         let names = try names(in: "recording-2026-12-27b")
         XCTAssertEqual(names, ["?% Fey Yeti Coat [11]", "161% Fey Yeti Coat [11]"])

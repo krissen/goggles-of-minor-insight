@@ -34,6 +34,10 @@ A page is a `ThemedForm`, or a list with `.themedPage()`; both leave 20 points o
 
 A row that tells the state of something, as those on Start, is a `ScanRow`: the name, when it was at the trailing edge in the secondary footnote, a chevron, and the state under the name. An orange mark goes with a text that says what is left to do, never alone. The whole row opens the page. `tools/start_rows.swift` draws the rows at the standard and the largest text size without a simulator.
 
+## Settings
+
+Every setting is behind the gear, in the section of the page it belongs to. A setting is what the player chooses once and the app keeps to: a part turned on or off, what a new entry is taken to be, how something is shared. A page itself holds what it shows and what can be done with it. A choice of what is in view, such as which list or which week, is part of the page and not a setting. The text under a switch says shortly what it does when off and when on.
+
 ## Words
 
 The game's own words stay as the game writes them, in every language: Slots, DETAILS, Player Record, the names of the stats and the quality words. The app's own words are translated, one word for one thing. The texts are in the String Catalogs, and `tools/check_strings.py` fails when one lacks a translation.
