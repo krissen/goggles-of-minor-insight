@@ -143,6 +143,8 @@ swiftc -parse-as-library -o /tmp/notice_mock tools/mock_kit.swift tools/notice_m
 /tmp/notice_mock local/notice-mock.png
 ```
 
+The bar above the keyboard's keys has a mock of its own, `tools/bar_icons.swift`. With `--corner` it draws the ends of the bar against the keyboard's rounded background, beside a screenshot, and prints the distance to the curve and how many names each variant cuts. Its head says how to build it.
+
 The pages as the app draws them are another thing: `tools/preview_pages.sh`.
 
 ## Clean up

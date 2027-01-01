@@ -10,7 +10,7 @@ public enum NoticeChoice: String, CaseIterable {
 }
 
 /// What a notice of the system, or a stop's signal, is about.
-public enum NoticeKind: String, CaseIterable {
+public enum NoticeKind: String, CaseIterable, Sendable {
     case item, record, warStart, warList, warRead, warAgain, warScrollAgain, stop, recordStop, itemStop, raid, captureStopped
 
     /// Where a notification carries its kind. Its identifier does not tell the record's stop from the war's.

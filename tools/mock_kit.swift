@@ -74,6 +74,7 @@ struct Foot: View {
 struct Phone<Content: View>: View {
     let title: String
     var back = false
+    var size = CGSize(width: 402, height: 874)
     @ViewBuilder let content: Content
     var body: some View {
         VStack(spacing: 0) {
@@ -86,15 +87,15 @@ struct Phone<Content: View>: View {
             content
             Spacer(minLength: 20)
         }
-        .font(Game.text(16)).frame(width: 402).frame(minHeight: 874, alignment: .top).background(.black)
+        .font(Game.text(16)).frame(width: size.width).frame(minHeight: size.height, alignment: .top).background(.black)
         .overlay(alignment: .top) {
             GeometryReader { page in
-                if page.size.height > 875 {
+                if page.size.height > size.height + 1 {
                     VStack(alignment: .trailing, spacing: 0) {
                         Color.orange.frame(height: 2)
                         Text("the screen ends here").font(.system(size: 12)).foregroundStyle(.orange).padding(.trailing, 8)
                     }
-                    .offset(y: 874)
+                    .offset(y: size.height)
                 }
             }
         }
@@ -127,11 +128,19 @@ struct Captioned<Content: View>: View {
         print(usage)
         exit(2)
     }
-    for font in ["CinzelDecorative-Bold", "MerriweatherSans"] {
-        guard CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "App/Fonts/\(font).ttf") as CFURL, .process, nil) else {
-            print("font not found: App/Fonts/\(font).ttf")
-            exit(1)
-        }
+    write(arguments[0], sheet)
+}
+
+/// Once a run: registering a font a second time fails.
+@MainActor private let fontsRegistered = ["CinzelDecorative-Bold", "MerriweatherSans"].allSatisfy {
+    CTFontManagerRegisterFontsForURL(URL(fileURLWithPath: "App/Fonts/\($0).ttf") as CFURL, .process, nil)
+}
+
+/// Draws the sheet with the app's fonts and writes it; ends the run when that fails.
+@MainActor func write(_ path: String, _ sheet: () -> some View) {
+    guard fontsRegistered else {
+        print("font not found in App/Fonts/")
+        exit(1)
     }
     let renderer = ImageRenderer(content: sheet().foregroundStyle(.white).padding(34).background(Color(white: 0.32))
         .environment(\.colorScheme, .dark))
@@ -140,7 +149,7 @@ struct Captioned<Content: View>: View {
         print("the picture could not be drawn")
         exit(1)
     }
-    do { try png.write(to: URL(fileURLWithPath: arguments[0])) } catch {
+    do { try png.write(to: URL(fileURLWithPath: path)) } catch {
         print("not written: \(error.localizedDescription)")
         exit(1)
     }

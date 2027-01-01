@@ -22,6 +22,8 @@ A button that only tries something out, as the test of a signal, follows the sam
 
 Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
 
+A second text inside a button, such as the value at the end of a row that copies it, takes `.buttonAside()` and not `.secondary`: inside a button, secondary is the tint dimmed once more and cannot be read.
+
 `tools/check_style.sh` fails when a page under `App/` sets a button style itself, or opens a confirmation from a red row instead of a `DestructiveButton`.
 
 ## Type

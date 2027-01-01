@@ -2,6 +2,7 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
+# PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
@@ -181,7 +182,7 @@ if xcrun simctl list devices booted | grep -v 'goggles-preview (' | grep '(Boote
 fi
 boot() {
     runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
-    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
+    device=$(xcrun simctl create goggles-preview "com.apple.CoreSimulator.SimDeviceType.${PREVIEW_DEVICE:-iPhone-16-Pro}" "$runtime")
     xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device" >/dev/null
 }
@@ -371,6 +372,13 @@ struct PreviewPage: View {
             case "settings": SettingsView(capture: capture)
             case "about": AboutView()
             case "licences": LicencesView()
+            // A row of Licences opened, and the one with copyright lines of its own.
+            case "licence", "licence_fonts":
+                let typefaces = UserDefaults.standard.string(forKey: "page") == "licence_fonts"
+                let notices = (try? String(contentsOf: Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md")!, encoding: .utf8)) ?? ""
+                LicencePage(title: typefaces ? "Typefaces" : "OrnaCodex",
+                            uses: typefaces ? "Headings in Cinzel Decorative, other text in Merriweather Sans." : "Assessing items, including base stats.",
+                            licence: typefaces ? "SIL Open Font License 1.1" : "MIT licence", section: LicenceText.sections(notices)[typefaces ? 1 : 0])
             case "keyboard": KeyboardSettings()
             case "calibration": Calibration()
             case "diagnostics": DiagnosticsPage(capture: capture)
@@ -466,7 +474,7 @@ sleep 10
 fi
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
