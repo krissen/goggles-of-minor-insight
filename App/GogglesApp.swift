@@ -548,7 +548,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
-    private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
@@ -1519,12 +1518,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
-                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
+                to: Self.folder.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
         }
     }
 
     private static let logLock = NSLock()
-    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    private static let folder = DiagnosticsLog.folder(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
 
     /// Whether there is anything to share.
     static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }

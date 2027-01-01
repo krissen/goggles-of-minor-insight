@@ -27,6 +27,19 @@ final class DiagnosticsLogTests: XCTestCase {
         XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: folder.path).sorted(), ["banner.jpg", "frames.json"])
     }
 
+    func testTheFolderAndTheKeyboardsLogAreLeftOutOfBackups() throws {
+        let documents = try folder(holding: [DiagnosticsLog.file, "frame-1.jpg", "wars.json"])
+        let diagnostics = DiagnosticsLog.folder(in: documents)
+        XCTAssertEqual(DiagnosticsLog.saved(in: diagnostics).map(\.lastPathComponent), ["frame-1.jpg", DiagnosticsLog.file])
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: documents.path).sorted(), ["diagnostics", "wars.json"])
+        XCTAssertEqual(try diagnostics.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+
+        // Twice, as the second write replaces the marked file with a new one.
+        let keyboard = diagnostics.appendingPathComponent(KeyboardLogFile.name)
+        for line in ["a\n", "b\n"] { XCTAssertNil(KeyboardLogFile.append(line, to: [keyboard])) }
+        XCTAssertEqual(try URL(fileURLWithPath: keyboard.path).resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup, true)
+    }
+
     private func folder(holding names: [String]) throws -> URL {
         let folder = url.appendingPathExtension(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

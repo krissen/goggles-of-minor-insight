@@ -51,7 +51,7 @@ Committed scenarios are written as text with invented names. Recordings and pict
 
 The rule, for whoever fixes it: a fault the owner finds becomes a scenario that fails before it is fixed.
 
-1. Put the diagnostics in `local/diag-DATE-NAME/`, from the zip of **Share the debug log** on the Diagnostics page or over a cable with `xcrun devicectl device copy from`: `log.txt` says what the app did and when, `screen.txt` what each reading saw and how long it took (both need diagnostics and saved screen text on).
+1. Put the diagnostics in `local/diag-DATE-NAME/`, from the zip of **Share the debug log** on the Diagnostics page or over a cable with `xcrun devicectl device copy from` (the folder `Documents/diagnostics`): `log.txt` says what the app did and when, `screen.txt` what each reading saw and how long it took (both need diagnostics and saved screen text on).
 2. Find the fault's time in `log.txt`, and the readings around it in `screen.txt`. Note for each screen the `ocr N ms` and whether it was a stop.
 3. Write one `screen` per page that matters, with `ocr=` from the log. Take the words from `screen.txt`, and replace every player and kingdom name with an invented one. `screen.txt` has no positions: take them from a saved `frame-N.jpg` or a recording (middle of each text as parts of width and height), or from a scenario of the same page. A War page needs two "VS" or its heading, names left of 0.4 and right of 0.6, and `line` where a list ends. For an item screen, `tools/replay/from_log.py local/diag-DATE-NAME/screen.txt HH:MM:SS HH:MM:SS` writes the screens and their times of that span; add `end` and the expectations.
 4. Put the screens on the clock with `at`, `moving` (the page animates) or `front`. A still page sends one frame.

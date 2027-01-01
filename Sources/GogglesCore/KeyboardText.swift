@@ -107,6 +107,13 @@ public enum KeyboardLogFile {
     /// The log is on unless the app's switch is read as off: the keyboard may not be able to read it.
     public static func wanted(stored: String?) -> Bool { stored != "off" }
 
+    /// Here and not with the diagnostics, as this file is all of them that the keyboard is built with.
+    static func excludeFromBackup(_ url: URL) {
+        var (url, values) = (url, URLResourceValues())
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+    }
+
     /// Adds the text to the first file that takes it. Nil when one did, or else why the last one did not.
     public static func append(_ text: String, to files: [URL]) -> String? {
         var failure = "no folder"
@@ -116,6 +123,8 @@ public enum KeyboardLogFile {
             if kept.utf8.count > 100_000 { kept = String(kept.suffix(50_000)) }
             do {
                 try (kept + text).write(to: file, atomically: true, encoding: .utf8)
+                // Each time: the file written is a new one.
+                excludeFromBackup(file)
                 return nil
             } catch {
                 failure = "\((error as NSError).domain) \((error as NSError).code)"

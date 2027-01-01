@@ -81,7 +81,7 @@ The app times its readings in the diagnostics log, and test settings change the 
 
 ## Diagnostics and sharing a log
 
-The diagnostics are files in the app's Documents folder, namely `log.txt`, `screen.txt`, pictures `frame-N.jpg` and crash and hang reports `report-*.json`. The keyboard keeps `keyboard-log.txt` in the shared folder, or in its own without Full Access. The text of the screen and the pictures are written only with the second switch on.
+The diagnostics are files in the folder `diagnostics` in the app's Documents, left out of backups, namely `log.txt`, `screen.txt`, pictures `frame-N.jpg` and crash and hang reports `report-*.json`. The keyboard keeps `keyboard-log.txt` in the shared folder, or in its own without Full Access. The text of the screen and the pictures are written only with the second switch on.
 
 Files are used because system logging does not give the app its log back. [Logger](https://developer.apple.com/documentation/os/logging) [keeps messages only in part](https://developer.apple.com/documentation/os/generating-log-messages-from-your-code) and [redacts strings](https://developer.apple.com/documentation/os/oslogprivacy), and on iOS [OSLogStore](https://developer.apple.com/documentation/oslog/oslogstore) reads only [the current process](https://developer.apple.com/documentation/oslog/oslogstore/scope/currentprocessidentifier). Whether a crashed run's messages and the keyboard's can be read back is not known.
 
