@@ -244,6 +244,7 @@ import SwiftUI
     func stop() {}
     func requestNotifications() async {}
     func inFront(_ on: Bool) {}
+    func choose(_ name: String) {}
     func app(_ state: String) {}
     func read(screenshots: [Any]) async {}
     var asksDay = false
@@ -269,6 +270,7 @@ let lute: Scan? = {
 }
 
 enum FrameSink {
+    static let readItems = ItemFile(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json"), note: { _ in })
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
     static let screenTextKey = "saveScreenText"
@@ -332,6 +334,20 @@ struct SheetPage: View {
             // The period going on holds some 1500 of them.
             for days in [800, 700, 560] { log.reset(at: today.addingTimeInterval(Double(-days) * 86400 - 1)) }
         }
+        // Items read today and on two days before it, with one from the lute's lists.
+        FrameSink.readItems.update { log in
+            let names = [("Arisen Banshee Robe", "ornate", 192), ("Taranis Hood", "ornate", 187), ("Lyonesse Crown", "superior", 112),
+                         ("Fey Banshee Veil", "poor", 88), ("Arisen Fey Plagued Helmet", "ornate", 192), ("Beastfelled Cowl", "broken", 71),
+                         ("Serpent Arrows", "", 196), ("Realmspikes", "demonforged", 195), ("Ifrit's Feet", "legendary", 152),
+                         ("Heretic's Robe", "ornate", 182), ("Balor Helmet", "famed", 131), ("Dokkalfar Sword", "masterforged", 163)]
+            for (i, (name, word, quality)) in names.enumerated().reversed() {
+                let read = Date().addingTimeInterval(Double(-i) * (i < 9 ? 240 : 40000))
+                log.read(ItemLog.Entry(item: name == "Taranis Hood" ? lute?.item.id : nil, base: name, word: word.isEmpty ? nil : word,
+                                       name: "\(quality)% \(name)", read: read,
+                                       copy: ScannedCopy(day: RankLog.day(of: read), level: 10, stats: ["hp": 180, "attack": 1567, "magic": 1287, "ward": 22],
+                                                         quality: quality...quality, wearing: name == "Taranis Hood" ? lute?.wearing : nil)))
+            }
+        }
         let file = """
             {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
                 {"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "rank": 1, "note": "Any element"},
@@ -382,6 +398,9 @@ struct PreviewPage: View {
             case "wishlist": WishlistPage(list: WishlistStore.load()[0])
             case "record": RankView(capture: capture)
             case "inventory": InventoryView(capture: capture)
+            case "items": AllItemsView(capture: capture)
+            case "itemcounts": ItemCountsPage()
+            case "item": ItemPage(capture: capture, id: FrameSink.readItems.load().entries.first { $0.base == "Taranis Hood" }?.id ?? UUID())
             case "names": TrackerNamesPage(capture: capture)
             case "day": DayQuestion { _ in }
             case "settings": SettingsView(capture: capture)

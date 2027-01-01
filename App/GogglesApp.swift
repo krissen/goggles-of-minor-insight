@@ -27,6 +27,7 @@ struct GogglesApp: App {
         RankStore.removeOld()
         WarStore.removeOld()
         WishlistStore.removeOld()
+        FrameSink.readItems.removeOld()
         WarStore.joinDoubles()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
@@ -81,6 +82,7 @@ struct GogglesApp: App {
             .onChange(of: actions.side, initial: true) { _, side in if side != nil { open = .kingdom } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
+            .onChange(of: scenePhase) { _, phase in if phase == .background { FrameSink.readItems.flush() } }
             .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }
             .onChange(of: scenePhase) { _, phase in if phase == .active { Self.shareLanguage() } }
             .onChange(of: scenePhase, initial: true) { _, phase in if phase == .active { NoticeActions.clearDelivered() } }
@@ -279,6 +281,7 @@ final class Capture: NSObject, ObservableObject {
     private let sink = FrameSink()
 
     func inFront(_ on: Bool) { sink.inFront(on) }
+    func choose(_ name: String) { sink.choose(name) }
     func app(_ state: String) { sink.app(state) }
     private var stream: SCStream?
 
@@ -511,6 +514,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var barOutcome: GogglesCore.ItemOutcome?
     private var lastSeen = Date.distantPast
     private var tracker = Tracker()
+    /// The list of the items read.
+    static let readItems = ItemFile(url: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("read-items.json"),
+                                    note: { FrameSink.note($0) })
+    /// The row of the item the tracker holds.
+    private var listed: (held: Int, id: UUID)?
     private var raids = RaidReader(names: Catalog.bundled.raids)
     /// The misread lines of the record already said in the log in this capture.
     private var correctedLines: Set<String> = []
@@ -601,7 +609,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         queue.async { [self] in
             (lastWarStop, heldNotice) = (.distantPast, nil)
-            (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+            (tracker, waiting, listed) = (Tracker(), nil, nil)
+            announcer.restart()
             raids = RaidReader(names: Catalog.bundled.raids)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
             correctedLines = []
@@ -645,7 +654,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if let open = slowReadings.open(at: Date()) { FrameSink.note("readings still slow at the end, for \(Int(open.seconds)) s, \(Int(open.slow)) slow readings") }
                 for line in readingTimes.lines { FrameSink.note(line) }
                 readingTimes = ReadingTimes()
-                SharedStore.write(name: "", status: status)
+                SharedStore.write(name: announcer.chosen ?? "", status: status)
+                Self.readItems.flush()
                 FrameSink.note("capture ended")
             }
         }
@@ -673,6 +683,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 UIApplication.shared.endBackgroundTask(background)
                 background = .invalid
             }
+        }
+    }
+
+    /// The player's choice from the item list, for the keyboard until the next item is read.
+    func choose(_ name: String) {
+        queue.async { [self] in
+            announcer.choose(name)
+            SharedStore.write(name: name, status: "")
+            Self.note("item list: a name given to the keyboard")
         }
     }
 
@@ -923,7 +942,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func read(screenshots: [CIImage]) async -> (names: [String], days: [String], undated: Int, pairs: Int, headless: Bool) {
         await withCheckedContinuation { done in
             queue.async { [self] in
-                (announcer, tracker, waiting) = (Announcer(), Tracker(), nil)
+                (tracker, waiting, listed) = (Tracker(), nil, nil)
+                announcer.restart()
                 (recordEnd, recordTold, ranksTold, bannerNoted) = (false, 0, false, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []
@@ -1085,6 +1105,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             let item = LastItem(name: announcer.insert, outcome: outcome, read: stop?.seen ?? Date())
             item.save()
             onItem?(item)
+            if let reading, let entry = ItemLog.Entry(reading: reading, name: announcer.insert, read: item.read) {
+                let current = listed?.held == tracker.items ? listed?.id : nil
+                Self.readItems.update { listed = (tracker.items, $0.read(entry, current: current)) }
+            }
         }
         if let notice {
             var told = notice
@@ -1149,8 +1173,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         let time = Date().formatted(date: .omitted, time: .standard)
         SharedStore.write(
-            name: assesses ? announcer.insert : "",
-            status: (assesses ? announcer.outcome?.rawValue ?? "" : "") + ", frame \(frames) at \(time), \(lines.count) text lines"
+            name: assesses ? announcer.offered : announcer.chosen ?? "",
+            status: (assesses && announcer.chosen == nil ? announcer.outcome?.rawValue ?? "" : "") + ", frame \(frames) at \(time), \(lines.count) text lines"
         )
         onUpdate?(frames, changed, lines.prefix(8).joined(separator: " | "))
         // A still screen sends no second frame, so a doubted reading is looked at again, or the item before it would keep its name.

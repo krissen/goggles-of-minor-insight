@@ -143,6 +143,8 @@ struct InventoryView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(QualityChoice.key) private var choice = QualityChoice.lowest
+    @State private var items = FrameSink.readItems.load()
+    @State private var showsAll = false
 
     var body: some View {
         List {
@@ -166,6 +168,7 @@ struct InventoryView: View {
             } header: {
                 Heading("Latest item")
             }
+            RecentItems(capture: capture, items: items, showsAll: $showsAll)
             Section {
                 NavigationLink("Your lists") { WishlistsPage() }
             } header: {
@@ -184,5 +187,7 @@ struct InventoryView: View {
         }
         .themedPage()
         .themedTitle("Inventory")
+        .followsItems($items)
+        .navigationDestination(isPresented: $showsAll) { AllItemsView(capture: capture) }
     }
 }

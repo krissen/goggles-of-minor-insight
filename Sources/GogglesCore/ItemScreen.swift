@@ -57,7 +57,7 @@ public struct ItemScreen: Equatable {
         }
     }
 
-    static let qualityWords = [
+    public static let qualityWords = [
         "Broken", "Poor", "Superior", "Famed", "Legendary", "Ornate", "Masterforged", "Demonforged", "Godforged",
     ]
     /// What may stand for the space between thousands, on a phone that writes numbers in another form.

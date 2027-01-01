@@ -20,6 +20,40 @@ final class AnnouncerTests: XCTestCase {
         XCTAssertEqual(see(axe(136))?.title, "170% Axe")
     }
 
+    func testAChosenNameIsHeldUntilAnotherItemIsRead() {
+        _ = see(axe(136))
+        announcer.choose("90% Pike")
+        XCTAssertEqual(announcer.offered, "90% Pike")
+        // Frames without an item, of the item still held, and of another screen with stats but no name.
+        _ = see("Inventory")
+        _ = see(axe(136))
+        _ = see("Inventory | STATS | Att: 9 | Def: 4 | DETAILS")
+        XCTAssertEqual(announcer.offered, "90% Pike")
+        // A capture begun again keeps it, with nothing else held.
+        (tracker, announcer) = (Tracker(), { announcer.restart(); return announcer }())
+        _ = see("Inventory")
+        XCTAssertEqual(announcer.offered, "90% Pike")
+        _ = see(axe(136))
+        XCTAssertEqual(announcer.offered, "170% Axe")
+        XCTAssertNil(announcer.chosen)
+    }
+
+    func testAReadingMakesARowForTheItemList() throws {
+        func entry(_ text: String) -> ItemLog.Entry? {
+            let lines = text.components(separatedBy: " | ")
+            let reading = tracker.read(lines: lines, whole: lines, catalog: catalog)
+            _ = announcer.take(reading, items: tracker.items, template: NameTemplate.standard)
+            return ItemLog.Entry(reading: reading, name: announcer.insert, read: Date())
+        }
+        let found = try XCTUnwrap(entry(axe(136)))
+        XCTAssertEqual([found.item, found.base, found.word, found.name], ["axe", "Axe", "ornate", "170% Axe"])
+        XCTAssertEqual(found.copy.quality, 170...170)
+        let unknown = try XCTUnwrap(entry("Pike | Inventory | Pike | STATS | Att: 9 | DETAILS"))
+        XCTAssertEqual([unknown.item, unknown.base, unknown.word, unknown.name], [nil, "Pike", nil, "Pike"])
+        XCTAssertNil(unknown.copy.quality)
+        XCTAssertNil(entry("Inventory"))
+    }
+
     func testEveryUnknownItemIsAnnouncedAndLeavesNoName() {
         XCTAssertEqual(see("Pike | Inventory | Pike | STATS | Att: 9 | DETAILS")?.title, "Pike")
         XCTAssertEqual(announcer.name, "")

@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(WarLog.Entry.Table.csv.key) private var tableAsFile = WarLog.Entry.Table.csv.asFileByDefault
     @AppStorage(WarLog.Entry.Table.markdown.key) private var markdownAsFile = WarLog.Entry.Table.markdown.asFileByDefault
     @State private var importing = false
+    @State private var asksItems = false
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
@@ -163,7 +164,18 @@ struct SettingsView: View {
             } header: {
                 Heading("Data")
             } footer: {
-                Text("The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+                Text("The export holds the record and its banner, the wars, the raids, the wishlists, the items read and their counts, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive.").footerFont()
+            }
+            Section {
+                DestructiveButton("Clear the item list") { asksItems = true }
+                    .confirmationDialog("Clear the item list?", isPresented: $asksItems, titleVisibility: .visible) {
+                        Button("Clear", role: .destructive) {
+                            FrameSink.readItems.update { $0.removeAll() }
+                            FrameSink.note("item list: cleared")
+                        }
+                    } message: {
+                        Text("The list of items read is emptied. The counts of how many you have read stay.")
+                    }
             }
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
