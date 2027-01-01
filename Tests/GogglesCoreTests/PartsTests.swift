@@ -55,6 +55,14 @@ final class PartsTests: XCTestCase {
         for kind in NoticeKind.allCases { XCTAssertEqual(KingdomSide.of(kind, in: defaults), sides[kind], kind.rawValue) }
     }
 
+    func testATappedNoticeOfTheRecordOpensRecordUnlessItIsOff() {
+        defaults.set(true, forKey: RaidLog.key)
+        defaults.set(true, forKey: Part.kingdom.key)
+        for kind in NoticeKind.allCases { XCTAssertEqual(Part.of(kind, in: defaults), [.record, .recordStop].contains(kind) ? .record : nil, kind.rawValue) }
+        defaults.set(false, forKey: Part.record.key)
+        for kind in NoticeKind.allCases { XCTAssertNil(Part.of(kind, in: defaults), kind.rawValue) }
+    }
+
     func testASignalAtAStopOpensKingdomForTheWarOnly() {
         defaults.set(true, forKey: Part.kingdom.key)
         XCTAssertEqual(KingdomSide.of(ScrolledPage.war.stop, in: defaults), .war)

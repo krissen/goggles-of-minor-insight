@@ -28,6 +28,15 @@ public enum Part: String, CaseIterable {
     public static func adopt(hasWars: Bool, in defaults: UserDefaults = .standard) {
         if hasWars, defaults.object(forKey: kingdom.key) == nil { defaults.set(true, forKey: kingdom.key) }
     }
+
+    /// The tab a tap on a notification of the kind opens, apart from Kingdom's (`KingdomSide.of`): nil for one without a
+    /// tab of its own, or whose part is off.
+    public static func of(_ kind: NoticeKind, in defaults: UserDefaults = .standard) -> Part? {
+        switch kind {
+        case .record, .recordStop: record.isOn(in: defaults) ? .record : nil
+        case .warStart, .warList, .warRead, .warAgain, .warScrollAgain, .stop, .raid, .item, .itemStop, .captureStopped: nil
+        }
+    }
 }
 
 /// The two pages of Kingdom's tab.
