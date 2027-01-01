@@ -133,6 +133,16 @@ run 1
 check "only local/replay: removed, count said" eval '[ $code = 0 ] && [ ! -d "$wt" ] && gone && has "2 files in local/replay went with it"'
 
 setup && tree
+mkdir -p "$wt/local/notices-sv/Sources" && echo s >"$wt/local/notices-sv/Sources/main.swift"
+run 1
+check "only local/notices-sv: removed, count said" eval '[ $code = 0 ] && [ ! -d "$wt" ] && gone && has "1 files in local/notices-sv went with it"'
+
+setup && tree
+mkdir -p "$wt/local/notices-sv" "$wt/local/war" && echo p >"$wt/local/notices-sv/Package.swift" && echo w >"$wt/local/war/mine"
+run 1
+check "local/notices-sv and a file under local/war: refused, named" eval '[ $code = 3 ] && [ -f "$wt/local/war/mine" ] && has "local/war/mine" && ! has "local/notices-sv/Package.swift"'
+
+setup && tree
 mkdir -p "$wt/local/replay" "$wt/local/war" && echo a >"$wt/local/replay/a" && echo w >"$wt/local/war/mine"
 run 1
 check "local/replay and a file under local/war: refused, named" eval '[ $code = 3 ] && local_has feat/x && [ -f "$wt/local/replay/a" ] && [ -f "$wt/local/war/mine" ] && has "local/war/mine" && ! has "local/replay/a"'
@@ -224,7 +234,7 @@ check "sweep: merged head, with the command" has "feat/x: head of merged PR #1 -
 check "sweep: contained in another branch" has "part: contained in big"
 check "sweep: all on the base by patch" has "picked: every commit is on origin/dev"
 check "sweep: container is not listed" eval '! has "big: "'
-check "sweep: worktree of such a branch and its dirt" eval 'has "$wt (feat/x): 1 uncommitted, 1 files in local/replay and local/stitch, 1 elsewhere" && has "move the 1 first" && has "git worktree remove $wt"'
+check "sweep: worktree of such a branch and its dirt" eval 'has "$wt (feat/x): 1 uncommitted, 1 files in local/replay, local/stitch and local/notices-sv, 1 elsewhere" && has "move the 1 first" && has "git worktree remove $wt"'
 check "sweep: test-only commit" has "test(only): here"
 check "sweep: open channel, last author" has "orna-goggles/x: last leader 2026-01-02T03:04Z"
 check "sweep: old process only" eval 'has "pid 111" && ! has "pid 222" && ! has "pid 333"'

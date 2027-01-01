@@ -51,6 +51,19 @@
         }
       }
     },
+    "Goggles" : {
+      "shouldTranslate" : false
+    },
+    "Goggles data" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data från Goggles"
+          }
+        }
+      }
+    },
     "Item notifications" : {
       "localizations" : {
         "sv" : {
@@ -2263,19 +2276,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "På: tangenten skriver så fort fingret når den, vilket ger snabbast svar. Av: den skriver när fingret lyfts, som på systemets tangentbord, och fingret kan först glida till nästa tangent."
-          }
-        }
-      }
-    },
-    "Orna Goggles" : {
-      "shouldTranslate" : false
-    },
-    "Orna Goggles data" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data från Orna Goggles"
           }
         }
       }
@@ -4520,12 +4520,12 @@
         }
       }
     },
-    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Orna Goggles. Det gäller inget annat, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Goggles. Det gäller inget annat, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
           }
         }
       }

@@ -62,10 +62,10 @@ final class DiagnosticsLogTests: XCTestCase {
 
     func testTheZipIsNamedForWhatItIsAndWhen() throws {
         let date = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 29, hour: 10, minute: 15, second: 7)))
-        XCTAssertEqual(DiagnosticsLog.archiveName(date), "orna-goggles-debug-log_261229_101507")
+        XCTAssertEqual(DiagnosticsLog.archiveName(date), "goggles-debug-log_261229_101507")
         let staged = try DiagnosticsLog.stage(from: folder(holding: ["log.txt"]), into: folder(holding: []), date: date)
         let zip = try DiagnosticsLog.zip(staged.folder)
-        XCTAssertEqual(zip.url.lastPathComponent, "orna-goggles-debug-log_261229_101507.zip")
+        XCTAssertEqual(zip.url.lastPathComponent, "goggles-debug-log_261229_101507.zip")
         XCTAssertGreaterThan(zip.bytes, 0)
         XCTAssertEqual(try Data(contentsOf: zip.url).prefix(2), Data("PK".utf8))
     }

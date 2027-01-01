@@ -23,7 +23,7 @@ struct StartView: View {
                     Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                     VStack(alignment: .leading) {
-                        Text("Orna Goggles").lookFont(.title2, heading: true)
+                        Text("Goggles").lookFont(.title2, heading: true)
                         Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                     }
                 }

@@ -111,7 +111,7 @@ struct Backup: Codable, Transferable {
             .suggestedFileName { _ in
                 let stamp = DateFormatter()
                 (stamp.locale, stamp.dateFormat) = (Locale(identifier: "en_US_POSIX"), "yyMMdd_HHmmss")
-                return "orna-goggles_\(stamp.string(from: Date())).json"
+                return "goggles_\(stamp.string(from: Date())).json"
             }
     }
 
