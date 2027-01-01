@@ -2,23 +2,23 @@
 
 Last updated 1 January 2027.
 
-Goggles has no account, no server of mine, no ads and no tracking. What it reads is processed and stored on your phone, and the app sends me none of it. It leaves the phone only in your own backups and in what you choose to share. The one thing the app fetches from the web is a page whose address you give it.
+Goggles has no account, no server of mine, no ads and no tracking. Everything it reads is processed and stored on your phone, and nothing is sent to me. Your data leaves the phone only in your own backups and when you share it. The app fetches one thing from the web, a page whose address you enter.
 
 I, Kristian Niemi, make Goggles of Minor Insight (GoMI). It has no analytics and no third-party code that sends anything.
 
-## What the app reads
+## The app reads
 
-- The screen, while a capture that you started runs. That is whatever the screen shows, including other apps and notifications. No sound, no microphone, no camera. Apple's text recognition reads it on the phone.
+- Everything on the screen, including other apps and notifications, while a capture that you started is running. No sound, no microphone, no camera. Apple's text recognition reads the screen on the phone.
 - The screenshots you pick, and nothing else in your photo library.
 - The files you import, such as an export or a wishlist.
 - Your approximate position, only if you turn on saving the place of a measurement. It is rounded to a hundredth of a degree.
 - The text around the cursor, by the keyboard, for capitals, full stops and spelling. What you type is not saved. Calibrating the keyboard saves how far from each key's centre you touch. The keyboard has no network code and needs Full Access only for haptics.
 
-## What is kept on the phone
+## Kept on the phone
 
 - Your player record, its banner, and the place if you chose that.
 - Kingdom wars with the players' names and levels, and member lists if you use Fetch names.
-- Your raids, your wishlists and what you have scanned for them, and the last item read.
+- Your raids, your wishlists and the scans for them, and the last item read.
 - Your settings, the keyboard calibration, the address for Fetch names, and the text of the last 40 notifications from the app.
 
 Other players' names that the app reads from the game's screen are saved on your phone, and the app sends them nowhere.
@@ -33,7 +33,7 @@ All of it stays until you remove it or delete the app. A backup of your phone, t
 
 Diagnostics stays out of backups. The log and the text can grow to about 10 MB each. After that the oldest lines are removed. Nothing is removed because of its age. Turning the second switch off removes the text and pictures. **Remove the log and the frames** removes all of it, except the small log that the keyboard keeps without Full Access; deleting the app removes that.
 
-## What leaves the phone
+## Backups, downloads and sharing
 
 - **Backups** of your phone, as above.
 - **Fetch names** downloads the page at the address you entered. That site sees your IP address and the app's name and version, and gets nothing the app has read.
