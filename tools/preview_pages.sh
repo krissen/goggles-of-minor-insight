@@ -42,7 +42,7 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     fake=$(mktemp)
     trap 'rm -f "$log" "$fake" "$fake.args"' EXIT
     check() { # name, the status it got, the status it should, a line the log should hold
-        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e $lock ]; then
+        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e "$lock" ]; then
             echo "ok   $1: exit $2"
         else
             echo "FAIL $1: exit $2, $(cat "$log")" >&2
@@ -56,6 +56,7 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     check "load before the start" $status 1 '^load .* is above the limit 0'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
     check "load during the run" $status 143 '^stopped: load .* above 0 during hold'
+    # shellcheck disable=SC2016 # written into the script as they stand
     printf '#!/bin/sh\necho "$1 $2" >"%s.args"\nshift 2\nexec "$@"\n' "$fake" >"$fake"
     chmod +x "$fake"
     run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
@@ -87,7 +88,7 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
         status=0
         wait $run || status=$?
         cat "$log"
-        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e $lock ]; then
+        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e "$lock" ]; then
             echo "ok   $how: exit $status, no device and no lock left"
         else
             echo "FAIL $how: exit $status, devices left: $(devices)" >&2
@@ -132,7 +133,7 @@ remove_devices() {
         xcrun simctl delete "$id" && echo "removed goggles-preview $id"
     done
 }
-shlock -f $lock -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
+shlock -f "$lock" -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
 work=$(mktemp -d)
 step() {
     echo "$1" >"$work/step"
@@ -420,5 +421,5 @@ for language in ${APP_LANGUAGE:-en}; do
         done
     done
 done
-step done
+step 'done'
 echo "$out"
