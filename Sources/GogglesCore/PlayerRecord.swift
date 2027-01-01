@@ -80,6 +80,8 @@ public struct PlayerScreen: Equatable {
             if atEdge.remove(label) != nil { atEdge.insert(name) }
             corrected.append((label, name))
         }
+        // A label whose value could not be read is compared with the saved ones too, by `unread`.
+        unread = unread.map { Self.listed($0, in: Self.names(under: nil, events: events)) ?? $0 }
         return corrected
     }
 
@@ -255,9 +257,12 @@ public struct RankLog: Equatable, Codable {
     }
 
     /// Whether the screen is evidently of the record, and so worth asking the day of: it has a heading, or it
-    /// continues a day the log has, with two values the same.
-    public func holds(_ screen: PlayerScreen) -> Bool {
-        !screen.stats.isEmpty && (screen.headed || measurements.contains { day in
+    /// continues a day the log has, with two values the same. The log's lines have their listed names, so the
+    /// screen's are given theirs first.
+    public func holds(_ screen: PlayerScreen, events: [String]) -> Bool {
+        var screen = screen
+        screen.correct(events: events)
+        return !screen.stats.isEmpty && (screen.headed || measurements.contains { day in
             screen.stats.filter { day.stats[$0.key] == $0.value }.count >= 2
         })
     }

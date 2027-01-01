@@ -255,6 +255,20 @@ final class PlayerRecordTests: XCTestCase {
         for (at, a) in all.enumerated() { for b in all[(at + 1)...] { XCTAssertGreaterThanOrEqual(RaidReader.distance(War.letters(a), War.letters(b)), 4, a + ", " + b) } }
     }
 
+    /// A screenshot without a date and without a heading counts only when it continues a day the log has.
+    func testAMisreadLineStillContinuesASavedDay() throws {
+        let file = #"{"measurements": [{"day": "2026-01-01", "stats": {"Players defeated": "1 234", "Bosses slain": "98 363"}}]}"#
+        let log = try JSONDecoder().decode(RankLog.self, from: Data(file.utf8))
+        func row(_ y: Double, _ label: String, _ value: String) -> [Row] { [(0.04, 0.3, y, label), (0.8, 0.96, y, value)] }
+        let screen = PlayerScreen(rows: row(0.2, "Plavers defeated", "1 234") + row(0.3, "Bosses slair", "98 363"))
+        XCTAssertFalse(screen.headed)
+        XCTAssertTrue(log.holds(screen, events: listed))
+        // A line whose value could not be read is reported under its listed name.
+        var half = PlayerScreen(rows: row(0.2, "Plavers defeated", "l.I.") + row(0.3, "Bosses slain", "98 363"))
+        half.correct(events: listed)
+        XCTAssertEqual(log.unread(half), ["Players defeated"])
+    }
+
     func testALineIsComparedWithThoseUnderItsHeading() {
         func row(_ y: Double, _ label: String, _ value: String) -> [Row] { [(0.04, 0.3, y, label), (0.8, 0.96, y, value)] }
         var page = PlayerScreen(rows: [(0.4, 0.6, 0.15, "EVENTS")] + row(0.2, "Kingstall", "Rank 11") + row(0.3, "Beasttelled", "Rank 26")

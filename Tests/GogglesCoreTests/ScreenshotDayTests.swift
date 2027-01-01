@@ -25,9 +25,9 @@ final class ScreenshotDayTests: XCTestCase {
         }
         var saved = RankLog()
         saved.take(screen([("Frostfallen", "Rank 44"), ("Monsters", "12")], heading: "EVENTS"), day: "2026-01-01")
-        XCTAssertTrue(RankLog().holds(screen([("Frostfallen", "Rank 44")], heading: "EVENTS")))
-        XCTAssertTrue(saved.holds(screen([("Frostfallen", "Rank 44"), ("Monsters", "12")])))
-        XCTAssertFalse(saved.holds(screen([("Frostfallen", "Rank 44")])))
-        XCTAssertFalse(saved.holds(screen([], heading: "EVENTS")))
+        XCTAssertTrue(RankLog().holds(screen([("Frostfallen", "Rank 44")], heading: "EVENTS"), events: []))
+        XCTAssertTrue(saved.holds(screen([("Frostfallen", "Rank 44"), ("Monsters", "12")]), events: []))
+        XCTAssertFalse(saved.holds(screen([("Frostfallen", "Rank 44")]), events: []))
+        XCTAssertFalse(saved.holds(screen([], heading: "EVENTS"), events: []))
     }
 }
