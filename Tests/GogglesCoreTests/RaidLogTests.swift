@@ -150,6 +150,19 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(RaidLog.kinds(entries)[0].entries, [entries[3], entries[2], entries[0]])
     }
 
+    func testADayHasTheRaidStartedLastFirst() {
+        func raid(_ name: String, _ time: String) -> RaidLog.Entry { .init(date: at("2026-12-29", time), raid: name, cost: 650) }
+        // Added after the later ones, as by hand or from a file.
+        let file = self.log([raid("Fomor", "09:00")])
+        var log = self.log([raid("Dracon", "10:00"), raid("Scruug", "11:00"), raid("Dracon", "12:00"), raid("Aries", "13:00")])
+        _ = log.merge(file)
+        _ = log.add(raid("Fomor", "11:30"), calendar: calendar)
+        let day = log.days(.day, of: at("2026-12-29"), calendar: calendar)[0].entries
+        XCTAssertEqual(RaidLog.kinds(day.reversed(), latestFirst: true).map(\.name), ["Aries", "Dracon", "Fomor", "Scruug"])
+        // A period and the total have the most raids first.
+        XCTAssertEqual(RaidLog.kinds(log.entries).map(\.name), ["Dracon", "Fomor", "Aries", "Scruug"])
+    }
+
     func testStartingTheTotalAgainRemovesNoRaid() throws {
         var log = log([entry("2026-12-28"), entry("2026-12-29", "09:00"), entry("2026-12-29", "15:00")])
         let before = log

@@ -144,8 +144,9 @@ public struct RaidLog: Codable, Equatable {
         totalFrom.map { from in entries.filter { $0.date >= from } } ?? entries
     }
 
-    /// A row a name, the most raids first. The entries are taken in the order of the log, the oldest first.
-    public static func kinds(_ entries: [Entry], keeping limit: Int = .max) -> [Kind] {
+    /// A row a name, the most raids first, or with `latestFirst` the one whose last raid is the latest. The entries are
+    /// taken the oldest first.
+    public static func kinds(_ entries: [Entry], keeping limit: Int = .max, latestFirst: Bool = false) -> [Kind] {
         struct Key: Hashable {
             let raid: String
             let unit: Unit
@@ -154,7 +155,7 @@ public struct RaidLog: Codable, Equatable {
         // By the name as kept first: spelling a name as it is shown costs too much to do for every raid.
         let kept = Dictionary(grouping: entries.indices) { Key(raid: entries[$0].raid, unit: entries[$0].unit, byHand: entries[$0].byHand) }
         let named = Dictionary(grouping: kept) { "\($0.key.unit.rawValue) \(entries[$0.value[0]].name)" }
-        return named.values.map { parts in
+        let kinds = named.values.map { parts in
             let at = parts.count == 1 ? parts[0].value : parts.flatMap(\.value).sorted()
             let first = entries[at[0]]
             var (sum, share) = (Decimal(0), Optional(first.share))
@@ -165,7 +166,9 @@ public struct RaidLog: Codable, Equatable {
             }
             return Kind(name: first.name, unit: first.unit, count: at.count, sum: sum, share: share, entries: at.suffix(limit).reversed().map { entries[$0] })
         }
-        .sorted { ($1.count, $0.name) < ($0.count, $1.name) }
+        guard latestFirst else { return kinds.sorted { ($1.count, $0.name) < ($0.count, $1.name) } }
+        let last = { (kind: Kind) in kind.entries.first?.date ?? .distantPast }
+        return kinds.sorted { (last($1), $0.name) < (last($0), $1.name) }
     }
 
     /// The periods that the resets part, the newest first. The one going on is there also when it is empty.

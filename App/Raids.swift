@@ -203,14 +203,14 @@ struct RaidsView: View {
         let all = days.flatMap(\.entries)
         SteppedSum(length: length, date: $date, sum: RaidLog.orns(all), detail: Text(verbatim: "\(title(shown, length)) · \(raidCount(all.count))"))
         if length == .day {
-            ForEach(days, id: \.day) { day, entries in kindRows(RaidLog.kinds(entries.reversed()), in: "\(day)", dated: false) }
+            ForEach(days, id: \.day) { day, entries in kindRows(RaidLog.kinds(entries.reversed(), latestFirst: true), in: "\(day)", dated: false) }
         } else {
             ForEach(days, id: \.day) { day, entries in
                 let open = isOpen("\(day)", from: Calendar.current.isDateInToday(day))
                 FoldRow(isOpen: open) { turned.formSymmetricDifference(["\(day)"]) } label: {
                     CountLabel(title: dayName(day), count: entries.count, sum: RaidLog.orns(entries)).bold()
                 }
-                if open { kindRows(RaidLog.kinds(entries.reversed()), in: "\(day)", dated: false) }
+                if open { kindRows(RaidLog.kinds(entries.reversed(), latestFirst: true), in: "\(day)", dated: false) }
             }
         }
     }
