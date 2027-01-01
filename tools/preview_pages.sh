@@ -10,13 +10,13 @@
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
 # also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
 # the next. One run at a time, and none while another simulator is booted.
-# It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
-# up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
-# PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
-# where, when the load passes PREVIEW_STOP_LOAD (six times the cores), or, while the simulator boots and settles,
-# which is a load spike of its own, PREVIEW_BOOT_LOAD (eight times). Each step is printed with time and load.
-# A new simulator's first start is a load of its own, so before installing the run waits for the load to fall below
-# PREVIEW_LOAD, at most PREVIEW_SETTLE seconds (300), and gives up if it does not.
+# It does not start while the 1-minute load is above PREVIEW_LOAD. --wait SECONDS waits up to that long, at most 300,
+# for the load to fall before it gives up. Nor does it start while more than PREVIEW_SWAP megabytes of swap (4096) are
+# in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says where, when
+# the load passes PREVIEW_STOP_LOAD, or, while the simulator boots and settles, PREVIEW_BOOT_LOAD. Each step is printed
+# with time and load. Before installing, the run waits for the load to be below PREVIEW_LOAD, at most PREVIEW_SETTLE
+# seconds (300). The three load limits are 50 times the number of cores unless set: a minute of high load does no harm,
+# and what protects the machine is the lock, the swap limit, the time limit and the removal of the simulator.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
 # as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
 # A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
@@ -36,6 +36,7 @@ asked=${1:-}
 [ "$asked" != --wait ] || asked=${3:-}
 case $asked in --*) ;; *) "$(dirname "$0")/guard_write.sh" "${asked:-$(cd "$(dirname "$0")/.." && pwd)/build/preview}" >/dev/null ;; esac
 lock=${PREVIEW_LOCK:-/tmp/goggles-preview.lock} # the test has its own
+most=$((50 * $(sysctl -n hw.ncpu))) # the load limits that are not set
 load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
 above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
 swap_now() { LC_ALL=C sysctl -n vm.swapusage | sed -n 's/.*used = \([0-9]*\).*/\1/p'; }
@@ -113,7 +114,7 @@ if [ "${1:-}" = --wait ]; then
 fi
 # A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
 if [ -z "${PREVIEW_LIMITED:-}" ]; then
-    limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+    limit=${PREVIEW_LOAD:-$most}
     swap=$(swap_now) swap_limit=${PREVIEW_SWAP:-4096}
     if above "$swap" "$swap_limit"; then
         echo "swap in use $swap MB is above the limit $swap_limit: not starting" >&2
@@ -149,8 +150,8 @@ watch() {
     local load stop
     while sleep "${PREVIEW_STOP_EVERY:-5}"; do
         case $(cat "$work/step") in
-        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$((8 * $(sysctl -n hw.ncpu)))} ;;
-        *) stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))} ;;
+        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$most} ;;
+        *) stop=${PREVIEW_STOP_LOAD:-$most} ;;
         esac
         load=$(load_now)
         if above "$load" "$stop"; then
@@ -415,7 +416,7 @@ grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build
 step "booting the simulator"
 boot
 step "waiting for the simulator to settle"
-limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+limit=${PREVIEW_LOAD:-$most}
 deadline=$((SECONDS + ${PREVIEW_SETTLE:-300}))
 while load=$(load_now); above "$load" "$limit"; do
     if [ $SECONDS -ge $deadline ]; then
