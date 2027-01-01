@@ -106,7 +106,7 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on.")
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }

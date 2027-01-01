@@ -71,11 +71,12 @@ private struct Page: ViewModifier {
 private struct PageTitle: ViewModifier {
     @Environment(\.look) private var look
     let title: LocalizedStringKey
+    let small: Bool
 
     func body(content: Content) -> some View {
         // The plain title stays for the back button; the look's own is drawn over it.
         content.navigationTitle(title)
-            .navigationBarTitleDisplayMode(look == .system ? .automatic : .inline)
+            .navigationBarTitleDisplayMode(look == .system && !small ? .automatic : .inline)
             .toolbar {
                 if look != .system {
                     ToolbarItem(placement: .principal) {
@@ -308,7 +309,8 @@ extension View {
         return modifier(Themed())
     }
     func themedPage() -> some View { modifier(Page()) }
-    func themedTitle(_ title: LocalizedStringKey) -> some View { modifier(PageTitle(title: title)) }
+    /// `small` for a title too long for the large one of iOS on a narrow phone.
+    func themedTitle(_ title: LocalizedStringKey, small: Bool = false) -> some View { modifier(PageTitle(title: title, small: small)) }
     func terminalPage() -> some View { modifier(Terminal()) }
     /// In place of `font` wherever a page asks for a text style of its own.
     func lookFont(_ style: Font.TextStyle, heading: Bool = false) -> some View { modifier(LookFont(style: style, heading: heading)) }

@@ -39,7 +39,7 @@ final class WarTests: XCTestCase {
     func testARowUnderTheAppsBannerIsLeftUnread() {
         // Scrolled so that a pair of the Defense list lies half under the banner: its names are hidden, and the class
         // line left in view would be taken for one.
-        let banner: [War.Row] = [(0.25, 0.095, 1.00, "Stop taken"), (0.88, 0.095, 0.60, "now"), (0.22, 0.120, 0.90, "Scroll on.")]
+        let banner: [War.Row] = [(0.25, 0.095, 1.00, "Picture taken"), (0.88, 0.095, 0.60, "now"), (0.22, 0.120, 0.90, "Scroll on.")]
         let half: [War.Row] = [(0.20, 0.160, 0.90, "Deity Ursa"), (0.70, 0.160, 0.90, "Beowulf Hydrus"),
                                (0.20, 0.175, 0.90, "Ascension Level 60"), (0.70, 0.175, 0.90, "Ascension Level 60")]
         let whole: [War.Row] = [(0.28, 0.350, 0.85, "Cedar"), (0.76, 0.344, 0.91, "Dogwood"),
@@ -205,7 +205,7 @@ final class WarTests: XCTestCase {
     func testTheBannerTakesWhatLiesUnderItAndNoMore() {
         // One pair has its name just under the edge, so it goes whole; the next, a gap below, stays, and so does the page's heading.
         let heading: War.Row = (0.24, 0.179, 0.95, "KINGDOM WAR"), line = War.frameLine(at: 0.15)
-        let title: War.Row = (0.25, 0.095, 1.00, "Stop taken"), text: War.Row = (0.22, 0.120, 0.90, "Scroll on.")
+        let title: War.Row = (0.25, 0.095, 1.00, "Picture taken"), text: War.Row = (0.22, 0.120, 0.90, "Scroll on.")
         func pair(_ top: Double, _ left: String, _ right: String) -> [War.Row] {
             [(0, left, right), (0.015, "Level 250 Deity Ursa", "Level 250 Beowulf Hydrus"), (0.030, "Ascension Level 60", "Ascension Level 60")]
                 .flatMap { [(0.20, top + $0.0, 0.90, $0.1), (0.70, top + $0.0, 0.90, $0.2)] }

@@ -16,7 +16,7 @@ final class NoticeChoicesTests: XCTestCase {
     func testASwitchSilencesItsKindsAndNoOther() {
         defaults.set("silent", forKey: NoticeKind.stopSignalKey)
         let silenced: [NoticeChoice: Set<NoticeKind>] = [
-            .item: [.item], .record: [.record], .raid: [.raid], .captureStopped: [.captureStopped],
+            .item: [.item, .itemStop], .record: [.record, .recordStop], .raid: [.raid], .captureStopped: [.captureStopped],
             .war: [.warStart, .warList, .warRead, .warAgain, .warScrollAgain, .stop],
             .warStart: [.warStart], .warList: [.warList], .warRead: [.warRead], .warAgain: [.warAgain],
         ]
@@ -27,22 +27,34 @@ final class NoticeChoicesTests: XCTestCase {
         }
     }
 
-    func testNoticesAboutStopsNeedASignalAndTheWar() {
+    func testNoticesAboutStopsNeedASignalAndThePagesOwnSwitch() {
+        for (page, choice) in [(ScrolledPage.war, NoticeChoice.war), (.record, .record), (.item, .item)] {
+            for on in [true, false] {
+                defaults.set(on, forKey: choice.key)
+                for signal in [nil, "none", "silent", "sound", "vibration"] {
+                    defaults.set(signal, forKey: NoticeKind.stopSignalKey)
+                    let chosen = signal != nil && signal != "none"
+                    XCTAssertEqual(page.stop.isSent(in: defaults), on && chosen, "\(page) \(on) \(signal ?? "unchosen")")
+                }
+            }
+            defaults.removeObject(forKey: choice.key)
+        }
+    }
+
+    func testMissedStopsOfTheWarAreToldWithoutASignal() {
         for war in [true, false] {
             defaults.set(war, forKey: NoticeChoice.war.key)
             for signal in [nil, "none", "silent", "sound", "vibration"] {
                 defaults.set(signal, forKey: NoticeKind.stopSignalKey)
-                let chosen = signal != nil && signal != "none"
-                XCTAssertEqual(NoticeKind.stop.isSent(in: defaults), war && chosen, "\(war) \(signal ?? "unchosen")")
                 XCTAssertEqual(NoticeKind.warScrollAgain.isSent(in: defaults), war, "\(war) \(signal ?? "unchosen")")
             }
         }
     }
 
-    func testOnlyAWarThatIsReadVibratesAndOnlyWhenChosen() {
+    func testOnlyAPageThatIsReadVibratesAndOnlyWhenChosen() {
         XCTAssertFalse(NoticeKind.warRead.vibrates(in: defaults))
         defaults.set(true, forKey: NoticeKind.warReadVibrationKey)
-        XCTAssertEqual(NoticeKind.allCases.filter { $0.vibrates(in: defaults) }, [.warRead])
+        XCTAssertEqual(NoticeKind.allCases.filter { $0.vibrates(in: defaults) }, [.item, .record, .warRead])
         for choice in [NoticeChoice.war, .warRead] {
             defaults.set(false, forKey: choice.key)
             XCTAssertFalse(NoticeKind.warRead.vibrates(in: defaults), choice.rawValue)

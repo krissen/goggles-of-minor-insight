@@ -4,7 +4,7 @@ How the app's pages are put together, so that a new page looks like the others. 
 
 ## Looks
 
-The app has the game's look, which is the default, and the system's look. Every page is made for both. `tools/preview_pages.sh local/preview` draws each page in both looks, and `APP_LANGUAGE=sv` in front of it draws them in Swedish.
+The app has the game's look, which is the default, and the system's look. Every page is made for both. `tools/preview_pages.sh local/preview` draws each page in both looks, and `APP_LANGUAGE=sv` in front of it draws them in Swedish. `PREVIEW_MAC=375` draws them on the Mac as wide as the narrowest phone, without a simulator, and `PREVIEW_ARGS` sets the settings.
 
 ## Buttons
 

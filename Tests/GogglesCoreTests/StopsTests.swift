@@ -129,4 +129,34 @@ final class StopsTests: XCTestCase {
         XCTAssertEqual(StopDetector.difference(look(7), look(7)), 0)
         XCTAssertEqual(StopDetector.difference(look(7), [7]), 1)
     }
+
+    /// A page of 150 by 326 with lines and a spacing of its own, seen `down` rows further down.
+    private func page(_ seed: Int, spacing: Int = 11, down: Int) -> [UInt8] {
+        (0..<326).flatMap { row in
+            (0..<150).map { column in
+                // Lines of text with words of their own, as a page has: which cells are lit is scattered, without a period.
+                let (line, cell) = ((row + down) / spacing, column / 9)
+                var mixed = UInt64(line * 1_000 + cell * 7 + seed * 1_000_003) &* 0x9E37_79B9_7F4A_7C15
+                mixed = (mixed ^ (mixed >> 29)) &* 0xBF58_476D_1CE4_E5B9
+                return (row + down) % spacing < 5 && (mixed >> 40) % 2 == 0 ? 220 : 12
+            }
+        }
+    }
+
+    private func scrolled(_ last: [UInt8], _ next: [UInt8]) -> Bool { StopDetector.change(from: last, to: next, width: 150) < StopDetector.scrollLimit }
+
+    func testAScrolledPageIsToldFromAnother() {
+        let here = page(3, down: 200)
+        for down in [200, 203, 260, 320, 140] { XCTAssertTrue(scrolled(here, page(3, down: down)), "\(down)") }
+        for down in [0, 200, 260] { XCTAssertFalse(scrolled(here, page(5, spacing: 14, down: down)), "\(down)") }
+        // Nothing to compare: an empty page, and pictures of two sizes.
+        XCTAssertFalse(scrolled(here, [UInt8](repeating: 12, count: 326 * 150)))
+        XCTAssertFalse(scrolled(here, [7]))
+    }
+
+    func testTheStopBeforeIsKept() {
+        var detector = StopDetector()
+        for (time, shade) in [0, 0, 0, 0, 90, 90, 90, 90].enumerated() { _ = detector.take(look(UInt8(shade)), at: Double(time) / 10) }
+        XCTAssertEqual(detector.before, look(0))
+    }
 }

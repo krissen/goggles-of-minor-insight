@@ -31,6 +31,8 @@ final class Screen: @unchecked Sendable {
     private var read: [VNRecognizeTextRequest.Found]?
     /// The screen whose background this one has: the same page, as the stop detector sees it.
     var like: Screen?
+    /// Black under its rows, as a page of the game that is scrolled: the ground of the others would stand still.
+    var plain = false
 
     init(name: String) { self.name = name }
 
@@ -87,7 +89,7 @@ final class Screen: @unchecked Sendable {
             func grey(_ level: Double) -> CIImage { CIImage(color: CIColor(red: level, green: level, blue: level, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)!) }
             let size = CGSize(width: size.width, height: height)
             image = grey(0).cropped(to: CGRect(origin: .zero, size: size))
-            for x in stride(from: 0.0, to: size.width, by: 201) {
+            for x in stride(from: 0.0, to: plain ? 0 : size.width, by: 201) {
                 for y in stride(from: 0.0, to: size.height, by: 201) {
                     seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17
                     image = grey(Double(seed % 40) / 255).cropped(to: CGRect(x: x, y: y, width: 201, height: 201).intersection(image.extent)).composited(over: image)
@@ -207,6 +209,7 @@ private struct Scenario {
             // The app stands still where it reads, for so many seconds: what was to happen then happens after.
             case "freeze": events.append((Double(word[1])!, .freeze(Double(word[2])!)))
             case "line": current!.lines.append(Double(word[1])!)
+            case "plain": current!.plain = true
             case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "expect", "never", "once":
@@ -341,7 +344,7 @@ private struct Scenario {
             var given = 0, clumped = 0
             for said in lock.withLock({ said }) {
                 if said.line.contains("stop: frame kept") { given = 0 }
-                if said.line.contains("TOLD  Stop taken") {
+                if said.line.contains("TOLD  Picture taken") {
                     given += 1
                     if given > 1 { clumped += 1 }
                 }

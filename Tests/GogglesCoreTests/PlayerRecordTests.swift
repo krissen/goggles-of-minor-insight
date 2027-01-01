@@ -42,6 +42,27 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(read.stats.count, 8)
     }
 
+    func testTheListEndsWhereNothingFollowsItsLastLine() {
+        XCTAssertTrue(PlayerScreen(rows: tail + [(0.04, 0.3, 0.835, "Entries completed")]).reachesEnd)
+        XCTAssertFalse(PlayerScreen(rows: tail + [(0.04, 0.3, 0.88, "Fish caught")]).reachesEnd)
+        // The last line at the foot of the screen, as it can come to rest, and without its value.
+        XCTAssertTrue(PlayerScreen(rows: tail + [(0.04, 0.3, 0.935, "Entries completed"), (0.9, 0.96, 0.935, "125")]).reachesEnd)
+        XCTAssertFalse(PlayerScreen(rows: tail + [(0.04, 0.3, 0.935, "Entries completed")]).reachesEnd)
+        // A value and a heading low on the screen are no labels, and an empty screen has no end.
+        XCTAssertTrue(PlayerScreen(rows: tail + [(0.8, 0.96, 0.95, "12")]).reachesEnd)
+        XCTAssertFalse(PlayerScreen(rows: []).reachesEnd)
+    }
+
+    func testARowAtTheEdgeAddsNoLineButRenewsOne() {
+        var log = RankLog()
+        log.take(PlayerScreen(rows: screen + [(0.04, 0.3, 0.958, "Itame linoradad"), (0.9, 0.96, 0.958, "/ 102")]), day: "2026-01-02")
+        XCTAssertNil(log.measurements[0].stats["Itame linoradad"])
+        XCTAssertEqual(log.measurements[0].stats.count, 8)
+        log.take(PlayerScreen(rows: screen.filter { $0.y != 0.171 && $0.text != "Level" } + [(0.04, 0.1, 0.96, "Level"), (0.9, 0.96, 0.96, "121")]), day: "2026-01-02")
+        XCTAssertEqual(log.measurements[0].stats["Level"], "121")
+        XCTAssertEqual(log.measurements[0].stats.count, 8)
+    }
+
     func testValuesAsNumbers() {
         var log = RankLog()
         log.take(PlayerScreen(rows: screen + [(0.04, 0.16, 0.9, "Riftfall"), (0.84, 0.96, 0.9, "Rank 65")]), day: "2026-01-02")

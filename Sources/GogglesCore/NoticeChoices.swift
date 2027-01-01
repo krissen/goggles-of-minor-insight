@@ -11,13 +11,16 @@ public enum NoticeChoice: String, CaseIterable {
 
 /// What a notice of the system, or a stop's signal, is about.
 public enum NoticeKind: String, CaseIterable {
-    case item, record, warStart, warList, warRead, warAgain, warScrollAgain, stop, raid, captureStopped
+    case item, record, warStart, warList, warRead, warAgain, warScrollAgain, stop, recordStop, itemStop, raid, captureStopped
+
+    /// Where a notification carries its kind. Its identifier does not tell the record's stop from the war's.
+    public static let infoKey = "kind"
 
     /// The switches that all have to be on for it: the war's own switch covers every notice of the war.
     public var choices: [NoticeChoice] {
         switch self {
-        case .item: [.item]
-        case .record: [.record]
+        case .item, .itemStop: [.item]
+        case .record, .recordStop: [.record]
         case .warStart: [.war, .warStart]
         case .warList: [.war, .warList]
         case .warRead: [.war, .warRead]
@@ -34,15 +37,30 @@ public enum NoticeKind: String, CaseIterable {
     /// Whether stops are signalled in a war that is already read too. On until the player turns it off.
     public static let stopSignalInReadWarKey = "stopSignalInReadWar"
 
-    /// Whether the phone also vibrates three times when a war is read. Off until the player turns it on.
+    /// Whether the phone also vibrates three times when a page that is scrolled is read: the war, the player record, and an
+    /// item whose adornments had to be read. Off until the player turns it on.
     public static let warReadVibrationKey = "warReadVibration"
     public func vibrates(in defaults: UserDefaults = .standard) -> Bool {
-        self == .warRead && isSent(in: defaults) && defaults.bool(forKey: Self.warReadVibrationKey)
+        [.warRead, .record, .item].contains(self) && isSent(in: defaults) && defaults.bool(forKey: Self.warReadVibrationKey)
     }
 
     /// A notice about stops, that one is taken or that all are read, is also only sent with a stop signal chosen.
     public func isSent(in defaults: UserDefaults = .standard) -> Bool {
-        choices.allSatisfy { $0.isOn(in: defaults) } && (self != .stop || (defaults.string(forKey: Self.stopSignalKey) ?? "none") != "none")
+        choices.allSatisfy { $0.isOn(in: defaults) } && (![.stop, .recordStop, .itemStop].contains(self) || (defaults.string(forKey: Self.stopSignalKey) ?? "none") != "none")
+    }
+}
+
+/// The pages that are read stop by stop, each under the switch of its own notices.
+public enum ScrolledPage {
+    case war, record, item
+
+    /// The kind of a notice about its stops.
+    public var stop: NoticeKind {
+        switch self {
+        case .war: .stop
+        case .record: .recordStop
+        case .item: .itemStop
+        }
     }
 }
 

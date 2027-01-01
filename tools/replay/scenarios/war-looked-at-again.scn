@@ -75,6 +75,6 @@ once 32 34 TOLD  Kingdom war read: This war was last read
 once 26 66 TOLD  Kingdom war
 once 68 70 TOLD  Kingdom war read: This war was last read
 once 66 end TOLD  Kingdom war
-never 25 end TOLD  Stop taken
+never 25 end TOLD  Picture taken
 never 8 end that the reading of the war has begun
 never 8 end SAVED 2 wars
