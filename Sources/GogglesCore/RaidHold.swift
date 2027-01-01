@@ -1,3 +1,4 @@
+import CoreVideo
 import Foundation
 
 /// How far START RAID was filled with orange in each look at the screen. The button fills from the left while the player
@@ -8,7 +9,7 @@ public struct RaidHold {
     public static let area = CGRect(x: 0.46, y: 0.4, width: 0.48, height: 0.5)
     public static let width = 72, height = 164
     /// The button at rest has an orange edge, which measures up to an eighth of it.
-    static let orange = 0.2
+    public static let orange = 0.2
     /// How long before "Started:" the orange counts.
     static let window: TimeInterval = 10
     /// shortcut: looks this much older than the newest are forgotten; longer only if stops are ever read later.
@@ -30,6 +31,40 @@ public struct RaidHold {
     public mutating func look(_ pixels: [UInt8], at seen: Date) {
         looks.removeAll { $0.seen < seen - Self.kept }
         looks.append((seen, Self.rows(pixels)))
+    }
+
+    /// `area` of a frame, as `look` takes it, or nil if the frame is neither BGRA nor 420 in two planes of bytes. Read
+    /// straight from the frame's memory: drawn by Core Image a look took 44 ms on the phone while text was being read.
+    public static func pixels(of frame: CVPixelBuffer) -> [UInt8]? {
+        let format = CVPixelBufferGetPixelFormatType(frame), bgra = format == kCVPixelFormatType_32BGRA
+        let video = format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        guard bgra || video || format == kCVPixelFormatType_420YpCbCr8BiPlanarFullRange,
+              CVPixelBufferLockBaseAddress(frame, .readOnly) == kCVReturnSuccess else { return nil }
+        defer { CVPixelBufferUnlockBaseAddress(frame, .readOnly) }
+        guard let first = bgra ? CVPixelBufferGetBaseAddress(frame) : CVPixelBufferGetBaseAddressOfPlane(frame, 0) else { return nil }
+        let stride = bgra ? CVPixelBufferGetBytesPerRow(frame) : CVPixelBufferGetBytesPerRowOfPlane(frame, 0)
+        let colours = bgra ? nil : CVPixelBufferGetBaseAddressOfPlane(frame, 1), colourStride = bgra ? 0 : CVPixelBufferGetBytesPerRowOfPlane(frame, 1)
+        let (across, down) = (Double(CVPixelBufferGetWidth(frame)), Double(CVPixelBufferGetHeight(frame)))
+        let columns = (0..<width).map { Int((area.minX + (Double($0) + 0.5) / Double(width) * area.width) * across) }
+        var rgba = [UInt8](repeating: 255, count: width * height * 4), at = 0
+        for row in 0..<height {
+            let y = Int((area.minY + (Double(row) + 0.5) / Double(height) * area.height) * down)
+            for x in columns {
+                if let colours {
+                    // shortcut: BT.709's matrix whatever the frame says; the log's line on the format names another if one comes.
+                    let colour = colours + y / 2 * colourStride + x / 2 * 2, light = Int(first.load(fromByteOffset: y * stride + x, as: UInt8.self))
+                    let blue = Int(colour.load(as: UInt8.self)) - 128, red = Int(colour.load(fromByteOffset: 1, as: UInt8.self)) - 128
+                    let (grey, scale) = video ? ((light - 16) * 1192, 1166) : (light * 1024, 1024)
+                    rgba[at] = UInt8(clamping: (grey + scale * red * 1575 / 1000) / 1024)
+                    rgba[at + 1] = UInt8(clamping: (grey - scale * (blue * 187 + red * 468) / 1000) / 1024)
+                    rgba[at + 2] = UInt8(clamping: (grey + scale * blue * 1856 / 1000) / 1024)
+                } else {
+                    for part in 0..<3 { rgba[at + part] = first.load(fromByteOffset: y * stride + x * 4 + 2 - part, as: UInt8.self) }
+                }
+                at += 4
+            }
+        }
+        return rgba
     }
 
     /// How much of the button is orange from its left end, 0 to 1, if it stands at `y`, a part of the screen from the top.

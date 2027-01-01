@@ -17,6 +17,8 @@ struct Row { let x, y, light: Double; let text: String }
 final class Screen: @unchecked Sendable {
     nonisolated(unsafe) static var all: [Screen] = []
     private static let context = CIContext()
+    /// The milliseconds that the next readings take, whatever their screens say.
+    static let took = OSAllocatedUnfairLock(initialState: [Int]())
 
     let name: String
     var ocr = 300
@@ -152,12 +154,12 @@ final class Screen: @unchecked Sendable {
 
 private struct Scenario {
     enum Event {
-        case show(Screen), screenshots([Screen]), front(Bool), day(String?), freeze(Double)
+        case show(Screen), screenshots([Screen]), front(Bool), day(String?), freeze(Double), took([Int])
         var screens: [Screen] {
             switch self {
             case .show(let screen): [screen]
             case .screenshots(let screens): screens
-            case .front, .day, .freeze: []
+            case .front, .day, .freeze, .took: []
             }
         }
     }
@@ -225,6 +227,7 @@ private struct Scenario {
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
                                String(line.split(separator: " ", maxSplits: 3)[3])))
             case "receipts": receipts = true
+            case "took": events.append((Double(word[1])!, .took(word.dropFirst(2).map { Int($0)! })))
             case "end": end = Double(word[1])!
             default: fatalError("\(url.lastPathComponent):\(number + 1): not understood: \(line)")
             }
@@ -323,6 +326,7 @@ private struct Scenario {
             case .freeze(let seconds):
                 out("freeze \(Int(seconds)) s")
                 sink.queue.async { Thread.sleep(forTimeInterval: seconds) }
+            case .took(let times): Screen.took.withLock { $0 = times }
             case .show(let screen):
                 if !screen.name.contains("/") { out("shown \(screen.name)") }
                 // A still screen sends no second frame.

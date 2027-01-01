@@ -1,0 +1,109 @@
+0.000	
+0.300	
+0.600	
+0.900	
+1.200	
+1.400	378 orns
+1.500	RAID COMPLETE! | 378 orns
+1.800	RAID COMPLETE! | 378 orns
+2.100	Kingdom Raid | ? | RAID COMPLETE! | 378 orns | Battle with Kingdom
+2.200	Kingdom Raid | ? | 378 orns
+2.300	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+2.600	Kingdom Raid | FOMOR | Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+3.100	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+3.600	Kingdom Raid | FOMOR | Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+4.100	Kingdom Raid | FOMOR | Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+4.400	Kingdom Raid | FOMOR | Costs: $ 650 orns | START RAID
+4.800	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+4.901	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+5.201	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+5.317	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+5.401	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+5.701	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+6.001	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+6.301	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+6.401	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+6.501	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+6.901	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+7.001	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+7.301	START RAID
+7.418	
+9.018	
+9.101	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+9.301	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+9.601	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+9.701	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+9.801	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+10.001	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+10.235	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+10.301	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+10.601	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+10.702	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+11.002	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+11.102	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+11.302	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+11.602	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+11.902	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+12.202	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+12.502	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+12.702	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+12.902	Kingdom Raid | LAST TITAN | • 1 650 orns
+13.002	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+13.102	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+13.202	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+13.302	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+13.402	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+13.502	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+13.802	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+14.202	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+14.602	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+14.736	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+17.736	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+17.802	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+17.902	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+18.036	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+18.336	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+18.402	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+18.603	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+18.803	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+19.103	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+19.403	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+19.503	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+19.603	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+19.903	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+20.203	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+20.503	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+20.803	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+20.903	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+21.203	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+21.303	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+21.503	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+21.603	Costs: 9 1 650 orns | START RAID
+21.903	% 1 650 orns | START RAID
+22.103	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+22.403	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+22.603	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+22.703	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+22.903	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+23.203	Kingdom Raid | LAST TITAN | START RAID | • 1 650 orns
+23.503	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+23.903	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+24.203	Kingdom Raid | LAST TITAN | • 1 650 orns | START RAID
+24.437	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+26.704	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+27.004	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+27.204	HOLD TO BATTLE | Battle with Kingdom
+27.504	Battle with Kingdom
+27.604	
+27.904	
+28.204	
+28.504	
+28.804	
+29.121	
+29.404	
+29.704	
+30.004	
+30.305	
+30.605	
+30.905	
+31.005	

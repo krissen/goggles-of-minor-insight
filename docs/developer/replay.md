@@ -27,6 +27,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `frames T FOLDER FPS ocr=MS` | The pictures of a folder as a recording: `ffmpeg -i rec.mp4 -vf fps=10 -q:v 2 local/replay/name/%04d.jpg` |
 | `front T on` / `off` | The app itself (`on`) or the game (`off`) comes to the front. A build that does not check this says so and goes on reading. |
 | `freeze T SECONDS` | The app's reading stands still for SECONDS from T. Anything due in that time happens afterwards. |
+| `took T MS MS ...` | Each reading that begins after T takes the next of these times in milliseconds, whatever its screen says. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
 | `plain` | The screen is black under its rows. Use it for a page that is scrolled, since the background of the others would stand still. |
 | `like NAME` | The screen is drawn on the background of the screen NAME, so that the stop detector takes them for the same page. |
@@ -48,6 +49,8 @@ Committed scenarios are written as text with invented names. Recordings and pict
 ## A screen recording
 
 `tools/replay/record.py REC.mp4 ...` plays a recording without a scenario: `ffmpeg` cuts it into 10 frames a second (the rate the app looks for stops at), in the colours of SDR also when the recording is HDR, the app's own stop detector picks the stills, and every frame is read once by Vision on the Mac before the clock starts, so that a second run reads nothing and no reading stalls in the run. Each reading is then answered after `--ocr` milliseconds, 400 by default. It prints what was told, what was kept and saved (with the number of pairs in each list) and the log lines about stops and the war; the whole output is in `local/replay/rec/NAME-10fps-400ms.out`. `--again FROM-TO` then looks once more at those seconds, after 30 s without frames, which is long enough for the app to call the look before over: for example, `--again 0-11` shows what the app says when a player who has had a war read looks at one list again. Several recordings that have all their readings are played at once (4 unless `--jobs` says otherwise), and the others one at a time before them. Which frames the stop detector picks depends on when they arrive, so two runs of one recording can differ in a misread letter or in a line of `SAVED`, also with `--jobs 1`. Everything it makes stays under `local/replay/`, since recordings show other players' names. `--wars local/diag-DATE-NAME/wars.json` starts it with a player's saved wars. A war against the same kingdom counts as the same war for three days after its last reading, so with an older file a new war begins. A run takes the recording's length and 30 s for each look.
+
+A file `REC.NAME.scn` beside `REC.mp4` has lines to add to its scenario: what to expect, `wars` for the wars saved before, screens that came after the recording. Each such file is run separately. With no recordings named, `record.py` plays every recording that has one. They name real players, so they stay in `local/`. `local/war/war-2027-01-01-1439.mov` has three: `empty` with no war saved, `before` with the war as it was read earlier that day, and `phone` with the times that the phone's readings took.
 
 ## From a phone log to a scenario
 

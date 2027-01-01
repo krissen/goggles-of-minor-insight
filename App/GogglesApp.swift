@@ -498,7 +498,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var raidStartBy = Date.distantPast
     /// Touched only on `looks`: what was seen of START RAID, when the frame last looked at came, and the time the looks took.
     private var raidHold = RaidHold()
-    private var raidLooked = Date.distantPast, raidLooks = (count: 0, seconds: 0.0)
+    private var raidLooked = Date.distantPast, raidLooks = (count: 0, seconds: 0.0), stopLooks = (count: 0, seconds: 0.0)
     /// Frames that waited when the capture ended, until they are read. Touched only on `looks`.
     private var leftAtEnd = 0
     /// Touched only on `queue`. While stops of the War page are kept, the frames between them are not read.
@@ -599,7 +599,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (latest, pageSeen, scrolls, warDone) = (nil, nil, nil, false)
             (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
-            (raidHold, raidLooked, raidLooks) = (RaidHold(), .distantPast, (0, 0))
+            (raidHold, raidLooked, raidLooks, stopLooks) = (RaidHold(), .distantPast, (0, 0), (0, 0))
             (idle, lastFrame) = (0, nil)
             reader.restart()
             timer?.cancel()
@@ -642,6 +642,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 FrameSink.note("frames: \(Int(delivered)) delivered, the last \(Int(Date().timeIntervalSince(lastFrame))) s before the end, \(Int(idle)) samples without a picture since")
             }
             if raidLooks.count > 0 { FrameSink.note("raid: \(Int(raidLooks.count)) looks for a hold, \(Int(raidLooks.seconds * 1_000_000 / Double(raidLooks.count))) microseconds each") }
+            if stopLooks.count > 0 { FrameSink.note("stops: \(Int(stopLooks.count)) looks for a stop, \(Int(stopLooks.seconds * 1_000_000 / Double(stopLooks.count))) microseconds each") }
             if reader.waiting > 0 {
                 leftAtEnd = reader.waiting
                 FrameSink.note("stops: capture ended with \(Int(reader.waiting)) frames to read")
@@ -739,7 +740,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
+        let began = Date()
         let grey = small(image)
+        stopLooks = (stopLooks.count + 1, stopLooks.seconds + Date().timeIntervalSince(began))
         switch reader.look(grey, at: ProcessInfo.processInfo.systemUptime) {
         case .nothing: return
         case .passed: return FrameSink.note("stop passed over: \(Int(reader.waiting)) frames wait to be read")
@@ -787,6 +790,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let began = Date()
         if raidLooks.count == 0 { FrameSink.note("raid: frames come as \(Self.format(of: pixels))") }
         raidLooked = arrived
+        raidHold.look(RaidHold.pixels(of: pixels) ?? drawn(pixels), at: Self.shown(latest) ?? arrived)
+        raidLooks = (raidLooks.count + 1, raidLooks.seconds + Date().timeIntervalSince(began))
+    }
+
+    /// `RaidHold.area` of a frame in a format that `RaidHold` cannot read itself, such as one of 10 bits.
+    private func drawn(_ pixels: CVPixelBuffer) -> [UInt8] {
         let image = CIImage(cvPixelBuffer: pixels), size = image.extent.size, area = RaidHold.area
         // Core Image counts from the foot.
         let part = image.transformed(by: CGAffineTransform(translationX: -area.minX * size.width, y: -(1 - area.maxY) * size.height)
@@ -794,15 +803,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var rgba = [UInt8](repeating: 0, count: RaidHold.width * RaidHold.height * 4)
         ciContext.render(part, toBitmap: &rgba, rowBytes: RaidHold.width * 4, bounds: CGRect(x: 0, y: 0, width: RaidHold.width, height: RaidHold.height),
                          format: .RGBA8, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
-        raidHold.look(rgba, at: Self.shown(latest) ?? arrived)
-        raidLooks = (raidLooks.count + 1, raidLooks.seconds + Date().timeIntervalSince(began))
+        return rgba
     }
 
-    /// The pixels' format and the curve of their light, which tells HDR from SDR.
+    /// The pixels' format, the curve of their light, which tells HDR from SDR, and the matrix and primaries of their colours.
     private static func format(of pixels: CVPixelBuffer) -> String {
         let type = CVPixelBufferGetPixelFormatType(pixels)
         let code = String(decoding: [24, 16, 8, 0].map { UInt8(type >> $0 & 255) }, as: UTF8.self)
-        return "\(code), \(CVBufferCopyAttachment(pixels, kCVImageBufferTransferFunctionKey, nil) as? String ?? "no transfer function")"
+        return ([code] + [kCVImageBufferTransferFunctionKey, kCVImageBufferYCbCrMatrixKey, kCVImageBufferColorPrimariesKey].map {
+            CVBufferCopyAttachment(pixels, $0, nil) as? String ?? "none"
+        }).joined(separator: ", ")
     }
 
     /// One kept frame is read. Runs on `looks`.

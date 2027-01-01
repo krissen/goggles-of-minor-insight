@@ -4,10 +4,13 @@
     tools/raid_fixtures.py OUT_DIR local/raid-measure/0634.tsv ...
 
 One file a recording, raid-NAME.txt: a time in seconds and the lines of the screen from then on. Only lines the game
-itself writes are kept (headings, raid names, buttons, costs), so no player or kingdom name can reach a fixture. A
-row is written when those lines change, and every 0.25 s while the picture moves.
+itself writes are kept (headings, raid names, buttons, costs), so no player or kingdom name can reach a fixture. What
+stands in a raid's place is "?" unless it is like a name in the catalog, and the app's own notices are left out. A row is written when those lines change, and every 0.25 s while the picture moves.
 """
 import csv
+import difflib
+import functools
+import json
 import pathlib
 import re
 import sys
@@ -19,14 +22,27 @@ import usage
 from raid_rules import changed
 
 KEPT = re.compile(r"START RAID|\d ?orns|Started:|HOLD TO BATTLE|KINGDOM RAIDS|SUMMON A RAID|LOBBY|RAID COMPLETE|Battle with Kingdom")
+OWN = re.compile(r"orns\W.*today")
+ITEMS = pathlib.Path(__file__).resolve().parent.parent / "Sources/GogglesCore/Resources/items.json"
+
+
+@functools.cache
+def raids():
+    # The dungeon is no raid, but a recording opens its page.
+    return [name.upper() for name in json.loads(ITEMS.read_text())["raids"]] + ["MIMICKING OF KINGS"]
+
+
+def named(line):
+    """The line if it can be a raid's name, read right or nearly so."""
+    return line if difflib.get_close_matches(line.replace(" (BERSERK)", "").upper(), raids(), 1, 0.6) else "?"
 
 
 def kept(text):
-    lines = text.split(" | ")
+    lines = [line for line in text.split(" | ") if not OWN.search(line)]
     out = []
     for i, line in enumerate(lines):
         if line == "Kingdom Raid" and i + 1 < len(lines):
-            out += [line, lines[i + 1]]
+            out += [line, named(lines[i + 1])]
         elif KEPT.search(line):
             out.append(line)
     return " | ".join(out)

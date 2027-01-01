@@ -103,7 +103,7 @@ final class RaidReaderTests: XCTestCase {
             let (page, gone, readable) = (try XCTUnwrap(Double(field[3])), try XCTUnwrap(Double(field[4])), try XCTUnwrap(Double(field[5])))
             starts[field[0], default: []].append((page, field[7], try XCTUnwrap(Int(field[6])), min(readable, gone - page)))
         }
-        XCTAssertEqual(starts.values.joined().count, 11)
+        XCTAssertEqual(starts.values.joined().count, 16)
         return starts.sorted { $0.key < $1.key }.map { ($0.key, $0.value) }
     }
 

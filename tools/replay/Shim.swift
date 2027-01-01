@@ -29,10 +29,10 @@ struct VNImageRequestHandler {
         guard image.extent.height >= 600 else { return }
         let started = Date()
         let screen = Screen.of(image)
-        let found = screen.text()
+        let found = screen.text(), took = Screen.took.withLock { $0.isEmpty ? nil : $0.removeFirst() } ?? screen.ocr
         for request in requests { request.results = found }
-        Thread.sleep(forTimeInterval: max(Double(screen.ocr) / 1000 - Date().timeIntervalSince(started), 0))
-        Replay.out("read  \(screen.name) in \(screen.ocr) ms, \(found.count) lines: \(found.prefix(8).map(\.string).joined(separator: " | "))")
+        Thread.sleep(forTimeInterval: max(Double(took) / 1000 - Date().timeIntervalSince(started), 0))
+        Replay.out("read  \(screen.name) in \(took) ms, \(found.count) lines: \(found.prefix(8).map(\.string).joined(separator: " | "))")
     }
 }
 
