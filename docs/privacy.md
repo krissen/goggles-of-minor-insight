@@ -25,7 +25,7 @@ Other players' names that the app reads from the game's screen are saved on your
 
 All of it stays until you remove it or delete the app. A backup of your phone, to iCloud or a computer, includes it, but not the diagnostics.
 
-If the app cannot read one of its saved files, it starts a new one and keeps the old one for 90 days. This leaves time for an update that might restore your data.
+If the app cannot read a saved file, it starts a new file and keeps the old for 90 days. An update might restore your data in that time.
 
 ## Diagnostics
 
