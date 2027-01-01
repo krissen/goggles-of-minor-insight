@@ -11,13 +11,19 @@ One player starts a raid, and another can share its cost. The app calls that a D
 - Duo, only this raid: the raid counts with half its cost.
 - Duo, from now on: this raid and every new one count with half their cost, until you change it back.
 
-When new raids count as Duo, the buttons say Alone instead. You can also change this with New raids as Duo, behind the gear under Raids. To change a raid later, swipe it to the right on the page.
+A raid that is not a Duo is Single. When new raids count as Duo, the buttons say Single instead. You can also change this with New raids as Duo, behind the gear under Raids. To change a raid later, swipe it to the right on the page.
 
 ## The page
 
-The page has two blocks. Choose which to show behind the gear, under Raids.
+Choose at the top of the page what to look at. The sum of the orns stands first, and under it one row for each raid, such as “Dracon 18 × 650”. A tap on the row lists the single raids with their times. A raid you have started only once shows its time at once. Where the raids of a row did not all cost you the same, as with a Duo among them, the row gives their number instead.
 
-- Calendar shows the orns by day, week or month, with the raids of each day. Use the arrows to go to earlier or later dates. Calendar is on by default.
-- Periods counts the orns until you tap Start a new period. The earlier periods are kept below it, and a tap on one lists its raids. A new period does not change the calendar.
+- Day shows one day. Use the arrows to go to earlier or later days.
+- Week and Month list their days, the newest first. Today is open, and a tap opens another day.
+- Period counts the orns until you tap Start a new period. The earlier periods are kept below it, and a tap on one shows its raids.
+- Total counts every raid. Start the total again, behind the gear under Raids, makes it count from that day. No raid is removed, and the other views stay as they were.
 
-Swipe a raid to the left to remove it. A raid that you start without a capture running is not counted, and you cannot add it by hand.
+Period and Total show the ten newest raids of a row. Tap All raids at the foot of either to see every raid, a month at a time.
+
+Day, Period and Total are shown from the start. Choose behind the gear, under Raids, which views the page offers.
+
+Swipe a single raid to the left to remove it. A raid that you start without a capture running is not counted, and you cannot add it by hand.
