@@ -80,6 +80,7 @@ struct GogglesApp: App {
             .task { await capture.requestNotifications() }
             .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
             .onChange(of: actions.side, initial: true) { _, side in if side != nil { open = .kingdom } }
+            .onChange(of: actions.part, initial: true) { _, part in if let part { (open, actions.part) = (part, nil) } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
             .onChange(of: scenePhase) { _, phase in if phase == .background { FrameSink.readItems.flush() } }
