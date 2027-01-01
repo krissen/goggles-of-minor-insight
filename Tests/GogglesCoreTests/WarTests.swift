@@ -239,7 +239,7 @@ final class WarTests: XCTestCase {
     private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
         let before = log.wars
         log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-        return teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before)
+        return teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
     }
 
     /// Attack has three pairs and Defense three, both seen to their ends.
@@ -372,6 +372,19 @@ final class WarTests: XCTestCase {
     }
 
     /// Seen on the phone: the notice came 20 s after the last pair was seen.
+    /// Passing the page of a read war shows no pair: nothing is told, and the next look is told as ever (#117).
+    func testALookThatSawNoPairIsNotTold() {
+        let entry = WarLog.Entry(war: War(), day: "2027-01-01", read: Date(timeIntervalSince1970: 0), done: true)
+        var log = WarLog(), teller = WarTeller(), notes: [String] = []
+        log.wars = [entry]
+        XCTAssertNotNil(teller.already(entry))
+        for goesOn in [true, false] {
+            XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 9), quiet: 3600, goesOn: goesOn) { notes.append($0) })
+        }
+        XCTAssertEqual(notes, Array(repeating: "no notice at the end of a look: none of the war's pairs was seen", count: 2))
+        XCTAssertNil(log.wars[0].toldNothing)
+    }
+
     func testALookIsToldAsSoonAsItHasSeenEveryPairAndNotTwice() {
         var (log, teller) = (WarLog(), WarTeller())
         for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
