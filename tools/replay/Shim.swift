@@ -175,7 +175,7 @@ enum RankStore {
         change(&log)
         if later { return log }
         for day in log.measurements where written.measurements.first(where: { $0.day == day.day }) != day {
-            Replay.out("RANK  \(day.day): \(day.stats.count) values")
+            Replay.out("RANK  \(day.day): \(day.stats.count) values: \(day.stats.sorted { $0.key < $1.key }.map { "\($0.key) = \($0.value)" }.joined(separator: " | "))")
         }
         written = log
         return log

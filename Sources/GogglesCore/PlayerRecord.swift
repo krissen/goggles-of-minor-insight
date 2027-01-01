@@ -12,11 +12,15 @@ public struct PlayerScreen: Equatable {
     public var headed: Bool { !sections.isEmpty }
     /// The labels of the rows left out because no number could be read at their right.
     public var unread: [String] = []
+    /// The labels of the rows at the list's upper and lower edge, where a row can be half hidden and read as another: in a
+    /// film of the record half of the labels below 0.95 of the screen were misread, and hardly any between the two.
+    public var atEdge: Set<String> = []
     /// Where the lowest line at the left edge stands, where the labels are.
     public var lowest: Double?
-    /// Nothing follows the last line on screen: the list ends there. In 54 pictures of two scrolls through the record the
-    /// lowest line stood at 0.88 or lower while there was more below, and at 0.835 or higher once the last was in view.
-    public var reachesEnd: Bool { lowest.map { $0 < 0.86 } ?? false }
+    /// The list ends on this screen: its last line is read, wherever it stands, or nothing follows the lowest one. In three
+    /// scrolls through the record the lowest line stood at 0.88 or lower while there was more below it. The last one can
+    /// come to rest as low as that, at 0.935 in one of them, so its name counts too.
+    public var reachesEnd: Bool { stats["Entries completed"] != nil || lowest.map { $0 < 0.86 } ?? false }
 
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
@@ -49,6 +53,7 @@ public struct PlayerScreen: Equatable {
                     continue
                 }
                 stats[label] = text
+                if !(0.085...0.95).contains(value.y) { atEdge.insert(label) }
                 under[label] = tops.last { $0.y < value.y }?.text
             }
         }
@@ -135,9 +140,11 @@ public struct RankLog: Equatable, Codable {
         if placed { (today.latitude, today.longitude) = (latitude, longitude) }
         // A statistic stays one series over time: a label is first looked for among those of earlier days.
         let earlier = Set(measurements.filter { $0.day != day }.flatMap(\.stats.keys))
-        let read = screen.stats.map { label, value in
+        let read = screen.stats.compactMap { label, value -> (known: String, label: String, value: String)? in
             let known = before[label] != nil || earlier.contains(label) ? label
                 : (earlier.sorted() + before.keys.sorted()).first { Self.near($0, label, sameValue: before[$0] == value) }
+            // A row at the edge may be half hidden: it renews a line that is known and adds none. Scrolled on, it is read whole.
+            if known == nil, screen.atEdge.contains(label) { return nil }
             return (known: known ?? label, label: label, value: value)
         }
         guard !read.isEmpty, screen.headed || read.filter({ before[$0.known] == $0.value }).count >= 2 else { return false }

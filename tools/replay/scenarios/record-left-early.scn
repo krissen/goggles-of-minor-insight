@@ -1,149 +1,241 @@
 # The player record is closed half way: the page that follows gets no signal, though the record was seen a moment ago,
-# and its end is not told. Names and numbers are invented.
+# and its end is not told.
+# The places are from a recording of 2027-01-01; names and numbers are invented.
 setting stopSignal vibration
 setting warReadVibration true
-screen elsewhere ocr=400
-0.30 0.150 0.90 Achievements
-0.50 0.300 0.90 Gladiator VIII
-0.40 0.330 0.90 Defeat 25 000 players
-0.50 0.480 0.90 Master Angler VI
-0.40 0.510 0.90 Catch 400 fish
-0.50 0.660 0.90 The Explorer VII
-0.40 0.690 0.90 Explore 10 000 areas
+screen achievements ocr=400
+plain
+0.314 0.104 0.90 94 459 205 416 748 541 457
+0.956 0.089 0.90 -55°
+0.902 0.105 0.90 INBOX
+0.099 0.182 0.90 Status
+0.181 0.221 0.90 Achievements
+0.297 0.183 0.90 Inventory
+0.498 0.182 0.90 Runeshop
+0.498 0.224 0.90 Player Record
+0.697 0.182 0.90 Arena
+0.899 0.183 0.90 Dungeon
+0.815 0.221 0.90 Leaderboards
+0.177 0.518 0.90 YEARS OF
+0.177 0.529 0.90 PLAY
+0.238 0.567 0.90 386
+0.500 0.412 0.90 Druid
+0.655 0.459 0.90 111K
+0.604 0.518 0.90 MONSTER
+0.391 0.529 0.90 CLASSIC DUKE
+0.606 0.530 0.90 SLAYER
+0.456 0.564 0.90 IOK
+0.664 0.565 0.90 482
+0.826 0.530 0.90 OVERLEVELLED
+0.175 0.637 0.90 BOKWORM
+0.391 0.624 0.90 QUESTING
+0.390 0.635 0.90 BEAST
+0.604 0.636 0.90 TRUE TAMER
+0.820 0.636 0.90 EVERCALM
+0.175 0.730 0.90 HEART
+0.175 0.742 0.90 MENDER
+0.388 0.742 0.90 WYRMHUNT
+0.606 0.743 0.90 HALLOWED
+0.820 0.732 0.90 GIANTS AND
+0.819 0.743 0.90 TITANS
+0.174 0.836 0.90 THE CURSED
+0.177 0.850 0.90 QUEENS
+0.393 0.837 0.90 ORNAVERSARY
+0.390 0.848 0.90 VII
+0.607 0.837 0.90 ORNAVERSARY
+0.603 0.848 0.90 VITI
+0.819 0.849 0.90 THIS IS FINE
+0.869 0.908 0.90 CUSTOMISE
 screen r1 ocr=400
 plain
-0.50 0.145 0.90 PLAYER
-0.09 0.190 0.90 Level
-0.91 0.190 0.90 120
-0.18 0.222 0.90 Ascension Level
-0.92 0.222 0.90 7
-0.11 0.254 0.90 Kingdom
-0.85 0.254 0.90 Northreach
-0.11 0.286 0.90 Faction
-0.85 0.286 0.90 Stormforce
-0.09 0.318 0.90 Class
-0.89 0.318 0.90 Druid
-0.15 0.350 0.90 Date created
-0.85 0.350 0.90 2024-02-03
-0.12 0.382 0.90 Playtime
-0.87 0.382 0.90 20d, 3h
-0.50 0.439 0.90 RANKINGS
-0.14 0.484 0.90 Global Rank
-0.88 0.484 0.90 #4 321
-0.16 0.516 0.90 Regional rank
-0.91 0.516 0.90 #87
-0.19 0.548 0.90 Competitive rank
-0.88 0.548 0.90 #1 005
-0.50 0.605 0.90 EQUIPMENT
-0.12 0.650 0.90 Firepike
-0.23 0.682 0.90 Court Jester's Outfit
-0.18 0.714 0.90 Lasting Lantern
-0.17 0.746 0.90 Questing Staff
-0.19 0.778 0.90 Mighty Mimic Head
-0.15 0.810 0.90 Band of Gods
-0.50 0.867 0.90 EVENTS
-0.12 0.912 0.90 Riftfall
-0.87 0.912 0.90 Rank 31
-0.12 0.944 0.90 Wyrmhunt
-0.87 0.944 0.90 Rank 29
+0.658 0.110 0.90 I2OK
+0.604 0.170 0.90 MONSTER
+0.606 0.182 0.90 SLAYER
+0.666 0.217 0.90 482
+0.177 0.170 0.90 YEARS OF
+0.175 0.182 0.90 PLAY
+0.391 0.182 0.90 CLASSIC DUKE
+0.238 0.219 0.90 386
+0.451 0.216 0.90 JOK
+0.175 0.288 0.90 BOKWORM
+0.393 0.277 0.90 QUESTING
+0.390 0.288 0.90 BEAST
+0.825 0.182 0.90 OVERLEVELLED
+0.604 0.288 0.90 TRUE TAMER
+0.820 0.288 0.90 EVERCALM
+0.175 0.382 0.90 HEART
+0.175 0.395 0.90 MENDER
+0.388 0.394 0.90 WYRMHUNT
+0.606 0.394 0.90 HALLOWED
+0.820 0.383 0.90 GIANTS AND
+0.820 0.394 0.90 TITANS
+0.175 0.489 0.90 THE CURSED
+0.177 0.501 0.90 QUEENS
+0.393 0.488 0.90 ORNAVERSARY
+0.391 0.500 0.90 VIT
+0.607 0.488 0.90 ORNAVERSARY
+0.604 0.500 0.90 V148
+0.817 0.500 0.90 THIS IS FINE
+0.871 0.560 0.90 CUSTOMISE
+0.498 0.622 0.90 PLAYER
+0.080 0.678 0.90 Level
+0.164 0.711 0.90 Ascension Level
+0.112 0.746 0.90 Kingdom
+0.099 0.779 0.90 Faction
+0.082 0.813 0.90 Class
+0.139 0.847 0.90 Date created
+0.109 0.882 0.90 Playtime
+0.924 0.681 0.90 358
+0.938 0.714 0.90 52
+0.871 0.746 0.90 Northreach
+0.871 0.780 0.90 Earthen Legion
+0.819 0.815 0.90 Druid
+0.855 0.850 0.90 6642-62-12
+0.891 0.883 0.90 14d, 30h
 screen r2 ocr=400
 plain
-0.14 0.064 0.90 Global Rank
-0.88 0.064 0.90 #4 321
-0.16 0.096 0.90 Regional rank
-0.91 0.096 0.90 #87
-0.19 0.128 0.90 Competitive rank
-0.88 0.128 0.90 #1 005
-0.50 0.185 0.90 EQUIPMENT
-0.12 0.230 0.90 Firepike
-0.23 0.262 0.90 Court Jester's Outfit
-0.18 0.294 0.90 Lasting Lantern
-0.17 0.326 0.90 Questing Staff
-0.19 0.358 0.90 Mighty Mimic Head
-0.15 0.390 0.90 Band of Gods
-0.50 0.447 0.90 EVENTS
-0.12 0.492 0.90 Riftfall
-0.87 0.492 0.90 Rank 31
-0.12 0.524 0.90 Wyrmhunt
-0.87 0.524 0.90 Rank 29
-0.14 0.556 0.90 Frostfallen
-0.87 0.556 0.90 Rank 27
-0.15 0.588 0.90 The Hallowed
-0.87 0.588 0.90 Rank 22
-0.19 0.620 0.90 The Cursed Queens
-0.87 0.620 0.90 Rank 18
-0.22 0.652 0.90 The Crimson Festival
-0.87 0.652 0.90 Rank 17
-0.14 0.684 0.90 Beastfelled
-0.87 0.684 0.90 Rank 14
-0.15 0.716 0.90 Thronemakers
-0.87 0.716 0.90 Rank 12
-0.12 0.748 0.90 Ragnarok
-0.88 0.748 0.90 Rank 9
-0.13 0.780 0.90 Kingsfall
-0.88 0.780 0.90 Rank 5
-0.50 0.837 0.90 GUILDS
-0.19 0.882 0.90 Traveler's Guild
-0.87 0.882 0.90 Level 41
-0.17 0.914 0.90 Angler's Guild
-0.87 0.914 0.90 Level 12
-0.19 0.946 0.90 Circle of Anguish
-0.87 0.946 0.90 Level 16
+0.180 0.074 0.90 MENDEK
+0.386 0.076 0.90 VY KMHUNI
+0.604 0.076 0.90 HALLOWED
+0.822 0.074 0.90 HIANS
+0.175 0.169 0.90 THE CURSED
+0.177 0.181 0.90 QUEENS
+0.393 0.168 0.90 ORNAVERSARY
+0.391 0.180 0.90 VII
+0.607 0.168 0.90 ORNAVERSARY
+0.604 0.180 0.90 VITI
+0.819 0.180 0.90 THIS IS FINE
+0.871 0.239 0.90 CUSTOMISE
+0.500 0.302 0.90 PLAYER
+0.077 0.358 0.90 Level
+0.164 0.391 0.90 Ascension Level
+0.112 0.427 0.90 Kingdom
+0.098 0.461 0.90 Faction
+0.082 0.493 0.90 Class
+0.139 0.527 0.90 Date created
+0.107 0.562 0.90 Playtime
+0.926 0.360 0.90 358
+0.938 0.393 0.90 52
+0.872 0.425 0.90 Northreach
+0.872 0.459 0.90 Earthen Legion
+0.822 0.494 0.90 Druid
+0.856 0.529 0.90 6642-62-12
+0.891 0.563 0.90 14d, 30h
+0.500 0.616 0.90 RANKINGS
+0.136 0.670 0.90 Global Rank
+0.147 0.709 0.90 Regional rank
+0.174 0.745 0.90 Competitive rank
+0.855 0.675 0.90 #6 710
+0.860 0.710 0.90 #155
+0.842 0.747 0.90 #8 420
+0.500 0.802 0.90 EQUIPMENT
+0.196 0.859 0.90 Oak Staff
+0.284 0.901 0.90 Iron Sword
+0.282 0.947 0.90 Leather Helmet
 screen r3 ocr=400
 plain
-0.50 0.027 0.90 EVENTS
-0.12 0.072 0.90 Riftfall
-0.87 0.072 0.90 Rank 31
-0.12 0.104 0.90 Wyrmhunt
-0.87 0.104 0.90 Rank 29
-0.14 0.136 0.90 Frostfallen
-0.87 0.136 0.90 Rank 27
-0.15 0.168 0.90 The Hallowed
-0.87 0.168 0.90 Rank 22
-0.19 0.200 0.90 The Cursed Queens
-0.87 0.200 0.90 Rank 18
-0.22 0.232 0.90 The Crimson Festival
-0.87 0.232 0.90 Rank 17
-0.14 0.264 0.90 Beastfelled
-0.87 0.264 0.90 Rank 14
-0.15 0.296 0.90 Thronemakers
-0.87 0.296 0.90 Rank 12
-0.12 0.328 0.90 Ragnarok
-0.88 0.328 0.90 Rank 9
-0.13 0.360 0.90 Kingsfall
-0.88 0.360 0.90 Rank 5
-0.50 0.417 0.90 GUILDS
-0.19 0.462 0.90 Traveler's Guild
-0.87 0.462 0.90 Level 41
-0.17 0.494 0.90 Angler's Guild
-0.87 0.494 0.90 Level 12
-0.19 0.526 0.90 Circle of Anguish
-0.87 0.526 0.90 Level 16
-0.19 0.558 0.90 Titanfelled Guild
-0.87 0.558 0.90 Level 24
-0.19 0.590 0.90 Blades of Finesse
-0.87 0.590 0.90 Level 3
-0.19 0.622 0.90 Spelunking Guild
-0.87 0.622 0.90 Level 8
-0.15 0.654 0.90 Seer's Guild
-0.87 0.654 0.90 Level 6
-0.19 0.686 0.90 Monumental Guild
-0.87 0.686 0.90 Level 19
-0.15 0.718 0.90 King's Guard
-0.87 0.718 0.90 Level 2
-0.50 0.775 0.90 ANGUISH
-0.18 0.820 0.90 Path of Despair
-0.87 0.820 0.90 Level 3
-0.20 0.852 0.90 Path of Melancholy
-0.87 0.852 0.90 Level 6
-0.16 0.884 0.90 Path of Agony
-0.87 0.884 0.90 Level 5
-0.18 0.916 0.90 Path of Torment
-0.87 0.916 0.90 Level 1
-at 0.5 r1
-at 3.0 r2
-at 5.5 r3
-at 8 elsewhere
-end 14
-once 5.5 8 stop signal: vibration asked, times: 1
-never 8 end vibration asked
+0.500 0.100 0.90 PLAYER
+0.079 0.157 0.90 Level
+0.162 0.190 0.90 Ascension Level
+0.109 0.226 0.90 Kingdom
+0.096 0.259 0.90 Faction
+0.080 0.292 0.90 Class
+0.139 0.326 0.90 Date created
+0.107 0.360 0.90 Playtime
+0.499 0.414 0.90 RANKINGS
+0.136 0.469 0.90 Global Rank
+0.148 0.507 0.90 Regional rank
+0.177 0.541 0.90 Competitive rank
+0.498 0.599 0.90 EQUIPMENT
+0.196 0.656 0.90 Oak Staff
+0.282 0.699 0.90 Iron Sword
+0.282 0.746 0.90 Leather Helmet
+0.301 0.788 0.90 Linen Robe
+0.216 0.832 0.90 Leather Boots
+0.274 0.876 0.90 Copper Ring
+0.260 0.923 0.90 Old Lantern
+0.924 0.158 0.90 358
+0.937 0.193 0.90 52
+0.871 0.224 0.90 Northreach
+0.871 0.258 0.90 Earthen Legion
+0.820 0.294 0.90 Druid
+0.853 0.329 0.90 6642-62-12
+0.891 0.362 0.90 14d, 30h
+0.844 0.475 0.90 #6 710
+0.860 0.509 0.90 #155
+0.842 0.546 0.90 #8 420
+screen r4 ocr=400
+plain
+0.500 0.108 0.90 RANKINGS
+0.134 0.164 0.90 Global Rank
+0.147 0.202 0.90 Regional rank
+0.174 0.238 0.90 Competitive rank
+0.500 0.294 0.90 EQUIPMENT
+0.197 0.350 0.90 Oak Staff
+0.282 0.393 0.90 Iron Sword
+0.282 0.440 0.90 Leather Helmet
+0.301 0.482 0.90 Linen Robe
+0.216 0.525 0.90 Leather Boots
+0.274 0.570 0.90 Untelled Concord
+0.260 0.616 0.90 Old Lantern
+0.300 0.659 0.90 Small Murk
+0.498 0.713 0.90 EVENTS
+0.150 0.770 0.90 Riftfall
+0.178 0.804 0.90 Frostfallen
+0.171 0.839 0.90 Wyrmhunt
+0.199 0.872 0.90 The Hallowed
+0.268 0.907 0.90 The Plight of Apollyor
+0.237 0.939 0.90 The Cursed Queens
+0.844 0.168 0.90 # 6 710
+0.860 0.203 0.90 #155
+0.842 0.240 0.90 #8 420
+0.891 0.771 0.90 Rank 14
+0.894 0.804 0.90 Rank 50
+0.890 0.838 0.90 Rank 38
+0.893 0.872 0.90 Rank 21
+0.891 0.906 0.90 Rank 17
+0.893 0.940 0.90 Rank 78
+screen character ocr=400
+plain
+0.312 0.104 0.90 94 459 205 416 748 541 457
+0.956 0.089 0.90 -892
+0.902 0.105 0.90 INBOX
+0.297 0.183 0.90 Inventory
+0.497 0.182 0.90 Runeshop
+0.697 0.182 0.90 Arena
+0.899 0.183 0.90 Dungeon
+0.498 0.267 0.90 Status
+0.246 0.313 0.90 Achievements
+0.749 0.313 0.90 Party
+0.145 0.417 0.90 Spells
+0.852 0.418 0.90 Equipment
+0.440 0.441 0.90 Druid
+0.593 0.440 0.90 Druid
+0.498 0.460 0.90 Level 358 • * 66
+0.497 0.482 0.90 Ascension Level 52
+0.248 0.520 0.90 Codex
+0.749 0.522 0.90 Appearance
+0.498 0.567 0.90 Change Class
+0.386 0.613 0.90 KARMIC RETRIBUTION
+0.407 0.637 0.90 Fills as you collect Proofs of Anguish.
+0.890 0.626 0.90 24%
+0.401 0.761 0.90 33:18:18
+0.670 0.761 0.90 66:80:62
+0.221 0.879 0.90 Main
+0.219 0.900 0.90 Menu
+0.500 0.880 0.90 Options
+0.774 0.882 0.90 Get help
+0.314 0.944 0.90 MORE FROM
+at 0.5 achievements
+at 4 r1
+at 6.5 r2
+at 9 r3
+at 11.5 r4
+at 14 character
+end 24
+never 0 4 vibration asked
+once 4 6.5 stop signal: vibration asked, times: 1
+once 6.5 9.0 stop signal: vibration asked, times: 1
+once 9 11.5 stop signal: vibration asked, times: 1
+once 11.5 14.0 stop signal: vibration asked, times: 1
+never 14 end vibration asked
