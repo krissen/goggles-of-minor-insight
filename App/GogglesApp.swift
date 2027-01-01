@@ -22,6 +22,11 @@ struct GogglesApp: App {
         // Builds before 2027-01-01 kept one until the app had been opened.
         if !SharedStore.diagnostics { SharedStore.removeKeyboardLog() }
         Self.shareLanguage()
+        // Files that could not be read are kept for 90 days.
+        RaidStore.removeOld()
+        RankStore.removeOld()
+        WarStore.removeOld()
+        WishlistStore.removeOld()
         WarStore.joinDoubles()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
