@@ -322,8 +322,9 @@ struct SheetPage: View {
             let kinds = [("DRACON", 650, 18, 1204, 0), ("FOMOR", 650, 12, 877, 0), ("SCRUUG", 1300, 9, 515, 0),
                          ("ARISEN EBON SCRUUG", 5300, 7, 240, 0), ("ARISEN MORRIGAN", 10300, 4, 96, 2)]
             var raids: [RaidLog.Entry] = []
+            var ofToday = 0
             for (raid, cost, now, all, duos) in kinds {
-                for i in 0..<now { raids.append(.init(date: today.addingTimeInterval(Double(raids.count) * 600), raid: raid, cost: cost, duo: i < duos)) }
+                for i in 0..<now { raids.append(.init(date: today.addingTimeInterval(Double(ofToday) * 600), raid: raid, cost: cost, duo: i < duos)); ofToday += 1 }
                 for i in 0..<(all - now) { raids.append(.init(date: today.addingTimeInterval(Double(-(i * 1090 / (all - now)) - 1) * 86400 + Double(i % 12) * 3600 + 30000), raid: raid, cost: cost, duo: duos > 0 && i % 3 == 0)) }
             }
             raids.append(.init(date: today.addingTimeInterval(36000), raid: "ARIES", cost: 2300, berserk: true))
