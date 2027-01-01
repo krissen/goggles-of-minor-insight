@@ -101,7 +101,7 @@ struct AboutView: View {
             HStack {
                 Text(verbatim: name)
                 Spacer()
-                Text(verbatim: value).foregroundStyle(.secondary)
+                Text(verbatim: value).buttonAside()
                 Image(systemName: sign).accessibilityHidden(true)
             }
         }

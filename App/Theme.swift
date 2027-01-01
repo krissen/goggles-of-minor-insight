@@ -262,6 +262,16 @@ private struct LookFont: ViewModifier {
     }
 }
 
+/// A second text in a button's label. `.secondary` there dims the tint once more, to 2:1 on black, so the game's look
+/// leaves it in the tint, and the system's sets it as ordinary text: its secondary grey is under 4.5:1 on white too.
+private struct ButtonAside: ViewModifier {
+    @Environment(\.look) private var look
+
+    func body(content: Content) -> some View {
+        content.foregroundStyle(look == .system ? AnyShapeStyle(Color.primary) : AnyShapeStyle(.tint))
+    }
+}
+
 /// For a section's footer, which in the system's look keeps the style the list gives it.
 private struct FooterFont: ViewModifier {
     @Environment(\.look) private var look
@@ -277,6 +287,7 @@ private struct FooterFont: ViewModifier {
 
 extension View {
     func footerFont() -> some View { modifier(FooterFont()) }
+    func buttonAside() -> some View { modifier(ButtonAside()) }
     func prominentButton() -> some View { modifier(Prominent()) }
     func secondaryButton() -> some View { modifier(Secondary()) }
     /// A button as a row of its own, without the row's ground and separator.
