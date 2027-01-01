@@ -264,7 +264,7 @@ let lute: Scan? = {
 
 @MainActor func scrollToFoot(_ view: UIView) {
     guard let scroll = view as? UIScrollView else { return view.subviews.forEach(scrollToFoot) }
-    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom - UserDefaults.standard.double(forKey: "up")
     scroll.setContentOffset(CGPoint(x: 0, y: max(-scroll.adjustedContentInset.top, foot)), animated: false)
 }
 
@@ -501,7 +501,7 @@ for language in ${APP_LANGUAGE:-en}; do
                 extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES -open "Arisen Morrigan")
                 [ "$name" != raids-all ] || extra=(-pane total -all YES)
                 name=raids ;;
-            settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO) ;;
+            settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO -up 400) ;;
             esac
             shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
             # Word by word: PREVIEW_ARGS is a list of arguments.
