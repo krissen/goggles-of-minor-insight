@@ -1,0 +1,326 @@
+0.000	Kingdom Raid | DRACON | START RAID | • 650 orns
+0.150	Kingdom Raid | DRACON | START RAID | % 650 orns
+0.183	Kingdom Raid | DRACON | START RAID | • 650 orns
+0.250	Kingdom Raid | DRACON | START RAID | % 650 orns
+0.267	Kingdom Raid | DRACON | START RAID | • 650 orns
+0.800	Kingdom Raid | DRACON | START RAID | % 650 orns
+0.817	Kingdom Raid | DRACON | START RAID | • 650 orns
+0.950	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.033	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.117	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.133	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.150	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.167	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+1.200	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.217	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.233	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.250	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+1.283	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.300	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+1.333	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+1.367	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.383	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+1.417	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.517	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.550	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.567	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.583	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.683	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.700	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.717	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+1.733	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.800	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.833	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.850	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.883	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+1.900	Kingdom Raid | DRACON | START RAID | % 650 orns
+1.917	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.933	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+1.950	Kingdom Raid | DRACON | START RAID | • 650 orns
+1.967	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.000	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.100	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.133	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.233	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+2.283	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+2.300	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.317	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+2.333	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.367	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.400	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+2.417	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.450	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.517	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.533	Kingdom Raid | DRACON | START RAID | & 650 orns
+2.567	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.867	Kingdom Raid | DRACON | START RAID | • 650 orns
+2.933	Kingdom Raid | DRACON | START RAID | % 650 orns
+2.967	Kingdom Raid | DRACON | START RAID | & 650 orns
+3.000	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.017	Kingdom Raid | DRACON | START RAID | % 650 orns
+3.033	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.083	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+3.100	Kingdom Raid | DRACON | START RAID | & 650 orns
+3.117	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.200	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+3.217	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+3.267	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+3.283	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+3.300	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+3.317	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.483	Kingdom Raid | DRACON | START RAID | % 650 orns
+3.500	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.550	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+3.567	Kingdom Raid | DRACON | START RAID | & 650 orns
+3.583	Kingdom Raid | DRACON | START RAID | % 650 orns
+3.600	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.617	Kingdom Raid | DRACON | START RAID | & 650 orns
+3.650	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+3.667	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.883	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+3.900	Kingdom Raid | DRACON | START RAID | % 650 orns
+3.917	Kingdom Raid | DRACON | START RAID | & 650 orns
+3.933	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+3.950	Kingdom Raid | DRACON | START RAID | • 650 orns
+3.983	Kingdom Raid | DRACON | START RAID | % 650 orns
+4.017	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.150	Kingdom Raid | DRACON | START RAID | % 650 orns
+4.167	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.250	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+4.267	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.283	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+4.317	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+4.333	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.433	Kingdom Raid | DRACON | START RAID | % 650 orns
+4.500	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.567	Kingdom Raid | DRACON | START RAID | % 650 orns
+4.617	Kingdom Raid | DRACON | START RAID | • 650 orns
+4.850	Kingdom Raid | DRACON | START RAID | & 650 orns
+4.985	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.002	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.102	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.135	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.152	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.185	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.268	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.335	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.402	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.418	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.518	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.535	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.552	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.585	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.652	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.668	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.685	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.718	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.785	Kingdom Raid | DRACON | START RAID | % 650 orns
+5.835	Kingdom Raid | DRACON | START RAID | & 650 orns
+5.902	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+5.935	Kingdom Raid | DRACON | START RAID | & 650 orns
+5.968	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.052	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.085	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.102	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.118	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+6.135	Kingdom Raid | DRACON | START RAID | % 650 orns
+6.152	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.168	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.185	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.202	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.335	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.352	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+6.385	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.435	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.452	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.552	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+6.568	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.618	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.635	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+6.652	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.885	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+6.902	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+6.918	Kingdom Raid | DRACON | START RAID | 650 orns
+6.935	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+6.952	Kingdom Raid | DRACON | START RAID | & 650 orns
+6.968	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.018	Kingdom Raid | DRACON | START RAID | 650 orns
+7.052	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.085	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.235	Kingdom Raid | DRACON | START RAID | 650 orns
+7.252	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.268	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.285	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.302	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.318	Kingdom Raid | DRACON | START RAID | & 650 orns
+7.385	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.402	Kingdom Raid | DRACON | START RAID | & 650 orns
+7.418	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.435	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.468	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.485	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.535	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.552	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.602	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.618	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.668	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.685	Kingdom Raid | DRACON | START RAID | • 650 orns
+7.718	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.735	Kingdom Raid | DRACON | START RAID | & 650 orns
+7.752	Kingdom Raid | DRACON | START RAID | % 650 orns
+7.802	Kingdom Raid | DRACON | START RAID | & 650 orns
+7.902	Kingdom Raid | DRACON | START RAID | 650 orns
+7.918	Kingdom Raid | DRACON | START RAID | & 650 orns
+7.935	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+7.985	Kingdom Raid | DRACON | START RAID | % 650 orns
+8.002	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.052	Kingdom Raid | DRACON | START RAID | % 650 orns
+8.068	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+8.085	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.102	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.118	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.168	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+8.185	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.218	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.235	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.268	Kingdom Raid | DRACON | START RAID | % 650 orns
+8.285	Kingdom Raid | DRACON | START RAID | • 650 orns
+8.302	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.335	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.352	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.402	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.452	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.468	Kingdom Raid | DRACON | START RAID | Costs: & 650 orns
+8.485	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.518	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.568	Kingdom Raid | DRACON | START RAID | 650 orns
+8.585	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.668	Kingdom Raid | DRACON | START RAID | 650 orns
+8.685	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.768	Kingdom Raid | DRACON | START RAID | 650 orns
+8.785	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.802	Kingdom Raid | DRACON | START RAID | 650 orns
+8.818	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.835	Kingdom Raid | DRACON | START RAID | 1% 650 orns
+8.852	Kingdom Raid | DRACON | START RAID | % 650 orns
+8.868	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.885	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.902	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.918	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.935	Kingdom Raid | DRACON | START RAID | 650 orns
+8.952	Kingdom Raid | DRACON | START RAID | & 650 orns
+8.968	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+8.985	Kingdom Raid | DRACON | START RAID | 650 orns
+9.002	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+9.018	Kingdom Raid | DRACON | START RAID | 650 orns
+9.035	Kingdom Raid | DRACON | START RAID | & 650 orns
+9.052	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.085	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+9.152	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.168	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+9.218	Kingdom Raid | DRACON | START RAID | & 650 orns
+9.252	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.285	Kingdom Raid | DRACON | START RAID | & 650 orns
+9.302	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.318	Kingdom Raid | DRACON | START RAID | & 650 orns
+9.335	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.368	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.385	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.518	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.535	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.568	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.602	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.635	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.668	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.702	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.735	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.768	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.802	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.835	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.868	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.902	Kingdom Raid | DRACON | START RAID | • 650 orns
+9.935	Kingdom Raid | DRACON | START RAID | % 650 orns
+9.968	Kingdom Raid | DRACON | START RAID | • 650 orns
+10.002	Kingdom Raid | DRACON | START RAID | % 650 orns
+10.035	Kingdom Raid | DRACON | START RAID | • 650 orns
+10.052	Kingdom Raid | DRACON | START RAID | % 650 orns
+10.068	Kingdom Raid | DRACON | START RAID | & 650 orns
+10.085	Kingdom Raid | DRACON | START RAID | % 650 orns
+10.118	Kingdom Raid | DRACON | START RAID | & 650 orns
+11.102	Kingdom Raid | DRACON | START RAID | % 650 orns
+11.118	Kingdom Raid | DRACON | START RAID | & 650 orns
+11.435	Kingdom Raid | DRACON | START RAID | & 650 orns
+11.452	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+11.485	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+12.202	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+12.452	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+12.702	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+12.952	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.202	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.252	Kingdom Raid | DRACON | START RAID | Costs: $ 650 orns
+13.268	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.302	Kingdom Raid | DRACON | START RAID | Costs: $ 650 orns
+13.318	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.568	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.835	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+13.918	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+13.985	Kingdom Raid | DRACON | START RAID | % 650 orns
+14.018	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+14.052	Kingdom Raid | DRACON | START RAID | % 650 orns
+14.068	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+14.737	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+14.753	Kingdom Raid | DRACON | START RAID | • 650 orns
+14.920	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.053	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.253	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.320	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.387	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.453	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.520	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.587	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.653	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.720	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.787	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.853	Kingdom Raid | DRACON | START RAID | • 650 orns
+15.920	Kingdom Raid | DRACON | START RAID | & 650 orns
+15.987	Kingdom Raid | DRACON | Costs: & 650 orns | START RAID
+16.003	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+16.670	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+16.920	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+17.003	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.020	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+17.037	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.087	Kingdom Raid | DRACON | START RAID | Costs: • 650 orns
+17.103	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+17.120	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.137	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.153	Kingdom Raid | DRACON | START RAID | Costs: • 650 orns
+17.170	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.270	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+17.287	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.337	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.353	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.387	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.437	Kingdom Raid | DRACON | START RAID | Costs: • 650 orns
+17.453	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.470	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.487	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+17.687	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.703	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+17.720	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.737	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+17.753	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.787	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+17.920	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+17.937	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+18.003	Kingdom Raid | DRACON | START RAID | Costs: • 650 orns
+18.020	Kingdom Raid | DRACON | Costs: • 650 orns | START RAID
+18.037	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+18.070	Kingdom Raid | DRACON | START RAID | Costs: % 650 orns
+18.087	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+18.337	Kingdom Raid | DRACON | Costs: % 650 orns | START RAID
+18.370	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+19.053	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+19.303	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+19.570	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID
+19.803	Kingdom Raid | DRACON | Costs: $ 650 orns | START RAID

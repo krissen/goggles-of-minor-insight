@@ -89,6 +89,7 @@ final class RaidReaderTests: XCTestCase {
             made("050 for 650", [(1, cost("FOMOR", "050 orns")), (6, cost("FOMOR")), (4, started("FOMOR"))], [(7, "FOMOR", 650, 4)]),
             // The recording raid-start.mp4: three raids are opened from the list and none is started.
             ("0050", Self.recording("0050"), []),
+            ("1118", Self.recording("1118"), []),
         ] + Self.truth().map { name, starts in (name, try Self.recording(name), starts) }
     }
 
