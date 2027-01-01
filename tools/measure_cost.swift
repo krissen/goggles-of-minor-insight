@@ -12,6 +12,14 @@ import Vision
 
 @main struct MeasureCost {
     static func main() throws {
+        // -h and --help print the comment at the head of this file; any other argument with "-" that is not known is refused, before anything is read.
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }) {
+            let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
+            print(try String(contentsOfFile: #filePath, encoding: .utf8).split(separator: "\n", omittingEmptySubsequences: false)
+                .prefix { $0.hasPrefix("//") }.joined(separator: "\n"))
+            if !help { print("unknown argument \(flag)") }
+            exit(help ? 0 : 2)
+        }
         for path in CommandLine.arguments.dropFirst() {
             guard let image = NSImage(contentsOfFile: path)?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { continue }
             let request = VNRecognizeTextRequest()
