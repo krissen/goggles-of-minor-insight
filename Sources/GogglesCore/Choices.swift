@@ -7,6 +7,8 @@ public struct Choices: Codable, Equatable {
     public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
     /// The views of the Raids page that have been turned on or off, by name.
     public var raidViews: [String: Bool]?
+    /// The order of the rows in a day, and in Period and Total.
+    public var raidOrderInDay, raidOrderInPeriod: String?
     /// The switches of the Notifications page, by name.
     public var notices: [String: Bool]?
 
@@ -23,6 +25,7 @@ public struct Choices: Codable, Equatable {
         let views = RaidLog.Pane.allCases.compactMap { pane in (defaults.object(forKey: pane.key) as? Bool).map { (pane.rawValue, $0) } }
         chosen.raidViews = views.isEmpty ? nil : Dictionary(uniqueKeysWithValues: views)
         chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
+        (chosen.raidOrderInDay, chosen.raidOrderInPeriod) = (defaults.string(forKey: RaidLog.Order.dayKey), defaults.string(forKey: RaidLog.Order.spanKey))
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         (chosen.stopSignalTime, chosen.stopVibration) = (defaults.string(forKey: "stopSignalTime"), defaults.string(forKey: "stopVibration"))
         chosen.warReadVibration = defaults.object(forKey: NoticeKind.warReadVibrationKey) as? Bool
@@ -45,7 +48,7 @@ public struct Choices: Codable, Equatable {
                                       "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
                                       NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,
-                                      RaidLog.duoKey: raidsDuo]
+                                      RaidLog.duoKey: raidsDuo, RaidLog.Order.dayKey: raidOrderInDay, RaidLog.Order.spanKey: raidOrderInPeriod]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
         for pane in RaidLog.Pane.allCases { if let on = raidViews?[pane.rawValue] { defaults.set(on, forKey: pane.key) } }
         for choice in NoticeChoice.allCases { if let on = notices?[choice.rawValue] { defaults.set(on, forKey: choice.key) } }

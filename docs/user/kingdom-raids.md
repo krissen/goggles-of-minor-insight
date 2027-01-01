@@ -22,7 +22,9 @@ Choose a view at the top of the page. It shows the sum of the orns and then one 
 - Period counts the orns until you tap Start a new period. The earlier periods are kept below it, and a tap on one shows its raids.
 - Total counts every raid. Start the total again, behind the gear under Raids, makes it count from that day. No raid is removed, and the other views stay as they were.
 
-Under a day, the raid you started last is at the top. Period and Total have the raid with the most starts at the top.
+Under a day, the raid you started last is at the top. Period and Total have the raid with the most starts at the top. Behind the gear under Raids you can change either to Latest first, Most raids first, Most spent first or Alphabetical.
+
+Remove all raids, last under Raids behind the gear, removes every raid, the earlier periods and the count in Total, after a question. This cannot be undone, so [export your data](moving-your-data.md) first if you want to keep the raids.
 
 Period and Total show the ten newest raids of a row. Tap All raids at the foot of either to see every raid, a month at a time.
 

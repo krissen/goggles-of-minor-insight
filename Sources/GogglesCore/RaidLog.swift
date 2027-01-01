@@ -78,6 +78,28 @@ public struct RaidLog: Codable, Equatable {
         public var onByDefault: Bool { self != .week && self != .month }
     }
 
+    /// The order of the rows of a kind, chosen behind the gear: one for the days, one for Period and Total.
+    public enum Order: String, CaseIterable {
+        case latest, most, spent, alphabetical
+
+        public static let dayKey = "raidOrderInDay", spanKey = "raidOrderInPeriod"
+
+        func precedes(_ a: Kind, _ b: Kind) -> Bool {
+            let (first, second) = (a.entries.first?.date ?? .distantPast, b.entries.first?.date ?? .distantPast)
+            switch self {
+            case .latest: if first != second { return first > second }
+            case .most: if a.count != b.count { return a.count > b.count }
+            case .spent:
+                if a.sum != b.sum { return a.sum > b.sum }
+                if first != second { return first > second }
+            case .alphabetical:
+                let byName = a.name.localizedStandardCompare(b.name)
+                if byName != .orderedSame { return byName == .orderedAscending }
+            }
+            return (a.name, a.unit.rawValue) < (b.name, b.unit.rawValue)
+        }
+    }
+
     /// The raids of one name among some raids.
     public struct Kind: Identifiable, Equatable {
         public let name: String
@@ -134,6 +156,11 @@ public struct RaidLog: Codable, Equatable {
         resets = (resets + [time]).sorted()
     }
 
+    /// Leaves the count as in a new app. The allowance is a setting and stays.
+    public mutating func removeAll() {
+        (entries, resets, totalFrom, noticed) = ([], [], nil, [])
+    }
+
     /// Total counts from the start of this day.
     public mutating func restartTotal(at time: Date, calendar: Calendar) {
         totalFrom = calendar.startOfDay(for: time)
@@ -144,9 +171,8 @@ public struct RaidLog: Codable, Equatable {
         totalFrom.map { from in entries.filter { $0.date >= from } } ?? entries
     }
 
-    /// A row a name, the most raids first, or with `latestFirst` the one whose last raid is the latest. The entries are
-    /// taken the oldest first.
-    public static func kinds(_ entries: [Entry], keeping limit: Int = .max, latestFirst: Bool = false) -> [Kind] {
+    /// A row a name, in the order asked for.
+    public static func kinds(_ entries: [Entry], keeping limit: Int = .max, order: Order = .most) -> [Kind] {
         struct Key: Hashable {
             let raid: String
             let unit: Unit
@@ -156,7 +182,8 @@ public struct RaidLog: Codable, Equatable {
         let kept = Dictionary(grouping: entries.indices) { Key(raid: entries[$0].raid, unit: entries[$0].unit, byHand: entries[$0].byHand) }
         let named = Dictionary(grouping: kept) { "\($0.key.unit.rawValue) \(entries[$0.value[0]].name)" }
         let kinds = named.values.map { parts in
-            let at = parts.count == 1 ? parts[0].value : parts.flatMap(\.value).sorted()
+            // By time: a raid added or imported afterwards stands last in the log.
+            let at = parts.flatMap(\.value).sorted { (entries[$0].date, $0) < (entries[$1].date, $1) }
             let first = entries[at[0]]
             var (sum, share) = (Decimal(0), Optional(first.share))
             for i in at {
@@ -166,9 +193,7 @@ public struct RaidLog: Codable, Equatable {
             }
             return Kind(name: first.name, unit: first.unit, count: at.count, sum: sum, share: share, entries: at.suffix(limit).reversed().map { entries[$0] })
         }
-        guard latestFirst else { return kinds.sorted { ($1.count, $0.name) < ($0.count, $1.name) } }
-        let last = { (kind: Kind) in kind.entries.first?.date ?? .distantPast }
-        return kinds.sorted { (last($1), $0.name) < (last($0), $1.name) }
+        return kinds.sorted(by: order.precedes)
     }
 
     /// The periods that the resets part, the newest first. The one going on is there also when it is empty.
@@ -261,6 +286,7 @@ extension RaidLog {
     public static let resetLine = "raid: a new period was started"
 
     public static let totalLine = "raid: the total was started again"
+    public static let removedAllLine = "raid: all raids were removed"
 
     public static func passedLine(_ passed: Passed) -> String {
         "raid: the allowance of \(passed.allowance.amount) orns a \(passed.allowance.period.rawValue) is passed, at \(passed.sum)"

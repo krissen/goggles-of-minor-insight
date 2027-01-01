@@ -150,17 +150,40 @@ final class RaidLogTests: XCTestCase {
         XCTAssertEqual(RaidLog.kinds(entries)[0].entries, [entries[3], entries[2], entries[0]])
     }
 
-    func testADayHasTheRaidStartedLastFirst() {
-        func raid(_ name: String, _ time: String) -> RaidLog.Entry { .init(date: at("2026-12-29", time), raid: name, cost: 650) }
-        // Added after the later ones, as by hand or from a file.
-        let file = self.log([raid("Fomor", "09:00")])
-        var log = self.log([raid("Dracon", "10:00"), raid("Scruug", "11:00"), raid("Dracon", "12:00"), raid("Aries", "13:00")])
-        _ = log.merge(file)
+    func testTheRowsStandInTheOrderAskedFor() {
+        func raid(_ name: String, _ time: String, _ cost: Int = 650, duo: Bool = false) -> RaidLog.Entry {
+            .init(date: at("2026-12-29", time), raid: name, cost: cost, duo: duo)
+        }
+        var log = self.log([raid("Dracon", "10:00"), raid("Scruug", "11:00", 1300), raid("Dracon", "12:00"), raid("Aries", "13:00", 2300, duo: true)])
+        // Added after the later ones, as from a file or by hand: the time counts, not the place in the log.
+        _ = log.merge(self.log([raid("Fomor", "09:00")]))
         _ = log.add(raid("Fomor", "11:30"), calendar: calendar)
-        let day = log.days(.day, of: at("2026-12-29"), calendar: calendar)[0].entries
-        XCTAssertEqual(RaidLog.kinds(day.reversed(), latestFirst: true).map(\.name), ["Aries", "Dracon", "Fomor", "Scruug"])
-        // A period and the total have the most raids first.
-        XCTAssertEqual(RaidLog.kinds(log.entries).map(\.name), ["Dracon", "Fomor", "Aries", "Scruug"])
+        _ = log.add(raid("Aries", "08:00", 150), calendar: calendar)
+        func names(_ order: RaidLog.Order) -> [String] { RaidLog.kinds(log.entries, order: order).map(\.name) }
+        XCTAssertEqual(names(.latest), ["Aries", "Dracon", "Fomor", "Scruug"])
+        // Alike in number, by name.
+        XCTAssertEqual(names(.most), ["Aries", "Dracon", "Fomor", "Scruug"])
+        // 1150 + 150 with the Duo; Dracon, Fomor and Scruug 1300 each, the latest first.
+        XCTAssertEqual(names(.spent), ["Aries", "Dracon", "Fomor", "Scruug"])
+        XCTAssertEqual(names(.alphabetical), ["Aries", "Dracon", "Fomor", "Scruug"])
+        _ = log.add(raid("Balor", "14:00", 5000, duo: true), calendar: calendar)
+        _ = log.add(raid("Scruug", "07:00", 1300), calendar: calendar)
+        XCTAssertEqual(names(.latest), ["Balor", "Aries", "Dracon", "Fomor", "Scruug"])
+        XCTAssertEqual(names(.most), ["Aries", "Dracon", "Fomor", "Scruug", "Balor"])
+        XCTAssertEqual(names(.spent), ["Scruug", "Balor", "Aries", "Dracon", "Fomor"])
+        XCTAssertEqual(names(.alphabetical), ["Aries", "Balor", "Dracon", "Fomor", "Scruug"])
+        XCTAssertEqual(RaidLog.kinds(log.entries, keeping: 1, order: .latest)[3].entries[0].date, at("2026-12-29", "11:30"))
+    }
+
+    func testRemovingAllLeavesAsInANewApp() {
+        var log = self.log([entry("2026-12-28"), entry("2026-12-29", "09:00")])
+        let id = log.entries[0].id
+        log.reset(at: at("2026-12-29"))
+        log.restartTotal(at: at("2026-12-29"), calendar: calendar)
+        log.removeAll()
+        XCTAssertEqual(log, RaidLog())
+        // A button of a notice sent before.
+        XCTAssertNil(log.mark(id, duo: true, calendar: calendar))
     }
 
     func testStartingTheTotalAgainRemovesNoRaid() throws {

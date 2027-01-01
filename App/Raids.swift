@@ -51,6 +51,7 @@ enum RaidStore {
     private var periods: [RaidLog.Span]?
     private var everything: Count?
     private var current: Count?
+    private var order = RaidLog.Order.most
 
     /// A count of raids with its rows, made when the log has changed and not at every drawing of the page.
     struct Count {
@@ -60,9 +61,9 @@ enum RaidStore {
         let kinds: [RaidLog.Kind]
 
         /// The ten newest raids of a kind: the log can hold thousands.
-        init(_ entries: [RaidLog.Entry], since: Date? = nil) {
+        init(_ entries: [RaidLog.Entry], since: Date? = nil, order: RaidLog.Order) {
             (raids, sum, self.since) = (entries.count, RaidLog.orns(entries), since ?? entries.first?.date)
-            kinds = RaidLog.kinds(entries, keeping: 10)
+            kinds = RaidLog.kinds(entries, keeping: 10, order: order)
         }
     }
 
@@ -73,17 +74,24 @@ enum RaidStore {
         return spans
     }
 
-    var thisPeriod: Count {
+    /// The rows made for another order are made again.
+    private func use(_ order: RaidLog.Order) {
+        if order != self.order { (self.order, current, everything) = (order, nil, nil) }
+    }
+
+    func thisPeriod(_ order: RaidLog.Order) -> Count {
+        use(order)
         let now = spans[0]
         if let current { return current }
-        let count = Count(now.entries, since: now.start)
+        let count = Count(now.entries, since: now.start, order: order)
         current = count
         return count
     }
 
-    var total: Count {
+    func total(_ order: RaidLog.Order) -> Count {
+        use(order)
         if let everything { return everything }
-        let count = Count(log.counted, since: log.totalFrom)
+        let count = Count(log.counted, since: log.totalFrom, order: order)
         everything = count
         return count
     }
@@ -137,6 +145,8 @@ struct KingdomChoice: View {
 struct RaidsView: View {
     var choice: Binding<KingdomView.Side>?
     @ObservedObject private var raids = Raids.shared
+    @AppStorage(RaidLog.Order.dayKey) private var dayOrder = RaidLog.Order.latest
+    @AppStorage(RaidLog.Order.spanKey) private var spanOrder = RaidLog.Order.most
     @AppStorage(RaidLog.Pane.day.key) private var day = RaidLog.Pane.day.onByDefault
     @AppStorage(RaidLog.Pane.week.key) private var week = RaidLog.Pane.week.onByDefault
     @AppStorage(RaidLog.Pane.month.key) private var month = RaidLog.Pane.month.onByDefault
@@ -203,14 +213,14 @@ struct RaidsView: View {
         let all = days.flatMap(\.entries)
         SteppedSum(length: length, date: $date, sum: RaidLog.orns(all), detail: Text(verbatim: "\(title(shown, length)) · \(raidCount(all.count))"))
         if length == .day {
-            ForEach(days, id: \.day) { day, entries in kindRows(RaidLog.kinds(entries.reversed(), latestFirst: true), in: "\(day)", dated: false) }
+            ForEach(days, id: \.day) { day, entries in kindRows(RaidLog.kinds(entries.reversed(), order: dayOrder), in: "\(day)", dated: false) }
         } else {
             ForEach(days, id: \.day) { day, entries in
                 let open = isOpen("\(day)", from: Calendar.current.isDateInToday(day))
                 FoldRow(isOpen: open) { turned.formSymmetricDifference(["\(day)"]) } label: {
                     CountLabel(title: dayName(day), count: entries.count, sum: RaidLog.orns(entries)).bold()
                 }
-                if open { kindRows(RaidLog.kinds(entries.reversed(), latestFirst: true), in: "\(day)", dated: false) }
+                if open { kindRows(RaidLog.kinds(entries.reversed(), order: dayOrder), in: "\(day)", dated: false) }
             }
         }
     }
@@ -233,7 +243,7 @@ struct RaidsView: View {
 
     @ViewBuilder private var periods: some View {
         let spans = raids.spans
-        let now = raids.thisPeriod
+        let now = raids.thisPeriod(spanOrder)
         SumRow(sum: now.sum, detail: since(now))
         kindRows(now.kinds, in: "now", dated: true)
         Button { asksPeriod = true } label: { Text("Start a new period").frame(maxWidth: .infinity) }
@@ -257,7 +267,7 @@ struct RaidsView: View {
                         CountLabel(title: Text(verbatim: raidDates(span.start ?? span.entries[0].date, span.end ?? .now)),
                                    count: span.entries.count, sum: RaidLog.orns(span.entries))
                     }
-                    if open { kindRows(RaidLog.kinds(span.entries, keeping: 10), in: id, dated: true) }
+                    if open { kindRows(RaidLog.kinds(span.entries, keeping: 10, order: spanOrder), in: id, dated: true) }
                 }
             } header: {
                 Heading("Earlier periods")
@@ -266,7 +276,7 @@ struct RaidsView: View {
     }
 
     @ViewBuilder private var everything: some View {
-        let total = raids.total
+        let total = raids.total(spanOrder)
         SumRow(sum: total.sum, detail: since(total))
         kindRows(total.kinds, in: "total", dated: true)
         allRaids
