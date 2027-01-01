@@ -16,7 +16,7 @@ public struct RaidReader {
     /// The reads of cost pages, the lists of raids and the started pages counted, each at the time the screen was seen.
     /// A kept stop is read after newer frames, so what a started page follows is found by those times, not by which was
     /// read first.
-    private var costs: [(raid: String, cost: Int, seen: Date)] = []
+    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date)] = []
     private var lists: [Date] = []
     private var counted: [Date] = []
     /// shortcut: what is this much older than the newest read is forgotten; longer only if stops are ever read later.
@@ -68,8 +68,8 @@ public struct RaidReader {
             return said + started(raid, berserk: read != title, at: time)
         }
         showing = nil
-        guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return said }
-        costs.append((raid, cost, time))
+        guard lines.contains(where: { $0.contains("START RAID") }), let (cost, signed) = lines.lazy.compactMap(Self.cost).first else { return said }
+        costs.append((raid, cost, signed, time))
         // Only the newest cost page is said.
         guard !costs.contains(where: { $0.seen > time }), let page = page(at: time), saidCost.map({ !same($0.raid, page.raid) || $0.cost != page.cost }) ?? true
         else { return said }
@@ -79,23 +79,26 @@ public struct RaidReader {
 
     /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list or the counted
     /// start before it and at most `limit` seconds apart.
-    private func page(at time: Date) -> (raid: String, cost: Int, seen: Date)? {
+    private func page(at time: Date) -> (raid: String, cost: Int, unsure: Bool, seen: Date)? {
         let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
         guard let last = before.last else { return nil }
         var (first, votes, from) = (last.raid, [last.cost: 1], last.seen)
+        var signed: Set<Int> = last.signed ? [last.cost] : []
         for read in before.dropLast().reversed() {
             guard same(read.raid, last.raid), from.timeIntervalSince(read.seen) <= Self.limit,
                   !(lists + counted).contains(where: { $0 > read.seen && $0 < from }) else { break }
             (first, from) = (read.raid, read.seen)
             votes[read.cost, default: 0] += 1
+            if read.signed { signed.insert(read.cost) }
         }
-        return (first, Self.most(votes), last.seen)
+        let cost = Self.most(votes, signed: signed)
+        return (first, cost, signed.isEmpty && 1_000..<10_000 ~= cost, last.seen)
     }
 
     private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
         let new = showing.map { !same($0, raid) } ?? true
         showing = raid
-        let events: [Event] = new ? [.startedPage(raid: raid)] : []
+        var events: [Event] = new ? [.startedPage(raid: raid)] : []
         func not(_ reason: Reason) -> [Event] { new ? events + [.notCounted(raid: raid, reason)] : events }
         guard let page = page(at: time) else {
             // A kept stop can be read late, and show what was on the screen before the cost page.
@@ -108,7 +111,8 @@ public struct RaidReader {
         guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
         counted.append(time)
         saidCost = nil
-        return events + [.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk))]
+        events.append(.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk)))
+        return page.unsure ? events + [.noCoinRead(raid: page.raid, cost: page.cost)] : events
     }
 
     private mutating func forget(before time: Date) {
@@ -152,16 +156,22 @@ public struct RaidReader {
         return row[b.count]
     }
 
-    /// The number before "orns". The coin in front of it is read as a sign, or now and then as a digit, which the
-    /// other reads of the page outvote. A leading zero is a misreading too.
-    private static func cost(_ line: String) -> Int? {
-        line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression)
-            .flatMap { Int(line[$0].filter { $0 != " " }) }
+    /// The number before "orns", and whether anything was read between "Costs:" and it: the coin as a sign or a digit.
+    /// CostLine writes a coin read as a digit as a sign where the picture shows it; a line without the picture can still
+    /// say 9 650 for 650 orns. A leading zero is a misreading.
+    private static func cost(_ line: String) -> (orns: Int, signed: Bool)? {
+        guard let number = line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression),
+              let orns = Int(line[number].filter { $0 != " " }) else { return nil }
+        let before = line[..<number.lowerBound].replacingOccurrences(of: "Costs:", with: "")
+        return (orns, !before.allSatisfy(\.isWhitespace))
     }
 
-    /// The cost most reads gave, the smaller of two read equally often: a coin read as a digit makes it larger.
-    private static func most(_ costs: [Int: Int]) -> Int {
-        costs.max { ($0.value, $1.key) < ($1.value, $0.key) }!.key
+    /// The cost most reads gave, the smaller of two read equally often. A number of four digits that only lacks a sign
+    /// is left out when its last three were read after one: its first digit was the coin, however often it was read so.
+    /// A page never read with a sign cannot be told apart this way.
+    private static func most(_ costs: [Int: Int], signed: Set<Int>) -> Int {
+        costs.filter { cost, _ in !(1_000..<10_000 ~= cost && !signed.contains(cost) && signed.contains(cost % 1_000)) }
+            .max { ($0.value, $1.key) < ($1.value, $0.key) }!.key
     }
 }
 
@@ -176,5 +186,7 @@ extension RaidReader {
         case startedPage(raid: String)
         case started(Start)
         case notCounted(raid: String, Reason)
+        /// A counted cost of four digits that no look had a coin's sign before: its first digit may be the coin.
+        case noCoinRead(raid: String, cost: Int)
     }
 }
