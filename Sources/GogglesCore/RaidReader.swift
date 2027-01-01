@@ -13,10 +13,14 @@ public struct RaidReader {
     /// From the last read of the cost page to the first of the started page.
     public static let limit: TimeInterval = 10
 
-    /// The raid of the cost page read last, while its start can still follow.
-    private var pending: (raid: String, seen: Date, costs: [Int: Int])?
-    /// When the list was last seen or a start counted: a cost page from before that is read too late to count.
-    private var cleared = Date.distantPast
+    /// The reads of cost pages, the lists of raids and the started pages counted, each at the time the screen was seen.
+    /// A kept stop is read after newer frames, so what a started page follows is found by those times, not by which was
+    /// read first.
+    private var costs: [(raid: String, cost: Int, seen: Date)] = []
+    private var lists: [Date] = []
+    private var counted: [Date] = []
+    /// shortcut: what is this much older than the newest read is forgotten; longer only if stops are ever read later.
+    private static let kept: TimeInterval = 600
     /// What was last said of a cost page, and the started page on the screen, so that neither is said at every read.
     private var saidCost: (raid: String, cost: Int)?
     private var showing: String?
@@ -29,21 +33,25 @@ public struct RaidReader {
         self.names = Dictionary(names.map { (War.letters($0), $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Until when a read cost page can still be followed by its start.
-    public var startBy: Date? { pending.map { $0.seen + Self.limit } }
+    /// Until when the newest cost page can still be followed by its start: not after the list or a count.
+    public var startBy: Date? {
+        guard let last = costs.map(\.seen).max(), !(lists + counted).contains(where: { $0 >= last }) else { return nil }
+        return last + Self.limit
+    }
 
     /// True while a read cost page can still be followed by its start: the time to read fast.
     public func awaitsStart(at time: Date) -> Bool {
-        pending.map { time.timeIntervalSince($0.seen) <= Self.limit } ?? false
+        startBy.map { time <= $0 } ?? false
     }
 
     /// What one read of the screen's lines, in reading order, changes. At most one `started` for one start. `time` is
     /// when the screen was seen: a kept stop can be read after newer frames.
     public mutating func read(_ lines: [String], at time: Date) -> [Event] {
+        forget(before: time - Self.kept)
         if lines.contains(where: { $0.contains("KINGDOM RAIDS") }) {
-            (cleared, renamed) = (max(cleared, time), nil)
-            if let pending, pending.seen > time { return [] }
-            (pending, saidCost, showing) = (nil, nil, nil)
+            lists.append(time)
+            renamed = nil
+            if !costs.contains(where: { $0.seen > time }) { (saidCost, showing) = (nil, nil) }
             return []
         }
         guard let heading = lines.firstIndex(of: "Kingdom Raid"), heading + 1 < lines.count else {
@@ -61,35 +69,52 @@ public struct RaidReader {
         }
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return said }
-        guard time > cleared, pending.map({ time >= $0.seen }) ?? true else { return said }
-        if let old = pending, same(old.raid, raid), time.timeIntervalSince(old.seen) <= Self.limit {
-            pending = (old.raid, time, old.costs.merging([cost: 1], uniquingKeysWith: +))
-        } else {
-            pending = (raid, time, [cost: 1])
-            saidCost = nil
+        costs.append((raid, cost, time))
+        // Only the newest cost page is said.
+        guard !costs.contains(where: { $0.seen > time }), let page = page(at: time), saidCost.map({ !same($0.raid, page.raid) || $0.cost != page.cost }) ?? true
+        else { return said }
+        saidCost = (page.raid, page.cost)
+        return said + [.costPage(raid: page.raid, cost: page.cost)]
+    }
+
+    /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list before it and
+    /// at most `limit` seconds apart.
+    private func page(at time: Date) -> (raid: String, cost: Int, seen: Date)? {
+        let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
+        guard let last = before.last else { return nil }
+        var (first, votes, from) = (last.raid, [last.cost: 1], last.seen)
+        for read in before.dropLast().reversed() {
+            guard same(read.raid, last.raid), from.timeIntervalSince(read.seen) <= Self.limit,
+                  !lists.contains(where: { $0 > read.seen && $0 < from }) else { break }
+            (first, from) = (read.raid, read.seen)
+            votes[read.cost, default: 0] += 1
         }
-        let most = Self.most(pending!.costs)
-        guard saidCost?.cost != most else { return said }
-        saidCost = (pending!.raid, most)
-        return said + [.costPage(raid: pending!.raid, cost: most)]
+        return (first, Self.most(votes), last.seen)
     }
 
     private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
         let new = showing.map { !same($0, raid) } ?? true
         showing = raid
-        var events: [Event] = new ? [.startedPage(raid: raid)] : []
-        guard let cost = pending else { return new ? events + [.notCounted(raid: raid, .noCostPage)] : events }
-        guard same(cost.raid, raid) else { return new ? events + [.notCounted(raid: raid, .otherName(cost.raid))] : events }
-        // A kept stop can be read late, and show what was on the screen before the cost page.
-        guard time >= cost.seen else { return events }
-        if time.timeIntervalSince(cost.seen) <= Self.limit {
-            events.append(.started(Start(raid: cost.raid, cost: Self.most(cost.costs), time: time, berserk: berserk)))
-            cleared = max(cleared, time)
-        } else {
-            events.append(.notCounted(raid: raid, .limitPassed))
+        let events: [Event] = new ? [.startedPage(raid: raid)] : []
+        func not(_ reason: Reason) -> [Event] { new ? events + [.notCounted(raid: raid, reason)] : events }
+        guard let page = page(at: time) else {
+            // A kept stop can be read late, and show what was on the screen before the cost page.
+            return costs.isEmpty ? not(.noCostPage) : events
         }
-        (pending, saidCost) = (nil, nil)
-        return events
+        // The same start as one counted, unless a cost page was seen between the two.
+        let again = counted.contains { other in !costs.contains { $0.seen > min(other, time) && $0.seen <= max(other, time) } }
+        guard !again, !lists.contains(where: { $0 > page.seen && $0 < time }) else { return not(.noCostPage) }
+        guard same(page.raid, raid) else { return not(.otherName(page.raid)) }
+        guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
+        counted.append(time)
+        saidCost = nil
+        return events + [.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk))]
+    }
+
+    private mutating func forget(before time: Date) {
+        costs.removeAll { $0.seen < time }
+        lists.removeAll { $0 < time }
+        counted.removeAll { $0 < time }
     }
 
     /// The listed name that was read: the one with the same letters, else the only nearest one with at most one
