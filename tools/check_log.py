@@ -78,7 +78,7 @@ NOT_LOGGED = {
         "do { try FileManager.default.removeItem(at: scratch) } catch {": "only a failure to clear temporary files is worth a line, in the catch",
     },
     "App/Settings.swift": {
-        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Goggles data"))': "logged by Backup's DataRepresentation",
         "SharedStore.removeKeyboardLog()": "removes the keyboard's log with the app's own",
     },
     "App/War.swift": {
