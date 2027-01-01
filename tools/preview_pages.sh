@@ -274,7 +274,11 @@ let lute: Scan? = {
 }
 
 enum FrameSink {
-    static let readItems = ItemFile(url: FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json"), note: { _ in })
+    static let readItems: ItemFile = {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID()).json")
+        if UserDefaults.standard.string(forKey: "broken") == "read-items" { try? Data("broken".utf8).write(to: url) }
+        return ItemFile(url: url, note: { _ in })
+    }()
     static let templateKey = "nameTemplate"
     static let diagnosticsKey = "saveDiagnostics"
     static let screenTextKey = "saveScreenText"
