@@ -22,11 +22,11 @@ struct StartView: View {
                 ViewThatFits(in: .horizontal) {
                     // The text is centred beside the logo when no taller than it, else starts at the logo's top.
                     HStack(alignment: .top, spacing: 12) {
-                        logo
+                        AppLogo()
                         titles.frame(minHeight: 56)
                     }
                     VStack(alignment: .leading, spacing: 8) {
-                        logo
+                        AppLogo()
                         titles
                     }
                 }
@@ -84,24 +84,11 @@ struct StartView: View {
         .themedPage()
     }
 
-    // Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
-    private var logo: some View {
-        Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 12))
-    }
-
     /// The app's name over its status. Only Goggles asks for its width, so that it alone decides where the text goes.
     private var titles: some View {
         // Closer than the typefaces set them, so that three lines fit beside the logo.
         VStack(alignment: .leading, spacing: -2) {
-            VStack(alignment: .leading, spacing: -2) {
-                Text("Goggles").lookFont(.title2, heading: true)
-                Text(verbatim: "of Minor Insight").lookFont(.caption2, heading: true).lineLimit(1).minimumScaleFactor(0.4)
-                    .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-            }
-            // Read as the one name it is.
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: "Goggles of Minor Insight"))
-            .accessibilityAddTraits(.isHeader)
+            AppName()
             Text(capture.status).lookFont(.footnote).foregroundStyle(capture.failed ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
                 .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
@@ -126,6 +113,28 @@ struct StartView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+}
+
+/// The app's logo, as Start and About have it. Drawn on a 32 by 32 grid, so it is enlarged without smoothing.
+struct AppLogo: View {
+    var body: some View {
+        Image("Logo").interpolation(.none).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+}
+
+/// The app's name as its heading: Goggles, which alone asks for its width, over the rest.
+struct AppName: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: -2) {
+            Text("Goggles").lookFont(.title2, heading: true)
+            Text(verbatim: "of Minor Insight").lookFont(.caption2, heading: true).lineLimit(1).minimumScaleFactor(0.4)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+        // Read as the one name it is.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: "Goggles of Minor Insight"))
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

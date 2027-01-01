@@ -36,6 +36,10 @@ LOGGED = re.compile(r"\b(note|noteEdit|noteWithBattery)\(|\blogged(:| \+?=) ")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
+    # About: links, the developer's names there, the projects thanked and the file of their licences
+    "https://github.com/krissen/goggles-of-minor-insight", "#documentation", "/issues", "#privacy", "goggles.gomi.app@gmail.com", "mailto:\\(Self.email)?subject=GoMI", "Discord", "krissen.", "Reddit", "u/krisniem",
+    "https://www.reddit.com/user/krisniem", "Bluesky", "@hurlumhei.bsky.social", "https://bsky.app/profile/hurlumhei.bsky.social", "doc.on.doc", "arrow.up.right",
+    "YACO (OrnaCodex), 67au", "Orna Fight Tracker, Pokrzywnik", "Cinzel Decorative, Merriweather Sans", "THIRD-PARTY-NOTICES", "md",
     # app: keys, identifiers, file names, formats, log lines, the game's words
     "of Minor Insight", "Goggles of Minor Insight", "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",

@@ -11,3 +11,5 @@ The app can save a debug log of what it does and share it as one zip. Both switc
 The zip holds what is saved: `log.txt`, `screen.txt` and up to five pictures where the second switch was on, `keyboard-log.txt` where the keyboard has Full Access, and the system's reports of the app's crashes and hangs. Turning the second switch off removes the text and the pictures.
 
 If the app crashed or froze, do not remove the log first. Open the app again with **Save diagnostics** on and then share. The system decides when a report of a crash or a hang is made and handed to the app, so a zip may lack one.
+
+To reach the developer, open About, last behind the gear. It also shows the version; a tap copies it with the build, to paste into a report.

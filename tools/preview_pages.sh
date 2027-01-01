@@ -11,7 +11,8 @@
 # It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
 # up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
 # PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
-# where, when the load passes PREVIEW_STOP_LOAD (six times the cores). Each step is printed with time and load.
+# where, when the load passes PREVIEW_STOP_LOAD (six times the cores), or, while the simulator boots and settles,
+# which is a load spike of its own, PREVIEW_BOOT_LOAD (eight times). Each step is printed with time and load.
 # A new simulator's first start is a load of its own, so before installing the run waits for the load to fall below
 # PREVIEW_LOAD, at most PREVIEW_SETTLE seconds (300), and gives up if it does not.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
@@ -42,20 +43,23 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     fake=$(mktemp)
     trap 'rm -f "$log" "$fake" "$fake.args"' EXIT
     check() { # name, the status it got, the status it should, a line the log should hold
-        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e $lock ]; then
+        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e "$fake.lock" ]; then
             echo "ok   $1: exit $2"
         else
             echo "FAIL $1: exit $2, $(cat "$log")" >&2
             exit 1
         fi
     }
-    run_gate() { status=0; env PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate() { status=0; env PREVIEW_LOCK="$fake.lock" PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_SWAP=-1
     check "swap before the start" $status 1 '^swap in use .* MB is above the limit -1'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
     check "load before the start" $status 1 '^load .* is above the limit 0'
-    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=0 PREVIEW_BOOT_LOAD=100000 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim
     check "load during the run" $status 143 '^stopped: load .* above 0 during hold'
+    run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_STOP_LOAD=100000 PREVIEW_BOOT_LOAD=0 PREVIEW_STOP_EVERY=1 PREVIEW_HOLD=nosim PREVIEW_HOLD_STEP="booting the simulator"
+    check "load during the boot" $status 143 '^stopped: load .* above 0 during booting'
+    # shellcheck disable=SC2016 # written into the script as they stand
     printf '#!/bin/sh\necho "$1 $2" >"%s.args"\nshift 2\nexec "$@"\n' "$fake" >"$fake"
     chmod +x "$fake"
     run_gate PREVIEW_HEAVY_LOCK="$fake" PREVIEW_LOAD=0
@@ -87,7 +91,7 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
         status=0
         wait $run || status=$?
         cat "$log"
-        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e $lock ]; then
+        if grep -q '^booted' "$log" && [ $status != 0 ] && [ -z "$(devices)" ] && [ ! -e "$lock" ]; then
             echo "ok   $how: exit $status, no device and no lock left"
         else
             echo "FAIL $how: exit $status, devices left: $(devices)" >&2
@@ -132,7 +136,7 @@ remove_devices() {
         xcrun simctl delete "$id" && echo "removed goggles-preview $id"
     done
 }
-shlock -f $lock -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
+shlock -f "$lock" -p $$ || { echo "another preview run holds $lock" >&2; exit 1; }
 work=$(mktemp -d)
 step() {
     echo "$1" >"$work/step"
@@ -140,8 +144,12 @@ step() {
 }
 # $PPID is the run's `timeout`, which passes the signal to every process of the run, the build included.
 watch() {
-    local load stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))}
+    local load stop
     while sleep "${PREVIEW_STOP_EVERY:-5}"; do
+        case $(cat "$work/step") in
+        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$((8 * $(sysctl -n hw.ncpu)))} ;;
+        *) stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))} ;;
+        esac
         load=$(load_now)
         if above "$load" "$stop"; then
             echo "stopped: load $load is above $stop during $(cat "$work/step")" >&2
@@ -153,7 +161,7 @@ watch() {
 if [ "${PREVIEW_HOLD:-}" = nosim ]; then # the self-test: no simulator at all
     trap 'rm -rf "$work" $lock' EXIT
     trap 'exit 143' TERM
-    step hold
+    step "${PREVIEW_HOLD_STEP:-hold}"
     watch &
     sleep 60
     exit 1
@@ -186,6 +194,7 @@ watch &
 watcher=$!
 trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
+cp "$root/THIRD-PARTY-NOTICES.md" "$work/Sources/"
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
@@ -339,6 +348,8 @@ struct SheetPage: View {
                 case "names": TrackerNamesPage(capture: capture)
                 case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
+                case "about": AboutView()
+                case "licences": LicencesView()
                 case "keyboard": KeyboardSettings()
                 case "calibration": Calibration()
                 case "diagnostics": DiagnosticsPage(capture: capture)
@@ -409,7 +420,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
@@ -420,5 +431,5 @@ for language in ${APP_LANGUAGE:-en}; do
         done
     done
 done
-step done
+step 'done'
 echo "$out"
