@@ -26,7 +26,7 @@ struct KeyboardSettings: View {
             } header: {
                 Heading("Sound and feel")
             } footer: {
-                Text("For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Orna Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
+                Text("For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
             }
             Section {
                 Toggle("Correct misspelt words", isOn: $autocorrect)
