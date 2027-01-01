@@ -21,8 +21,6 @@ This is a companion app for the GPS game Orna by Northern Forge Studios. Orna Go
 4. Open the rename dialog and switch to the Orna Goggles keyboard with the globe key. Tap Clear to empty the field, and then the name at the top of the keyboard to insert it.
 5. Stop the capture in the app when you are done.
 
-About, behind the gear, says who makes the app, shows the version and the licences, and links to this documentation.
-
 The Start tab lists the things the app scans for: items, your player record and your kingdom's war. Each row shows what was read last and when. If something is left to read, the row has an orange mark and says what to do in the game, for example "Attack is read. Scroll Defense to its end in the game." Tap a row to open its page.
 
 An adorned item needs one more step: *scroll down.* Scroll slowly down the item's screen until you see "Slots" under DETAILS. The app reads the stats of the adornments as they pass and the number of filled slots, takes what the adornments add off the item's stats, and assesses what is left. The question mark stays if a row was missed or if more than one quality would fit. <!-- INSERT GIF of scanning an adorned item -->
