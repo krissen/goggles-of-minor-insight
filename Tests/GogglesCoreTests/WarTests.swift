@@ -371,7 +371,6 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(war.battles.map(\.attacker), ["Hazel"])
     }
 
-    /// Seen on the phone: the notice came 20 s after the last pair was seen.
     /// Passing the page of a read war shows no pair: nothing is told, and the next look is told as ever (#117).
     func testALookThatSawNoPairIsNotTold() {
         let entry = WarLog.Entry(war: War(), day: "2027-01-01", read: Date(timeIntervalSince1970: 0), done: true)
@@ -385,6 +384,7 @@ final class WarTests: XCTestCase {
         XCTAssertNil(log.wars[0].toldNothing)
     }
 
+    /// Seen on the phone: the notice came 20 s after the last pair was seen.
     func testALookIsToldAsSoonAsItHasSeenEveryPairAndNotTwice() {
         var (log, teller) = (WarLog(), WarTeller())
         for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
