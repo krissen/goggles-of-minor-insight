@@ -191,6 +191,64 @@ final class RaidReaderTests: XCTestCase {
         }
     }
 
+    /// A slow phone keeps the started page as a stop and reads it after the list (#106).
+    func testAStartReadAfterTheListIsCounted() {
+        let events = Self.events([(1, Self.cost("DRACON")), (6, Self.list), (4, Self.started("DRACON"))])
+        XCTAssertEqual(Self.starts(events).map(\.time.timeIntervalSince1970), [4])
+    }
+
+    /// Every order the pages can be read in: each start counts at most once, and at least when its cost page is read
+    /// before it. Two limits, since a count is not taken back. Another's started page counts when it is read before the
+    /// list that shows it is not the player's. A start read before its own cost page can be counted with an earlier
+    /// page of the same raid, and the earlier start, read after it, is then taken for the same one.
+    func testEveryOrderOfReadingCountsEachStartOnceAndNothingElse() {
+        func orders(_ rows: [Row]) -> [[Row]] {
+            rows.isEmpty ? [[]] : rows.indices.flatMap { i -> [[Row]] in
+                var rest = rows
+                let first = rest.remove(at: i)
+                return orders(rest).map { [first] + $0 }
+            }
+        }
+        let cost = Self.cost("DRACON"), started = Self.started("DRACON"), list = Self.list
+        // By kind: the pages as seen, and for each start the times of its cost page and its started page; for another's
+        // started page, also the time of the list before it.
+        for (kind, pages, starts) in [
+            ("a start, then the list", [(1, cost), (4, started), (6, list)], [(1, 4, nil)]),
+            ("only looked at, then another's raid", [(1, cost), (3, list), (6, started)], [(1, 6, 3)]),
+            ("the list, then a start", [(1, list), (3, cost), (6, started)], [(3, 6, nil)]),
+            ("looked at before the list, then a start", [(1, cost), (3, list), (5, cost), (7, started)], [(5, 7, nil)]),
+            ("a start, the list, the next cost page", [(1, cost), (4, started), (6, list), (8, cost)], [(1, 4, nil)]),
+            ("two starts with the list between", [(1, cost), (4, started), (5, list), (6, cost), (8, started)], [(1, 4, nil), (6, 8, nil)]),
+            ("two starts in a row", [(1, cost), (4, started), (6, cost), (8, started)], [(1, 4, nil), (6, 8, nil)]),
+        ] as [(String, [Row], [(Double, Double, Double?)])] {
+            for reads in orders(pages) {
+                let position = { (t: Double) in reads.firstIndex { $0.t == t }! }
+                let own = starts.filter { $0.2 == nil }, order = "\(kind), read in the order \(reads.map(\.t))"
+                let must = own.filter { cost, started, _ in
+                    position(cost) < position(started)
+                        && !own.contains { $0.1 > started && position($0.1) < position(started) && position($0.1) < position($0.0) }
+                }.map(\.1)
+                let may = own.map(\.1) + starts.filter { _, started, list in list.map { position($0) > position(started) } ?? false }.map(\.1)
+                let counted = Self.starts(Self.events(reads)).map(\.time.timeIntervalSince1970)
+                XCTAssertEqual(Set(counted).count, counted.count, "counted twice: \(order)")
+                XCTAssertTrue(Set(must).isSubset(of: counted), "missed \(must), counted \(counted): \(order)")
+                XCTAssertTrue(Set(counted).isSubset(of: may), "counted \(counted): \(order)")
+            }
+        }
+    }
+
+    func testNoStartIsAwaitedAfterTheList() {
+        var reader = RaidReader()
+        let at = { Date(timeIntervalSince1970: $0) }
+        _ = reader.read(Self.cost("DRACON"), at: at(1))
+        _ = reader.read(Self.list, at: at(3))
+        XCTAssertFalse(reader.awaitsStart(at: at(4)))
+        XCTAssertNil(reader.startBy)
+        // Nor for a cost page from before the list that is read after it.
+        _ = reader.read(Self.cost("DRACON"), at: at(2))
+        XCTAssertFalse(reader.awaitsStart(at: at(4)))
+    }
+
     /// Names read wrong are taken for the listed ones. The first is what recording raid-start.mp4 reads at 25.4 s.
     func testReadNamesAreTakenForListedOnes() {
         let names = ["Mimic King of Kings", "Fenja", "Menja", "Arisen Fenja", "Arisen Menja", "Beguiled Apollyon", "Beguiled Apollyon X", "Dracon"]
