@@ -40,6 +40,7 @@ NOT_SHOWN = {
     "https://github.com/krissen/goggles-of-minor-insight", "#documentation", "/issues", "#privacy", "goggles.gomi.app@gmail.com", "mailto:\\(Self.email)?subject=GoMI", "Discord", "krissen.", "Reddit", "u/krisniem",
     "https://www.reddit.com/user/krisniem", "Bluesky", "@hurlumhei.bsky.social", "https://bsky.app/profile/hurlumhei.bsky.social", "doc.on.doc", "arrow.up.right",
     "YACO (OrnaCodex), 67au", "Orna Fight Tracker, Pokrzywnik", "Cinzel Decorative, Merriweather Sans", "THIRD-PARTY-NOTICES", "md",
+    "OrnaCodex (YACO)", "OrnaCodex", "SIL Open Font License 1.1",
     # app: keys, identifiers, file names, formats, log lines, the game's words
     "of Minor Insight", "Goggles of Minor Insight", "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",

@@ -32,9 +32,9 @@ private func projects() -> [Project] {
             .map { $0.replacingOccurrences(of: "\n", with: " ") }.joined(separator: "\n\n")
     }
     return [
-        Project(name: "OrnaCodex (YACO)", uses: "How GoMI assesses an item, and each item’s base stats.", licence: "MIT licence",
+        Project(name: "OrnaCodex (YACO)", uses: "Assessing items, including base stats.", licence: "MIT licence",
                 text: texts[0]),
-        Project(name: "Typefaces", uses: "The lettering of the game’s look: Cinzel Decorative for headings, Merriweather Sans for the rest.",
+        Project(name: "Typefaces", uses: "Headings in Cinzel Decorative, other text in Merriweather Sans.",
                 licence: "SIL Open Font License 1.1",
                 copyright: ["Copyright (c) 2012 Natanael Gama, with Reserved Font Name ‘Cinzel’", "Copyright 2019 The Merriweather Project Authors"],
                 text: texts[1]),
