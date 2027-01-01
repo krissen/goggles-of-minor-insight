@@ -5,11 +5,9 @@ import SwiftUI
 /// The wars read, kept in a file like the player record.
 enum WarStore {
     private static let lock = NSLock()
-    private static let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wars.json")
+    private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wars.json"), empty: WarLog()) { FrameSink.note($0) }
 
-    static func load() -> WarLog {
-        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(WarLog.self, from: $0) } ?? WarLog()
-    }
+    static func load() -> WarLog { file.load() }
 
     /// Where the kingdom keeps its wars on the web, as the player has typed it. Empty until then.
     static let trackerKey = "warTracker"
@@ -29,9 +27,9 @@ enum WarStore {
         var log = load()
         let joined = log.joinDoubles()
         guard joined > 0 else { return }
-        let old = file.deletingLastPathComponent().appendingPathComponent("wars-before-joining.json")
+        let old = file.url.deletingLastPathComponent().appendingPathComponent("wars-before-joining.json")
         try? FileManager.default.removeItem(at: old)
-        do { try FileManager.default.copyItem(at: file, to: old) } catch {
+        do { try FileManager.default.copyItem(at: file.url, to: old) } catch {
             return FrameSink.note("war: \(Int(joined)) saved wars are in two entries, not joined: no copy could be made")
         }
         update { $0.joinDoubles() }
@@ -43,10 +41,10 @@ enum WarStore {
     static func update(_ change: (inout WarLog) -> Void) -> WarLog {
         lock.lock()
         defer { lock.unlock() }
-        var log = load()
+        guard var log = file.read() else { return WarLog() }
         let before = log
         change(&log)
-        if log != before { try? JSONEncoder().encode(log).write(to: file, options: .atomic) }
+        if log != before { try? JSONEncoder().encode(log).write(to: file.url, options: .atomic) }
         for entry in log.wars {
             if let line = entry.war.contradiction, line != before.wars.first(where: { $0.id == entry.id })?.war.contradiction {
                 FrameSink.note(line)

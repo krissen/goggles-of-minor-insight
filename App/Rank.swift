@@ -8,20 +8,19 @@ import UniformTypeIdentifiers
 enum RankStore {
     private static let lock = NSLock()
     private static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-    private static let file = documents.appendingPathComponent("rank.json")
+    private static let file = KeptFile(documents.appendingPathComponent("rank.json"), empty: RankLog()) { FrameSink.note($0) }
     static let banner = documents.appendingPathComponent("banner.jpg")
 
     /// What a look at the record has read and not yet written. Touched only under the lock.
     nonisolated(unsafe) private static var held: RankLog?
 
-    private static func current() -> RankLog {
-        held ?? (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RankLog.self, from: $0) } ?? RankLog()
-    }
+    /// Nil when the file cannot be read.
+    private static func current() -> RankLog? { held ?? file.read() }
 
     static func load() -> RankLog {
         lock.lock()
         defer { lock.unlock() }
-        return current()
+        return current() ?? RankLog()
     }
 
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
@@ -31,7 +30,7 @@ enum RankStore {
     static func update(later: Bool = false, _ change: (inout RankLog) -> Void) -> RankLog {
         lock.lock()
         defer { lock.unlock() }
-        var log = current()
+        guard var log = current() else { return RankLog() }
         let before = log
         change(&log)
         for line in log.correct(events: Catalog.bundled.events) where line.days > 0 {
@@ -40,7 +39,7 @@ enum RankStore {
         if later {
             if log != before { held = log }
         } else if log != before || held != nil {
-            try? JSONEncoder().encode(log).write(to: file, options: .atomic)
+            try? JSONEncoder().encode(log).write(to: file.url, options: .atomic)
             held = nil
         }
         return log

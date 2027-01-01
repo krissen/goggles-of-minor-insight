@@ -5,23 +5,21 @@ import SwiftUI
 /// The kingdom raids the player has started, kept in a file like the wars.
 enum RaidStore {
     private static let lock = NSLock()
-    private static let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("raids.json")
+    private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("raids.json"), empty: RaidLog()) { FrameSink.note($0) }
 
-    static func load() -> RaidLog {
-        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode(RaidLog.self, from: $0) } ?? RaidLog()
-    }
+    static func load() -> RaidLog { file.load() }
 
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout RaidLog) -> Void) -> RaidLog {
         lock.lock()
         defer { lock.unlock() }
-        var log = load()
+        guard var log = file.read() else { return RaidLog() }
         let before = log
         change(&log)
         do {
             if log != before {
-                try JSONEncoder().encode(log).write(to: file, options: .atomic)
+                try JSONEncoder().encode(log).write(to: file.url, options: .atomic)
                 let changed = log
                 DispatchQueue.main.async { MainActor.assumeIsolated { Raids.shared.log = changed } }
             }
