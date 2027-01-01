@@ -26,7 +26,7 @@ Every button shows that it is pressed. What the press led to is told where the p
 
 ## Type
 
-The heading typeface, Cinzel Decorative, is for short headings in the game's look: the name of the app, the title of a page and the heading of a section. It is not used for a line with digits or with mixed upper and lower case, which it makes hard to read. Everything else is set in Merriweather Sans, and names of variables in the system's monospaced face. In code these are `Heading`, `.themedTitle()`, `.lookFont()` and `.footerFont()`.
+The heading typeface, Cinzel Decorative, is for short headings in the game's look: the name of the app, the title of a page and the heading of a section. It is not used for a line with digits or with mixed upper and lower case, which it makes hard to read. The one exception is “of Minor Insight” under Goggles on Start and About, the rest of the app’s name, which is never translated. Everything else is set in Merriweather Sans, and names of variables in the system's monospaced face. In code these are `Heading`, `.themedTitle()`, `.lookFont()` and `.footerFont()`.
 
 ## Lists
 
