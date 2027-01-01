@@ -4,6 +4,8 @@ Start a capture. In the game, tap Achievements in the menu and then the Player R
 
 The app saves every line that has a label and a value: the player's details, the three ranks, events, guilds, anguish and statistics. Each day has one measurement. Reading the record again the same day adds to it or replaces what has changed.
 
+A misread event name is corrected when it is close to one event in the app's list. Other names are saved as they were read. If a misread line and the right one have different values for the same day, both are kept. Hold a line on the Record tab to remove it.
+
 The Player record row on the Start tab has an orange mark while today's record is unfinished. The mark goes away when the app has seen the last section, STATISTICS, or when the day is over.
 
 The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it follows when you change your look.

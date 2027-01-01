@@ -143,7 +143,7 @@ public struct RaidReader {
     }
 
     /// Letters added, removed or changed between two texts.
-    private static func distance(_ a: String, _ b: String) -> Int {
+    static func distance(_ a: String, _ b: String) -> Int {
         let b = Array(b)
         var row = Array(0...b.count)
         for (i, x) in a.enumerated() {

@@ -1,0 +1,19 @@
+# Misread events get their listed names and the log says so once; an event that is not on the list is kept as read.
+# The labels are as the phone read them, the numbers are invented. Needs a catalog with event names (tools/import_yaco.py).
+screen events ocr=400
+0.5 0.1 0.90 EVENTS
+0.12 0.2 0.90 Rittfall
+0.86 0.2 0.90 Rank 50
+0.12 0.3 0.90 Reactfelled
+0.86 0.3 0.90 Rank 31
+0.12 0.4 0.90 Frostfallen
+0.86 0.4 0.90 Rank 17
+0.5 0.5 0.90 STATISTICS
+0.12 0.6 0.90 Monsters slain
+0.86 0.6 0.90 9 876
+at 0.5 events
+at 3 events
+end 16
+once 0 end record: event read as 'Rittfall' is 'Riftfall'
+once 0 end record: event read as 'Reactfelled' is 'Beastfelled'
+expect 0 end 4 values: Beastfelled = Rank 31 | Frostfallen = Rank 17 | Monsters slain = 9 876 | Riftfall = Rank 50
