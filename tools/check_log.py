@@ -176,6 +176,9 @@ VALUES = {
         r'"setting appearance: \(appearance)"': "one of the app's appearances",
         r'''"setting raids view \(pane.rawValue): \(on ? "on" : "off")"''': "one of the five views",
         "RaidLog.totalLine": "a fixed line in Sources",
+        "RaidLog.removedAllLine": "a fixed line in Sources",
+        r'"setting raid order in a day: \(dayOrder.rawValue)"': "one of the app's four orders",
+        r'"setting raid order in period and total: \(spanOrder.rawValue)"': "one of the app's four orders",
         r'"setting quality in a range: \(qualityChoice.rawValue)"': "one of the app's four choices",
     },
 }

@@ -49,6 +49,18 @@ final class ChoicesTests: XCTestCase {
         XCTAssertFalse(file.changesSections(in: new))
     }
 
+    func testTheRaidOrdersGoThroughAFile() throws {
+        // Never chosen, they are not written, and a file without them leaves the app's.
+        XCTAssertNil(Choices.current(in: old).raidOrderInDay)
+        new.set("spent", forKey: RaidLog.Order.dayKey)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual(new.string(forKey: RaidLog.Order.dayKey), "spent")
+        old.set("most", forKey: RaidLog.Order.dayKey)
+        old.set("alphabetical", forKey: RaidLog.Order.spanKey)
+        try throughAFile(Choices.current(in: old)).restore(to: new)
+        XCTAssertEqual([RaidLog.Order.dayKey, RaidLog.Order.spanKey].map { new.string(forKey: $0) }, ["most", "alphabetical"])
+    }
+
     /// An export from before the views: the two switches it holds are no longer read.
     func testReadsTheRaidSwitchesOfAnEarlierExport() throws {
         let file = try JSONDecoder().decode(Choices.self, from: Data(#"{"raids":true,"raidCalendar":false,"raidPeriods":true,"raidsDuo":true}"#.utf8))

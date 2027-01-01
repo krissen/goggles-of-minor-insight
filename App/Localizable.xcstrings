@@ -61,6 +61,26 @@
         }
       }
     },
+    "All raids, the earlier periods and the count in Total are removed. This cannot be undone. Export all data first if you want to keep the raids." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla raider, de tidigare perioderna och räkningen i Totalt tas bort. Det går inte att ångra. Exportera all data först om du vill ha kvar raiderna."
+          }
+        }
+      }
+    },
+    "Alphabetical" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alfabetisk"
+          }
+        }
+      }
+    },
     "Also in a war already read" : {
       "localizations" : {
         "sv" : {
@@ -254,6 +274,16 @@
         }
       }
     },
+    "Latest first" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste först"
+          }
+        }
+      }
+    },
     "Level" : {
       "localizations" : {
         "sv" : {
@@ -280,6 +310,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MIT-licens för formlerna"
+          }
+        }
+      }
+    },
+    "Most raids first" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flest raider först"
+          }
+        }
+      }
+    },
+    "Most spent first" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Högst kostnad först"
           }
         }
       }
@@ -444,6 +494,26 @@
         }
       }
     },
+    "Order in Period and Total" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordning i Period och Totalt"
+          }
+        }
+      }
+    },
+    "Order within a day" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordning inom en dag"
+          }
+        }
+      }
+    },
     "Quality" : {
       "localizations" : {
         "sv" : {
@@ -490,6 +560,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notiser om spelarstatistiken"
+          }
+        }
+      }
+    },
+    "Remove all raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort alla raider"
+          }
+        }
+      }
+    },
+    "Remove all raids?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort alla raider?"
           }
         }
       }
