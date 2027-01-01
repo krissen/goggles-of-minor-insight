@@ -4,7 +4,7 @@
 //   local/about_mock local/about-mock.png                                   (run from the repository root)
 //
 // A mock to choose from, not the app's code; the texts are English only until one is chosen. What the sources do not say
-// is written as [MISSING: …] in orange, and the row that an earlier decision on #71 kept out of the app is outlined.
+// is written as [MISSING: …] in orange.
 
 import AppKit
 import SwiftUI
@@ -43,16 +43,14 @@ private struct Words: View {
 
 private func link(_ caption: String) -> some View { Row(caption).foregroundStyle(Game.tint) }
 
-private var support: some View {
-    VStack(spacing: 0) {
-        link("Sponsor on GitHub")
-        Text("#71, 30 Dec: support link in the README only, none in the app").font(.system(size: 11)).foregroundStyle(.orange).padding(3)
-    }
-    .overlay(Rectangle().stroke(.orange, lineWidth: 2))
-}
-
-private let what = "GoMI reads your Orna screen and tells the quality of your items. Its keyboard types the name when you rename one. It also keeps your player record, your kingdom's wars and your raids."
+private let what = "GoMI is my companion app for Orna. It reads your screen and tells how good an item is, gomi (trash) or gold, and its keyboard types the name for you. GoMI also keeps your player record and your kingdom's wars and raids."
 private let fan = "A fan project, not affiliated with Northern Forge Studios."
+private var privacy: some View {
+    VStack(spacing: 0) {
+        link("Privacy")
+        Missing(what: "a privacy policy; App Review 5.1.1 asks for one")
+    }
+}
 
 private struct Short: View {
     var body: some View {
@@ -62,10 +60,11 @@ private struct Short: View {
             Row("Made by", .value("Kristian Niemi"))
             Row("Version", .value("0.1.0"))
             link("Documentation")
-            link("Source code")
             link("Report a fault")
-            support
-            Foot("Assessment formulas and base stats from YACO (OrnaCodex) by 67au. \(fan)")
+            link("Source code")
+            privacy
+            link("Sponsor me on GitHub")
+            Foot("Formulas and base stats from YACO (OrnaCodex) by 67au. \(fan)")
         }
     }
 }
@@ -74,24 +73,27 @@ private struct Full: View {
     var body: some View {
         Phone(title: "About", back: true) {
             Name()
-            Words(words: what + " Everything happens on the phone: no account and no server.")
-            Head(title: "The developer")
-            Row("Kristian Niemi", .value("krissen"), "Plays Orna, and built Goggles for a player's own needs and for other players.")
-            Missing(what: "a line or two about you, in your words")
+            Words(words: what + " Everything happens on your phone.")
+            Head(title: "Who makes it")
+            Words(words: "I am Kristian Niemi (krissen), a player. I built GoMI to scratch my personal, highly subjective needs, and I share it with other players.")
+                .padding(.top, 10)
+            Missing(what: "a line about you, in your words")
             Head(title: "Help")
             link("Documentation")
             link("Report a fault")
+            Foot("All faults in the app are mine. I will gladly fix them if I hear of them.")
             link("Source code")
-            Missing(what: "a way to reach you without a GitHub account")
             Head(title: "Support")
-            support
+            link("Sponsor me on GitHub")
+            Foot("A gift, entirely optional.")
             Head(title: "Thanks to")
             Row("YACO (OrnaCodex), 67au", .nothing, "Assessment formulas and base stats. MIT licence.")
             Row("Orna Fight Tracker, Pokrzywnik", .nothing, "The list of element words.")
             Row("Cinzel Decorative, Merriweather Sans", .nothing, "Typefaces. SIL Open Font License 1.1.")
             link("Licences")
+            privacy
             Row("Version", .value("0.1.0"))
-            Foot("\(fan) The game, its names and its art belong to them. Goggles is free software under the MIT licence.")
+            Foot("\(fan) The game, its names and its art belong to them. GoMI is free software under the MIT licence.")
         }
     }
 }
