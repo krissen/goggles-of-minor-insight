@@ -4,6 +4,8 @@
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
 # raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
+# raids-kept, raids-keptpage, raids-locked, war-kept, record-kept and wishlists-kept are the warning about a saved file that cannot be read: a broken file,
+# the page behind the row, and a file that cannot be opened. Name them last, since the files stay as they leave them.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
@@ -210,6 +212,8 @@ cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
 /usr/bin/sed -i '' -e 's/@State var chosen = RaidLog.Pane.day$/@State var chosen = RaidLog.Pane(rawValue: UserDefaults.standard.string(forKey: "pane") ?? "") ?? .day/' \
     -e 's/@State private var showsAll = false$/@State private var showsAll = UserDefaults.standard.bool(forKey: "all")/' \
     -e '/private func kindRows/,$s/let open = isOpen(id, from: false)$/let open = isOpen(id, from: kind.name == UserDefaults.standard.string(forKey: "open"))/' "$work/Sources/Raids.swift"
+/usr/bin/sed -i '' 's/{ AllRaidsView() }$/{ if UserDefaults.standard.bool(forKey: "keptPage") { KeptPage(kind: .raids, file: RaidStore.file) } else { AllRaidsView() } }/' "$work/Sources/Raids.swift"
+/usr/bin/sed -i '' 's/^private struct KeptPage/struct KeptPage/' "$work/Sources/Kept.swift"
 # The app's first page and template page, without the capture that follows them in the file.
 sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
@@ -315,6 +319,16 @@ struct SheetPage: View {
     init() {
         // Every section and block on, so that each is drawn.
         for key in [Part.kingdom.key, RaidLog.key] { UserDefaults.standard.set(true, forKey: key) }
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let raids = documents.appendingPathComponent("raids.json")
+        // What an earlier launch left as a file that cannot be read.
+        if raids.hasDirectoryPath || (try? raids.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { try? FileManager.default.removeItem(at: raids) }
+        if let name = UserDefaults.standard.string(forKey: "broken") { try? Data("broken".utf8).write(to: documents.appendingPathComponent(name + ".json")) }
+        // A folder where the file should be cannot be read, as a file that iOS protects.
+        if UserDefaults.standard.bool(forKey: "locked") {
+            try? FileManager.default.removeItem(at: raids)
+            try? FileManager.default.createDirectory(at: raids, withIntermediateDirectories: false)
+        }
         RaidStore.update { log in
             guard log.entries.isEmpty else { return }
             // Invented: a day of 50 raids and one raid of its own, and three years before it (issue #119).
@@ -497,6 +511,12 @@ for language in ${APP_LANGUAGE:-en}; do
             extra=()
             case $name in
             raids) extra=(-open "Arisen Morrigan") ;;
+            raids-kept) name=raids extra=(-broken raids) ;;
+            raids-keptpage) name=raids extra=(-broken raids -all YES -keptPage YES) ;;
+            raids-locked) name=raids extra=(-locked YES) ;;
+            war-kept) name=war extra=(-broken wars) ;;
+            record-kept) name=record extra=(-broken rank) ;;
+            wishlists-kept) name=wishlists extra=(-broken wishlists) ;;
             raids-*)
                 extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES -open "Arisen Morrigan")
                 [ "$name" != raids-all ] || extra=(-pane total -all YES)
