@@ -183,7 +183,7 @@ The rule rests on eleven starts in eight recordings and three holds that were le
 - A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
 - Only text counts. Colour fails, since a berserk raid's button is red.
 - Names are compared without "(BERSERK)", which can differ between the two pages.
-- The cost is the grouped digits that most reads give, since the coin can read as a digit.
+- The cost is the grouped digits that most reads give. The coin in front reads as a sign, as a digit or not at all. On a phone it read as a 9 in most looks at a page that cost 650 orns, so 9 650 is left out when a read with a sign for the coin gave 650. A digit cannot simply be dropped: one recording reads 1 300 with no coin in some looks.
 - A cost page is not followed past the list of raids: a started page seen after the list is not counted for it. One seen before the list counts also when it is read after it (a kept stop). A scrolled list cannot be recognised.
 - The started page can last only 1.4 s, so the app must read faster while a start is awaited.
 - A lobby counts nothing. The game does not show whether two players share the cost.

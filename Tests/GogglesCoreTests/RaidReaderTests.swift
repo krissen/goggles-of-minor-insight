@@ -244,6 +244,32 @@ final class RaidReaderTests: XCTestCase {
         XCTAssertEqual(Self.starts(events).map(\.cost), [9650, 650])
     }
 
+    /// The coin is read as a 9 in most looks at a page (#114). The lines are a phone's, of 1 January 2027: a read with a
+    /// sign for the coin says what the number is.
+    func testACoinMostlyReadAsADigit() {
+        func page(_ raid: String, _ line: String) -> [String] { ["Kingdom Raid", raid, line, "START RAID"] }
+        let visits = [
+            ("DRACON (BERSERK)", ["9 650", "9 650", "9 650", "9 650", "9 650", "9 650", "9 650", "• 650", "9 650", "• 650", "9 650", "9 650"], 650),
+            ("DRACON", ["9 650", "9 650", "9 650", "9 650", "9 650", "9 650", "9 650", "$ 650", "9 650", "9 650", "$ 650", "$ 650"], 650),
+            ("DRACON", ["9 650", "9 650", "9 650", "9 650", "$ 650", "9 650", "9 650", "9 650", "$ 650"], 650),
+            ("ARIES", ["% 2 300", "% 2 300", "% 2 300", "% 2 300", "% 2 300"], 2300),
+            ("PERSEUS", ["% 2 300", "% 2 300", "% 2 300", "% 2 300", "• 2 300", "% 2 300", "% 2 300"], 2300),
+            // Recording raid-start-2026-12-29-1043 reads no coin at all in some looks: the 1 of 1 300 is not a coin.
+            ("SCRUUG", ["1 300", "1 300", "9 1 300"], 1300),
+            ("SCRUUG", ["1 300", "1 300"], 1300),
+            // A number that a sign was read before stands, whatever else was read.
+            ("FOMOR", ["% 9 650", "9 650", "% 650"], 9650),
+        ]
+        var at = 0.0, rows: [Row] = []
+        for (raid, costs, _) in visits {
+            rows += costs.map { at += 1; return (at, page(raid, "Costs: \($0) orns")) }
+            at += 1
+            rows.append((at, Self.started(raid)))
+            at += 20
+        }
+        XCTAssertEqual(Self.starts(Self.events(rows)).map(\.cost), visits.map(\.2))
+    }
+
     func testNoStartIsAwaitedAfterTheList() {
         var reader = RaidReader()
         let at = { Date(timeIntervalSince1970: $0) }

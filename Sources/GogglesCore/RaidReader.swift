@@ -16,7 +16,7 @@ public struct RaidReader {
     /// The reads of cost pages, the lists of raids and the started pages counted, each at the time the screen was seen.
     /// A kept stop is read after newer frames, so what a started page follows is found by those times, not by which was
     /// read first.
-    private var costs: [(raid: String, cost: Int, seen: Date)] = []
+    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date)] = []
     private var lists: [Date] = []
     private var counted: [Date] = []
     /// shortcut: what is this much older than the newest read is forgotten; longer only if stops are ever read later.
@@ -68,8 +68,8 @@ public struct RaidReader {
             return said + started(raid, berserk: read != title, at: time)
         }
         showing = nil
-        guard lines.contains(where: { $0.contains("START RAID") }), let cost = lines.lazy.compactMap(Self.cost).first else { return said }
-        costs.append((raid, cost, time))
+        guard lines.contains(where: { $0.contains("START RAID") }), let (cost, signed) = lines.lazy.compactMap(Self.cost).first else { return said }
+        costs.append((raid, cost, signed, time))
         // Only the newest cost page is said.
         guard !costs.contains(where: { $0.seen > time }), let page = page(at: time), saidCost.map({ !same($0.raid, page.raid) || $0.cost != page.cost }) ?? true
         else { return said }
@@ -83,13 +83,15 @@ public struct RaidReader {
         let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
         guard let last = before.last else { return nil }
         var (first, votes, from) = (last.raid, [last.cost: 1], last.seen)
+        var signed: Set<Int> = last.signed ? [last.cost] : []
         for read in before.dropLast().reversed() {
             guard same(read.raid, last.raid), from.timeIntervalSince(read.seen) <= Self.limit,
                   !(lists + counted).contains(where: { $0 > read.seen && $0 < from }) else { break }
             (first, from) = (read.raid, read.seen)
             votes[read.cost, default: 0] += 1
+            if read.signed { signed.insert(read.cost) }
         }
-        return (first, Self.most(votes), last.seen)
+        return (first, Self.most(votes, signed: signed), last.seen)
     }
 
     private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
@@ -152,16 +154,22 @@ public struct RaidReader {
         return row[b.count]
     }
 
-    /// The number before "orns". The coin in front of it is read as a sign, or now and then as a digit, which the
-    /// other reads of the page outvote. A leading zero is a misreading too.
-    private static func cost(_ line: String) -> Int? {
-        line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression)
-            .flatMap { Int(line[$0].filter { $0 != " " }) }
+    /// The number before "orns", and whether anything was read between "Costs:" and it: the coin as a sign or a digit.
+    /// The coin can also be read as a 9 with nothing else before it, and 650 orns then reads as 9 650. A leading zero
+    /// is a misreading.
+    private static func cost(_ line: String) -> (orns: Int, signed: Bool)? {
+        guard let number = line.range(of: #"(?<!\d)[1-9]\d{0,2}(?: ?\d{3})*(?= ?orns)"#, options: .regularExpression),
+              let orns = Int(line[number].filter { $0 != " " }) else { return nil }
+        let before = line[..<number.lowerBound].replacingOccurrences(of: "Costs:", with: "")
+        return (orns, !before.allSatisfy(\.isWhitespace))
     }
 
-    /// The cost most reads gave, the smaller of two read equally often: a coin read as a digit makes it larger.
-    private static func most(_ costs: [Int: Int]) -> Int {
-        costs.max { ($0.value, $1.key) < ($1.value, $0.key) }!.key
+    /// The cost most reads gave, the smaller of two read equally often. A number of four digits that only lacks a sign
+    /// is left out when its last three were read after one: its first digit was the coin, however often it was read so.
+    /// A page never read with a sign cannot be told apart this way.
+    private static func most(_ costs: [Int: Int], signed: Set<Int>) -> Int {
+        costs.filter { cost, _ in !(1_000..<10_000 ~= cost && !signed.contains(cost) && signed.contains(cost % 1_000)) }
+            .max { ($0.value, $1.key) < ($1.value, $0.key) }!.key
     }
 }
 
