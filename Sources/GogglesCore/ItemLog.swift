@@ -53,9 +53,9 @@ public struct ItemLog: Codable, Equatable {
             var new = self
             new.id = old.id
             new.item = item ?? old.item
-            if new.copy.quality == nil, old.copy.quality != nil { (new.copy.quality, new.name) = (old.copy.quality, old.name) }
-            new.copy.level = copy.level ?? old.copy.level
-            new.copy.wearing = copy.wearing ?? old.copy.wearing
+            // The name carries the quality, so the two are kept from the same reading.
+            if copy.quality == nil, old.copy.quality != nil { new.name = old.name }
+            new.copy = old.copy.followed(by: copy)
             return new
         }
     }
