@@ -95,7 +95,11 @@ final class UNUserNotificationCenter {
     /// The longest the app asks a notice to wait in a run.
     static let longestWait = 2.5
     func add(_ request: UNNotificationRequest, withCompletionHandler done: ((Error?) -> Void)? = nil) {
-        let show = DispatchWorkItem { Replay.out("TOLD  \(request.content.title): \(request.content.body)") }
+        let show = DispatchWorkItem {
+            Replay.out("TOLD  \(request.content.title): \(request.content.body)")
+            // What a tap on it goes by.
+            Replay.out("KIND  \(request.identifier) \(request.content.userInfo["kind"] ?? "none")")
+        }
         lock.withLock {
             waiting.removeValue(forKey: request.identifier)?.cancel()
             if let trigger = request.trigger as? UNTimeIntervalNotificationTrigger {

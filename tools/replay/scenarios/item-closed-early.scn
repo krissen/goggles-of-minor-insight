@@ -1,6 +1,7 @@
-# An adorned item is closed before Slots: the page that follows gets no signal. The adornment rows are a recorded reading,
+# An adorned item is closed before Slots: the page that follows gets no signal. The signal says
+# that it is from an item. The adornment rows are a recorded reading,
 # the rest of the page is invented.
-setting stopSignal vibration
+setting stopSignal silent
 setting warReadVibration true
 screen elsewhere ocr=400
 0.30 0.150 0.90 Achievements
@@ -111,5 +112,7 @@ at 0.5 i1
 at 4 i2
 at 7 elsewhere
 end 12
-once 4 7 stop signal: vibration asked, times: 1
-never 7 end vibration asked
+once 4 7 KIND  stop itemStop
+never 7 end KIND  stop itemStop
+never 0 end KIND  stop stop
+never 0 end vibration asked

@@ -1,6 +1,6 @@
 # From the half-read player record straight to the War page: the stops of the war are signalled at once, as from any other
-# page. Names and numbers are invented.
-setting stopSignal vibration
+# page, and each signal says which page it is from, so that a tap on it opens the right one. Names and numbers are invented.
+setting stopSignal silent
 setting warReadVibration true
 screen r1 ocr=400
 plain
@@ -132,6 +132,8 @@ at 7 war-top
 at 12 war-1
 at 16 war-2
 end 24
-once 3.5 5 stop signal: vibration asked, times: 1
-once 12 13 stop signal: vibration asked, times: 1
-once 16 17 stop signal: vibration asked, times: 1
+once 3.5 5 KIND  stop recordStop
+once 12 13 KIND  stop stop
+once 16 17 KIND  stop stop
+never 7 end KIND  stop recordStop
+never 0 end KIND  war none

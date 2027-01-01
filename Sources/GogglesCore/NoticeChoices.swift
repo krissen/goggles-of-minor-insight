@@ -13,6 +13,9 @@ public enum NoticeChoice: String, CaseIterable {
 public enum NoticeKind: String, CaseIterable {
     case item, record, warStart, warList, warRead, warAgain, warScrollAgain, stop, recordStop, itemStop, raid, captureStopped
 
+    /// Where a notification carries its kind. Its identifier does not tell the record's stop from the war's.
+    public static let infoKey = "kind"
+
     /// The switches that all have to be on for it: the war's own switch covers every notice of the war.
     public var choices: [NoticeChoice] {
         switch self {

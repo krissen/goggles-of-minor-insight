@@ -1733,6 +1733,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             done?(nil)
             return
         }
+        if let kind { content.userInfo[NoticeKind.infoKey] = kind.rawValue }
         let sent = ownNotices.withLock { notices in
             notices.add(title: content.title, body: content.body)
             return notices
