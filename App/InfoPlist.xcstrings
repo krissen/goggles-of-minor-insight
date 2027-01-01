@@ -23,13 +23,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone."
+            "value" : "Saved with your rank measurements, to tell which region a regional rank is for. It leaves the phone only in your backups and the files you export."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sparas med dina placeringar, för att veta vilken region en regional placering gäller. Den stannar på den här telefonen."
+            "value" : "Sparas med dina placeringar, för att veta vilken region en regional placering gäller. Den lämnar telefonen bara i dina säkerhetskopior och i filerna du exporterar."
           }
         }
       }

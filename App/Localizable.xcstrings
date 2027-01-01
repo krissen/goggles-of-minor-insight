@@ -4880,12 +4880,12 @@
         }
       }
     },
-    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
+    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place is kept on this phone, and goes into your backups and the files you export." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
           }
         }
       }
@@ -5160,12 +5160,12 @@
         }
       }
     },
-    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten och i dina säkerhetskopior. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
           }
         }
       }
