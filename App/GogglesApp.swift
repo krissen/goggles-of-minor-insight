@@ -71,6 +71,7 @@ struct GogglesApp: App {
             // Asked at launch: asked together with the system picker, the prompt never appeared.
             .task { await capture.requestNotifications() }
             .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
+            .onChange(of: actions.side, initial: true) { _, side in if side != nil { open = .kingdom } }
             // On the way in or out, "inactive", it stays as it was.
             .onChange(of: scenePhase, initial: true) { _, phase in if phase != .inactive { capture.inFront(phase == .active) } }
             .onChange(of: scenePhase, initial: true) { _, phase in capture.app(phase == .active ? "active" : phase == .inactive ? "inactive" : "background") }

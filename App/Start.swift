@@ -72,8 +72,8 @@ struct StartView: View {
             Section {
                 row("Items", .inventory, on: inventory, String(localized: "Open an item in your inventory.")) { _ in capture.item?.lastRead }
                 row("Player record", .record, on: record, String(localized: "Open Player Record in the game, under Achievements, and scroll to the end.")) { capture.rank.lastRead(now: $0) }
-                row("Kingdom war", .kingdom, on: kingdom, String(localized: "Open your kingdom's War page and scroll Attack and Defense to their ends.")) { capture.wars.lastRead(now: $0) }
-                row("Kingdom raids", .kingdom, on: raids, String(localized: "Open a raid of your kingdom, wait until its cost shows, and start it.")) { _ in counted.log.lastRead }
+                row("Kingdom war", .kingdom, side: .war, on: kingdom, String(localized: "Open your kingdom's War page and scroll Attack and Defense to their ends.")) { capture.wars.lastRead(now: $0) }
+                row("Kingdom raids", .kingdom, side: .raids, on: raids, String(localized: "Open a raid of your kingdom, wait until its cost shows, and start it.")) { _ in counted.log.lastRead }
             } header: {
                 Heading("The app scans for")
             }
@@ -82,11 +82,14 @@ struct StartView: View {
     }
 
     /// Drawn anew each minute, since a day that goes by changes both what a row says and when it says it was.
-    private func row(_ name: LocalizedStringKey, _ part: Part, on: Bool, _ prompt: String, last: @escaping (Date) -> LastRead?) -> some View {
+    private func row(_ name: LocalizedStringKey, _ part: Part, side: KingdomSide? = nil, on: Bool, _ prompt: String, last: @escaping (Date) -> LastRead?) -> some View {
         TimelineView(.everyMinute) { minute in
             if on {
                 let last = last(minute.date)
-                ScanRow(name: name, text: last?.what ?? prompt, when: last?.when(now: minute.date), isLeft: last?.isLeft == true) { opens(part) }
+                ScanRow(name: name, text: last?.what ?? prompt, when: last?.when(now: minute.date), isLeft: last?.isLeft == true) {
+                    if let side { NoticeActions.shared.side = side }
+                    opens(part)
+                }
             } else {
                 VStack(alignment: .leading) {
                     Text(name)
