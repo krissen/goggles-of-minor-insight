@@ -39,7 +39,7 @@ enum RankStore {
         if later {
             if log != before { held = log }
         } else if log != before || held != nil {
-            try? JSONEncoder().encode(log).write(to: file.url, options: .atomic)
+            try? file.write(log)
             held = nil
         }
         return log

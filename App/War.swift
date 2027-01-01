@@ -44,7 +44,7 @@ enum WarStore {
         guard var log = file.read() else { return WarLog() }
         let before = log
         change(&log)
-        if log != before { try? JSONEncoder().encode(log).write(to: file.url, options: .atomic) }
+        if log != before { try? file.write(log) }
         for entry in log.wars {
             if let line = entry.war.contradiction, line != before.wars.first(where: { $0.id == entry.id })?.war.contradiction {
                 FrameSink.note(line)

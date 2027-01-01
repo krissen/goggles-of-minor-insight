@@ -19,7 +19,7 @@ enum RaidStore {
         change(&log)
         do {
             if log != before {
-                try JSONEncoder().encode(log).write(to: file.url, options: .atomic)
+                try file.write(log)
                 let changed = log
                 DispatchQueue.main.async { MainActor.assumeIsolated { Raids.shared.log = changed } }
             }

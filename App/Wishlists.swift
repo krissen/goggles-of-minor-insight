@@ -22,7 +22,7 @@ enum WishlistStore {
         let before = lists
         change(&lists)
         if lists != before {
-            try? JSONEncoder().encode(lists).write(to: file.url, options: .atomic)
+            try? file.write(lists)
             NotificationCenter.default.post(name: changed, object: nil)
         }
         return lists

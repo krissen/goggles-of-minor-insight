@@ -99,7 +99,7 @@ NOT_LOGGED = {
 # Lines that are let through although the form does not show what they take in, by file and the line as written, with
 # what that is. A line that changes is asked about again.
 VALUES = {
-    "Sources/GogglesCore/KeptFile.swift": {r'"\(url.lastPathComponent): the file cannot be read and is left as it is"': "the app's own file name"},
+    "Sources/GogglesCore/KeptFile.swift": {r'"\(url.lastPathComponent): the file cannot be read and is left as it is"': "the app's own file name", r'"\(url.lastPathComponent): the file could not be understood and is moved to \(aside.lastPathComponent)"': "the app's own file names and the time"},
     "App/Rank.swift": {
         "$0": "KeptFile's line, with the app's own file name",
         r'''"record: saved line '\(line.read)' merged into '\(line.name)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both"''': "a label at most two letters from a line the game has, and that line",
