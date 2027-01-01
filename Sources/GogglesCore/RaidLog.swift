@@ -266,6 +266,7 @@ extension RaidReader.Event {
                          seen.orange, seen.looks, Int(seen.most * 100), seen.first, seen.last))
         case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
         case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
+        case .notCounted(let raid, .noHold): "raid: \(raid) not counted: START RAID was not seen held, so another player may have started it"
         case .notCounted(let raid, .limitPassed):
             "raid: \(raid) not counted: more than \(Int(RaidReader.limit)) s since its cost page was read"
         }

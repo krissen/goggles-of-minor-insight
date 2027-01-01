@@ -120,6 +120,14 @@ final class RaidHoldTests: XCTestCase {
                        "raid: hold on DRACON: orange in 21 of 60 looks, up to \(Int(seen.most * 100)) %, from 4.0 to 2.0 s before its started page was seen")
     }
 
+    func testARaidStartedWithoutAHoldIsNotCounted() {
+        func counted(_ events: [RaidReader.Event]) -> Int { events.count { if case .started = $0 { true } else { false } } }
+        XCTAssertEqual(counted(events()), 1)
+        XCTAssertEqual(counted(events(held: nil)), 0)
+        XCTAssertEqual(counted(events(held: 0...1, list: 2)), 0)
+        XCTAssertEqual(events(held: nil).count { $0 == .notCounted(raid: "DRACON", .noHold) }, 1)
+    }
+
     func testNoOrangeBeforeAStartIsSaidToo() {
         XCTAssertEqual(seen(events(held: nil)).map(\.orange), [0])
         XCTAssertEqual(seen(events(button: nil)).map(\.orange), [0])

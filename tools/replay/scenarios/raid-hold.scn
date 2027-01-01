@@ -1,4 +1,4 @@
-# The log says at each started page whether START RAID was seen filled with orange before it, as it is while the player holds it.
+# A raid counts when START RAID was seen filled with orange before its started page, as it is while the player holds it. One that starts without that is another player's.
 # Raid names are the game's. The colours, the hold's 1.8 s and the 2.5 s to the started page are from recordings of 2026-12-28 to 2027-01-01.
 screen cost ocr=400
 start 0.511 0
@@ -94,7 +94,9 @@ end 21
 once 0 12 log   raid: hold on Dracon: orange in 4 of
 expect 0 12 looks, up to 9
 once 0 12 RAID  Dracon 650
-once 12 end log   raid: hold on Fomor: no orange,
-once 12 end RAID  Dracon 650, Fomor 650
+expect 12 end log   raid: hold on Fomor: no orange,
+expect 12 end log   raid: Fomor not counted: START RAID was not seen held
+never 12 end RAID  
+never 12 end TOLD  Raid started
 once 0 end log   raid: frames come as BGRA
 expect 0 end looks for a hold,

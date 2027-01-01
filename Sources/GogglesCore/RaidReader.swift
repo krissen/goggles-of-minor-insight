@@ -1,7 +1,7 @@
 import Foundation
 
 /// Tells from the game's texts that the player started a kingdom raid: the raid's page with its cost, then within
-/// `limit` seconds the same raid's page as started. docs/developer/prior-art.md says how this was measured.
+/// `limit` seconds the same raid's page as started, with START RAID seen held before it. docs/developer/prior-art.md says how this was measured.
 public struct RaidReader {
     public struct Start: Equatable {
         public let raid: String
@@ -114,6 +114,7 @@ public struct RaidReader {
         let held = hold?.seen(at: costs.filter { $0.seen > since && $0.seen < time }.compactMap(\.button), since: since, to: time)
         if new, let held { events.append(.held(raid: page.raid, held)) }
         guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
+        if let held, held.orange == 0 { return not(.noHold) }
         counted.append(time)
         saidCost = nil
         events.append(.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk)))
@@ -182,7 +183,7 @@ public struct RaidReader {
 
 extension RaidReader {
     public enum Reason: Equatable {
-        case noCostPage, limitPassed, otherName(String)
+        case noCostPage, limitPassed, noHold, otherName(String)
     }
 
     public enum Event: Equatable {
