@@ -37,7 +37,7 @@ LOGGED = re.compile(r"\b(note|noteEdit|noteWithBattery)\(|\blogged(:| \+?=) ")
 # fmt: off
 NOT_SHOWN = {
     # app: keys, identifiers, file names, formats, log lines, the game's words
-    "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
+    "of Minor Insight", "Goggles of Minor Insight", "-testNotification", "BuildInfo", "CFBundleShortVersionString", "txt", "unknown",
     "version \\(version), build \\(built.trimmingCharacters(in: .whitespacesAndNewlines))",
     "ANGUISH", "Achievements", "CinzelDecorative-Bold", "DateTimeOriginal", "EVENTS", "GUILDS",
     "captureByStops", "stopSignal", "stopSignalTime", "stopVibration", "ownNotices", "wars-before-joining.json", "goggles.vibrations", "stop signal", "war read", "stopHold", "stopLimit", "goggles.looks", "goggles.stops", "warQuiet", "war-read", "read-again", "stop", "stops-read", "capture-stopped",
