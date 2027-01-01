@@ -900,7 +900,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 }
                 // Asked only when one of them is evidently of the record; others only look like it.
                 let log = RankStore.load()
-                if !undated.contains(where: { log.holds(Self.screen($0.found)) }) { undated = [] }
+                if !undated.contains(where: { log.holds(Self.screen($0.found), events: Catalog.bundled.events) }) { undated = [] }
                 let pairs = file(War.filingOrder(warScreens ?? [])).pairs
                 warScreens = nil
                 done.resume(returning: (names, recordDays, undated.count, pairs, headless))
@@ -1544,7 +1544,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     awaitRecordLookOver()
                 }
             }
-            recordSeen = live && log.holds(screen)
+            recordSeen = live && log.holds(screen, events: Catalog.bundled.events)
             // Not with stops passed over, since the player is then asked to scroll through it again.
             if recordSeen, recordEnd, !recordRead, screen.reachesEnd, looks.sync(execute: { reader.missed }) == 0 {
                 recordRead = true
