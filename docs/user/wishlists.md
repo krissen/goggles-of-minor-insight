@@ -1,6 +1,6 @@
 # Wishlists
 
-A wishlist holds the items you want for a build, slot by slot. When the app assesses an item that is on one of your lists, the title of the notification begins with an emoji and the text names the list, with the rank of the item if it has one. The emoji is a party face. Choose another, or none, in Found-it emoji on the Wishlists page.
+A wishlist holds the items you want for a build, slot by slot. When the app assesses an item that is on one of your lists, the title of the notification begins with an emoji and the text names the list, with the rank of the item if it has one. The emoji is a party face. Change or remove it in Found-it emoji on the Wishlists page.
 
 Tap Your lists under Wishlists on the Inventory tab to import a list from a file, to see its entries, to share it or to remove it. You cannot write or change lists in the app, and it comes with none. A list that you have already imported is not added again. A changed list is added beside the old one, which you can then remove.
 

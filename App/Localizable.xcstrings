@@ -414,12 +414,12 @@
         }
       }
     },
-    "Off: no notifications. On: a notification as soon as the war is read, and later of new outcomes or that nothing is new." : {
+    "Off: no notifications. On: a notification when you open a war already read, and later one about new outcomes or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis. På: en notis direkt om att kriget är läst, sedan om nya utfall eller om att inget är nytt."
+            "value" : "Av: ingen notis. På: en notis när du öppnar ett redan läst krig, och senare en om nya utfall eller om att inget är nytt."
           }
         }
       }
@@ -1510,12 +1510,12 @@
         }
       }
     },
-    "If your kingdom lists its wars on a web page, the names are spelt right there. The app fetches the page only when you tap the button, and spells kingdom and player names by it. A name you have corrected stays as you wrote it." : {
+    "If your kingdom lists its wars on a web page, the app can take the spelling of the names from it. The app fetches the page only when you tap the button. A name you have corrected stays as you wrote it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Om riket för sina krig på en webbsida är namnen rättstavade där. Appen hämtar sidan bara när du trycker på knappen och stavar riken och spelare efter den. Ett namn som du har rättat står kvar."
+            "value" : "Om riket för sina krig på en webbsida kan appen hämta stavningen av namnen därifrån. Appen hämtar sidan bara när du trycker på knappen. Ett namn som du har rättat står kvar."
           }
         }
       }
@@ -2640,12 +2640,12 @@
         }
       }
     },
-    "On it, lower: %@." : {
+    "Lower quality: %@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På föremålet, lägre: %@."
+            "value" : "Lägre kvalitet: %@."
           }
         }
       }
@@ -3745,7 +3745,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Uppgraderingsnivå"
+            "value" : "Föremålets level"
           }
         }
       }
@@ -3840,12 +3840,12 @@
         }
       }
     },
-    "The war's data is deleted from this phone." : {
+    "Everything read from this war is deleted from this phone." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Krigets uppgifter raderas från den här telefonen."
+            "value" : "Allt som lästs av kriget raderas från den här telefonen."
           }
         }
       }
@@ -4330,12 +4330,12 @@
         }
       }
     },
-    "Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Typing it again teaches it more." : {
+    "Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Each time you type it again, the keyboard learns more." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skriv en kort text så lär sig tangentbordet var du träffar varje tangent. Det ersätter det fasta avståndet nedanför. Skriver du den igen lär det sig mer."
+            "value" : "Skriv en kort text så lär sig tangentbordet var du träffar varje tangent. Det ersätter det fasta avståndet nedanför. Varje gång du skriver den igen lär sig tangentbordet mer."
           }
         }
       }
@@ -4375,7 +4375,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Här visas dina placeringar, ett diagram över dem över tid och alla värden ur Player Record."
+            "value" : "När placeringarna är lästa visas de här, med ett diagram över tid och alla värden ur Player Record."
           }
         }
       }
@@ -4420,12 +4420,12 @@
         }
       }
     },
-    "Open Player Record in the game, under Achievements, and scroll to the end." : {
+    "Open Player Record under Achievements in the game and scroll to the end." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Öppna Player Record i spelet, under Achievements, och bläddra till slutet."
+            "value" : "Öppna Player Record under Achievements i spelet och bläddra till slutet."
           }
         }
       }
@@ -4700,12 +4700,12 @@
         }
       }
     },
-    "The scans of this list's items are forgotten." : {
+    "The scans of the items on this list are deleted." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skanningarna av listans föremål glöms."
+            "value" : "Skanningarna av föremålen i listan raderas."
           }
         }
       }
@@ -4920,12 +4920,12 @@
         }
       }
     },
-    "Notifications tell you what the app finds during a capture." : {
+    "You get notifications about what the app finds during a capture." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notiser berättar vad appen hittar under en avläsning."
+            "value" : "Du får notiser om vad appen hittar under en avläsning."
           }
         }
       }
@@ -5000,12 +5000,12 @@
         }
       }
     },
-    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+    "For haptics, also turn on Allow Full Access under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Goggles. Appen använder åtkomsten bara till det, så låt den vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+            "value" : "För haptik ska Tillåt full åtkomst också slås på under Inställningar › Allmänt › Tangentbord › Tangentbord › Goggles. Appen använder åtkomsten bara till det, så låt den vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
           }
         }
       }
@@ -5020,22 +5020,22 @@
         }
       }
     },
-    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. Or scan a screenshot of the page." : {
+    "Start a capture, open Player Record under Achievements in the game and scroll to the end. Or scan a screenshot of the page." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Eller skanna en skärmbild av sidan."
+            "value" : "Starta en avläsning, öppna Player Record under Achievements i spelet och bläddra till slutet. Eller skanna en skärmbild av sidan."
           }
         }
       }
     },
-    "The app reads several screenshots of one item, from the top down to its slots, as one scroll." : {
+    "Take several screenshots of one item from the top down to its slots, and the app reads them as one scroll." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appen läser flera skärmbilder av ett föremål, uppifrån och ned till Slots, som en enda bläddring."
+            "value" : "Ta flera skärmbilder av ett föremål uppifrån och ned till Slots, så läser appen dem som en enda bläddring."
           }
         }
       }
@@ -5290,12 +5290,12 @@
         }
       }
     },
-    "Its scans are forgotten. The count of times seen stays." : {
+    "The scans of this item are deleted. The count of times seen stays." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skanningarna av det glöms. Antalet gånger det setts står kvar."
+            "value" : "Skanningarna av det här föremålet raderas. Antalet gånger det setts står kvar."
           }
         }
       }
@@ -5350,12 +5350,12 @@
         }
       }
     },
-    "For test runs, with Save diagnostics on. The log always has the readings that take over a second; the first switch adds all the others. The other three change how the text is read, for comparison." : {
+    "For test runs. Turn on Save diagnostics first. Readings that take over a second are always logged; the first switch logs every reading. The other three change how the text is read, for comparison." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För provkörningar, med Spara diagnostik på. Avläsningar som tar över en sekund skrivs alltid i loggen; med det första reglaget skrivs alla. De tre andra ändrar hur texten läses, för jämförelse."
+            "value" : "För provkörningar. Slå först på Spara diagnostik. Avläsningar som tar över en sekund loggas alltid; det första reglaget loggar varje avläsning. De tre andra ändrar hur texten läses, för jämförelse."
           }
         }
       }
@@ -5560,12 +5560,12 @@
         }
       }
     },
-    "Quality in percent; if several fit, as chosen in Settings; ? if none fits" : {
+    "Quality in percent. If several fit, your choice in Settings applies. If none fits, it says ?." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvalitet i procent; vid flera enligt valet i Inställningar; ? när ingen passar"
+            "value" : "Kvalitet i procent. Om flera passar gäller valet i Inställningar. Om ingen passar står det ?."
           }
         }
       }

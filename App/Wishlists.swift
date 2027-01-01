@@ -259,7 +259,7 @@ struct WishlistPage: View {
             .confirmationDialog("Clear the scans?", isPresented: $asksClearing, titleVisibility: .visible) {
                 Button("Clear", role: .destructive) { clear() }
             } message: {
-                Text("The scans of this list's items are forgotten.")
+                Text("The scans of the items on this list are deleted.")
             }
     }
 
@@ -316,7 +316,7 @@ struct WishlistPage: View {
         .confirmationDialog("Remove this copy?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
             Button("Remove", role: .destructive) { remove() }
         } message: {
-            Text("Its scans are forgotten. The count of times seen stays.")
+            Text("The scans of this item are deleted. The count of times seen stays.")
         }
         .onAppear(perform: refresh)
         .onReceive(NotificationCenter.default.publisher(for: WishlistStore.changed).receive(on: DispatchQueue.main)) { _ in refresh() }

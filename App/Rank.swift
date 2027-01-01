@@ -337,7 +337,7 @@ struct RankView: View {
             if days.isEmpty, !kept.locked {
                 Section {
                     Text("This page will show your ranks, a chart of them over time and every value of the Player Record.")
-                    Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. Or scan a screenshot of the page.")
+                    Text("Start a capture, open Player Record under Achievements in the game and scroll to the end. Or scan a screenshot of the page.")
                         .foregroundStyle(.secondary)
                     Button("Go to Start") {
                         FrameSink.note("record: to Start from the empty page")

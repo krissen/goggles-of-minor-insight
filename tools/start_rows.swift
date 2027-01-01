@@ -27,7 +27,7 @@ struct Words {
 }
 let english = Words(
     head: "The app scans for", items: "Items", record: "Player record", war: "Kingdom war",
-    prompts: ["Open an item in your inventory.", "Open Player Record in the game, under Achievements, and scroll to the end.", "Open your kingdom's War page and scroll Attack and Defense to their ends."],
+    prompts: ["Open an item in your inventory.", "Open Player Record under Achievements in the game and scroll to the end.", "Open your kingdom's War page and scroll Attack and Defense to their ends."],
     read: ["172% Asgard Helmet", "57 values", "SOUTHMARCH, 13 pairs in each list"],
     left: ["Balor Helmet has no quality yet. Scroll slowly down to Slots in the game.", "The ranks are read. Scroll Player Record to its end in the game.", "Attack is read. Scroll Defense to its end in the game."],
     whenRead: ["today 14:20", "28 Dec", "yesterday 20:10"], whenLeft: ["today 14:32", "today 14:30", "today 14:05"])

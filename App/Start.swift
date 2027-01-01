@@ -62,19 +62,19 @@ struct StartView: View {
                         }
                     }
             } footer: {
-                Text("The app reads several screenshots of one item, from the top down to its slots, as one scroll.")
+                Text("Take several screenshots of one item from the top down to its slots, and the app reads them as one scroll.")
                     .footerFont()
             }
             if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
-                    Text("Notifications tell you what the app finds during a capture.").footerFont()
+                    Text("You get notifications about what the app finds during a capture.").footerFont()
                 }
             }
             Section {
                 row("Items", .inventory, on: inventory, String(localized: "Open an item in your inventory.")) { _ in capture.item?.lastRead }
-                row("Player record", .record, on: record, String(localized: "Open Player Record in the game, under Achievements, and scroll to the end.")) { capture.rank.lastRead(now: $0) }
+                row("Player record", .record, on: record, String(localized: "Open Player Record under Achievements in the game and scroll to the end.")) { capture.rank.lastRead(now: $0) }
                 row("Kingdom war", .kingdom, side: .war, on: kingdom, String(localized: "Open your kingdom's War page and scroll Attack and Defense to their ends.")) { capture.wars.lastRead(now: $0) }
                 row("Kingdom raids", .kingdom, side: .raids, on: raids, String(localized: "Open a raid of your kingdom, wait until its cost shows, and start it.")) { _ in counted.log.lastRead }
             } header: {

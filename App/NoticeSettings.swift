@@ -66,7 +66,7 @@ struct NoticeSettings: View {
                         }
                     }
                     if kingdom, war {
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification as soon as the war is read, and later of new outcomes or that nothing is new.")
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification when you open a war already read, and later one about new outcomes or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {

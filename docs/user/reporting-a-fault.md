@@ -12,4 +12,4 @@ The zip holds what is saved: `log.txt`, `screen.txt` and up to five pictures if 
 
 If the app crashed or froze, do not remove the log first. Open the app again with **Save diagnostics** on and then share. iOS decides when the app gets a report of a crash or a hang, so the zip may have none.
 
-To reach the developer, open About, the last row behind the gear. Tap the version there to copy it with the build for your report.
+To reach the developer, open About. It is the last row behind the gear. Tap the version there to copy it with the build for your report.

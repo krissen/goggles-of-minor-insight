@@ -338,7 +338,7 @@ struct WarView: View {
                                 if entry.isRead { reset(entry.id) } else { remove(entry, shown: true) }
                             }
                         } message: {
-                            Text("The war's data is deleted from this phone.")
+                            Text("Everything read from this war is deleted from this phone.")
                         }
                 }
             }
@@ -414,7 +414,7 @@ struct TrackerNamesPage: View {
             } header: {
                 Heading("Names")
             } footer: {
-                Text("If your kingdom lists its wars on a web page, the names are spelt right there. The app fetches the page only when you tap the button, and spells kingdom and player names by it. A name you have corrected stays as you wrote it.")
+                Text("If your kingdom lists its wars on a web page, the app can take the spelling of the names from it. The app fetches the page only when you tap the button. A name you have corrected stays as you wrote it.")
                     .footerFont()
             }
         }

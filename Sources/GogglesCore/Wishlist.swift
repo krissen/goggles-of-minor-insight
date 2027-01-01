@@ -276,7 +276,7 @@ extension [Wishlist] {
             }
             let whole = met.wanted.shared == nil && met.on >= met.count
             let allBelow = Set(met.below.map(\.name)).filter { name in wearing.pieces.filter { $0.name == name }.allSatisfy(met.below.contains) }
-            return (under.isEmpty ? line() : line() + " " + String(localized: "On it, lower: \(under)."), whole, [String](allBelow))
+            return (under.isEmpty ? line() : line() + " " + String(localized: "Lower quality: \(under)."), whole, [String](allBelow))
         }
         if !lines.isEmpty, wearing.unread > 0, !met.contains(where: { $0.wanted.shared == nil && $0.on == 0 && $0.count > 0 }) {
             lines.append((wearing.unread == 1 ? String(localized: "1 adornment was not read.") : String(localized: "\(wearing.unread) adornments were not read."), false, []))

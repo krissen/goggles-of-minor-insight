@@ -348,7 +348,7 @@ struct DiagnosticsPage: View {
             } header: {
                 Heading("Reading speed")
             } footer: {
-                Text("For test runs, with Save diagnostics on. The log always has the readings that take over a second; the first switch adds all the others. The other three change how the text is read, for comparison.").footerFont()
+                Text("For test runs. Turn on Save diagnostics first. Readings that take over a second are always logged; the first switch logs every reading. The other three change how the text is read, for comparison.").footerFont()
             }
             Section {
                 LabeledContent("Status", value: capture.status)

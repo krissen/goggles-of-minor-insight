@@ -26,7 +26,7 @@ struct KeyboardSettings: View {
             } header: {
                 Heading("Sound and feel")
             } footer: {
-                Text("For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
+                Text("For haptics, also turn on Allow Full Access under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
             }
             Section {
                 Toggle("Correct misspelt words", isOn: $autocorrect)
@@ -55,7 +55,7 @@ struct KeyboardSettings: View {
                 Text("Off: a key types when the finger lifts, as on the system keyboard, so you can slide to another key first. On: it types as soon as the finger lands, which is quickest.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
                 Button("Calibrate keyboard to your touch") { calibrating = true }
-                Text("Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Typing it again teaches it more.")
+                Text("Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Each time you type it again, the keyboard learns more.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
                 Stepper("Aim \(touchLift) pt above the touch", value: $touchLift, in: 0...12)
                     .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
