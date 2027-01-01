@@ -75,8 +75,9 @@ private struct Items: View {
             Head(title: "Latest item")
             Row("Item", .value("192% Arisen Banshee Robe"))
             Row("Name", .value("192% Arisen Banshee Robe"))
-            Head(title: "Items read")
-            ForEach(today, id: \.time) { row($0, two: two) }
+            Head(title: "Recent items")
+            // The latest item is the section above.
+            ForEach(today.dropFirst(), id: \.time) { row($0, two: two) }
             Outline(title: "All items")
         }
     }
@@ -121,16 +122,35 @@ private func day(_ title: String, _ count: Int, open: Bool = false) -> Line {
     Line(name: title, detail: count == 1 ? "1 item" : "\(count) items", chevron: open ? "chevron.down" : "chevron.right", bold: true)
 }
 
+/// The count, which opens the count by quality word.
+private let total = Line(name: "111 items", detail: "Since 28 December 2026", chevron: "chevron.right")
+
 private struct All: View {
     var body: some View {
         Phone(title: "All items", back: true) {
+            total
             Search()
             Filters()
             day("Today", 23, open: true)
             ForEach(today.prefix(7), id: \.time) { row($0, two: true) }
             day("Yesterday", 32)
-            day("Wednesday 30 December", 61)
-            day("Tuesday 29 December", 17)
+            day("Wednesday 30 December", 41)
+            day("Tuesday 29 December", 15)
+        }
+    }
+}
+
+/// The counts are those of the development phone's logs.
+private struct Counts: View {
+    private let words = [("Godforged", 3), ("Demonforged", 10), ("Masterforged", 3), ("Ornate", 54), ("Legendary", 2), ("Famed", 1),
+                         ("Superior", 3), ("Poor", 19), ("Broken", 10), ("No quality word", 6)]
+    var body: some View {
+        Phone(title: "Items read", back: true) {
+            Row("Total", .value("111"))
+            Row("Since", .value("28 December 2026"))
+            Head(title: "By quality word")
+            ForEach(words, id: \.0) { Row($0.0, .value("\($0.1)")) }
+            Foot("Removing an item from the list does not change these numbers.")
         }
     }
 }
@@ -155,7 +175,7 @@ private struct Menu_: View {
     var body: some View {
         All().overlay(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: 0) {
-                ForEach(["Any quality", "Ornate", "Legendary", "Famed", "Superior", "Common", "Poor or broken", "Not assessed"], id: \.self) { word in
+                ForEach(["Any quality", "Godforged", "Demonforged", "Masterforged", "Ornate", "Legendary", "Famed", "Superior", "Poor", "Broken", "No quality word"], id: \.self) { word in
                     HStack {
                         Image(systemName: "checkmark").opacity(word == "Any quality" ? 1 : 0)
                         Text(word)
@@ -250,6 +270,7 @@ private struct Told: View {
         }
         picture("1-items-page", [("A: one line a row", AnyView(Items(two: false))), ("B: a second line", AnyView(Items(two: true)))])
         picture("2-all-items", [("All items", AnyView(All())), ("Quality filter open", AnyView(Menu_())), ("Search and filter", AnyView(Found()))])
+        picture("5-counts", [("The count at the top of All items", AnyView(All())), ("Tapped", AnyView(Counts()))])
         picture("3-empty", [("Nothing read yet", AnyView(Empty(words: "No item has been read yet. Start a capture or scan a screenshot on Start."))),
                             ("No hit", AnyView(Empty(words: "No item matches.", search: true)))])
         picture("4-tap-and-swipe", [("Recommended: a tap opens the item", AnyView(Opened())), ("Swipe: use the name, or remove", AnyView(Swiped())),
