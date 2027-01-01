@@ -3720,12 +3720,32 @@
         }
       }
     },
+    "Scroll through the adornments again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom utsmyckningarna igen: %lld stopp lästes inte."
+          }
+        }
+      }
+    },
     "Scroll through the lists again: %lld stops were not read." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bläddra igenom listorna igen: %lld stopp lästes inte."
+          }
+        }
+      }
+    },
+    "Scroll through the record again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Player Record igen: %lld stopp lästes inte."
           }
         }
       }
@@ -4430,12 +4450,12 @@
         }
       }
     },
-    "Off: only the notification. On: the phone also vibrates three times when both lists are complete." : {
+    "Off: only the notification. On: the phone also vibrates three times when both lists are complete, and when the player record or an adorned item has been read." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."
+            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara, och när Player Record eller ett utsmyckat föremål är läst."
           }
         }
       }
@@ -4510,12 +4530,12 @@
         }
       }
     },
-    "The scanning of the war has caught up." : {
+    "The scanning has caught up." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skanningen av kriget har hunnit ikapp."
+            "value" : "Skanningen har hunnit ikapp."
           }
         }
       }

@@ -54,7 +54,7 @@ struct NoticeSettings: View {
                         NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
                         NoticeSwitch(.warRead, "The war is read", "Off: no notifications. On: a notification when both lists are complete.")
                         if warRead {
-                            Explained("Off: only the notification. On: the phone also vibrates three times when both lists are complete.") {
+                            Explained("Off: only the notification. On: the phone also vibrates three times when both lists are complete, and when the player record or an adorned item has been read.") {
                                 Toggle("Vibrate when the war is read", isOn: $warReadVibration)
                                     .onChange(of: warReadVibration) { FrameSink.note("setting vibrate when the war is read: \(warReadVibration ? "on" : "off")") }
                             }

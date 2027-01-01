@@ -1,0 +1,137 @@
+# From the half-read player record straight to the War page: the stops of the war are signalled at once, as from any other
+# page. Names and numbers are invented.
+setting stopSignal vibration
+setting warReadVibration true
+screen r1 ocr=400
+plain
+0.50 0.145 0.90 PLAYER
+0.09 0.190 0.90 Level
+0.91 0.190 0.90 120
+0.18 0.222 0.90 Ascension Level
+0.92 0.222 0.90 7
+0.11 0.254 0.90 Kingdom
+0.85 0.254 0.90 Northreach
+0.11 0.286 0.90 Faction
+0.85 0.286 0.90 Stormforce
+0.09 0.318 0.90 Class
+0.89 0.318 0.90 Druid
+0.15 0.350 0.90 Date created
+0.85 0.350 0.90 2024-02-03
+0.12 0.382 0.90 Playtime
+0.87 0.382 0.90 20d, 3h
+0.50 0.439 0.90 RANKINGS
+0.14 0.484 0.90 Global Rank
+0.88 0.484 0.90 #4 321
+0.16 0.516 0.90 Regional rank
+0.91 0.516 0.90 #87
+0.19 0.548 0.90 Competitive rank
+0.88 0.548 0.90 #1 005
+0.50 0.605 0.90 EQUIPMENT
+0.12 0.650 0.90 Firepike
+0.23 0.682 0.90 Court Jester's Outfit
+0.18 0.714 0.90 Lasting Lantern
+0.17 0.746 0.90 Questing Staff
+0.19 0.778 0.90 Mighty Mimic Head
+0.15 0.810 0.90 Band of Gods
+0.50 0.867 0.90 EVENTS
+0.12 0.912 0.90 Riftfall
+0.87 0.912 0.90 Rank 31
+0.12 0.944 0.90 Wyrmhunt
+0.87 0.944 0.90 Rank 29
+screen r2 ocr=400
+plain
+0.14 0.064 0.90 Global Rank
+0.88 0.064 0.90 #4 321
+0.16 0.096 0.90 Regional rank
+0.91 0.096 0.90 #87
+0.19 0.128 0.90 Competitive rank
+0.88 0.128 0.90 #1 005
+0.50 0.185 0.90 EQUIPMENT
+0.12 0.230 0.90 Firepike
+0.23 0.262 0.90 Court Jester's Outfit
+0.18 0.294 0.90 Lasting Lantern
+0.17 0.326 0.90 Questing Staff
+0.19 0.358 0.90 Mighty Mimic Head
+0.15 0.390 0.90 Band of Gods
+0.50 0.447 0.90 EVENTS
+0.12 0.492 0.90 Riftfall
+0.87 0.492 0.90 Rank 31
+0.12 0.524 0.90 Wyrmhunt
+0.87 0.524 0.90 Rank 29
+0.14 0.556 0.90 Frostfallen
+0.87 0.556 0.90 Rank 27
+0.15 0.588 0.90 The Hallowed
+0.87 0.588 0.90 Rank 22
+0.19 0.620 0.90 The Cursed Queens
+0.87 0.620 0.90 Rank 18
+0.22 0.652 0.90 The Crimson Festival
+0.87 0.652 0.90 Rank 17
+0.14 0.684 0.90 Beastfelled
+0.87 0.684 0.90 Rank 14
+0.15 0.716 0.90 Thronemakers
+0.87 0.716 0.90 Rank 12
+0.12 0.748 0.90 Ragnarok
+0.88 0.748 0.90 Rank 9
+0.13 0.780 0.90 Kingsfall
+0.88 0.780 0.90 Rank 5
+0.50 0.837 0.90 GUILDS
+0.19 0.882 0.90 Traveler's Guild
+0.87 0.882 0.90 Level 41
+0.17 0.914 0.90 Angler's Guild
+0.87 0.914 0.90 Level 12
+0.19 0.946 0.90 Circle of Anguish
+0.87 0.946 0.90 Level 16
+screen war-top ocr=1500
+0.24 0.128 0.95 KINGDOM WAR
+0.52 0.222 1.00 VS
+0.27 0.245 0.99 NORTHREACH
+0.75 0.246 0.99 SOUTHMARCH
+0.78 0.281 0.98 9
+0.10 0.337 0.67 Level 592
+0.90 0.337 0.68 Level 593
+0.50 0.424 1.00 DEFEAT
+0.28 0.584 0.99 Attack
+0.72 0.584 0.99 Defense
+0.22 0.641 0.95 NORTHREACH
+0.40 0.672 0.99 QUEEN
+0.40 0.690 0.68 VS
+0.40 0.709 1.00 KING
+0.40 0.737 0.84 REPLAY
+0.20 0.714 0.24 Alder
+0.20 0.731 0.18 Level 250 Deity Ursa
+0.70 0.714 0.85 Birch the Tall
+0.70 0.730 0.74 Level 250 Beowulf Hydrus
+0.53 0.810 0.67 VS
+0.28 0.823 0.88 Cedar
+0.76 0.817 0.93 Dogwood
+screen war-1 ocr=1500
+0.56 0.326 0.64 VS
+0.27 0.350 0.90 Cedar
+0.27 0.366 0.76 Level 250 Deity Ursa
+0.79 0.350 0.23 Dogwood
+0.79 0.366 0.20 Level 250 Beowulf Hydrus
+0.56 0.456 0.64 VS
+0.27 0.480 0.90 Elm
+0.27 0.496 0.76 Level 250 Deity Ursa
+0.79 0.480 0.23 Fir
+0.79 0.496 0.20 Level 250 Beowulf Hydrus
+screen war-2 ocr=1500
+0.56 0.346 0.64 VS
+0.27 0.370 0.90 Elm
+0.27 0.386 0.76 Level 250 Deity Ursa
+0.79 0.370 0.23 Fir
+0.79 0.386 0.20 Level 250 Beowulf Hydrus
+0.56 0.476 0.64 VS
+0.27 0.500 0.90 Hazel
+0.27 0.516 0.76 Level 250 Deity Ursa
+0.79 0.500 0.23 Ivy
+0.79 0.516 0.20 Level 250 Beowulf Hydrus
+at 0.5 r1
+at 3.5 r2
+at 7 war-top
+at 12 war-1
+at 16 war-2
+end 24
+once 3.5 5 stop signal: vibration asked, times: 1
+once 12 13 stop signal: vibration asked, times: 1
+once 16 17 stop signal: vibration asked, times: 1
