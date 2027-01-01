@@ -4,22 +4,19 @@
 //   swiftc -O -parse-as-library -o local/measure_item_list Sources/GogglesCore/*.swift tools/measure_item_list.swift
 //   local/measure_item_list                       size, and the time to save one item more: 1000, 5000, 10000, 50000 items
 //   local/measure_item_list local/diag-*/log.txt  different items a day: name, quality and level, from the item notices
+//   local/measure_item_list local/diag-*/screen.txt
+//                        the list the app would hold after those readings, and the rows that may be one item twice:
+//                        the same name and level on the same day, with statistics that differ
 //
-// The logs only name an item that a notice was sent about, so the count is of those. A line of a log that several
-// files hold is counted once. The times are a Mac's; a phone is slower.
+// The logs only name an item that a notice was sent about, so the count is of those. A line that several files hold is
+// counted once. screen.txt has no positions and says nothing of a notice over the game, so it is read without both.
+// The catalog is looked for beside the built tool: cp -r Sources/GogglesCore/Resources/items.json local/
+// The times are a Mac's; a phone is slower.
 
 import Foundation
 
-// The package's catalog looks for its bundle, which this build has none of; nothing here reads the catalog.
+// The package's catalog looks for its bundle, which this build has none of: it is looked for beside the tool.
 extension Bundle { static var module: Bundle { .main } }
-
-/// A row as proposed: what a wishlist keeps of a copy, with the item it is a copy of and when it was read.
-private struct Row: Codable {
-    let id: UUID
-    let item, shownName: String
-    let read: Date
-    let copy: ScannedCopy
-}
 
 @main struct MeasureItemList {
     static func main() {
@@ -30,7 +27,46 @@ private struct Row: Codable {
             print(usage)
             exit(2)
         }
-        files.isEmpty ? [1000, 5000, 10_000, 50_000].forEach(cost) : count(files)
+        if files.isEmpty { return [1000, 5000, 10_000, 50_000].forEach(cost) }
+        let screens = files.filter { $0.hasSuffix("screen.txt") }
+        screens.isEmpty ? count(files) : list(screens)
+    }
+
+    /// The readings through the tracker and into the list, as the app takes them.
+    static func list(_ files: [String]) {
+        guard !Catalog.bundled.items.isEmpty else { return print("no catalog beside the tool: cp Sources/GogglesCore/Resources/items.json local/") }
+        var tracker = Tracker(), announcer = Announcer(), log = ItemLog()
+        var seen: Set<Substring> = [], listed: (held: Int, id: UUID)?
+        var texts: [String] = [], readings = 0
+        texts = files.sorted().map { (try? String(contentsOfFile: $0, encoding: .utf8)) ?? "" }
+        for (number, text) in texts.enumerated() {
+            for line in text.split(separator: "\n") where seen.insert(line).inserted {
+                guard let end = line.range(of: "]: ") else { continue }
+                let found = line[end.upperBound...].components(separatedBy: " | ")
+                let lines = found.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                let reading = tracker.read(lines: lines, whole: found.filter { !$0.hasPrefix("~") })
+                _ = announcer.take(reading, items: tracker.items, template: NameTemplate.standard)
+                guard let outcome = announcer.outcome, outcome != .unread,
+                      let entry = ItemLog.Entry(reading: reading, name: announcer.insert, read: Date(timeIntervalSince1970: Double(number * 100_000 + readings))) else { continue }
+                readings += 1
+                let current = listed?.held == tracker.items ? listed?.id : nil
+                listed = (tracker.items, log.read(entry, current: current))
+            }
+        }
+        print("\(readings) readings of items, \(log.entries.count) rows, \(log.total) counted, by word: \(log.byWord.sorted { $0.key < $1.key })")
+        let doubles = Dictionary(grouping: log.entries) { "\($0.base), \($0.word ?? "no word"), level \($0.copy.level.map(String.init) ?? "?")" }.filter { $0.value.count > 1 }
+        print("\(doubles.count) names and levels with more than one row:")
+        for (what, rows) in doubles.sorted(by: { $0.key < $1.key }) {
+            print("  \(what)")
+            for row in rows { print("    \(row.name): \((row.copy.stats ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))") }
+        }
+        // A name read differently would give two rows with the same statistics under two names.
+        let renamed = Dictionary(grouping: log.entries.filter { !($0.copy.stats ?? [:]).isEmpty }) {
+            "level \($0.copy.level ?? 0): \(($0.copy.stats ?? [:]).sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))"
+        }.filter { Set($0.value.map(\.base)).count > 1 }
+        print("\(renamed.count) sets of statistics under more than one name:")
+        for (what, rows) in renamed.sorted(by: { $0.key < $1.key }) { print("  \(rows.map(\.base).joined(separator: " / ")): \(what)") }
+        print("\(log.entries.filter { $0.item == nil }.count) rows not in the catalog: \(log.entries.filter { $0.item == nil }.map(\.base).sorted().joined(separator: ", "))")
     }
 
     static func count(_ files: [String]) {
@@ -57,20 +93,20 @@ private struct Row: Codable {
     static func cost(_ count: Int) {
         let now = Date()
         let rows = (0..<count).map { i in
-            Row(id: UUID(), item: "arisen-banshee-robe", shownName: "Ornate Arisen Banshee Robe", read: now.addingTimeInterval(Double(i - count) * 600),
-                copy: ScannedCopy(day: "2027-01-01", level: 10, stats: ["defense": 412, "resistance": 398, "hp": 220, "ward": 24], quality: 187...188,
-                                  name: "187% Arisen Banshee Robe", wearing: nil))
+            ItemLog.Entry(item: "arisen-banshee-robe", base: "Arisen Banshee Robe", word: "ornate", name: "187% Arisen Banshee Robe",
+                          read: now.addingTimeInterval(Double(i - count) * 600),
+                          copy: ScannedCopy(day: "2027-01-01", level: 10, stats: ["defense": 412, "resistance": 398, "hp": 220, "ward": 24], quality: 187...188))
         }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("measure_item_list-\(ProcessInfo.processInfo.processIdentifier).json")
         defer { try? FileManager.default.removeItem(at: file) }
         try! JSONEncoder().encode(rows).write(to: file, options: .atomic)
         let size = (try! Data(contentsOf: file)).count
-        let read = time { _ = try! JSONDecoder().decode([Row].self, from: Data(contentsOf: file)) }
+        let read = time { _ = try! JSONDecoder().decode([ItemLog.Entry].self, from: Data(contentsOf: file)) }
         let save = time {
-            var kept = try! JSONDecoder().decode([Row].self, from: Data(contentsOf: file))
+            var kept = try! JSONDecoder().decode([ItemLog.Entry].self, from: Data(contentsOf: file))
             // The same item again moves to the top: looked for by what makes it the same.
             let new = kept[0]
-            kept.removeAll { $0.item == "none" && $0.copy.level == new.copy.level && $0.copy.quality == new.copy.quality }
+            kept.removeAll { $0.base == "none" && $0.copy.level == new.copy.level && $0.copy.quality == new.copy.quality }
             kept.append(new)
             try! JSONEncoder().encode(kept).write(to: file, options: .atomic)
         }
