@@ -4,6 +4,9 @@
 //   swiftc -O -parse-as-library -o local/measure_item_list Sources/GogglesCore/*.swift tools/measure_item_list.swift
 //   local/measure_item_list                       size, and the time to save one item more: 1000, 5000, 10000, 50000 items
 //   local/measure_item_list local/diag-*/log.txt  different items a day: name, quality and level, from the item notices
+//   local/measure_item_list --no-stat local/diag-*/screen.txt
+//                        every item with stats in the catalog that a reading found no quality for, what lay over it and
+//                        what the next reading of an item gave. A saved screen says nothing of the second look at a still one.
 //   local/measure_item_list local/diag-*/screen.txt
 //                        the list the app would hold after those readings, and the rows that may be one item twice:
 //                        the same name and level on the same day, with statistics that differ
@@ -21,8 +24,9 @@ extension Bundle { static var module: Bundle { .main } }
 @main struct MeasureItemList {
     static func main() {
         let files = Array(CommandLine.arguments.dropFirst())
-        let usage = "usage: measure_item_list [LOG...]"
+        let usage = "usage: measure_item_list [--no-stat] [LOG...]"
         if files.contains("-h") || files.contains("--help") { return print(usage) }
+        if files.first == "--no-stat" { return noStat(Array(files.dropFirst())) }
         guard !files.contains(where: { $0.hasPrefix("-") }) else {
             print(usage)
             exit(2)
@@ -67,6 +71,48 @@ extension Bundle { static var module: Bundle { .main } }
         print("\(renamed.count) sets of statistics under more than one name:")
         for (what, rows) in renamed.sorted(by: { $0.key < $1.key }) { print("  \(rows.map(\.base).joined(separator: " / ")): \(what)") }
         print("\(log.entries.filter { $0.item == nil }.count) rows not in the catalog: \(log.entries.filter { $0.item == nil }.map(\.base).sorted().joined(separator: ", "))")
+    }
+
+    static func noStat(_ files: [String]) {
+        guard !Catalog.bundled.items.isEmpty else { return print("no catalog beside the tool: cp Sources/GogglesCore/Resources/items.json local/") }
+        var tracker = Tracker(), announcer = Announcer(), seen: Set<Substring> = []
+        var pending: String?, cases = 0
+        // A saved screen has no positions: the app's own notices are taken out by the place a row has in the list. Each
+        // folder is one phone's, and OwnNotices keeps only the last ones.
+        var sent: [String: OwnNotices] = [:]
+        let texts = files.sorted().map { file in
+            let text = ((try? String(contentsOfFile: file, encoding: .utf8)) ?? "").split(separator: "\n")
+            let folder = (file as NSString).deletingLastPathComponent
+            for line in text {
+                guard let found = line.firstMatch(of: #/notice sent \[[^\]]*\]: (.+?) \| (.+)$/#) else { continue }
+                sent[folder, default: OwnNotices()].add(title: String(found.1), body: String(found.2))
+            }
+            return (file, folder, text)
+        }
+        for (file, folder, text) in texts {
+            for line in text where seen.insert(line).inserted {
+                guard line.contains(" tick "), let end = line.range(of: "]: ") else { continue }
+                let found = line[end.upperBound...].components(separatedBy: " | ")
+                let lines = found.map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                let rows = lines.enumerated().map { (y: 0.04 + 0.031 * Double($0.offset), text: $0.element) }
+                let covered = sent[folder]?.reach(rows)
+                let below = covered.map { top in rows.filter { $0.y >= top }.map(\.text) } ?? lines
+                let reading = tracker.read(lines: below, whole: below, underNotice: covered != nil)
+                // At once, as before the second reading was asked for.
+                let notice = announcer.take(reading, items: tracker.items, template: NameTemplate.standard, still: true)
+                if let name = pending, let screen = reading.screen {
+                    print("    next item reading: \(screen.displayName == name ? "same item" : "another item"), \(announcer.outcome?.rawValue ?? "-") \(announcer.insert)")
+                    pending = nil
+                }
+                guard notice != nil, reading.screen != nil, announcer.outcome == .unassessable, reading.listed?.stats.isEmpty == false else { continue }
+                cases += 1
+                let over = lines.contains { $0.contains("DISMANTLE ITEM") } ? "the dismantle question"
+                    : lines.contains("Runeshop") || lines.contains("VIEW") ? "the item list (in movement)" : "nothing known"
+                print("\(cases). \(line.prefix(17)) \(announcer.insert), over it: \(over)  [\(file)]")
+                pending = reading.screen?.displayName
+            }
+        }
+        print("\(cases) readings told as giving no quality, of items the catalog has stats for")
     }
 
     static func count(_ files: [String]) {
