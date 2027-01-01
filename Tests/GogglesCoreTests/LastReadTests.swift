@@ -33,6 +33,11 @@ final class LastReadTests: XCTestCase {
         _ = log.add(RaidLog.Entry(date: date(31, 13), raid: "Added", cost: 5, byHand: true), calendar: calendar)
         XCTAssertEqual(log.lastRead?.what, "Scruug, \(1300.formatted()) orns")
         XCTAssertEqual(log.lastRead?.isLeft, false)
+        // A shared raid shows the player's own part, an odd cost with its half, as on the raid page.
+        for (cost, part) in [(1300, Decimal(650)), (1301, Decimal(1301) / 2)] {
+            _ = log.add(RaidLog.Entry(date: date(31, cost - 1286), raid: "SCRUUG", cost: cost, duo: true), calendar: calendar)
+            XCTAssertEqual(log.lastRead?.what, "Scruug, \(part.formatted()) orns")
+        }
     }
 
     // MARK: Items

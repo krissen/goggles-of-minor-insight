@@ -75,7 +75,7 @@ extension RaidLog {
     /// The latest raid the app has read the start of; one added by hand was not read. There is nothing left to do about one.
     public var lastRead: LastRead? {
         entries.filter { !$0.byHand }.max { $0.date < $1.date }.map {
-            LastRead(String(localized: "\($0.name), \($0.cost.formatted()) orns"), isLeft: false, date: $0.date)
+            LastRead(String(localized: "\($0.name), \($0.share.formatted()) orns"), isLeft: false, date: $0.date)
         }
     }
 }
