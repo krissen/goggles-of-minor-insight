@@ -25,7 +25,7 @@ targets:
     platform: iOS
     # The keyboard's own view is also built into the app, which shows it for calibrating to the player's touch.
     # Typing.swift and TouchModel.swift are built here too, since the keyboard's file uses them without importing the package.
-    sources: [App, Shared, Keyboard/KeyboardViewController.swift, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift]
+    sources: [App, Shared, Keyboard/KeyboardViewController.swift, Sources/GogglesCore/Typing.swift, Sources/GogglesCore/TouchModel.swift, Sources/GogglesCore/KeyboardText.swift, {path: THIRD-PARTY-NOTICES.md, buildPhase: resources}]
     dependencies:
       - target: GogglesKeyboard
       - package: GogglesCore

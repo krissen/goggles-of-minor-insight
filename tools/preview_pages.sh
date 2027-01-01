@@ -187,6 +187,7 @@ watch &
 watcher=$!
 trap 'trap "" INT TERM HUP; kill $watcher 2>/dev/null || true; remove_devices; rm -rf "$work" $lock' EXIT
 
+cp "$root/THIRD-PARTY-NOTICES.md" "$work/Sources/"
 cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$work/Sources/"
 # Every page of the app, so that a new file needs no change here. GogglesApp.swift is cut down below.
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
@@ -340,6 +341,8 @@ struct SheetPage: View {
                 case "names": TrackerNamesPage(capture: capture)
                 case "day": DayQuestion { _ in }
                 case "settings": SettingsView(capture: capture)
+                case "about": AboutView()
+                case "licences": LicencesView()
                 case "keyboard": KeyboardSettings()
                 case "calibration": Calibration()
                 case "diagnostics": DiagnosticsPage(capture: capture)
@@ -410,7 +413,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
