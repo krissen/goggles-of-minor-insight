@@ -43,14 +43,14 @@ if [ "${1:-}" = --self-test-gates ] || [ "${1:-}" = --self-test ]; then
     fake=$(mktemp)
     trap 'rm -f "$log" "$fake" "$fake.args"' EXIT
     check() { # name, the status it got, the status it should, a line the log should hold
-        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e "$lock" ]; then
+        if [ "$2" = "$3" ] && grep -q "$4" "$log" && [ ! -e "$fake.lock" ]; then
             echo "ok   $1: exit $2"
         else
             echo "FAIL $1: exit $2, $(cat "$log")" >&2
             exit 1
         fi
     }
-    run_gate() { status=0; env PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
+    run_gate() { status=0; env PREVIEW_LOCK="$fake.lock" PREVIEW_SWAP=10000000 "$@" bash "$0" >"$log" 2>&1 || status=$?; }
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=100000 PREVIEW_SWAP=-1
     check "swap before the start" $status 1 '^swap in use .* MB is above the limit -1'
     run_gate PREVIEW_HEAVY_LOCK= PREVIEW_LOAD=0
