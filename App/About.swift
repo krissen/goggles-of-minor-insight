@@ -23,7 +23,7 @@ struct AboutView: View {
                 }
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
-                Text("GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (\("199% Gnome's Hat")). GoMI also keeps your player record and your kingdom's wars and raids. Everything happens on your phone.")
+                Text("GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (\("199% Gnome's Hat")). GoMI also keeps your player record, your kingdom's wars and the raids you start. Everything happens on your phone.")
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }

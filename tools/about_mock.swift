@@ -53,7 +53,7 @@ private struct About: View {
     var body: some View {
         Phone(title: "About", back: true) {
             Name()
-            Words(words: "GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (199% Gnome's Hat). GoMI also keeps your player record and your kingdom's wars and raids. Everything happens on your phone.")
+            Words(words: "GoMI is a companion app for Orna. It reads your screen and tells you whether an item is gomi (Japanese: trash) or ornate. Its keyboard can insert the name for you (199% Gnome's Hat). GoMI also keeps your player record, your kingdom's wars and the raids you start. Everything happens on your phone.")
             Head(title: "Who makes it")
             Words(words: "I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you\u{2019}ll find some of it useful, too?")
                 .padding(.top, 10)
