@@ -12,6 +12,7 @@ The app sends notifications of what it has read, and iOS shows them over the gam
 | The war is read | A notification when both lists are complete. |
 | Vibrate when the war is read | Three vibrations when both lists are complete: beside that notification, once for each war you scan, and when you have scrolled through both lists of a war already read again, whatever that look then tells. It is off until you turn it on, and the row is there while War notifications and The war is read are on. |
 | War already read | A notification at once when the page is of a war that is already read, and then one of new outcomes, or that nothing is new. Repeat “nothing new” after sets how long it takes before you are told again that nothing is new. |
+| Raid notifications | A notification for each counted raid, with the buttons for Duo. With it off, raids are still counted. The row is there while Kingdom raids is on. |
 | Capture stopped | A notification when the capture stops, for example when you lock the phone. Nothing is sent when you stop it in Goggles. |
 
 A notification that asks you to scroll a list again has no switch of its own: it comes while War notifications is on. With War notifications off, the War page asks the same.

@@ -294,6 +294,16 @@ struct SheetPage: View {
 @main struct Preview: App {
     @StateObject private var capture = Capture()
     init() {
+        // Every section and block on, so that each is drawn.
+        for key in [Part.kingdom.key, RaidLog.key, RaidLog.periodsKey] { UserDefaults.standard.set(true, forKey: key) }
+        RaidStore.update { log in
+            guard log.entries.isEmpty else { return }
+            // Hours ago, the oldest in an earlier period.
+            for (ago, raid, cost, duo) in [(400, "FOMOR", 650, false), (390, "ARISEN EBON SCRUUG", 5300, true), (26, "ARISEN MORRIGAN", 10300, true), (2, "SCRUUG", 1300, false), (1, "DRACON", 650, false)] {
+                _ = log.add(.init(date: .now.addingTimeInterval(Double(-ago) * 3600), raid: raid, cost: cost, duo: duo, berserk: ago == 1), calendar: .current)
+            }
+            log.reset(at: .now.addingTimeInterval(-300 * 3600))
+        }
         let file = """
             {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
                 {"slot": "weapon", "item": "ash-wand", "name": "Ash Wand", "rank": 1, "note": "Any element"},
@@ -333,7 +343,8 @@ struct SheetPage: View {
                 case "calibration": Calibration()
                 case "diagnostics": DiagnosticsPage(capture: capture)
                 case "template": TemplatePage(capture: capture)
-                case "war": WarView(capture: capture)
+                case "war": KingdomView(capture: capture)
+                case "raids": KingdomView(capture: capture, side: .raids)
                 case "notices": NoticeSettings()
                 case "stops": StopSettings()
                 // The notice over a page and over a sheet, to see where it shows.
@@ -398,7 +409,7 @@ xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"

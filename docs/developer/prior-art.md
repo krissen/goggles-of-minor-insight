@@ -177,14 +177,14 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 
 We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
 
-The rule rests on eleven starts in eight recordings and three holds that were let go:
+The rule rests on eleven starts in eight recordings and three holds that were let go, and on a ninth recording where three raids are opened and none is started:
 
 - The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
 - A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
 - Only text counts. Colour fails, since a berserk raid's button is red.
 - Names are compared without "(BERSERK)", which can differ between the two pages.
 - The cost is the grouped digits that most reads give, since the coin can read as a digit.
-- Reading the list of raids forgets the cost page. A scrolled list cannot be recognised.
+- A cost page is not followed past the list of raids: a started page seen after the list is not counted for it. One seen before the list counts also when it is read after it (a kept stop). A scrolled list cannot be recognised.
 - The started page can last only 1.4 s, so the app must read faster while a start is awaited.
 - A lobby counts nothing. The game does not show whether two players share the cost.
 - In every recorded start the top of the page vanished for about a second. Starts without that are reported but not recorded, so nothing rests on it.

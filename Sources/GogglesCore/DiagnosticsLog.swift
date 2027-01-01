@@ -41,7 +41,7 @@ public enum DiagnosticsLog {
     }
 
     /// The name of a shared zip, without its ending: what it is and when it was made.
-    public static func archiveName(_ date: Date) -> String { "orna-goggles-debug-log_\(stamp(date, "yyMMdd_HHmmss"))" }
+    public static func archiveName(_ date: Date) -> String { "goggles-debug-log_\(stamp(date, "yyMMdd_HHmmss"))" }
 
     private static func stamp(_ date: Date, _ format: String) -> String {
         let formatter = DateFormatter()

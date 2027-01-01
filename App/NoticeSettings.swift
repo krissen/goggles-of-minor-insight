@@ -9,6 +9,7 @@ struct NoticeSettings: View {
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
+    @AppStorage(RaidLog.key) private var raids = false
     @AppStorage(NoticeChoice.war.key) private var war = true
     @AppStorage(NoticeChoice.warRead.key) private var warRead = true
     @AppStorage(NoticeKind.warReadVibrationKey) private var warReadVibration = false
@@ -72,6 +73,13 @@ struct NoticeSettings: View {
                     }
                 } header: {
                     Heading("Kingdom war")
+                }
+            }
+            if raids {
+                Section {
+                    NoticeSwitch(.raid, "Raid notifications", "Off: no notifications; raids are still counted. On: a notification for each raid you start.")
+                } header: {
+                    Heading("Kingdom raids")
                 }
             }
             Section {

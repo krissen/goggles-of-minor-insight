@@ -78,13 +78,16 @@ NOT_LOGGED = {
         "do { try FileManager.default.removeItem(at: scratch) } catch {": "only a failure to clear temporary files is worth a line, in the catch",
     },
     "App/Settings.swift": {
-        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Orna Goggles data"))': "logged by Backup's DataRepresentation",
+        'ShareLink("Export all data", item: Backup.current, preview: SharePreview("Goggles data"))': "logged by Backup's DataRepresentation",
         "SharedStore.removeKeyboardLog()": "removes the keyboard's log with the app's own",
     },
     "App/War.swift": {
         "ShareLink(item: picture.file, preview: SharePreview(Text(verbatim: \"\\(entry.war.ours ?? \"?\") – \\(entry.war.theirs ?? \"?\")\"), image: picture.image)) {": "logged by the tap gesture on it",
         'ShareLink(item: written(content, to: Self.shared(entry, ending))) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
         'ShareLink(item: text) { Text(label).frame(maxWidth: .infinity) }': "logged by the tap gesture on it",
+    },
+    "App/Raids.swift": {
+        'Button(raid.duo ? "Alone" : "Duo") { RaidStore.mark(raid.id, duo: !raid.duo) }': "logged by RaidStore.mark",
     },
     "App/Wishlists.swift": {
         'ShareLink("Share the list", item: list, preview: SharePreview(list.name))': "logged by the list's DataRepresentation",
@@ -122,6 +125,8 @@ VALUES = {
         "line": "note's evenWhenOff and log hand on what they were given; the text of a reading goes to its own file",
         "TextReading.setup()": "Vision's settings and the kinds of processor",
         "TextReading.modelCache()": "a cache directory's name and count of entries",
+        "event.line": "a page of the raid reading: a raid's name as the game writes it and its cost, made in Sources",
+        "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
         "$0": "a line of the war reading, checked where it is written, in Sources",
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
@@ -131,8 +136,14 @@ VALUES = {
         r'"\(what): no window to share from"': "what is shared, in the app's own words",
         r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
     },
+    "App/Raids.swift": {
+        "RaidLog.markedLine(raid)": "Duo or Alone and a cost, made in Sources",
+        "RaidLog.removedLine(raid)": "a cost, made in Sources",
+        "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
+        "RaidLog.resetLine": "a fixed line in Sources",
+    },
     "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
-                          r'"notice tapped: \(kind), \(asked ? "reset war" : "opened")"': "the kind of notice, one of the app's own words for it",
+                          r'"notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it",
                           r'"notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)"': "one of the app's own words for the kind of notice"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},

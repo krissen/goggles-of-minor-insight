@@ -71,6 +71,15 @@ extension RankLog {
     }
 }
 
+extension RaidLog {
+    /// The latest raid the app has read the start of; one added by hand was not read. There is nothing left to do about one.
+    public var lastRead: LastRead? {
+        entries.filter { !$0.byHand }.max { $0.date < $1.date }.map {
+            LastRead(String(localized: "\($0.name), \($0.share.formatted()) orns"), isLeft: false, date: $0.date)
+        }
+    }
+}
+
 extension WarLog {
     /// The newest war. It is unfinished until both lists are read and as long, or the war has ended: by its countdown, or
     /// by its result, which is all that a war first read after its end shows.
