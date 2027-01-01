@@ -6070,12 +6070,12 @@
         }
       }
     },
-    "The views the Raids page offers." : {
+    "Views on the Raids page." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vyerna som sidan Raider erbjuder."
+            "value" : "Vyer på sidan Raider."
           }
         }
       }

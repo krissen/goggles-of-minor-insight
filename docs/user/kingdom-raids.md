@@ -15,7 +15,7 @@ A raid that is not a Duo is Single. When new raids count as Duo, the buttons say
 
 ## The page
 
-Choose at the top of the page what to look at. The sum of the orns stands first, and under it one row for each raid, such as “Dracon 18 × 650”. A tap on the row lists the single raids with their times. A raid you have started only once shows its time at once. Where the raids of a row did not all cost you the same, as with a Duo among them, the row gives their number instead.
+Choose a view at the top of the page. It shows the sum of the orns and then one row for each raid, such as “Dracon 18 × 650”. A tap on the row lists the single raids with their times. A row with a single raid shows its time at once. If the raids in a row cost different amounts, for example because one was a Duo, the row shows only how many they are.
 
 - Day shows one day. Use the arrows to go to earlier or later days.
 - Week and Month list their days, the newest first. Today is open, and a tap opens another day.
@@ -24,6 +24,6 @@ Choose at the top of the page what to look at. The sum of the orns stands first,
 
 Period and Total show the ten newest raids of a row. Tap All raids at the foot of either to see every raid, a month at a time.
 
-Day, Period and Total are shown from the start. Choose behind the gear, under Raids, which views the page offers.
+Day, Period and Total are shown from the start. Choose the views behind the gear, under Raids.
 
 Swipe a single raid to the left to remove it. A raid that you start without a capture running is not counted, and you cannot add it by hand.

@@ -120,7 +120,7 @@ struct SettingsView: View {
             if raids {
                 Section {
                     ForEach(RaidLog.Pane.allCases, id: \.self) { RaidViewToggle(pane: $0) }
-                    explained("The views the Raids page offers.")
+                    explained("Views on the Raids page.")
                     Toggle("New raids as Duo", isOn: $raidsDuo)
                         .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
                     explained("Off: a new raid counts as Single, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
