@@ -907,7 +907,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         await withCheckedContinuation { done in
             queue.async { [self] in
                 (tracker, waiting, listed) = (Tracker(), nil, nil)
-            announcer.restart()
+                announcer.restart()
                 (recordEnd, recordTold, ranksTold, bannerNoted) = (false, 0, false, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []

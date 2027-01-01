@@ -3,6 +3,8 @@
 import Foundation
 
 public final class ItemFile: @unchecked Sendable {
+    /// Posted after every change, on the thread that made it.
+    public static let changed = Notification.Name("itemListChanged")
     private let url: URL
     private let note: @Sendable (String) -> Void
     private let lock = NSLock()
@@ -37,12 +39,16 @@ public final class ItemFile: @unchecked Sendable {
 
     @discardableResult
     public func update(_ change: (inout ItemLog) -> Void) -> ItemLog {
+        var changed = false
+        // Posted once the lock is let go: whoever hears it loads the list.
+        defer { if changed { NotificationCenter.default.post(name: Self.changed, object: self) } }
         lock.lock()
         defer { lock.unlock() }
         guard var log = current() else { return ItemLog() }
         let before = log
         change(&log)
         if log != before {
+            changed = true
             held = log
             // One write that waits takes every change made before it begins.
             unsaved = true

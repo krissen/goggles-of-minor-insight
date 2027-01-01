@@ -33,6 +33,18 @@ public struct ItemLog: Codable, Equatable {
                                         stats: screen.stats, quality: quality, wearing: reading.slotsRead ? scan?.wearing : nil))
         }
 
+        public var qualityText: String? {
+            copy.quality.map { $0.count == 1 ? "\($0.lowerBound)%" : "\($0.lowerBound)–\($0.upperBound)%" }
+        }
+
+        /// The stats as the game names and orders them: "Att 1 375", "Ward 152%".
+        public var statLines: [(label: String, value: String)] {
+            ["HP", "Mana", "Att", "Mag", "Def", "Res", "Dex", "Ward", "Crit", "Foresight"].compactMap { label in
+                let key = ItemScreen.statKeys[label] ?? ""
+                return copy.stats?[key].map { (label, $0.formatted() + (key == "ward" || key == "crit" ? "%" : "")) }
+            }
+        }
+
         /// The same item by name, quality word, level and statistics: what is on the screen from its first frame.
         func matches(_ other: Entry) -> Bool { base == other.base && word == other.word && copy.matches(other.copy) }
 
@@ -51,6 +63,35 @@ public struct ItemLog: Codable, Equatable {
     public private(set) var entries: [Entry] = []
     /// New items by day ("2027-01-01") and quality word, "" for an item without one.
     public private(set) var counts: [String: [String: Int]] = [:]
+
+    /// What a list is narrowed by: parts of the name, a quality word ("" for none), a wishlist and the last days.
+    public struct Filter: Equatable {
+        public var words = ""
+        public var word: String?
+        public var wished = false
+        /// 1 is today alone.
+        public var days: Int?
+
+        public init() {}
+        public var isOn: Bool { self != Filter() }
+    }
+
+    /// `wished` holds the items that are on a wishlist.
+    public func found(_ filter: Filter, wished: Set<String>, now: Date, calendar: Calendar = .current) -> [Entry] {
+        let from = filter.days.flatMap { calendar.date(byAdding: .day, value: 1 - $0, to: calendar.startOfDay(for: now)) }
+        let words = filter.words.trimmingCharacters(in: .whitespaces)
+        return entries.filter { entry in
+            (words.isEmpty || entry.name.localizedStandardContains(words) || entry.base.localizedStandardContains(words))
+                && (filter.word == nil || filter.word == entry.word ?? "")
+                && (!filter.wished || entry.item.map(wished.contains) == true)
+                && (from == nil || entry.read >= from!)
+        }
+    }
+
+    /// Entries that are the newest first, by the day they were read.
+    public static func days(_ entries: [Entry], calendar: Calendar = .current) -> [(day: Date, entries: [Entry])] {
+        Dictionary(grouping: entries) { calendar.startOfDay(for: $0.read) }.map { ($0.key, $0.value) }.sorted { $0.0 > $1.0 }
+    }
 
     public init() {}
 

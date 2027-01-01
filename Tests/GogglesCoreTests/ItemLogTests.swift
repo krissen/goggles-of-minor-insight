@@ -120,3 +120,34 @@ private extension ItemLog {
         return copy
     }
 }
+
+final class ItemFilterTests: XCTestCase {
+    private func entry(_ base: String, word: String? = nil, item: String? = nil, read: Date) -> ItemLog.Entry {
+        ItemLog.Entry(item: item, base: base, word: word, name: "170% \(base)", read: read,
+                      copy: ScannedCopy(day: "2027-01-01", level: base.count, stats: ["ward": 152, "attack": 5], quality: 92...94))
+    }
+
+    func testTheListIsNarrowedByNameWordWishlistAndDate() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date(timeIntervalSince1970: 1_798_800_000), day: TimeInterval = 86400
+        var log = ItemLog()
+        log.read(entry("Arisen Sword", read: now.addingTimeInterval(-10 * day)))
+        log.read(entry("Banshee Robe", word: "ornate", item: "robe", read: now))
+        func found(_ change: (inout ItemLog.Filter) -> Void) -> [String] {
+            var filter = ItemLog.Filter()
+            change(&filter)
+            return log.found(filter, wished: ["robe"], now: now, calendar: calendar).map(\.base)
+        }
+        XCTAssertEqual(found { _ in }, ["Banshee Robe", "Arisen Sword"])
+        XCTAssertEqual(found { $0.words = " sword " }, ["Arisen Sword"])
+        XCTAssertEqual(found { $0.word = "ornate" }, ["Banshee Robe"])
+        XCTAssertEqual(found { $0.word = "" }, ["Arisen Sword"])
+        XCTAssertEqual(found { $0.wished = true }, ["Banshee Robe"])
+        XCTAssertEqual(found { $0.days = 7 }, ["Banshee Robe"])
+        XCTAssertEqual(found { $0.days = 30 }.count, 2)
+        XCTAssertEqual(ItemLog.days(log.entries, calendar: calendar).map(\.entries.count), [1, 1])
+        XCTAssertEqual(log.entries[0].qualityText, "92–94%")
+        XCTAssertEqual(log.entries[0].statLines.map { "\($0.label) \($0.value)" }, ["Att 5", "Ward 152%"])
+    }
+}
