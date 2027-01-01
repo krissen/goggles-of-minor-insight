@@ -171,7 +171,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Player record")
             } footer: {
-                Text("According to a community guide, a regional rank covers a square of ten degrees around your origin town. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each square. Far from your origin town the square may be wrong. The place is kept on this phone, and goes into your backups and the files you export.").footerFont()
+                Text("According to a community guide, a region is a square of ten degrees, and your origin town decides which region your regional rank is for. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each region. If you read your record while travelling, the rank may be saved under the wrong region. The place is kept on this phone, and goes into your backups and the files you export.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Goggles data"))

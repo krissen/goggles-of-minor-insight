@@ -260,11 +260,12 @@ final class LastReadTests: XCTestCase {
         try XCTSkipIf(ranks.isEmpty, "no saved files in local/")
         for data in ranks {
             let log = try JSONDecoder().decode(RankLog.self, from: data)
-            guard let day = log.measurements.last?.day else { continue }
-            let parts = day.split(separator: "-").compactMap { Int($0) }
+            guard let measured = log.measurements.last else { continue }
+            let parts = measured.day.split(separator: "-").compactMap { Int($0) }
             let last = try XCTUnwrap(log.lastRead(now: date(parts[2], 12, month: parts[1], year: parts[0]), calendar: calendar))
-            XCTAssertFalse(last.isLeft)
-            XCTAssertFalse(last.timed)
+            // Older files have neither.
+            XCTAssertEqual(last.isLeft, measured.complete == false)
+            XCTAssertEqual(last.timed, measured.read != nil)
             XCTAssertEqual(try JSONSerialization.jsonObject(with: JSONEncoder().encode(log)) as? NSDictionary, try JSONSerialization.jsonObject(with: data) as? NSDictionary)
         }
         print("rank.json read unchanged: \(ranks.count)")

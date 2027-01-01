@@ -727,12 +727,12 @@
         }
       }
     },
-    "%@ Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.%@" : {
+    "%@ Tap a line to draw it or take it out of the chart. Hold a line to remove a value." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll in en rad för att ta bort ett felläst värde.%2$@"
+            "value" : "%@ Tryck på en rad för att rita den eller ta bort den ur diagrammet. Håll in en rad för att ta bort ett värde."
           }
         }
       }
@@ -3610,16 +3610,6 @@
         }
       }
     },
-    "The region is the square the phone was in. Near your origin town, that is your region." : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Regionen är rutan där telefonen var. Nära din hemstad i spelet är det din region."
-          }
-        }
-      }
-    },
     "The scan starts" : {
       "localizations" : {
         "sv" : {
@@ -5360,12 +5350,12 @@
         }
       }
     },
-    "According to a community guide, a regional rank covers a square of ten degrees around your origin town. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each square. Far from your origin town the square may be wrong. The place is kept on this phone, and goes into your backups and the files you export." : {
+    "According to a community guide, a region is a square of ten degrees, and your origin town decides which region your regional rank is for. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each region. If you read your record while travelling, the rank may be saved under the wrong region. The place is kept on this phone, and goes into your backups and the files you export." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Enligt en spelarguide gäller en regional placering en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en linje för varje ruta. Långt från hemstaden kan rutan bli fel. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
+            "value" : "Enligt en spelarguide är en region en ruta på tio grader, och din hemstad i spelet avgör vilken region din regionala placering gäller. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en linje för varje region. Om du läser av din spelarstatistik på resa kan placeringen sparas under fel region. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
           }
         }
       }

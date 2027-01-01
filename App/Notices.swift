@@ -39,6 +39,8 @@ import UserNotifications
     @Published var readAgain: UUID?
     /// The page of Kingdom asked for from outside the tab, until the tab has taken it up.
     @Published var side: KingdomSide?
+    /// The tab asked for by a tapped notification, until the app has opened it.
+    @Published var part: Part?
     /// Set when iOS's notification settings ask for the app's own.
     @Published var showsSettings = false
 
@@ -111,6 +113,7 @@ import UserNotifications
             MainActor.assumeIsolated {
                 if let war { self.readAgain = war }
                 if tapped, let kind, let side = KingdomSide.of(kind) { self.side = side }
+                if tapped, let kind, let part = Part.of(kind) { self.part = part }
                 done()
             }
         }

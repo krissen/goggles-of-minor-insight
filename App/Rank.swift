@@ -457,8 +457,7 @@ struct RankView: View {
                         Heading("Latest")
                     } footer: {
                         let read = latest.region.map { String(localized: "Read \(latest.day) in \($0).") } ?? String(localized: "Read \(latest.day).")
-                        let region = latest.region == nil ? "" : " " + String(localized: "The region is the square the phone was in. Near your origin town, that is your region.")
-                        Text("\(read) Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.\(region)")
+                        Text("\(read) Tap a line to draw it or take it out of the chart. Hold a line to remove a value.")
                             .footerFont()
                     }
                 }

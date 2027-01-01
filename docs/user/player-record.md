@@ -14,6 +14,6 @@ A screenshot of Player Record is read the same way, and its values are saved und
 
 ## Regional rank
 
-A regional rank is your place among the players of one region. A community guide from 2020 says that a region is a square of ten degrees of latitude and longitude, and that your origin town decides which square you are in. The game has not confirmed this.
+A regional rank is your place among the players of one region. A community guide from 2020 says that a region is a square of ten degrees of latitude and longitude, and that your origin town decides which region you are in. The game has not confirmed this.
 
-Turn on Save place with measurements to save where the phone is with each measurement. The app asks only for the approximate position. The chart then draws the regional rank as one line for each square, so that a move to another region does not look like a jump in rank. The app assumes that the squares start at whole tens of degrees. If you read your record far from your origin town, the square may be wrong.
+Turn on Save place with measurements to save where the phone is with each measurement. The app asks only for the approximate position. The chart then draws the regional rank as one line for each region, so that a move to another region does not look like a jump in rank. The app assumes that the squares start at whole tens of degrees. If you read your record while travelling, the rank may be saved under the wrong region.
