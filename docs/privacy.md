@@ -2,48 +2,51 @@
 
 Last updated 1 January 2027.
 
-I make Goggles (Orna Goggles). The app has no account, no server of mine, no ads, no analytics and no third-party SDKs. What it reads is worked on and kept on your phone. I get nothing from it unless you send it to me.
+**In short:** Goggles has no account, no server of mine, no ads and no tracking. What it reads is worked on and kept on your phone, and the app sends me none of it. It leaves the phone only in your own backups and in what you choose to share. The one thing the app fetches from the web is a page whose address you give it.
+
+I, Kristian Niemi, make Goggles of Minor Insight (GoMI). It has no analytics and no third-party code that sends anything.
 
 ## What the app reads
 
-- While a capture runs, which you start, iOS hands the app pictures of the screen until you stop it. That is whatever the screen shows, also other apps and their notifications. The app takes no sound and does not use the microphone or the camera. The text is recognised on the phone, by Apple's own text recognition.
-- From screenshots, the app sees the pictures you pick and nothing else in your photo library.
-- It reads the files you import, such as an export or a wishlist.
-- It asks for your approximate position only if you turn on saving the place of a measurement. The position is rounded to a hundredth of a degree and saved with your player record.
-- The keyboard reads the text around the cursor in the field you type in, for capital letters, full stops and spelling corrections. It does not save what you type. The calibration in the app saves how far from each key's centre your touches land (a build run from Xcode also keeps the touches of the calibration text in a file). The keyboard has no network code and works without Full Access, which it asks for only for haptics.
+- The screen, while a capture that you started runs. That is whatever the screen shows, also other apps and notifications. No sound, no microphone, no camera. Apple's text recognition reads it on the phone.
+- The screenshots you pick, and nothing else in your photo library.
+- The files you import, such as an export or a wishlist.
+- Your approximate position, only if you turn on saving the place of a measurement. It is rounded to a hundredth of a degree.
+- The text around the cursor, by the keyboard, for capitals, full stops and spelling. What you type is not saved. Calibrating the keyboard saves how far from each key's centre you touch. The keyboard has no network code and needs Full Access only for haptics.
 
 ## What is kept on the phone
 
-- Your player record and its banner, and the place if you chose that.
-- Kingdom wars, with the names and levels of the players in them. If you use Fetch names, also the member lists from that page.
-- Your raids, your wishlists and what you have scanned on them, and the last item read.
-- Your settings, the keyboard calibration, the address you typed under Fetch names, and the text of the last 40 notifications the app sent, so that it does not read its own notifications as part of the game.
+- Your player record, its banner, and the place if you chose that.
+- Kingdom wars with the players' names and levels, and member lists if you use Fetch names.
+- Your raids, your wishlists and what you have scanned for them, and the last item read.
+- Your settings, the keyboard calibration, the address for Fetch names, and the text of the last 40 notifications from the app.
 
-All of it stays until you remove it or delete the app. If you back up your phone, to iCloud or to a computer, these files go into the backup too, the diagnostics included.
+Other players' names that the app reads from the game's screen are saved on your phone, and the app sends them nowhere.
+
+All of it stays until you remove it or delete the app. A backup of your phone, to iCloud or a computer, includes it, but not the diagnostics.
 
 ## Diagnostics
 
-**Save diagnostics** is off until you turn it on. While it is on, the app saves a log of what it and the keyboard do, every notification as it was worded, and the system's reports of the app's crashes and hangs. The notifications can name items, lists and other players.
+**Save diagnostics** is off until you turn it on. It saves a log of what the app and keyboard do, every notification as it was worded, and the system's reports of crashes and hangs.
 
-**Also save the text of the screen** adds all the text on the screen, from any app, and the five latest pictures of it. That can include names, chat, messages and anything else you had open.
+**Also save the text of the screen** adds all text on the screen, from any app, and the five latest pictures of it. That can include names, chat and messages.
 
-The log and the text are capped at about 10 MB each, and old lines go first. There is no time limit. Turning the second switch off removes the text and the pictures. **Remove the log and the frames** removes the log, the text, the pictures and the reports. Without Full Access the keyboard keeps a small log of its own that the button cannot reach; deleting the app removes it.
+Diagnostics stays out of backups. The log and the text are capped at about 10 MB each, oldest lines first, with no time limit. Turning the second switch off removes the text and pictures. **Remove the log and the frames** removes all of it, except the small log that the keyboard keeps without Full Access; deleting the app removes that.
 
 ## What leaves the phone
 
-Only what you send, and one request you ask for:
+- **Backups** of your phone, as above.
+- **Fetch names** downloads the page at the address you entered. That site sees your IP address and the app's name and version, and gets nothing the app has read.
+- **Sharing** a war, a wishlist, **Export all data** or **Share the debug log** opens the share sheet, and you choose where it goes. The export holds what is listed above, other players' names included. The debug log is not cleaned: look through it first.
+- **Links** you tap open outside the app, under that site's own policy.
 
-- Fetch names, under War, downloads the page whose address you entered. The site that holds it sees the request as it would any visit from an app, with your IP address and the name and version of the app. Nothing the app has read is sent.
-- Sharing a war picture or table or a wishlist, Export all data and Share the debug log all open the system's share sheet, and you choose where the file goes. The export holds your record, the place, the wars with other players' names and the rest of what is listed above. The debug log is not cleaned: look through it before you send it.
-- Links you tap in the app open outside it, under that site's own policy.
-
-If you use a TestFlight or App Store build, Apple may give me crash reports and usage figures, as set in your phone's privacy settings. If you write to me or send TestFlight feedback, I get what you send.
+With a TestFlight or App Store build, Apple may give me crash reports and usage figures, as set in your phone's privacy settings. If you write to me or send TestFlight feedback, I get what you send.
 
 ## Removing your data
 
-You can remove wars and single pairs, raids, wishlists, values of your record, the calibration and the diagnostics in the app. A pair you remove from a war is remembered, so that a later reading does not bring it back. If the app has ever joined two saved entries of the same war, it also keeps a copy of the wars file from before that, which removing a war does not change. Deleting the app deletes what it keeps on the phone. It does not delete files you have shared or saved elsewhere, or old backups. Stopping the capture, in the app or from iOS, ends the reading of the screen. Notifications and location access can be turned off in iOS Settings.
+In the app you can remove wars and single pairs, raids, wishlists, values of your record, the calibration and the diagnostics. A removed war pair is remembered so that it does not come back, and if the app has merged two copies of a war, a copy of the wars file from before stays. Deleting the app removes everything it keeps on the phone, but not files you have shared or saved elsewhere, or old backups. Stopping the capture ends the reading of the screen, and notifications and location access can be turned off in iOS Settings.
 
-The app sends me none of your data, so I have nothing to delete on my side, except what you have sent me yourself. Ask, and I will delete it.
+If you have sent me something, ask and I will delete it.
 
 ## Contact
 
