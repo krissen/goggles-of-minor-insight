@@ -1,5 +1,6 @@
-# Each stop on the way down the player record is signalled at once, and its end with three vibrations; the pages before
-# and after it are silent. Names and numbers are invented.
+# Each stop on the way down the player record is signalled at once, and its end with three vibrations when the last line is
+# in view, though the page can be scrolled a little further; the pages before and after it are silent. Names and numbers
+# are invented.
 setting stopSignal vibration
 setting warReadVibration true
 screen elsewhere ocr=400
@@ -296,8 +297,7 @@ once 6 8 stop signal: vibration asked, times: 1
 once 8 10 stop signal: vibration asked, times: 1
 once 10 12 stop signal: vibration asked, times: 1
 once 12 14 stop signal: vibration asked, times: 1
-once 14 16 stop signal: vibration asked, times: 1
-once 14 16 record read: vibration asked, times: 3
-never 0 14 record read: vibration asked
-never 16 end vibration asked
+once 12 14 record read: vibration asked, times: 3
+once 0 end record read: vibration asked
+never 14 end vibration asked
 once 0 end record: saved, 49 values
