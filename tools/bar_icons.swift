@@ -51,10 +51,10 @@ import SwiftUI
                     text(variant, at: NSPoint(x: left + 8, y: top + 8), size: 13, faint)
                     for (line, (name, outcome)) in names.enumerated() {
                         let y = top + 30 + Double(line) * bar
-                        let clear = NSRect(x: left + 4, y: y, width: 70, height: 38)
+                        let clear = NSRect(x: left + 12, y: y, width: 70, height: 38)
                         box(clear, key)
                         text("Clear", at: .zero, size: 16, ink, centredIn: clear)
-                        var field = NSRect(x: left + 80, y: y, width: width - 84, height: 38)
+                        var field = NSRect(x: left + 88, y: y, width: width - 100, height: 38)
                         switch number {
                         case 0:
                             // As built: a field 30 wide and 6 from the key.
@@ -144,12 +144,12 @@ private func write(_ picture: NSImage, to path: String, scale: Double = 2) throw
 private enum Corner {
     /// How the bar is laid out: its distance from the sides, its outer upper corners and how far it is moved down.
     struct Bar {
-        var name: String, inset = 4.0, radius = 6.0, down = 0.0
+        var name: String, inset = 12.0, radius = 6.0, down = 0.0
     }
     // The system's background begins this far above the keyboard's own view; read from the screenshot of an iPhone 16 Pro.
     static let above = 16.7
-    static let variants = [Bar(name: "today"), Bar(name: "a: narrower", inset: 12),
-                           Bar(name: "b: outer corners rounded", radius: 16), Bar(name: "c: lower", down: 5)]
+    static let variants = [Bar(name: "today"), Bar(name: "a: as wide as the keys", inset: 4),
+                           Bar(name: "b: outer corners rounded", inset: 4, radius: 16), Bar(name: "c: lower", inset: 4, down: 5)]
     static let (height, gap, key) = (38.0, 11.0, 43.0)
     static func top(_ bar: Bar) -> Double { above + 8 + bar.down }
     static var rows: Double { above + 8 + height + gap }
@@ -301,8 +301,8 @@ private enum Corner {
         }, to: "\(folder)/shot-and-mock.png", scale: 3)
 
         print("\nvariant                       corner to curve   middle of corner to curve")
-        let tried = variants + [2, 4, 6, 12].map { Bar(name: "a, \($0) narrower each side", inset: 4 + $0) }
-            + [10, 19, 23].map { Bar(name: "b, radius \($0)", radius: $0) } + [2, 3].map { Bar(name: "c, \($0) lower", down: $0) }
+        let tried = variants + [2, 4, 6, 12].map { Bar(name: "\($0) in from the keys", inset: 4 + $0) }
+            + [10, 19, 23].map { Bar(name: "b, radius \($0)", inset: 4, radius: $0) } + [2, 3].map { Bar(name: "c, \($0) lower", inset: 4, down: $0) }
         for bar in tried {
             let way = distances(bar, curve)
             print(bar.name.padding(toLength: 30, withPad: " ", startingAt: 0) + places(way.corner).padding(toLength: 18, withPad: " ", startingAt: 0) + places(way.middle))
@@ -312,7 +312,7 @@ private enum Corner {
         print("width  Clear  variant                      key pt  names cut  characters of the longest")
         for width in [375, 402, 440.0] {
             for clear in [false, true] {
-                for bar in variants + [Bar(name: "a, 4 narrower each side", inset: 8)] {
+                for bar in variants + [Bar(name: "4 in from the keys", inset: 8)] {
                     let room = parts(bar, width: width, clear: clear).name.width
                     let cut = names.filter { held($0, in: room) != $0 }.count, kept = held(longest, in: room)
                     print("\(Int(width))    \(clear ? "yes" : "no ")    " + bar.name.padding(toLength: 29, withPad: " ", startingAt: 0)
