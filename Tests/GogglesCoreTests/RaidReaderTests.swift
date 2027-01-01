@@ -139,6 +139,36 @@ final class RaidReaderTests: XCTestCase {
         for (pace, starts) in slow.sorted(by: { $0.key < $1.key }) { print("read every \(pace) s: \(starts.found) of \(starts.of) starts counted") }
     }
 
+    /// The player's own starts are counted as often as their pages are read, however seldom the phone looks for a hold. The
+    /// start of another player's is not, as long as the looks are close enough to have seen a hold.
+    func testOnlyAStartWithAHoldCounts() throws {
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "raid-holds", withExtension: "tsv"))
+        let looks = Dictionary(uniqueKeysWithValues: try String(contentsOf: url, encoding: .utf8).split(separator: "\n").filter { !$0.hasPrefix("#") }
+            .map { line in let parts = line.split(separator: "\t"); return (String(parts[0]), parts[1].map { Double($0.wholeNumberValue!) / 10 }) })
+        let own = try Self.truth().map(\.0)
+        XCTAssertEqual(Set(looks.keys), Set(own + ["1620"]))
+        for (name, parts) in looks {
+            let rows = try Self.recording(name)
+            for (pace, every) in [0, 0.5, 2.0, 2.5, 4, 8].flatMap({ pace in [1, 3, 6, 12, 30].map { (pace, $0) } }) {
+                for phase in 0..<(pace == 0 ? 1 : 20) {
+                    let reads = pace == 0 ? rows : Self.paced(rows, pace, phase: pace * Double(phase) / 20)
+                    var reader = RaidReader(), hold = RaidHold(), look = phase % every - 70
+                    let events = reads.flatMap { read in
+                        while Double(look) / 10 <= read.t, look < parts.count {
+                            // Before the recording the app looked at something else.
+                            hold.look(filled: look < 0 ? 0 : parts[look], at: Date(timeIntervalSince1970: Double(look) / 10))
+                            look += every
+                        }
+                        return reader.read(read.lines, at: Date(timeIntervalSince1970: read.t), hold: hold)
+                    }
+                    let (pages, counted) = (Self.starts(Self.events(reads)), Self.starts(events)), at = "\(name), read every \(pace) s, looked at every \(every) tenths, phase \(phase)"
+                    if own.contains(name) { XCTAssertEqual(counted, pages, at) } else if every < 7 { XCTAssertEqual(counted, [], at) }
+                    if name == "1620", pace < 4 { XCTAssertEqual(pages.count, 1, at) }
+                }
+            }
+        }
+    }
+
     func testSaysWhatBecameOfEachPage() {
         let rows = Self.timeline([
             (1, Self.started("FOMOR")), (1, Self.cost("DRACON")), (1, Self.cost("DRACON")), (1, Self.started("FOMOR")),
