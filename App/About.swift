@@ -59,7 +59,7 @@ struct AboutView: View {
                 Heading("Thanks to")
             }
             Section {
-                link("Privacy", Self.repository + "#privacy")
+                link("Privacy", Self.repository + "/blob/HEAD/docs/privacy.md")
                 contactRow(String(localized: "Version"), BuildInfo.version, "doc.on.doc") { copy(BuildInfo.identity) { FrameSink.note("about: version copied") } }
             } footer: {
                 Text("A fan project, not affiliated with Northern Forge Studios. The game, its names and its art belong to them. GoMI is free software under the MIT licence.").footerFont()

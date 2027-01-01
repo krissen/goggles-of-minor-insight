@@ -2,7 +2,8 @@ import CoreGraphics
 import Foundation
 
 /// The latest scan, shared from the app to the keyboard through the App Group container.
-/// A plain file, because a keyboard without Full Access can read the container but not write to it.
+/// A plain file, because a keyboard without Full Access can read the container but not write to it
+/// (https://developer.apple.com/documentation/uikit/configuring-open-access-for-a-custom-keyboard).
 /// The keyboard works without Full Access, so it must never need to write here.
 enum SharedStore {
     static let appGroup = "group.io.github.krissen.goggles"
@@ -21,6 +22,8 @@ enum SharedStore {
     static var keyboardLogShared: URL? {
         FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup).map(KeyboardLogFile.shared)
     }
+    /// For the keyboard's log in its own folder, which only the keyboard reaches.
+    static func removeUnwantedLog(_ files: [URL]) { KeyboardLogFile.removeUnwanted(files, stored: setting("diagnostics")) }
     /// Only those in the shared container, the second where builds before 2026-12-29 wrote it: the app cannot reach
     /// the extension's own Documents.
     static func removeKeyboardLog() {
