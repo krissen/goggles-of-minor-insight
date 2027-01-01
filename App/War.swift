@@ -5,7 +5,7 @@ import SwiftUI
 /// The wars read, kept in a file like the player record.
 enum WarStore {
     private static let lock = NSLock()
-    private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wars.json"), empty: WarLog()) { FrameSink.note($0) }
+    static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wars.json"), empty: WarLog()) { FrameSink.note($0) }
 
     static func removeOld() { file.removeOld() }
 
@@ -223,9 +223,12 @@ struct WarView: View {
         }
     }
 
+    @State private var keptFile = KeptState()
+
     var body: some View {
         let entry = capture.wars.wars.first { $0.id == chosen } ?? capture.wars.wars.last
         List {
+            KeptRow(kind: .wars, file: WarStore.file, state: keptFile)
             KingdomChoice(choice: choice)
             if let entry {
                 let lines = entry.war.lines
@@ -304,7 +307,7 @@ struct WarView: View {
                             .footerFont()
                     }
                 }
-            } else {
+            } else if !keptFile.locked {
                 Text("Nothing read yet. Start a capture and open the War page of your kingdom in the game, or scan screenshots of it. Open both Attack and Defense and scroll each list to its end.")
             }
             Section {
@@ -347,6 +350,7 @@ struct WarView: View {
             guard capture.wars.wars.contains(where: { $0.id == war }) else { return }
             (chosen, asksRemoval) = (war, true)
         }
+        .keptWarning(WarStore.file, $keptFile) { capture.wars = WarStore.load() }
         .themedPage()
         // Scrolling the page puts the keyboard away; nothing else on the page does.
         .scrollDismissesKeyboard(.immediately)
@@ -384,10 +388,13 @@ struct TrackerNamesPage: View {
                     fetching = true
                     Task {
                         do {
-                            if let log = try await WarStore.learn(from: tracker) {
+                            if let log = try await WarStore.learn(from: tracker), !WarStore.file.lastReadFailed {
                                 capture.wars = log
                                 FrameSink.note("fetch names: \(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms")
                                 Notices.shared.show(Notice(String(localized: "\(log.rosters.values.joined().count) names of \(log.rosters.count) kingdoms are known.")))
+                            } else if WarStore.file.lastReadFailed {
+                                FrameSink.note("fetch names: not saved, the wars cannot be read")
+                                Notices.shared.show(Notice(KeptKind.wars.locked, failed: true))
                             } else {
                                 FrameSink.note("fetch names: no names on the page")
                                 Notices.shared.show(Notice(String(localized: "No names were found on that page."), failed: true))

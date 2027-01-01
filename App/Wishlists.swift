@@ -6,7 +6,7 @@ import SwiftUI
 /// The wishlists, kept in a file like the player record.
 enum WishlistStore {
     private static let lock = NSLock()
-    private static let file = KeptFile<[Wishlist]>(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wishlists.json"), empty: []) { FrameSink.note($0) }
+    static let file = KeptFile<[Wishlist]>(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wishlists.json"), empty: []) { FrameSink.note($0) }
     /// The emoji before the title of a notice about an item on a list. Empty for none.
     static let markKey = "wishlistMark"
     static let standardMark = "🥳"
@@ -52,6 +52,7 @@ struct WishlistsPage: View {
     @FocusState private var typingMark: Bool
     @State private var importing = false
     @State private var removing: Wishlist?
+    @State private var kept = KeptState()
 
     private func mute(_ list: Wishlist) {
         let muted = list.muted == true ? nil : true as Bool?
@@ -63,6 +64,7 @@ struct WishlistsPage: View {
 
     var body: some View {
         ThemedForm {
+            KeptRow(kind: .wishlists, file: WishlistStore.file, state: kept)
             Section {
                 ForEach(Array(lists.enumerated()), id: \.offset) { _, list in
                     NavigationLink {
@@ -113,6 +115,7 @@ struct WishlistsPage: View {
         } message: { _ in
             Text("The list is deleted from this phone.")
         }
+        .keptWarning(WishlistStore.file, $kept) { lists = WishlistStore.load() }
         // Also on the way back from a list that was removed.
         .onAppear { lists = WishlistStore.load() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -134,6 +137,10 @@ struct WishlistsPage: View {
         }
         var added = false
         lists = WishlistStore.update { added = $0.add([list]) > 0 }
+        if WishlistStore.file.lastReadFailed {
+            FrameSink.note("wishlist import: not saved, the wishlists cannot be read")
+            return Notices.shared.show(Notice(KeptKind.wishlists.locked, failed: true))
+        }
         FrameSink.note("wishlist import, \(list.entries.count) entries: \(added ? "added" : "already there")")
         Notices.shared.show(Notice(added ? String(localized: "\(list.name) was added. Entries: \(list.entries.count).")
             : String(localized: "\(list.name) is already here. Nothing was added.")))
