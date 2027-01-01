@@ -8,9 +8,9 @@
 set -euo pipefail
 
 repo=krissen/goggles-of-minor-insight
-# The only folders under local/ whose files may go with a worktree: a run of the replay or of the stitching makes them again.
-# Everything else there may be the only copy. tools/cleanup_sweep.sh has the same two.
-regenerable=(local/replay local/stitch)
+# The only folders under local/ whose files may go with a worktree: a run of the replay, of the stitching or of check_notices_sv.py makes them again.
+# Everything else there may be the only copy. tools/cleanup_sweep.sh has the same three.
+regenerable=(local/replay local/stitch local/notices-sv)
 die() { echo "post_merge_cleanup: $*" >&2; exit 1; }
 left=0
 keep() { echo "  left: $*"; left=1; }
