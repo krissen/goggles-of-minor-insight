@@ -49,8 +49,8 @@ public struct StopDetector {
     }
 
     /// Under this `change` the picture is the page of the last one scrolled up or down, and not another page. Measured on
-    /// recordings of the record and of adorned items: 50 of 51 scrolls are under it, the other one being of nearly a whole
-    /// screen, and 12 of 724 pairs of unrelated pages.
+    /// recordings of the record and of adorned items: 60 of 61 scrolls are under it, the other one being of nearly a whole
+    /// screen, and 12 of 789 pairs of unrelated pages.
     public static let scrollLimit = 0.7
 
     /// What differs of two pictures once they are laid over each other where they fit best, as a part of how much they vary

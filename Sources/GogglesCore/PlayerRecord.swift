@@ -18,7 +18,7 @@ public struct PlayerScreen: Equatable {
     /// Where the lowest line at the left edge stands, where the labels are.
     public var lowest: Double?
     /// The list ends on this screen: its last line is read, wherever it stands, or nothing follows the lowest one. In three
-    /// scrolls through the record the lowest line stood at 0.88 or lower while there was more below it. The last one can
+    /// scrolls through the record the lowest line stood at 0.87 or lower while there was more below it. The last one can
     /// come to rest as low as that, at 0.935 in one of them, so its name counts too.
     public var reachesEnd: Bool { stats["Entries completed"] != nil || lowest.map { $0 < 0.86 } ?? false }
 
