@@ -176,7 +176,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd, med systemets rapporter om appens krascher och hängningar. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
+            "value" : "Diagnostiken sparar en felsökningslogg över vad appen och tangentbordet gör, hur varje notis löd och systemets rapporter om krascher och hängningar. Loggen ligger i appens dokumentmapp. Med det andra reglaget sparas också all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna. Slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
           }
         }
       }
@@ -219,7 +219,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Föremålsnotis"
+            "value" : "Föremålsnotiser"
           }
         }
       }
@@ -319,7 +319,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: inga notiser om kriget och inga signaler att bläddra vidare där. På: det du väljer nedan."
+            "value" : "Av: inga krigsnotiser och ingen signal att bläddra vidare. På: enligt valen nedan."
           }
         }
       }
@@ -399,7 +399,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis om placeringarna eller Player Record; båda sparas ändå. På: en notis när placeringarna är lästa och när Player Record är sparat."
+            "value" : "Av: ingen notis om placeringarna eller spelarstatistiken; båda sparas ändå. På: en notis när placeringarna är lästa och när spelarstatistiken är sparad."
           }
         }
       }
@@ -429,7 +429,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en signal att bläddra vidare vald under Notiser får du veta när bilden är tagen."
+            "value" : "Bläddra en bit på krigssidan och stanna: appen tar en bild vid varje paus. Välj en signal att bläddra vidare under Notiser så får du veta när bilden är tagen."
           }
         }
       }
@@ -489,7 +489,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Notis om Player Record"
+            "value" : "Notiser om spelarstatistiken"
           }
         }
       }
@@ -612,7 +612,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ Är det utsmyckat, bläddra långsamt ned till Slots under DETAILS."
+            "value" : "%@ Om det är utsmyckat, bläddra långsamt ned till Slots under DETAILS."
           }
         }
       }
@@ -905,7 +905,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld par lästa i Attack och %2$lld i Defense, och ett krig har lika många i båda."
+            "value" : "%1$lld par lästa i Attack och %2$lld i Defense. Ett krig har lika många i båda."
           }
         }
       }
@@ -1385,7 +1385,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En kalibrering används, från tiden innan trycken sparades. Nästa som sparas ersätter den."
+            "value" : "Kalibreringen som används är från tiden innan trycken sparades. En ny ersätter den när den sparas."
           }
         }
       }
@@ -1405,7 +1405,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fingret hamnar lite under den tangent det siktar på. Öka värdet om du ofta får tangenten under den du menade, minska det om du får den ovanför."
+            "value" : "Fingret hamnar lite under den tangent det siktar på. Öka värdet om du ofta träffar tangenten under, minska det om du träffar tangenten över."
           }
         }
       }
@@ -1425,7 +1425,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ett rike som för sina krig på en webbsida har namnen rättstavade där. Appen hämtar sidan när du trycker på knappen, aldrig annars, och stavar riken och spelare efter den. Ett namn som du själv har rättat står kvar som du skrev det."
+            "value" : "Om riket för sina krig på en webbsida är namnen rättstavade där. Appen hämtar sidan bara när du trycker på knappen och stavar riken och spelare efter den. Ett namn som du har rättat står kvar."
           }
         }
       }
@@ -1435,7 +1435,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En lista är en fil med föremål som önskas till ett bygge. En notis om ett föremål på en lista nämner listan."
+            "value" : "En lista är en fil med föremålen du vill ha till ett bygge. En notis om ett föremål på en lista nämner listan."
           }
         }
       }
@@ -1615,7 +1615,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Båda ändarna när värdena medger flera kvaliteter, till exempel 182–183"
+            "value" : "Lägsta och högsta kvaliteten som värdena medger, till exempel 182–183"
           }
         }
       }
@@ -2275,7 +2275,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Längre än de %lld tecken spelet tar emot. En emoji räknas som två eller fler."
+            "value" : "Längre än spelets gräns på %lld tecken. En emoji räknas som två eller fler."
           }
         }
       }
@@ -2335,7 +2335,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Föremålets namn, med det som gör det till ett annat föremål (Arisen, Fey), utan elementet"
+            "value" : "Föremålets namn med Arisen, Fey och liknande, utan elementet"
           }
         }
       }
@@ -2555,7 +2555,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På föremålet under den nivån: %@."
+            "value" : "I lägre kvalitet på föremålet: %@."
           }
         }
       }
@@ -2575,7 +2575,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På: tangenten skriver så fort fingret når den, vilket ger snabbast svar. Av: den skriver när fingret lyfts, som på systemets tangentbord, och fingret kan först glida till nästa tangent."
+            "value" : "Av: tangenten skriver när fingret lyfts, som på systemets tangentbord, så att du kan glida till en annan tangent först. På: den skriver så fort fingret når den, vilket går snabbast."
           }
         }
       }
@@ -3025,7 +3025,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Par utan lista: %lld. Bläddra långsammare, så att varje skärm överlappar den förra."
+            "value" : "Par utan lista: %lld. Bläddra långsammare, så att skärmarna överlappar varandra."
           }
         }
       }
@@ -3345,7 +3345,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Den tidigare kalibreringen är oförändrad. Håller du telefonen på ett annat sätt nu, ta först bort den."
+            "value" : "Den tidigare kalibreringen är oförändrad. Om du håller telefonen annorlunda nu, ta bort den först."
           }
         }
       }
@@ -3355,7 +3355,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalibreringen som används gäller bokstäverna för %1$@. En som sparas för %2$@ ersätter den."
+            "value" : "Kalibreringen som används gäller bokstäverna för %1$@. En ny för %2$@ ersätter den."
           }
         }
       }
@@ -3385,7 +3385,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De valda linjerna har bara en mätning under den här tiden, så det finns inget att jämföra än. En linje ritas från och med den andra. %@"
+            "value" : "De valda linjerna har bara en mätning under den här tiden. En linje kräver två. %@"
           }
         }
       }
@@ -3395,7 +3395,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pricken visar hur varje tangent har flyttats från sin mitt, ritat dubbelt så långt."
+            "value" : "Pricken visar hur långt varje tangent har flyttats från mitten. Avståndet ritas dubbelt."
           }
         }
       }
@@ -3415,7 +3415,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Emojin som inleder rubriken på en sådan notis. Lämna tomt för ingen."
+            "value" : "Emojin först i rubriken på en önskelistnotis. Lämna tomt för ingen."
           }
         }
       }
@@ -3465,7 +3465,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Språket väljs på appens sida i Inställningar. Finns ingen rad för språk där, lägg först till språket under Inställningar › Allmänt › Språk och region."
+            "value" : "Välj språk på appens sida i Inställningar. Om raden för språk saknas, lägg först till språket under Inställningar › Allmänt › Språk och region."
           }
         }
       }
@@ -3485,7 +3485,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Listan över lästa föremål töms. Antalen lästa föremål står kvar."
+            "value" : "Listan över lästa föremål töms. Antalen står kvar."
           }
         }
       }
@@ -3525,7 +3525,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Regionen är den ruta telefonen befann sig i, alltså din om du var nära din hemstad i spelet."
+            "value" : "Regionen är rutan där telefonen var. Nära din hemstad i spelet är det din region."
           }
         }
       }
@@ -3625,7 +3625,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Slå på för att dela som fil; går inte kopiera direkt. Slå av för att dela som ren text."
+            "value" : "Av: delas som text som går att kopiera. På: delas som fil."
           }
         }
       }
@@ -3755,7 +3755,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det som lästs av kriget raderas från den här telefonen."
+            "value" : "Krigets uppgifter raderas från den här telefonen."
           }
         }
       }
@@ -3815,7 +3815,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Med Inget skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igenom igen."
+            "value" : "Med ”Inget” skickas ingen notis om stopp, inte heller att alla är lästa. Du får fortfarande veta när stopp har missats och en lista behöver bläddras igenom igen."
           }
         }
       }
@@ -3835,7 +3835,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vibrationen känns direkt. En notis kommer med fördröjning."
+            "value" : "Vibrationen känns direkt. En notis dröjer lite."
           }
         }
       }
@@ -4135,7 +4135,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Knappen når inte loggen som tangentbordet för utan full åtkomst. Tangentbordet tar bort den nästa gång det visas med Spara diagnostik avstängd."
+            "value" : "Knappen når inte tangentbordets logg utan full åtkomst. Tangentbordet tar bort loggen nästa gång det visas med Spara diagnostik avstängd."
           }
         }
       }
@@ -4245,7 +4245,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Du skriver en kort text, och tangentbordet lär sig var dina tryck hamnar på varje tangent. Det ersätter det fasta avståndet nedanför. Varje gång du skriver den igen läggs det till det som är känt."
+            "value" : "Skriv en kort text så lär sig tangentbordet var du träffar varje tangent. Det ersätter det fasta avståndet nedanför. Skriver du den igen lär det sig mer."
           }
         }
       }
@@ -4285,7 +4285,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Här kommer dina placeringar, ett diagram över dem över tid och alla värden ur Player Record."
+            "value" : "Här visas dina placeringar, ett diagram över dem över tid och alla värden ur Player Record."
           }
         }
       }
@@ -4395,7 +4395,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valet av delar på och av ersätts med filens."
+            "value" : "Ditt val av delar ersätts med filens."
           }
         }
       }
@@ -4615,7 +4615,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det som skannats av föremålen i listan glöms."
+            "value" : "Skanningarna av listans föremål glöms."
           }
         }
       }
@@ -4835,7 +4835,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Appen meddelar i notiser vad den hittar under en avläsning."
+            "value" : "Notiser berättar vad appen hittar under en avläsning."
           }
         }
       }
@@ -4915,7 +4915,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Goggles. Det gäller inget annat, så låt full åtkomst vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
+            "value" : "För haptik ska Tillåt full åtkomst också slås på för tangentbordet, under Inställningar › Allmänt › Tangentbord › Tangentbord › Goggles. Appen använder åtkomsten bara till det, så låt den vara av om du inte vill ha haptik. Tangentbordet har ingen nätverkskod och skickar ingenting någonstans."
           }
         }
       }
@@ -4935,7 +4935,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Det går också att skanna en skärmbild av sidan."
+            "value" : "Starta en avläsning, öppna Player Record i spelet, under Achievements, och bläddra till slutet. Eller skanna en skärmbild av sidan."
           }
         }
       }
@@ -4945,7 +4945,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Flera skärmbilder av ett föremål, uppifrån och ned till Slots, skannas som en enda bläddring."
+            "value" : "Appen läser flera skärmbilder av ett föremål, uppifrån och ned till Slots, som en enda bläddring."
           }
         }
       }
@@ -5145,7 +5145,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "nivå %lld"
+            "value" : "level %lld"
           }
         }
       }
@@ -5205,7 +5205,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Det som skannats av det glöms. Räknaren för hur ofta det setts står kvar."
+            "value" : "Skanningarna av det glöms. Antalet gånger det setts står kvar."
           }
         }
       }
@@ -5255,7 +5255,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Avläsningens fart"
+            "value" : "Läshastighet"
           }
         }
       }
@@ -5265,7 +5265,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "För provkörningar. Spara diagnostik måste vara på. En avläsning som tar över en sekund skrivs alltid i loggen; det första reglaget skriver alla. De tre andra ändrar hur texten läses, för att jämföra."
+            "value" : "För provkörningar, med Spara diagnostik på. Avläsningar som tar över en sekund skrivs alltid i loggen; med det första reglaget skrivs alla. De tre andra ändrar hur texten läses, för jämförelse."
           }
         }
       }
@@ -5275,7 +5275,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
+            "value" : "Enligt en spelarguide gäller en regional placering en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en linje för varje ruta. Långt från hemstaden kan rutan bli fel. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
           }
         }
       }
@@ -5425,7 +5425,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inga par i det här kriget är lästa. Bläddra igenom Attack och Defense i spelet till slutet."
+            "value" : "Inga par i det här kriget är lästa. Bläddra Attack och Defense till slutet i spelet."
           }
         }
       }
@@ -5465,7 +5465,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På: ett tangentbord som börjar stängas och aldrig blir klart avslutar sin egen process, så att ett nytt kan starta. Provet visar om tangentbordet då slutar komma upp tomt efter en skärmbild."
+            "value" : "På: om tangentbordet börjar stängas och aldrig blir klart avslutar det sin process så att det kan starta om. Provet visar om det hindrar att tangentbordet kommer upp tomt efter en skärmbild."
           }
         }
       }
@@ -5475,7 +5475,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kvalitet i procent, enligt valet i Inställningar när värdena medger flera, ? när inget passar"
+            "value" : "Kvalitet i procent; vid flera enligt valet i Inställningar; ? när ingen passar"
           }
         }
       }
@@ -5545,7 +5545,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa visas inte, så att namnet får mer plats."
+            "value" : "Av: namnet läggs till i det som står i fältet. På: namntangenten ersätter det, och tangenten Rensa tas bort så att namnet får mer plats."
           }
         }
       }
@@ -5555,7 +5555,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten och i dina säkerhetskopior. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+            "value" : "En avstängd del döljs, och inget skannas för den. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten och i dina säkerhetskopior. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
           }
         }
       }
@@ -5925,7 +5925,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "idag"
+            "value" : "i dag"
           }
         }
       }
@@ -5935,7 +5935,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "igår"
+            "value" : "i går"
           }
         }
       }
@@ -5945,7 +5945,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "idag %@"
+            "value" : "i dag %@"
           }
         }
       }
@@ -5955,7 +5955,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "igår %@"
+            "value" : "i går %@"
           }
         }
       }
