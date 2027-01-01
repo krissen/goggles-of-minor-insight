@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Measure what another rule for scaling, quality bands, number separators or the header would change, on stored item screens.
 
-Usage: python3 -I tools/measure_assess.py SOURCE...
+Usage: python3 -I tools/measure_assess.py [--names] SOURCE...
 
 A SOURCE is a file or folder. Folders are searched for: diagnostics logs and screen.txt (the lines of a tick, one reading each), the ocr.txt that tools/ocr.swift printed, replay scenarios (*.scn), test files (*.swift, their screens) and images, which are read with tools/ocr.swift once each. The frames of one log, scenario or test function go through the app's Tracker in order.
 
@@ -12,6 +12,8 @@ Output (also local/assess/result.txt), from tools/measure_assess.swift:
   bands       items with a quality word, and plain ones at level 10 or below: the quality the rating gives, or else the stats, before the app narrows it to the word's band, and whether it lies in our band and in Fight Tracker's. What cannot be compared is listed with the reason.
   separators  what the parser reads for each number form, as built and with the separators taken out by the tool's own pattern, and the forms found in the sources. A parser that reads separators itself gives the same in both columns, and a row that differs is then a fault.
   header      how many frames are read as an item's, wrongly and not at all, when the header "Inventory" is asked for, when a toast over it is allowed, and when any line that looks like a name would do.
+
+--names prints, instead of all that and in seconds rather than the better part of an hour on a month of logs, every name read on an item page with the app's own notices taken into account, and in how many frames, then the names the catalog lacks, with those one letter from a name it has. Run it on two versions of the parser and compare the outputs.
 """
 import collections
 import pathlib
@@ -144,8 +146,10 @@ def column(source):
 
 
 def main():
-    usage.check(__doc__)
-    if len(sys.argv) < 2:
+    usage.check(__doc__, "--names")
+    names = sys.argv[1:2] == ["--names"]
+    sources = sys.argv[2:] if names else sys.argv[1:]
+    if not sources:
         sys.exit(__doc__)
     self_check()
     cache, listed, apart, binary, out, bundled = guard_write.check(*(OUT / n for n in ("ocr.txt", "frames.txt", "fixtures.txt", "measure", "result.txt", "items.json")))
@@ -157,7 +161,7 @@ def main():
     bundled.write_bytes(catalog.read_bytes())
     columns = {GAME: (listed, [], {}), FIXTURES: (apart, [], {})}
     unread = collections.Counter()
-    for source, lines in collect(sys.argv[1:], cache, unread):
+    for source, lines in collect(sources, cache, unread):
         if not lines:
             continue
         kind = source.split(" ")[0] if source.split(" ")[0] in ("image", "test", "scenario") else "log or recording"
@@ -171,7 +175,7 @@ def main():
         if not frames:
             continue
         path.write_text("\n".join(frames) + "\n")
-        run = subprocess.run([str(binary), str(catalog), str(path)], capture_output=True, text=True, check=True)
+        run = subprocess.run([str(binary), str(catalog), str(path), *(["--names"] if names else [])], capture_output=True, text=True, check=True)
         result += f"# {name}\nframes read: " + ", ".join(f"{k} {v}" for k, v in counts.items()) + "\n" + run.stdout + "\n"
     out.write_text(result)
     print(result)
