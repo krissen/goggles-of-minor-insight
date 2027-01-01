@@ -1,12 +1,62 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld items" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld item"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld items"
+                }
+              }
+            }
+          }
+        },
+        "sv" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld föremål"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld föremål"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "A list is read" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "En lista är läst"
+          }
+        }
+      }
+    },
+    "All items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alla föremål"
           }
         }
       }
@@ -21,12 +71,42 @@
         }
       }
     },
+    "Any date" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datum"
+          }
+        }
+      }
+    },
+    "Any quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet"
+          }
+        }
+      }
+    },
     "Assessing items, including base stats." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värdering av föremål, inklusive grundvärden."
+          }
+        }
+      }
+    },
+    "By quality word" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Per kvalitetsord"
           }
         }
       }
@@ -51,6 +131,36 @@
         }
       }
     },
+    "Clear the item list" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töm föremålslistan"
+          }
+        }
+      }
+    },
+    "Clear the item list?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töm föremålslistan?"
+          }
+        }
+      }
+    },
+    "Clear the search" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töm sökningen"
+          }
+        }
+      }
+    },
     "Developer" : {
       "localizations" : {
         "sv" : {
@@ -67,6 +177,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Diagnostiken är felsökningsloggen över vad appen och dess tangentbord gör, och över varje notis så som den löd, med systemets rapporter om appens krascher och hängningar. Appens logg ligger i dess dokumentmapp. Det andra reglaget lägger till all text på skärmen, från vilken app som helst, även andra spelares namn, och de senaste bildrutorna; slår du av det tas de bort. Loggen fortsätter tills du tar bort den här eller raderar appen."
+          }
+        }
+      }
+    },
+    "First counted" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Räknat sedan"
           }
         }
       }
@@ -104,12 +224,82 @@
         }
       }
     },
+    "Items read" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lästa föremål"
+          }
+        }
+      }
+    },
+    "Last 30 days" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste 30 dagarna"
+          }
+        }
+      }
+    },
+    "Last 7 days" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senaste 7 dagarna"
+          }
+        }
+      }
+    },
+    "Level" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level"
+          }
+        }
+      }
+    },
+    "Level %lld" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Level %lld"
+          }
+        }
+      }
+    },
     "MIT licence" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "MIT-licens"
+          }
+        }
+      }
+    },
+    "No item matches." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inget föremål matchar."
+          }
+        }
+      }
+    },
+    "No quality word" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utan kvalitetsord"
           }
         }
       }
@@ -224,6 +414,16 @@
         }
       }
     },
+    "On a wishlist" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På en önskelista"
+          }
+        }
+      }
+    },
     "On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken." : {
       "localizations" : {
         "sv" : {
@@ -244,12 +444,42 @@
         }
       }
     },
+    "Quality" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitet"
+          }
+        }
+      }
+    },
+    "Quality word" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kvalitetsord"
+          }
+        }
+      }
+    },
     "Raid notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Raidnotiser"
+          }
+        }
+      }
+    },
+    "Recent items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidigare föremål"
           }
         }
       }
@@ -264,12 +494,32 @@
         }
       }
     },
+    "Removing an item from the list does not change these numbers." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talen ändras inte när du tar bort ett föremål ur listan."
+          }
+        }
+      }
+    },
     "Repeat “nothing new” after" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Upprepa ”inget nytt” efter"
+          }
+        }
+      }
+    },
+    "Search by name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sök på namn"
           }
         }
       }
@@ -284,12 +534,32 @@
         }
       }
     },
+    "Since %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedan %@"
+          }
+        }
+      }
+    },
     "Start it again in Goggles." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starta den igen i Goggles."
+          }
+        }
+      }
+    },
+    "Stats" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värden"
           }
         }
       }
@@ -3170,6 +3440,26 @@
         }
       }
     },
+    "The keyboard has “%@”." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangentbordet har ”%@”."
+          }
+        }
+      }
+    },
+    "The keyboard keeps the name until the next item is read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangentbordet har namnet tills nästa föremål läses."
+          }
+        }
+      }
+    },
     "The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region." : {
       "localizations" : {
         "sv" : {
@@ -3186,6 +3476,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Listan raderas från den här telefonen."
+          }
+        }
+      }
+    },
+    "The list of items read is emptied. The counts of how many you have read stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listan över lästa föremål töms. Antalen lästa föremål står kvar."
           }
         }
       }
@@ -3356,6 +3656,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Uppgraderingsnivå"
+          }
+        }
+      }
+    },
+    "Use name" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd namnet"
+          }
+        }
+      }
+    },
+    "Use this name in the keyboard" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd namnet på tangentbordet"
           }
         }
       }
@@ -4210,12 +4530,12 @@
         }
       }
     },
-    "The export holds the record and its banner, the wars, the raids, the wishlists, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
+    "The export holds the record and its banner, the wars, the raids, the wishlists, the items read and their counts, the name template, the sections, the notification settings, the keyboard settings and the calibration. Import takes such a file, or a list of ranks with the lines Date;Global;Regional;Competitive." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, raiderna, önskelistorna, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
+            "value" : "Exporten innehåller spelarstatistiken med bannern, krigen, raiderna, önskelistorna, de lästa föremålen och deras antal, namnmallen, delarna, notisinställningarna, tangentbordsinställningarna och kalibreringen. Importen tar en sådan fil, eller en lista över placeringar med raderna Date;Global;Regional;Competitive."
           }
         }
       }
@@ -6116,6 +6436,376 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Totalt räknar raiderna från i dag. Ingen raid tas bort."
+          }
+        }
+      }
+    },
+    "Raid not saved: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raid inte sparad: %@"
+          }
+        }
+      }
+    },
+    "Kingdom war not saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War inte sparat"
+          }
+        }
+      }
+    },
+    "Player record not saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelarstatistiken inte sparad"
+          }
+        }
+      }
+    },
+    "Saved raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade raider"
+          }
+        }
+      }
+    },
+    "Saved wars" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade krig"
+          }
+        }
+      }
+    },
+    "Saved record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad statistik"
+          }
+        }
+      }
+    },
+    "Saved wishlists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade önskelistor"
+          }
+        }
+      }
+    },
+    "Share the file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela filen"
+          }
+        }
+      }
+    },
+    "Remove the file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort filen"
+          }
+        }
+      }
+    },
+    "Remove the file?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort filen?"
+          }
+        }
+      }
+    },
+    "It keeps the old file until %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den sparar den gamla filen till %@."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids. It saves no raids until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider. Den sparar inga raider förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved raids. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade raider. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids. It started a new file on %@ and keeps the old until %@. An update might restore your raids before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina raider innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new raids stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya raider finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars. It saves no wars until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig. Den sparar inga krig förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved wars. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade krig. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars. It started a new file on %@ and keeps the old until %@. An update might restore your wars before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina krig innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new wars stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya krig finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record. It saves no record until it can read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik. Den sparar ingen statistik förrän den kan läsa den."
+          }
+        }
+      }
+    },
+    "The export lacks your saved player record. The app cannot read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar din sparade spelarstatistik. Appen kan inte läsa den."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record. It started a new file on %@ and keeps the old until %@. An update might restore your record before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa din statistik innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new record stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Din nya statistik finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists. It saves no wishlists until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor. Den sparar inga önskelistor förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved wishlists. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade önskelistor. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists. It started a new file on %@ and keeps the old until %@. An update might restore your wishlists before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina önskelistor innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new wishlists stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya önskelistor finns kvar."
+          }
+        }
+      }
+    },
+    "Saved items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade föremål"
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list. It saves no items until it can read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista. Den sparar inga föremål förrän den kan läsa den."
+          }
+        }
+      }
+    },
+    "The export lacks your saved item list. The app cannot read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar din sparade föremålslista. Appen kan inte läsa den."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list. It started a new file on %@ and keeps the old until %@. An update might restore your items before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina föremål innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new list stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Din nya lista finns kvar."
           }
         }
       }

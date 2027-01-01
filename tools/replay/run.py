@@ -67,6 +67,12 @@ sink = "// Made by tools/replay/run.py from App/GogglesApp.swift.\nimport CoreIm
 shim = (here / "Shim.swift").read_text()
 if not (source / "App/Raids.swift").is_file():
     shim = shim[:shim.index("// Raids. ")]
+# The stores' files, which the app asks whether the last read failed; the replay's never do.
+if (source / "Sources/GogglesCore/KeptFile.swift").is_file():
+    stores = ["WarStore", "RankStore", "WishlistStore"] + (["RaidStore"] if (source / "App/Raids.swift").is_file() else [])
+    shim += "enum KeptKind { case raids, wars, record, wishlists; var locked: String { \"\" } }\n"
+    for store in stores:
+        shim += f'extension {store} {{ static let file = KeptFile(URL(fileURLWithPath: "/dev/null/{store}"), empty: 0) {{ _ in }} }}\n'
 package, = guard_write.check(root / "local/replay" / ("pkg" if source == root else f"pkg-{source.name}"))
 if not args.no_build:
     (package / "Sources").mkdir(parents=True, exist_ok=True)
