@@ -16,6 +16,9 @@ struct SettingsView: View {
     @AppStorage(RaidLog.key) private var raids = false
     @State private var asksTotal = false
     @AppStorage(RaidLog.duoKey) private var raidsDuo = false
+    @AppStorage(RaidLog.Order.dayKey) private var dayOrder = RaidLog.Order.latest
+    @AppStorage(RaidLog.Order.spanKey) private var spanOrder = RaidLog.Order.most
+    @State private var asksRaids = false
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
     @Environment(\.openURL) private var openURL
@@ -123,19 +126,30 @@ struct SettingsView: View {
                 Section {
                     ForEach(RaidLog.Pane.allCases, id: \.self) { RaidViewToggle(pane: $0) }
                     explained("Views on the Raids page.")
+                    orderPicker("Order within a day", $dayOrder)
+                        .onChange(of: dayOrder) { FrameSink.note("setting raid order in a day: \(dayOrder.rawValue)") }
+                    orderPicker("Order in Period and Total", $spanOrder)
+                        .onChange(of: spanOrder) { FrameSink.note("setting raid order in period and total: \(spanOrder.rawValue)") }
                     Toggle("New raids as Duo", isOn: $raidsDuo)
                         .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
                     explained("Off: a new raid counts as Single, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
                     Button("Start the total again") { asksTotal = true }
                         .confirmationDialog("Start the total again?", isPresented: $asksTotal, titleVisibility: .visible) {
                             Button("Start the total again") {
-                                RaidStore.update { $0.restartTotal(at: Date(), calendar: .current) }
-                                FrameSink.note(RaidLog.totalLine)
+                                if RaidStore.asked({ $0.restartTotal(at: Date(), calendar: .current) }) { FrameSink.note(RaidLog.totalLine) }
                             }
                         } message: {
                             Text("Total counts the raids from today. No raid is removed.")
                         }
                     explained("Total counts the raids from today. No raid is removed.")
+                    DestructiveButton("Remove all raids") { asksRaids = true }
+                        .confirmationDialog("Remove all raids?", isPresented: $asksRaids, titleVisibility: .visible) {
+                            Button("Remove all raids", role: .destructive) {
+                                if RaidStore.asked({ $0.removeAll() }) { FrameSink.note(RaidLog.removedAllLine) }
+                            }
+                        } message: {
+                            Text("All raids, the earlier periods and the count in Total are removed. This cannot be undone. Export all data first if you want to keep the raids.")
+                        }
                 } header: {
                     Heading("Raids")
                 }
@@ -208,6 +222,15 @@ struct SettingsView: View {
             Button("Cancel", role: .cancel) { FrameSink.note("import cancelled") }
         } message: { asked in
             Text(verbatim: asked.losses.joined(separator: "\n"))
+        }
+    }
+
+    private func orderPicker(_ title: LocalizedStringKey, _ selection: Binding<RaidLog.Order>) -> some View {
+        Picker(title, selection: selection) {
+            Text("Latest first").tag(RaidLog.Order.latest)
+            Text("Most raids first").tag(RaidLog.Order.most)
+            Text("Most spent first").tag(RaidLog.Order.spent)
+            Text("Alphabetical").tag(RaidLog.Order.alphabetical)
         }
     }
 
