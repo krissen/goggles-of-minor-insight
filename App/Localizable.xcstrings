@@ -3750,6 +3750,16 @@
         }
       }
     },
+    "The button does not reach the log the keyboard keeps without Full Access. Deleting the app removes it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knappen når inte loggen som tangentbordet för utan full åtkomst. Den försvinner när du raderar appen."
+          }
+        }
+      }
+    },
     "The log and the frames are removed." : {
       "localizations" : {
         "sv" : {

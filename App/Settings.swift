@@ -264,6 +264,7 @@ struct DiagnosticsPage: View {
                             hasSaved = FrameSink.hasSavedDiagnostics
                         }
                     }
+                Text("The button does not reach the log the keyboard keeps without Full Access. Deleting the app removes it.").lookFont(.footnote)
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
                 Button {
                     FrameSink.note("share debug log: tapped")
