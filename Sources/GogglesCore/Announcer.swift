@@ -19,6 +19,10 @@ public struct Announcer {
     /// The tracker's count of held items, now and when the name was chosen.
     private var seen = 0, chosenAt = 0
     private var lastUnknown = ""
+    /// The item that the last reading found no quality for, though the catalog has its stats: told at the next one.
+    private var unsure = ""
+    /// True until that item has been read again, which a still screen must be made to do.
+    public var doubtful: Bool { !unsure.isEmpty }
     private var lastHeld = 0
     /// The last notice asked for the scroll to Slots and said nothing else of the stats.
     private var asked = false
@@ -40,9 +44,13 @@ public struct Announcer {
         public init(title: String, detail: String) { (self.title, self.detail) = (title, detail) }
     }
 
-    /// `items` is the tracker's count of held items. Nil when there is nothing new to tell.
-    public mutating func take(_ reading: Tracker.Reading, items: Int, template: String, quality: QualityChoice = .lowest) -> Notice? {
+    /// `items` is the tracker's count of held items. `still` is a picture that no second reading follows: a screenshot.
+    /// Nil when there is nothing new to tell.
+    public mutating func take(_ reading: Tracker.Reading, items: Int, template: String, quality: QualityChoice = .lowest,
+                              still: Bool = false) -> Notice? {
         seen = items
+        let doubted = unsure
+        unsure = ""
         if items != chosenAt { chosen = nil }
         if let scan = reading.scan {
             // A celestial weapon has nothing to find out, so nothing asks for a scroll through its Titan pieces.
@@ -95,8 +103,13 @@ public struct Announcer {
         if reading.lost {
             (name, insert, searching, outcome) = ("", "", false, .unread)
         } else if let screen = reading.screen, screen.displayName != lastUnknown {
-            (name, searching, lastUnknown) = ("", false, screen.displayName)
-            outcome = screen.random ? .random : reading.listed == nil ? .unlisted : .unassessable
+            let found: ItemOutcome = screen.random ? .random : reading.listed == nil ? .unlisted : .unassessable
+            // A page read half drawn lacks the stats that give the quality. The other outcomes follow from the name.
+            if !still, found == .unassessable, reading.listed?.stats.isEmpty == false, doubted != screen.displayName {
+                unsure = screen.displayName
+                return nil
+            }
+            (name, searching, lastUnknown, outcome) = ("", false, screen.displayName, found)
             insert = screen.displayName
             let why = switch outcome {
             case .random: String(localized: "A randomly generated item cannot be assessed.")

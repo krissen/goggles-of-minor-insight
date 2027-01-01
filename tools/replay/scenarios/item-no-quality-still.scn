@@ -1,0 +1,14 @@
+# A still page that gives no quality is read twice and then told, though the screen sends no second frame.
+# The lines are made up for a screen the catalog's Manticore Eye cannot be read from.
+# No stop is taken, which would read the still screen a second time by itself.
+setting captureByStops false
+screen eye ocr=300
+0.50 0.094 0.90 Manticore Eye
+0.50 0.116 0.90 Inventory
+0.50 0.261 0.90 Manticore Eye
+0.50 0.501 0.90 STATS
+0.50 0.528 0.90 Dex: 122
+0.50 0.604 0.90 DETAILS
+at 0.5 eye
+end 10
+once 0 end TOLD
