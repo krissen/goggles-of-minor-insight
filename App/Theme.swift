@@ -128,6 +128,13 @@ private extension View {
     }
 }
 
+/// A button of the app's own style does not dim by itself when it is disabled, as the system's do.
+private struct Unavailable: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View { content.opacity(isEnabled ? 1 : 0.35) }
+}
+
 /// On the black ground the list's own highlight does not show, so a row's button shows the press itself.
 private struct Pressed: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
@@ -142,7 +149,7 @@ private struct Pressed: ButtonStyle {
 
 private struct Bare: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.contentShape(Rectangle()).pressed(configuration.isPressed)
+        configuration.label.contentShape(Rectangle()).pressed(configuration.isPressed).modifier(Unavailable())
     }
 }
 
@@ -165,6 +172,7 @@ private struct Prominent: ViewModifier {
                 .foregroundStyle(.white)
                 .background(.tint, in: Capsule())
                 .pressed(configuration.isPressed)
+                .modifier(Unavailable())
         }
     }
 }
@@ -189,6 +197,7 @@ private struct Secondary: ViewModifier {
                 .background(Capsule().strokeBorder(configuration.role == .destructive ? AnyShapeStyle(.red) : AnyShapeStyle(.tint)))
                 .contentShape(Capsule())
                 .pressed(configuration.isPressed)
+                .modifier(Unavailable())
         }
     }
 }

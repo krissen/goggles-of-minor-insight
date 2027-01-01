@@ -177,11 +177,15 @@ Apple's [image registration request](https://developer.apple.com/documentation/v
 
 We found no tool that counts what a player spends on kingdom raids. [orna-raid-resource-bot](https://github.com/jkerry/orna-raid-resource-bot) plans a kingdom's budget, which is something else. A [kingdom summons a raid by spending kingdom orns](https://ornarpg.fandom.com/wiki/Raids).
 
-The rule rests on eleven starts in eight recordings and three holds that were let go, and on a ninth recording where three raids are opened and none is started:
+The rule rests on eleven starts and eleven holds that were let go, in ten recordings. In two of them no raid is started:
 
 - The cost page is headed "Kingdom Raid" and shows the name, the cost before "orns" and START RAID.
 - A start is the same raid's page with "Started:" or HOLD TO BATTLE, read within 10 s of the cost page.
-- Only text counts. Colour fails, since a berserk raid's button is red.
+- Only text counts, so a raid that another player starts while its page is open is counted too ([#140](https://github.com/krissen/goggles-of-minor-insight/issues/140)). The colour of the whole button does not tell a hold, since a berserk raid's button is red, but orange that fills it from the left does.
+- START RAID fills with orange from the left while it is held. All eleven starts had it, the berserk one too, and it was gone at least 1.5 s before the started page. Each was orange in 9 of the app's looks or more at ten looks a second, in 1 at two a second, and in none for some at one a second.
+- Holds that were let go reached 0.36 to 0.93 of the button, too near a full one to tell them apart, so the app goes by orange seen and not by how far. At rest the button's orange edge measures up to 0.13, and 0.2 counts as orange. No other page was orange in the button's place. HOLD TO BATTLE fills too, but is wider.
+- A hold can be over before the page is read: with readings of 2.5 s, about four of the eleven starts would have been missed by looks that begin when the page has been read. So the app looks at every new frame, ten times a second at most, and asks afterwards what stood where the button was read.
+- The page also jumps when the hold is complete. It looks like a fault in the game, and nothing rests on it.
 - Names are compared without "(BERSERK)", which can differ between the two pages.
 - The cost is the grouped digits that most reads give. The coin in front reads as a sign, as a digit or not at all. On a phone it read as a 9 in most looks at a page that cost 650 orns, so 9 650 is left out when a read with a sign for the coin gave 650. A digit cannot simply be dropped: many reads of prices from 1 000 up have no coin in their text. So the phone first asks Vision for [the box of the word](https://developer.apple.com/documentation/vision/vnrecognizedtext/boundingbox(for:)): a lone digit that stands where the coin does, right after "Costs:", is the coin (`CostLine`, measured with `tools/measure_cost.swift`). A counted cost of four digits with no sign in any look is noted in the log.
 - A cost page is not followed past the list of raids: a started page seen after the list is not counted for it. One seen before the list counts also when it is read after it (a kept stop). A scrolled list cannot be recognised.
@@ -189,7 +193,7 @@ The rule rests on eleven starts in eight recordings and three holds that were le
 - A lobby counts nothing. The game does not show whether two players share the cost.
 - In every recorded start the top of the page vanished for about a second. Starts without that are reported but not recorded, so nothing rests on it.
 
-The rule is `RaidReader` in `Sources/GogglesCore`.
+The rule is `RaidReader` in `Sources/GogglesCore`, and the orange is measured by `RaidHold`. `tools/measure_raid.swift` and `tools/raid_rules.py` give the figures, and `tools/replay/record.py RECORDING` plays a new recording to the app and prints what the log says of each start.
 
 ## Look of the game
 

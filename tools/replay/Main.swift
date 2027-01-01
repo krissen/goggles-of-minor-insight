@@ -25,6 +25,8 @@ final class Screen: @unchecked Sendable {
     var lines: [Double] = []
     /// Filled rectangles under the rows, such as a tab's button: middle and lightness.
     var buttons: [(x: Double, y: Double, light: Double)] = []
+    /// The raid's START RAID: where its middle is, and how much of it a hold has filled with orange.
+    var start: (y: Double, filled: Double)?
     var picture: URL?
     /// A picture of a whole page is taller than a screen.
     var height = size.height
@@ -98,6 +100,12 @@ final class Screen: @unchecked Sendable {
             for button in buttons {
                 image = grey(button.light).cropped(to: CGRect(x: (button.x - 0.2) * size.width, y: (1 - button.y - 0.012) * size.height, width: 0.4 * size.width, height: 0.024 * size.height))
                     .composited(over: image)
+            }
+            if let start {
+                for (colour, width) in [(CIColor(red: 0.35, green: 0.49, blue: 0.36), 0.38), (CIColor(red: 0.68, green: 0.51, blue: 0.19), 0.38 * max(start.filled, 0.06))] {
+                    image = CIImage(color: colour).cropped(to: CGRect(x: 0.556 * size.width, y: (1 - start.y - 0.027) * size.height, width: width * size.width, height: 0.054 * size.height))
+                        .composited(over: image)
+                }
             }
             for row in rows {
                 let box = Self.box(row)
@@ -212,6 +220,7 @@ private struct Scenario {
             case "plain": current!.plain = true
             case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
+            case "start": current!.start = (Double(word[1])!, Double(word[2])!)
             case "expect", "never", "once":
                 checks.append((["expect": nil, "never": 0, "once": 1][String(first)]!, Double(word[1])!, Double(word[2]) ?? .infinity,
                                String(line.split(separator: " ", maxSplits: 3)[3])))

@@ -232,6 +232,10 @@ extension RaidReader.Event {
         case .startedPage(let raid): "raid: started page of \(raid)"
         case .renamed(let read, let raid): "raid: name read as \(read), taken as \(raid)"
         case .started(let start): "raid: counted \(start.raid), \(start.cost) orns\(start.berserk ? ", berserk" : "")"
+        case .held(let raid, let seen):
+            "raid: hold on \(raid): " + (seen.orange == 0 ? "no orange, \(seen.looks) looks"
+                : String(format: "orange in %d of %d looks, up to %d %%, from %.1f to %.1f s before its started page was seen",
+                         seen.orange, seen.looks, Int(seen.most * 100), seen.first, seen.last))
         case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
         case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
         case .notCounted(let raid, .limitPassed):

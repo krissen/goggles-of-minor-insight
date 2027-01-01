@@ -30,12 +30,23 @@ args = parser.parse_args()
 rec, = guard_write.check(here.parent.parent / "local/replay/rec")
 
 
+def to_sdr(recording):
+    """What ffmpeg takes to give an HDR recording's frames the colours the app gets, as the system converts them."""
+    probe = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", str(recording)],
+                           capture_output=True, text=True, check=True)
+    if probe.stdout.strip(", \n") not in ("smpte2084", "arib-std-b67"):
+        return [], ""
+    return (["-hwaccel", "videotoolbox", "-hwaccel_output_format", "videotoolbox_vld"],
+            "scale_vt=color_matrix=bt709:color_primaries=bt709:color_transfer=bt709,hwdownload,format=p010le,scale=in_color_matrix=bt709,")
+
+
 def prepare(recording):
     name = f"{recording.stem}-{args.fps}fps"
     frames = rec / name
     if not (frames / "done").exists():
         frames.mkdir(parents=True, exist_ok=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(recording), "-vf", f"fps={args.fps}", "-q:v", "2", str(frames / "%05d.jpg")], check=True)
+        source, colours = to_sdr(recording)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", *source, "-i", str(recording), "-vf", f"{colours}fps={args.fps}", "-q:v", "2", str(frames / "%05d.jpg")], check=True)
         (frames / "done").touch()
     seconds = len(list(frames.glob("*.jpg"))) / args.fps
     scenario = rec / f"{name}.scn"

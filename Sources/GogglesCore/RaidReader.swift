@@ -16,7 +16,7 @@ public struct RaidReader {
     /// The reads of cost pages, the lists of raids and the started pages counted, each at the time the screen was seen.
     /// A kept stop is read after newer frames, so what a started page follows is found by those times, not by which was
     /// read first.
-    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date)] = []
+    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date, button: Double?)] = []
     private var lists: [Date] = []
     private var counted: [Date] = []
     /// shortcut: what is this much older than the newest read is forgotten; longer only if stops are ever read later.
@@ -45,8 +45,9 @@ public struct RaidReader {
     }
 
     /// What one read of the screen's lines, in reading order, changes. At most one `started` for one start. `time` is
-    /// when the screen was seen: a kept stop can be read after newer frames.
-    public mutating func read(_ lines: [String], at time: Date) -> [Event] {
+    /// when the screen was seen: a kept stop can be read after newer frames. `button` is where START RAID was read, in parts
+    /// of the screen from its top, and `hold` what was seen of it.
+    public mutating func read(_ lines: [String], at time: Date, button: Double? = nil, hold: RaidHold? = nil) -> [Event] {
         forget(before: time - Self.kept)
         if lines.contains(where: { $0.contains("KINGDOM RAIDS") }) {
             lists.append(time)
@@ -65,11 +66,11 @@ public struct RaidReader {
         var said: [Event] = []
         if raid.uppercased() != read.uppercased(), renamed != read { (said, renamed) = ([.renamed(read: read, raid: raid)], read) }
         if lines.contains(where: { $0.contains("Started:") || $0.contains("HOLD TO BATTLE") }) {
-            return said + started(raid, berserk: read != title, at: time)
+            return said + started(raid, berserk: read != title, at: time, hold: hold)
         }
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let (cost, signed) = lines.lazy.compactMap(Self.cost).first else { return said }
-        costs.append((raid, cost, signed, time))
+        costs.append((raid, cost, signed, time, button))
         // Only the newest cost page is said.
         guard !costs.contains(where: { $0.seen > time }), let page = page(at: time), saidCost.map({ !same($0.raid, page.raid) || $0.cost != page.cost }) ?? true
         else { return said }
@@ -95,7 +96,7 @@ public struct RaidReader {
         return (first, cost, signed.isEmpty && 1_000..<10_000 ~= cost, last.seen)
     }
 
-    private mutating func started(_ raid: String, berserk: Bool, at time: Date) -> [Event] {
+    private mutating func started(_ raid: String, berserk: Bool, at time: Date, hold: RaidHold?) -> [Event] {
         let new = showing.map { !same($0, raid) } ?? true
         showing = raid
         var events: [Event] = new ? [.startedPage(raid: raid)] : []
@@ -108,6 +109,10 @@ public struct RaidReader {
         let again = counted.contains { other in !costs.contains { $0.seen > min(other, time) && $0.seen <= max(other, time) } }
         guard !again, !lists.contains(where: { $0 > page.seen && $0 < time }) else { return not(.noCostPage) }
         guard same(page.raid, raid) else { return not(.otherName(page.raid)) }
+        // The button moves when the options are opened, and a hold can be over before the page is read.
+        let since = (lists + counted).filter { $0 < time }.max() ?? .distantPast
+        let held = hold?.seen(at: costs.filter { $0.seen > since && $0.seen < time }.compactMap(\.button), since: since, to: time)
+        if new, let held { events.append(.held(raid: page.raid, held)) }
         guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
         counted.append(time)
         saidCost = nil
@@ -185,6 +190,8 @@ extension RaidReader {
         case costPage(raid: String, cost: Int)
         case startedPage(raid: String)
         case started(Start)
+        /// What was seen of the button's orange before a started page.
+        case held(raid: String, RaidHold.Seen)
         case notCounted(raid: String, Reason)
         /// A counted cost of four digits that no look had a coin's sign before: its first digit may be the coin.
         case noCoinRead(raid: String, cost: Int)

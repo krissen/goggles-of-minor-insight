@@ -19,7 +19,7 @@ done
 for name in war_count war_lines; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/../Sources/GogglesCore/War.swift" "$tools/$name.swift"
 done
-swiftc -parse-as-library -o "$tmp/built/measure_raid" "$tmp/repo/tools/measure_raid.swift"
+swiftc -parse-as-library -o "$tmp/built/measure_raid" "$tools/../Sources/GogglesCore/RaidHold.swift" "$tmp/repo/tools/measure_raid.swift"
 for name in war_names measure_tabs; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/../Sources/GogglesCore/War.swift" "$tools/$name.swift"
 done
