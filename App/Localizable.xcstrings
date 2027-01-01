@@ -26,7 +26,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Värdering av föremål, med grundvärden."
+            "value" : "Värdering av föremål, inklusive grundvärden."
           }
         }
       }
