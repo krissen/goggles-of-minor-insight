@@ -304,7 +304,7 @@ struct SheetPage: View {
     @StateObject private var capture = Capture()
     init() {
         // Every section and block on, so that each is drawn.
-        for key in [Part.kingdom.key, RaidLog.key, RaidLog.periodsKey] { UserDefaults.standard.set(true, forKey: key) }
+        for key in [Part.kingdom.key, RaidLog.key] { UserDefaults.standard.set(true, forKey: key) }
         RaidStore.update { log in
             guard log.entries.isEmpty else { return }
             // Hours ago, the oldest in an earlier period.

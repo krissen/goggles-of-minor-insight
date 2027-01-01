@@ -2,9 +2,11 @@ import Foundation
 
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
-    public var inventory, record, kingdom, raids, raidCalendar, raidPeriods, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
+    public var inventory, record, kingdom, raids, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
     public var stopHold, stopLimit, warQuiet: Double?
     public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
+    /// The views of the Raids page that have been turned on or off, by name.
+    public var raidViews: [String: Bool]?
     /// The switches of the Notifications page, by name.
     public var notices: [String: Bool]?
 
@@ -18,8 +20,8 @@ public struct Choices: Codable, Equatable {
                 chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
                 warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
         chosen.raids = defaults.object(forKey: RaidLog.key) as? Bool
-        chosen.raidCalendar = defaults.object(forKey: RaidLog.calendarKey) as? Bool
-        chosen.raidPeriods = defaults.object(forKey: RaidLog.periodsKey) as? Bool
+        let views = RaidLog.Pane.allCases.compactMap { pane in (defaults.object(forKey: pane.key) as? Bool).map { (pane.rawValue, $0) } }
+        chosen.raidViews = views.isEmpty ? nil : Dictionary(uniqueKeysWithValues: views)
         chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
         chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
         (chosen.stopSignalTime, chosen.stopVibration) = (defaults.string(forKey: "stopSignalTime"), defaults.string(forKey: "stopVibration"))
@@ -43,8 +45,9 @@ public struct Choices: Codable, Equatable {
                                       "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
                                       NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,
-                                      RaidLog.calendarKey: raidCalendar, RaidLog.periodsKey: raidPeriods, RaidLog.duoKey: raidsDuo]
+                                      RaidLog.duoKey: raidsDuo]
         for (key, value) in others { if let value { defaults.set(value, forKey: key) } }
+        for pane in RaidLog.Pane.allCases { if let on = raidViews?[pane.rawValue] { defaults.set(on, forKey: pane.key) } }
         for choice in NoticeChoice.allCases { if let on = notices?[choice.rawValue] { defaults.set(on, forKey: choice.key) } }
     }
 }

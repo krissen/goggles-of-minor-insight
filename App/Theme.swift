@@ -18,6 +18,9 @@ enum Look {
     static let tint = Color(red: 0x8a / 255, green: 0x80 / 255, blue: 0x78 / 255)
     static let phosphor = Color(red: 0.2, green: 1, blue: 0.4)
 
+    /// The secondary colour where it has to be read as well as the rest: the system's own is under 4.5:1 on white.
+    static let quiet = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? .secondaryLabel : UIColor(white: 0.43, alpha: 1) })
+
     static let text = "MerriweatherSansRoman-Light"
     static let headings = "CinzelDecorative-Bold"
 
@@ -243,12 +246,13 @@ struct Heading: View {
 
 /// The heading of a part of a section, a level under `Heading`.
 struct SubHeading: View {
-    private let title: LocalizedStringKey
+    private let title: Text
 
-    init(_ title: LocalizedStringKey) { self.title = title }
+    init(_ title: LocalizedStringKey) { self.title = Text(title) }
+    init(verbatim title: String) { self.title = Text(verbatim: title) }
 
     var body: some View {
-        Text(title).lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+        title.lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
     }
 }
 
