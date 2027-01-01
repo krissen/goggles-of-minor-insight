@@ -69,6 +69,29 @@ public struct RaidLog: Codable, Equatable {
         public let entries: [Entry]
     }
 
+    /// The views the Raids page offers, each chosen behind the gear.
+    public enum Pane: String, CaseIterable {
+        case day, week, month, period, total
+
+        public var key: String { "raidView-\(rawValue)" }
+        public func isOn(in defaults: UserDefaults = .standard) -> Bool { defaults.object(forKey: key) as? Bool ?? onByDefault }
+        public var onByDefault: Bool { self != .week && self != .month }
+    }
+
+    /// The raids of one name among some raids.
+    public struct Kind: Identifiable, Equatable {
+        public let name: String
+        public let unit: Unit
+        public let count: Int
+        /// The player's part of all of them.
+        public let sum: Decimal
+        /// The player's part of each, nil when they differ, as with a Duo among them.
+        public let share: Decimal?
+        /// The newest first, as many as were asked for.
+        public let entries: [Entry]
+        public var id: String { "\(unit.rawValue) \(name)" }
+    }
+
     public var version = 1
     public private(set) var entries: [Entry] = []
     /// Every reset, in order. They part the periods; the calendar's sums go on across them, and no raid is deleted.
@@ -76,13 +99,15 @@ public struct RaidLog: Codable, Equatable {
     public var allowance: Allowance? {
         didSet { if allowance != oldValue { noticed = [] } }
     }
+    /// Where Total begins to count, nil for the first raid. The raids before it are kept.
+    public private(set) var totalFrom: Date?
     /// The starts of the periods the player has been told about.
     private var noticed: Set<Date> = []
 
     public init() {}
 
-    /// The settings of the page: which blocks it shows, and whether a new raid is taken to be a Duo.
-    public static let calendarKey = "raidCalendar", periodsKey = "raidPeriods", duoKey = "raidsDuo"
+    /// Whether a new raid is taken to be a Duo.
+    public static let duoKey = "raidsDuo"
 
     /// Whether raids are counted. Off until the player turns it on.
     public static let key = "part-raids"
@@ -94,7 +119,7 @@ public struct RaidLog: Codable, Equatable {
         return passed(by: entry, calendar: calendar)
     }
 
-    /// Marks a raid as Duo or Alone. Alone can take the sum past the allowance.
+    /// Marks a raid as Duo or Single. Single can take the sum past the allowance.
     public mutating func mark(_ id: UUID, duo: Bool, calendar: Calendar) -> Passed? {
         guard let i = entries.firstIndex(where: { $0.id == id }) else { return nil }
         entries[i].duo = duo
@@ -107,6 +132,40 @@ public struct RaidLog: Codable, Equatable {
 
     public mutating func reset(at time: Date) {
         resets = (resets + [time]).sorted()
+    }
+
+    /// Total counts from the start of this day.
+    public mutating func restartTotal(at time: Date, calendar: Calendar) {
+        totalFrom = calendar.startOfDay(for: time)
+    }
+
+    /// The raids that Total counts.
+    public var counted: [Entry] {
+        totalFrom.map { from in entries.filter { $0.date >= from } } ?? entries
+    }
+
+    /// A row a name, the most raids first. The entries are taken in the order of the log, the oldest first.
+    public static func kinds(_ entries: [Entry], keeping limit: Int = .max) -> [Kind] {
+        struct Key: Hashable {
+            let raid: String
+            let unit: Unit
+            let byHand: Bool
+        }
+        // By the name as kept first: spelling a name as it is shown costs too much to do for every raid.
+        let kept = Dictionary(grouping: entries.indices) { Key(raid: entries[$0].raid, unit: entries[$0].unit, byHand: entries[$0].byHand) }
+        let named = Dictionary(grouping: kept) { "\($0.key.unit.rawValue) \(entries[$0.value[0]].name)" }
+        return named.values.map { parts in
+            let at = parts.count == 1 ? parts[0].value : parts.flatMap(\.value).sorted()
+            let first = entries[at[0]]
+            var (sum, share) = (Decimal(0), Optional(first.share))
+            for i in at {
+                let own = entries[i].share
+                sum += own
+                if own != share { share = nil }
+            }
+            return Kind(name: first.name, unit: first.unit, count: at.count, sum: sum, share: share, entries: at.suffix(limit).reversed().map { entries[$0] })
+        }
+        .sorted { ($1.count, $0.name) < ($0.count, $1.name) }
     }
 
     /// The periods that the resets part, the newest first. The one going on is there also when it is empty.
@@ -126,6 +185,8 @@ public struct RaidLog: Codable, Equatable {
         entries = (entries + new).sorted { $0.date < $1.date }
         if let theirs = other.allowance { allowance = theirs }
         resets = Set(resets + other.resets).sorted()
+        // The later of the two: a restart is not undone by a file from before it.
+        totalFrom = [totalFrom, other.totalFrom].compactMap { $0 }.max()
         noticed.formUnion(other.noticed)
         return new.count
     }
@@ -185,12 +246,14 @@ extension RaidLog {
     }
 
     public static func markedLine(_ entry: Entry) -> String {
-        "raid: marked \(entry.duo ? "Duo" : "Alone"), \(entry.cost) \(entry.unit.rawValue)"
+        "raid: marked \(entry.duo ? "Duo" : "Single"), \(entry.cost) \(entry.unit.rawValue)"
     }
 
     public static func removedLine(_ entry: Entry) -> String { "raid: removed, \(entry.cost) \(entry.unit.rawValue)" }
 
     public static let resetLine = "raid: a new period was started"
+
+    public static let totalLine = "raid: the total was started again"
 
     public static func passedLine(_ passed: Passed) -> String {
         "raid: the allowance of \(passed.allowance.amount) orns a \(passed.allowance.period.rawValue) is passed, at \(passed.sum)"

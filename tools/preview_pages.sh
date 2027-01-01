@@ -3,6 +3,7 @@
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
+# raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
@@ -12,13 +13,13 @@
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
 # also on failure, interrupt and time limit (PREVIEW_LIMIT seconds, 1200). One that a killed run left is removed by
 # the next. One run at a time, and none while another simulator is booted.
-# It does not start while the 1-minute load is above PREVIEW_LOAD (twice the number of cores). --wait SECONDS waits
-# up to that long, at most 300, for the load to fall before it gives up. Nor does it start while more than
-# PREVIEW_SWAP megabytes of swap (4096) are in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says
-# where, when the load passes PREVIEW_STOP_LOAD (six times the cores), or, while the simulator boots and settles,
-# which is a load spike of its own, PREVIEW_BOOT_LOAD (eight times). Each step is printed with time and load.
-# A new simulator's first start is a load of its own, so before installing the run waits for the load to fall below
-# PREVIEW_LOAD, at most PREVIEW_SETTLE seconds (300), and gives up if it does not.
+# It does not start while the 1-minute load is above PREVIEW_LOAD. --wait SECONDS waits up to that long, at most 300,
+# for the load to fall before it gives up. Nor does it start while more than PREVIEW_SWAP megabytes of swap (4096) are
+# in use: booting a simulator is then more than the machine takes. During the run it stops itself, and says where, when
+# the load passes PREVIEW_STOP_LOAD, or, while the simulator boots and settles, PREVIEW_BOOT_LOAD. Each step is printed
+# with time and load. Before installing, the run waits for the load to be below PREVIEW_LOAD, at most PREVIEW_SETTLE
+# seconds (300). The three load limits are 50 times the number of cores unless set: a minute of high load does no harm,
+# and what protects the machine is the lock, the swap limit, the time limit and the removal of the simulator.
 # Where the file PREVIEW_HEAVY_LOCK (~/.config/orna-goggles/heavy-lock) can be run, the whole run goes through it,
 # as `<lock> --kind capture <command>`, so that it takes its turn with other heavy jobs on the machine.
 # A page name ending in -end is the same page scrolled to its foot. PREVIEW_PAGES picks pages, and with
@@ -38,6 +39,7 @@ asked=${1:-}
 [ "$asked" != --wait ] || asked=${3:-}
 case $asked in --*) ;; *) "$(dirname "$0")/guard_write.sh" "${asked:-$(cd "$(dirname "$0")/.." && pwd)/build/preview}" >/dev/null ;; esac
 lock=${PREVIEW_LOCK:-/tmp/goggles-preview.lock} # the test has its own
+most=$((50 * $(sysctl -n hw.ncpu))) # the load limits that are not set
 load_now() { LC_ALL=C sysctl -n vm.loadavg | awk '{print $2}'; }
 above() { LC_ALL=C awk -v a="$1" -v b="$2" 'BEGIN { exit !(a > b) }'; }
 swap_now() { LC_ALL=C sysctl -n vm.swapusage | sed -n 's/.*used = \([0-9]*\).*/\1/p'; }
@@ -115,7 +117,7 @@ if [ "${1:-}" = --wait ]; then
 fi
 # A simulator and a build on a loaded machine slow all else to a crawl. Checked once: the run's own build raises it.
 if [ -z "${PREVIEW_LIMITED:-}" ]; then
-    limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+    limit=${PREVIEW_LOAD:-$most}
     swap=$(swap_now) swap_limit=${PREVIEW_SWAP:-4096}
     if above "$swap" "$swap_limit"; then
         echo "swap in use $swap MB is above the limit $swap_limit: not starting" >&2
@@ -151,8 +153,8 @@ watch() {
     local load stop
     while sleep "${PREVIEW_STOP_EVERY:-5}"; do
         case $(cat "$work/step") in
-        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$((8 * $(sysctl -n hw.ncpu)))} ;;
-        *) stop=${PREVIEW_STOP_LOAD:-$((6 * $(sysctl -n hw.ncpu)))} ;;
+        *"the simulator"*) stop=${PREVIEW_BOOT_LOAD:-$most} ;;
+        *) stop=${PREVIEW_STOP_LOAD:-$most} ;;
         esac
         load=$(load_now)
         if above "$load" "$stop"; then
@@ -204,6 +206,10 @@ cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$wo
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
+# The Raids page starts in the view, and with the row open, that the launch asks for: no tap reaches a simulator here.
+/usr/bin/sed -i '' -e 's/@State var chosen = RaidLog.Pane.day$/@State var chosen = RaidLog.Pane(rawValue: UserDefaults.standard.string(forKey: "pane") ?? "") ?? .day/' \
+    -e 's/@State private var showsAll = false$/@State private var showsAll = UserDefaults.standard.bool(forKey: "all")/' \
+    -e '/private func kindRows/,$s/let open = isOpen(id, from: false)$/let open = isOpen(id, from: kind.name == UserDefaults.standard.string(forKey: "open"))/' "$work/Sources/Raids.swift"
 # The app's first page and template page, without the capture that follows them in the file.
 sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
@@ -258,7 +264,7 @@ let lute: Scan? = {
 
 @MainActor func scrollToFoot(_ view: UIView) {
     guard let scroll = view as? UIScrollView else { return view.subviews.forEach(scrollToFoot) }
-    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom
+    let foot = scroll.contentSize.height - scroll.bounds.height + scroll.adjustedContentInset.bottom - UserDefaults.standard.double(forKey: "up")
     scroll.setContentOffset(CGPoint(x: 0, y: max(-scroll.adjustedContentInset.top, foot)), animated: false)
 }
 
@@ -308,14 +314,23 @@ struct SheetPage: View {
     @StateObject private var capture = Capture()
     init() {
         // Every section and block on, so that each is drawn.
-        for key in [Part.kingdom.key, RaidLog.key, RaidLog.periodsKey] { UserDefaults.standard.set(true, forKey: key) }
+        for key in [Part.kingdom.key, RaidLog.key] { UserDefaults.standard.set(true, forKey: key) }
         RaidStore.update { log in
             guard log.entries.isEmpty else { return }
-            // Hours ago, the oldest in an earlier period.
-            for (ago, raid, cost, duo) in [(400, "FOMOR", 650, false), (390, "ARISEN EBON SCRUUG", 5300, true), (26, "ARISEN MORRIGAN", 10300, true), (2, "SCRUUG", 1300, false), (1, "DRACON", 650, false)] {
-                _ = log.add(.init(date: .now.addingTimeInterval(Double(-ago) * 3600), raid: raid, cost: cost, duo: duo, berserk: ago == 1), calendar: .current)
+            // Invented: a day of 50 raids and one raid of its own, and three years before it (issue #119).
+            let today = Calendar.current.startOfDay(for: .now)
+            let kinds = [("DRACON", 650, 18, 1204, 0), ("FOMOR", 650, 12, 877, 0), ("SCRUUG", 1300, 9, 515, 0),
+                         ("ARISEN EBON SCRUUG", 5300, 7, 240, 0), ("ARISEN MORRIGAN", 10300, 4, 96, 2)]
+            var raids: [RaidLog.Entry] = []
+            var ofToday = 0
+            for (raid, cost, now, all, duos) in kinds {
+                for i in 0..<now { raids.append(.init(date: today.addingTimeInterval(Double(ofToday) * 600), raid: raid, cost: cost, duo: i < duos)); ofToday += 1 }
+                for i in 0..<(all - now) { raids.append(.init(date: today.addingTimeInterval(Double(-(i * 1090 / (all - now)) - 1) * 86400 + Double(i % 12) * 3600 + 30000), raid: raid, cost: cost, duo: duos > 0 && i % 3 == 0)) }
             }
-            log.reset(at: .now.addingTimeInterval(-300 * 3600))
+            raids.append(.init(date: today.addingTimeInterval(36000), raid: "ARIES", cost: 2300, berserk: true))
+            for raid in raids.sorted(by: { $0.date < $1.date }) { _ = log.add(raid, calendar: .current) }
+            // The period going on holds some 1500 of them.
+            for days in [800, 700, 560] { log.reset(at: today.addingTimeInterval(Double(-days) * 86400 - 1)) }
         }
         let file = """
             {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
@@ -455,7 +470,7 @@ if [ -z "${PREVIEW_MAC:-}" ]; then
 step "booting the simulator"
 boot
 step "waiting for the simulator to settle"
-limit=${PREVIEW_LOAD:-$((2 * $(sysctl -n hw.ncpu)))}
+limit=${PREVIEW_LOAD:-$most}
 deadline=$((SECONDS + ${PREVIEW_SETTLE:-300}))
 while load=$(load_now); above "$load" "$limit"; do
     if [ $SECONDS -ge $deadline ]; then
@@ -478,10 +493,20 @@ for language in ${APP_LANGUAGE:-en}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
+            name=${page%-end}
+            extra=()
+            case $name in
+            raids) extra=(-open "Arisen Morrigan") ;;
+            raids-*)
+                extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES -open "Arisen Morrigan")
+                [ "$name" != raids-all ] || extra=(-pane total -all YES)
+                name=raids ;;
+            settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO -up 400) ;;
+            esac
             shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
             # Word by word: PREVIEW_ARGS is a list of arguments.
             # shellcheck disable=SC2086
-            set -- -page "${page%-end}" -scroll $scroll -appearance "$look" -AppleLanguages "($language)" ${PREVIEW_ARGS:-}
+            set -- -page "$name" ${extra[@]+"${extra[@]}"} -scroll $scroll -appearance "$look" -AppleLanguages "($language)" ${PREVIEW_ARGS:-}
             if [ -n "${PREVIEW_MAC:-}" ]; then
                 timeout 30 "$work/build/Build/Products/Debug-maccatalyst/Preview.app/Contents/MacOS/Preview" "$@" -width "$PREVIEW_MAC" -out "$shot" 2>/dev/null
                 continue

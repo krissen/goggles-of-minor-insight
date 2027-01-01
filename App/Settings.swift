@@ -12,8 +12,7 @@ struct SettingsView: View {
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
     @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
     @AppStorage(RaidLog.key) private var raids = false
-    @AppStorage(RaidLog.calendarKey) private var raidCalendar = true
-    @AppStorage(RaidLog.periodsKey) private var raidPeriods = false
+    @State private var asksTotal = false
     @AppStorage(RaidLog.duoKey) private var raidsDuo = false
     /// A file that waits for the player to say that what it would replace may go.
     @State private var asked: (file: Import, losses: [String])?
@@ -120,15 +119,21 @@ struct SettingsView: View {
             }
             if raids {
                 Section {
-                    Toggle("Calendar", isOn: $raidCalendar)
-                        .onChange(of: raidCalendar) { FrameSink.note("setting raids by calendar: \(raidCalendar ? "on" : "off")") }
-                    explained("Off: hidden. On: the orns by day, week and month.")
-                    Toggle("Periods", isOn: $raidPeriods)
-                        .onChange(of: raidPeriods) { FrameSink.note("setting raids by period: \(raidPeriods ? "on" : "off")") }
-                    explained("Off: hidden. On: a count that goes on until you start a new period, and the earlier periods.")
+                    ForEach(RaidLog.Pane.allCases, id: \.self) { RaidViewToggle(pane: $0) }
+                    explained("Views on the Raids page.")
                     Toggle("New raids as Duo", isOn: $raidsDuo)
                         .onChange(of: raidsDuo) { FrameSink.note("setting new raids as Duo: \(raidsDuo ? "on" : "off")") }
-                    explained("Off: a new raid counts as Alone, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
+                    explained("Off: a new raid counts as Single, with its whole cost. On: a new raid counts as Duo, with half the cost, as when you share it with another player.")
+                    Button("Start the total again") { asksTotal = true }
+                        .confirmationDialog("Start the total again?", isPresented: $asksTotal, titleVisibility: .visible) {
+                            Button("Start the total again") {
+                                RaidStore.update { $0.restartTotal(at: Date(), calendar: .current) }
+                                FrameSink.note(RaidLog.totalLine)
+                            }
+                        } message: {
+                            Text("Total counts the raids from today. No raid is removed.")
+                        }
+                    explained("Total counts the raids from today. No raid is removed.")
                 } header: {
                     Heading("Raids")
                 }
@@ -324,5 +329,21 @@ struct DiagnosticsPage: View {
         // The title is inside the terminal, so that it is drawn as the rest of it.
         .themedTitle("Diagnostics")
         .terminalPage()
+    }
+}
+
+/// Whether the Raids page offers one of its views.
+private struct RaidViewToggle: View {
+    let pane: RaidLog.Pane
+    @AppStorage private var on: Bool
+
+    init(pane: RaidLog.Pane) {
+        self.pane = pane
+        _on = AppStorage(wrappedValue: pane.onByDefault, pane.key)
+    }
+
+    var body: some View {
+        Toggle(isOn: $on) { RaidsView.name(pane) }
+            .onChange(of: on) { FrameSink.note("setting raids view \(pane.rawValue): \(on ? "on" : "off")") }
     }
 }

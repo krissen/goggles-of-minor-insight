@@ -60,7 +60,7 @@ NOT_SHOWN = {
     "en_US_POSIX", ", frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
     "goggles.frames", "icon-test", "latest-scan", "log.txt", "saveScreenText",
     "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading?.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",
-    "nameTemplate", "goggles_\\(stamp.string(from: Date())).json", "raid", "raid-alone", "raid-duo", "this-raid", "from-now-on", "chevron.left", "chevron.right", "raids.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "celestial", "quality untold", "quality \\(Int(scan.result.range.lowerBound)) to \\(Int(scan.result.range.upperBound))%", "yyMMdd_HHmmss", "yyyy-MM-dd",
+    "nameTemplate", "goggles_\\(stamp.string(from: Date())).json", "raid", "raid-alone", "raid-duo", "this-raid", "from-now-on", "chevron.left", "chevron.right", "chevron.down", "now", "total", "raids.json", "rank", "rank.json", "saveDiagnostics", "savePlace", "values", "celestial", "quality untold", "quality \\(Int(scan.result.range.lowerBound)) to \\(Int(scan.result.range.upperBound))%", "yyMMdd_HHmmss", "yyyy-MM-dd",
     "{Exif}",
     "wishlistMark", "wishlists.json", "weapon", "off_hand", "head", "torso", "legs", "accessory", ".json",
     "Attack", "DEFEAT", "DRAW", "Defense", "KINGDOM WAR", "VICTORY", "VS", ".png", ".csv", ".md", " -", "https", "https://", "war", "warTracker", "wars.json", "wishlistsChanged",
