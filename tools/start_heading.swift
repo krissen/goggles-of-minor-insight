@@ -1,8 +1,7 @@
-// Draws the heading of Start with three ways to show the app's full name, on a narrow and a wide phone in the game's
-// look, and the recommended one at the phone's larger text sizes. Goggles is set as the text size says and never made
+// Draws the heading of Start as App/Start.swift has it, the app's full name beside the logo, on a narrow and a wide
+// phone in both looks and at the phone's larger text sizes. Goggles is set as the text size says and never made
 // smaller; "of Minor Insight" gives way. Where Goggles alone does not fit beside the logo, the text goes under it.
-// Prints, for every variant, width and text size, where the text and the second part of the name end up, and, measured
-// in the pixels, how far below the logo's top the text beside it begins. Without a simulator:
+// Prints, measured in the pixels, where the text ends up at every width and text size. Without a simulator:
 //
 //   swiftc -parse-as-library -o local/start_heading tools/mock_kit.swift tools/start_heading.swift
 //   local/start_heading local/start-heading.png                             (run from the repository root)
@@ -30,65 +29,45 @@ private let sizes: [Size] = zip(["xSmall", "small", "medium", "large", "xLarge",
     .map { Size(name: $0, title: CGFloat($1.0), status: CGFloat($1.1), small: CGFloat($1.2)) }
 private let usual = sizes[3], large = [sizes[6], sizes[9], sizes[11]]
 
-private let rest = "of Minor Insight"
 /// The longest fixed status there is; what was read from screenshots can be longer still.
 private let longest = "Det här bygget saknar föremålskatalog. Se Building i README."
 
-private enum Variant: String, CaseIterable {
-    case a = "A. Under Goggles, heading typeface, one line, smaller when it must be"
-    case b = "B. Beside Goggles when it fits, else under it as in A"
-    case c = "C. Under Goggles, body typeface, dimmed, wraps when it must"
-}
-private let recommended = Variant.a
-
-private func wide(_ text: String, _ size: CGFloat) -> CGFloat {
-    (text as NSString).size(withAttributes: [.font: NSFont(name: "CinzelDecorative-Bold", size: size)!]).width.rounded(.up)
-}
-
+/// The layout of App/Start.swift, kept like it by hand.
 private struct Heading: View {
-    let variant: Variant
     let phone: Screen
     var size = usual
     var status = "Idle"
-
-    /// Goggles alone decides it.
-    var under: Bool { wide("Goggles", size.title) > phone.room }
-    var beside: Bool { variant == .b && !under && wide("Goggles", size.title) + 6 + wide(rest, size.status) <= phone.room }
+    var game = true
 
     var body: some View {
-        let layout = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        layout {
-            Image(nsImage: NSImage(contentsOfFile: "App/Assets.xcassets/Logo.imageset/logo-dark.png") ?? NSImage())
-                .interpolation(.none).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 12))
-            // Centred beside the logo when no taller than it, else from its top. Lines closer than the typefaces set them.
-            VStack(alignment: .leading, spacing: -2) {
-                if beside {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) { name; Text(rest).font(Game.heading(size.status)).fixedSize() }
-                } else {
-                    name
-                    if variant == .c {
-                        Text(rest).font(Game.text(size.small)).foregroundStyle(.secondary)
-                    } else {
-                        Text(rest).font(Game.heading(size.small)).lineLimit(1).minimumScaleFactor(0.4)
-                    }
-                }
-                Text(status).font(Game.text(size.status)).foregroundStyle(.secondary)
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                logo
+                titles.frame(minHeight: 56)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(minHeight: under ? nil : 56)
+            VStack(alignment: .leading, spacing: 8) {
+                logo
+                titles
+            }
         }
         .padding(.horizontal, phone.margin).padding(.vertical, 12).frame(width: phone.width, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true).background(.black)
     }
 
-    private var name: some View { Text("Goggles").font(Game.heading(size.title)).fixedSize() }
+    private var logo: some View {
+        Image(nsImage: NSImage(contentsOfFile: "App/Assets.xcassets/Logo.imageset/logo-dark.png") ?? NSImage())
+            .interpolation(.none).resizable().frame(width: 56, height: 56).clipShape(RoundedRectangle(cornerRadius: 12))
+    }
 
-    /// Where things ended up, in words.
-    var placed: String {
-        let second = beside ? "beside Goggles, \(Int(size.status)) pt"
-            : variant == .c ? "under it, \(Int(size.small)) pt"
-            : "under it, \(Int(min(size.small, size.small * (under ? phone.width - 2 * phone.margin : phone.room) / wide(rest, size.small)))) pt"
-        return "Goggles \(Int(size.title)) pt, \(Int(wide("Goggles", size.title))) of \(Int(phone.room)) pt, text \(under ? "UNDER the logo" : "beside the logo"); \(rest) \(second)"
+    private var titles: some View {
+        VStack(alignment: .leading, spacing: -2) {
+            Text("Goggles").font(game ? Game.heading(size.title) : .system(size: size.title))
+            Text(verbatim: "of Minor Insight").font(game ? Game.heading(size.small) : .system(size: size.small))
+                .lineLimit(1).minimumScaleFactor(0.4).frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            Text(status).font(game ? Game.text(size.status) : .system(size: size.status)).foregroundStyle(.secondary)
+                .frame(idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -98,21 +77,21 @@ private struct Sheet: View {
             HStack(spacing: 16) {
                 ForEach(phones, id: \.name) { Text("\($0.name), \(Int($0.width)) points").frame(width: $0.width, alignment: .leading) }
             }
-            ForEach(Variant.allCases, id: \.self) { row($0.rawValue, $0) }
-            let letter = String(recommended.rawValue.prefix(1))
-            row("\(letter), recommended: the longest status in Swedish", recommended, status: longest)
-            row("\(letter): a line at the top of the logo", recommended, status: longest, line: true)
-            ForEach(large, id: \.name) { row("\(letter) at text size \($0.name)", recommended, size: $0) }
+            row("The game's look")
+            row("The system's look", game: false)
+            row("The longest status in Swedish", status: longest)
+            row("A line at the top of the logo", status: longest, line: true)
+            ForEach(large, id: \.name) { row("Text size \($0.name)", size: $0) }
         }
         .font(.system(size: 17, weight: .semibold))
     }
 
-    private func row(_ caption: String, _ variant: Variant, size: Size = usual, status: String = "Idle", line: Bool = false) -> some View {
+    private func row(_ caption: String, size: Size = usual, status: String = "Idle", game: Bool = true, line: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(caption).padding(.top, 10)
             HStack(alignment: .top, spacing: 16) {
                 ForEach(phones, id: \.name) { phone in
-                    Heading(variant: variant, phone: phone, size: size, status: status)
+                    Heading(phone: phone, size: size, status: status, game: game)
                         .overlay(alignment: .top) { if line { Color.red.frame(height: 1).offset(y: 12) } }
                 }
             }
@@ -120,30 +99,29 @@ private struct Sheet: View {
     }
 }
 
-/// How far below the logo's top the first row with anything drawn beside it is, in points.
-@MainActor private func below(_ heading: Heading) -> CGFloat {
+/// The first row with anything drawn beside the logo, in points below the logo's top; nil when the text is under it.
+@MainActor private func below(_ heading: Heading) -> CGFloat? {
     let renderer = ImageRenderer(content: heading.foregroundStyle(.white).environment(\.colorScheme, .dark))
     renderer.scale = 4
     let picture = NSBitmapImageRep(cgImage: renderer.cgImage!)
-    func top(_ from: CGFloat, _ to: CGFloat) -> Int {
+    func top(_ from: CGFloat, _ to: CGFloat) -> Int? {
         (0..<picture.pixelsHigh).first { y in
             (Int(from * 4)..<Int(to * 4)).contains { x in (picture.colorAt(x: x, y: y)?.brightnessComponent ?? 0) > 0.03 }
-        }!
+        }
     }
-    let margin = heading.phone.margin
-    return CGFloat(top(margin + 68, heading.phone.width) - top(margin, margin + 56)) / 4
+    let margin = heading.phone.margin, logo = top(margin, margin + 56)!
+    // Nothing of the text is beside the logo's own rows when it is under it.
+    guard let text = top(margin + 68, heading.phone.width), text < logo + 56 * 4 else { return nil }
+    return CGFloat(text - logo) / 4
 }
 
 @main struct StartHeading {
     @MainActor static func main() {
         draw("start_heading") {
-            for variant in Variant.allCases {
-                for phone in phones {
-                    for size in sizes {
-                        let heading = Heading(variant: variant, phone: phone, size: size)
-                        let top = heading.under ? "" : "; text begins \(below(heading)) pt below the logo's top"
-                        print("\(variant.rawValue.prefix(1)) \(Int(phone.width)) \(size.name): \(heading.placed)\(top)")
-                    }
+            for phone in phones {
+                for size in sizes {
+                    let found = below(Heading(phone: phone, size: size))
+                    print("\(Int(phone.width)) \(size.name): " + (found.map { "text beside the logo, \($0) pt below its top" } ?? "text under the logo"))
                 }
             }
             return Sheet()
