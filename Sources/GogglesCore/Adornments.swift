@@ -72,6 +72,9 @@ public struct Adornments: Equatable {
     private static let names = Dictionary(Catalog.bundled.items.filter { $0.place?.contains("adornment") == true || $0.place?.contains("augment") == true }
         .map { (spelling($0.name), $0.name) }, uniquingKeysWith: { first, _ in first })
 
+    /// The adornments whose stats are none of the item's, such as a follower's: no row of stats shows under their name.
+    private static let rowless = Set(Catalog.bundled.items.filter { $0.place?.contains("adornment") == true && $0.stats.isEmpty }.map(\.name))
+
     /// A name without what differs between two writings of it: case, brackets, apostrophes, a plural.
     static func spelling(_ name: String) -> String {
         name.lowercased().replacing(#/\([^)]*\)/#, with: "").split { !$0.isLetter && $0 != "'" && $0 != "’" }
@@ -145,7 +148,10 @@ public struct Adornments: Equatable {
         var rows: [[String: Int]] = []
         var pending: (name: String, quality: String?)?
         var here: [Named: Int] = [:]
+        var bare: [Named: Int] = [:]
         defer {
+            // Counted only beside rows: a list of adornments by name has none.
+            if !rows.isEmpty { here.merge(bare, uniquingKeysWith: +) }
             named.merge(here, uniquingKeysWith: max)
             // The frame continues what was read when it shows a row already seen, or starts at the header.
             // shortcut: a kind skipped inside a run of identical rows is not noticed, stitch frames by position if that shows up
@@ -164,7 +170,13 @@ public struct Adornments: Equatable {
         for (index, line) in lines.enumerated() {
             if line.hasPrefix("Slots ") { used = Self.slots(line) ?? used }
             if index < firstHeader { continue }
-            if let found = Self.name(line) { pending = found }
+            if let found = Self.name(line) {
+                pending = found
+                if Self.rowless.contains(found.name) {
+                    bare[Named(name: found.name, quality: found.quality, row: [:]), default: 0] += 1
+                    pending = nil
+                }
+            }
             if line == "DETAILS" { inDetails = true }
             if line.hasPrefix("STATS") { inStats = true }
             if line.hasPrefix("ANGUIS") { inAnguished = true }
@@ -261,7 +273,7 @@ public struct Adornments: Equatable {
         var named = named.filter { entry in
             !self.named.keys.contains { $0.name == entry.key.name && $0.quality == entry.key.quality && Self.part(entry.key.row, of: $0.row) }
         }
-        let perRow = Dictionary(grouping: named.keys, by: \.row)
+        let perRow = Dictionary(grouping: named.keys.filter { !$0.row.isEmpty }, by: \.row)
         let fitting = fills().filter { fill in
             fill.sum == sum && perRow.allSatisfy { row, names in fill.counts[row, default: 0] >= names.reduce(0) { $0 + named[$1]! } }
         }
