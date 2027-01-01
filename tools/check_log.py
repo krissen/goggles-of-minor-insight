@@ -99,7 +99,9 @@ NOT_LOGGED = {
 # Lines that are let through although the form does not show what they take in, by file and the line as written, with
 # what that is. A line that changes is asked about again.
 VALUES = {
+    "Sources/GogglesCore/KeptFile.swift": {r'"\(url.lastPathComponent): the file cannot be read and is left as it is"': "the app's own file name", r'"\(url.lastPathComponent): the file cannot be read and is moved to \(aside.lastPathComponent)"': "the app's own file names and the time", r'"\(url.lastPathComponent): removed \(name), set aside 90 days ago or more"': "the app's own file names and the time"},
     "App/Rank.swift": {
+        "$0": "KeptFile's line, with the app's own file name",
         r'''"record: saved line '\(line.read)' merged into '\(line.name)' on \(Int(line.days)) days, \(Int(line.kept)) days keep both"''': "a label at most two letters from a line the game has, and that line",
     },
     "App/GogglesApp.swift": {
@@ -137,12 +139,14 @@ VALUES = {
         "named.contains(file) ? line : head + line": "the line given, and before a run's first one the date and the build",
     },
     "App/War.swift": {
+        "$0": "KeptFile's line, with the app's own file name",
         "line": "War.contradiction: VICTORY, DEFEAT or DRAW and counts",
         r'"\(what): share tapped"': "what is shared, in the app's own words",
         r'"\(what): no window to share from"': "what is shared, in the app's own words",
         r'"\(what): share \(shareOutcome(activity: activity?.rawValue, done: done))\(error.map { ", failed with \(FrameSink.code($0))" } ?? "")"': "what is shared, done or cancelled, one of four kinds and an error's code",
     },
     "App/Raids.swift": {
+        "$0": "KeptFile's line, with the app's own file name",
         "RaidLog.markedLine(raid)": "Duo or Single and a cost, made in Sources",
         "RaidLog.removedLine(raid)": "a cost, made in Sources",
         "RaidLog.passedLine(passed)": "an allowance and a sum of orns, made in Sources",
@@ -153,7 +157,7 @@ VALUES = {
                           r'"notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)"': "one of the app's own words for the kind of notice"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},
-    "App/Wishlists.swift": {r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
+    "App/Wishlists.swift": {"$0": "KeptFile's line, with the app's own file name", r'"wishlist: copies kept, \(rule.rawValue)"': "one of the app's three rules"},
     "App/ShareDebugLog.swift": {
         r'"share debug log: done, \(kind)"': "the identifier of the share sheet's activity",
         r'"share debug log: cancelled, \(kind)"': "the identifier of the share sheet's activity",

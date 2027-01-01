@@ -6,25 +6,25 @@ import SwiftUI
 /// The wishlists, kept in a file like the player record.
 enum WishlistStore {
     private static let lock = NSLock()
-    private static let file = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wishlists.json")
+    private static let file = KeptFile<[Wishlist]>(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("wishlists.json"), empty: []) { FrameSink.note($0) }
     /// The emoji before the title of a notice about an item on a list. Empty for none.
     static let markKey = "wishlistMark"
     static let standardMark = "🥳"
 
-    static func load() -> [Wishlist] {
-        (try? Data(contentsOf: file)).flatMap { try? JSONDecoder().decode([Wishlist].self, from: $0) } ?? []
-    }
+    static func removeOld() { file.removeOld() }
+
+    static func load() -> [Wishlist] { file.load() }
 
     /// A list is imported here and files of all data behind the gear, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout [Wishlist]) -> Void) -> [Wishlist] {
         lock.lock()
         defer { lock.unlock() }
-        var lists = load()
+        guard var lists = file.read() else { return [] }
         let before = lists
         change(&lists)
         if lists != before {
-            try? JSONEncoder().encode(lists).write(to: file, options: .atomic)
+            try? file.write(lists)
             NotificationCenter.default.post(name: changed, object: nil)
         }
         return lists
