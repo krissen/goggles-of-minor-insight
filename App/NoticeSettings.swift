@@ -134,12 +134,15 @@ private struct NoticeSwitch: View {
     }
 }
 
-/// How a stop of the War page is signalled. A row that would change nothing is not shown.
+/// How a stop of a scrolled page is signalled. A row that would change nothing is not shown.
 struct StopSettings: View {
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
     @AppStorage(FrameSink.stopSignalTimeKey) private var time = StopSignalTime.standard
     @AppStorage(FrameSink.stopVibrationKey) private var vibration = StopVibration.standard
     @AppStorage(NoticeKind.stopSignalInReadWarKey) private var inReadWar = true
+    @AppStorage(FrameSink.stopsKey) private var byStops = true
+    @AppStorage(NoticeChoice.war.key) private var war = true
+    @AppStorage(Part.kingdom.key) private var kingdom = Part.kingdom.onByDefault
 
     var body: some View {
         ThemedForm {
@@ -168,7 +171,7 @@ struct StopSettings: View {
                         .onChange(of: vibration) { FrameSink.note("setting vibration pattern: \(vibration == .once ? "once" : "twice")") }
                     }
                 }
-                if stopSignal != .none {
+                if stopSignal != .none, kingdom, war, byStops {
                     Explained("Off: no signal at a stop in a war that is already read. On: a signal at each stop until both lists have been seen again.") {
                         Toggle("Also in a war already read", isOn: $inReadWar)
                             .onChange(of: inReadWar) { FrameSink.note("setting stop signal in a war already read: \(inReadWar ? "on" : "off")") }
