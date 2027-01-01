@@ -5,7 +5,7 @@ import Foundation
 public final class ItemFile: @unchecked Sendable {
     /// Posted after every change, on the thread that made it.
     public static let changed = Notification.Name("itemListChanged")
-    private let url: URL
+    private let file: KeptFile<ItemLog>
     private let note: @Sendable (String) -> Void
     private let lock = NSLock()
     private let writer = DispatchQueue(label: "goggles.items", qos: .utility)
@@ -13,9 +13,11 @@ public final class ItemFile: @unchecked Sendable {
     private var held: ItemLog?
     private var unsaved = false
     private var queued = false
-    private var told = false
 
-    public init(url: URL, note: @escaping @Sendable (String) -> Void) { (self.url, self.note) = (url, note) }
+    public init(url: URL, note: @escaping @Sendable (String) -> Void) { (file, self.note) = (KeptFile(url, empty: ItemLog(), note: note), note) }
+
+    /// See `KeptFile.removeOld`.
+    public func removeOld(now: Date = Date()) { file.removeOld(now: now) }
 
     public func load() -> ItemLog {
         lock.lock()
@@ -23,17 +25,9 @@ public final class ItemFile: @unchecked Sendable {
         return current() ?? ItemLog()
     }
 
-    /// Nil when there is a file that cannot be read: nothing is then written over it.
+    /// Nil when the file cannot be read now: nothing is then written, and it is tried again at the next call.
     private func current() -> ItemLog? {
-        if let held { return held }
-        do {
-            held = try JSONDecoder().decode(ItemLog.self, from: Data(contentsOf: url))
-        } catch CocoaError.fileReadNoSuchFile {
-            held = ItemLog()
-        } catch {
-            if !told { note("item list: the file cannot be read and is left as it is") }
-            told = true
-        }
+        if held == nil { held = file.read() }
         return held
     }
 
@@ -70,7 +64,7 @@ public final class ItemFile: @unchecked Sendable {
         lock.unlock()
         guard let log else { return }
         do {
-            try JSONEncoder().encode(log).write(to: url, options: .atomic)
+            try file.write(log)
         } catch {
             lock.lock()
             unsaved = true

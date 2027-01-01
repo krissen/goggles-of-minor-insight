@@ -102,14 +102,25 @@ final class ItemLogTests: XCTestCase {
         XCTAssertEqual(ItemFile(url: url, note: { _ in }).load().entries.count, 50)
     }
 
-    func testAFileThatCannotBeReadIsNotWrittenOver() throws {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: url) }
-        try Data("not a list".utf8).write(to: url)
+    /// The whole rule is `KeptFile`'s, tested there; here that the list goes by it.
+    func testAFileThatCannotBeReadIsNeverWrittenOver() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let url = folder.appendingPathComponent("read-items.json")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        // A folder in the file's place cannot be read: nothing is written.
+        try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         let file = ItemFile(url: url, note: { _ in })
         file.update { $0.read(entry()) }
         file.flush()
-        XCTAssertEqual(try Data(contentsOf: url), Data("not a list".utf8))
+        XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: url.path), [])
+        // Bytes that cannot be decoded are set aside, and the list begins again.
+        try FileManager.default.removeItem(at: url)
+        try Data("not a list".utf8).write(to: url)
+        file.update { $0.read(entry()) }
+        file.flush()
+        let aside = try XCTUnwrap(try FileManager.default.contentsOfDirectory(atPath: folder.path).first { $0.hasPrefix("read-items-unreadable-") })
+        XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent(aside)), Data("not a list".utf8))
+        XCTAssertEqual(file.load().entries.count, 1)
     }
 }
 
