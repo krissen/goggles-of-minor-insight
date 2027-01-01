@@ -91,10 +91,10 @@ import UserNotifications
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let request = response.notification.request
         let asked = response.actionIdentifier == Self.readAgainAction
-        // The identifier is one of the app's own words for the kind of notice.
-        let kind = request.identifier
+        // A raid's notice from a version that did not send the kind can still lie there, and its identifier is the kind.
+        let kind = NoticeKind(rawValue: request.content.userInfo[NoticeKind.infoKey] as? String ?? request.identifier)
         let marks = [Self.thisRaidAction, Self.fromNowOnAction].contains(response.actionIdentifier)
-        FrameSink.note("notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")")
+        FrameSink.note("notice tapped: \(request.identifier), \(asked ? "reset war" : marks ? "raid marked" : "opened")")
         if marks, let raid = (request.content.userInfo[Self.raidKey] as? String).flatMap(UUID.init) {
             let duo = request.content.categoryIdentifier == Self.raidAlone
             RaidStore.mark(raid, duo: duo)
@@ -110,7 +110,7 @@ import UserNotifications
         DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 if let war { self.readAgain = war }
-                if tapped, let side = KingdomSide.of(notice: kind) { self.side = side }
+                if tapped, let kind, let side = KingdomSide.of(kind) { self.side = side }
                 done()
             }
         }

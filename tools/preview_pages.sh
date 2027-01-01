@@ -2,9 +2,12 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
-# PREVIEW_DEVICE picks the simulator's device type (iPhone-16-Pro; iPhone-13-mini is 375 points wide).
+# PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
 # raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
+# PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
+# than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
+# PREVIEW_ARGS="-stopSignal vibration -notice-war <false/>" starts the pages with those settings.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
@@ -181,7 +184,7 @@ if xcrun simctl list devices booted | grep -v 'goggles-preview (' | grep '(Boote
 fi
 boot() {
     runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
-    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.${PREVIEW_DEVICE:-iPhone-16-Pro} "$runtime")
+    device=$(xcrun simctl create goggles-preview "com.apple.CoreSimulator.SimDeviceType.${PREVIEW_DEVICE:-iPhone-16-Pro}" "$runtime")
     xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device" >/dev/null
 }
@@ -352,46 +355,92 @@ struct SheetPage: View {
     }
     var body: some Scene {
         WindowGroup {
-            NavigationStack {
-                switch UserDefaults.standard.string(forKey: "page") {
-                case "wishlists": WishlistsPage()
-                // Invented items, one of them in no catalog.
-                case "wishlist": WishlistPage(list: WishlistStore.load()[0])
-                case "record": RankView(capture: capture)
-                case "inventory": InventoryView(capture: capture)
-                case "names": TrackerNamesPage(capture: capture)
-                case "day": DayQuestion { _ in }
-                case "settings": SettingsView(capture: capture)
-                case "about": AboutView()
-                case "licences": LicencesView()
-                case "keyboard": KeyboardSettings()
-                case "calibration": Calibration()
-                case "diagnostics": DiagnosticsPage(capture: capture)
-                case "template": TemplatePage(capture: capture)
-                case "war": KingdomView(capture: capture)
-                case "raids": KingdomView(capture: capture, side: .raids)
-                case "notices": NoticeSettings()
-                case "stops": StopSettings()
-                // The notice over a page and over a sheet, to see where it shows.
-                case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
-                case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
-                case "sheet": SheetPage(capture: capture)
-                default: StartView(capture: capture)
+            #if targetEnvironment(macCatalyst)
+            Color.clear.task { await draw(PreviewPage(capture: capture)) }
+            #else
+            PreviewPage(capture: capture)
+                .task {
+                    guard UserDefaults.standard.string(forKey: "scroll") == "end" else { return }
+                    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).forEach { window in
+                        Task { await toFoot(window) }
+                    }
                 }
-            }
-            .modifier(NoticeBar())
-            .themed()
-            .task {
-                guard UserDefaults.standard.string(forKey: "scroll") == "end" else { return }
-                // Twice: a list learns how long it is as its rows come into view.
-                for _ in 0..<2 {
-                    try? await Task.sleep(for: .seconds(0.5))
-                    UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).forEach(scrollToFoot)
-                }
-            }
+            #endif
         }
     }
 }
+
+struct PreviewPage: View {
+    let capture: Capture
+    var body: some View {
+        NavigationStack {
+            switch UserDefaults.standard.string(forKey: "page") {
+            case "wishlists": WishlistsPage()
+            // Invented items, one of them in no catalog.
+            case "wishlist": WishlistPage(list: WishlistStore.load()[0])
+            case "record": RankView(capture: capture)
+            case "inventory": InventoryView(capture: capture)
+            case "names": TrackerNamesPage(capture: capture)
+            case "day": DayQuestion { _ in }
+            case "settings": SettingsView(capture: capture)
+            case "about": AboutView()
+            case "licences": LicencesView()
+            // A row of Licences opened, and the one with copyright lines of its own.
+            case "licence", "licence_fonts":
+                let typefaces = UserDefaults.standard.string(forKey: "page") == "licence_fonts"
+                let notices = (try? String(contentsOf: Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md")!, encoding: .utf8)) ?? ""
+                LicencePage(title: typefaces ? "Typefaces" : "OrnaCodex",
+                            uses: typefaces ? "Headings in Cinzel Decorative, other text in Merriweather Sans." : "Assessing items, including base stats.",
+                            licence: typefaces ? "SIL Open Font License 1.1" : "MIT licence", section: LicenceText.sections(notices)[typefaces ? 1 : 0])
+            case "keyboard": KeyboardSettings()
+            case "calibration": Calibration()
+            case "diagnostics": DiagnosticsPage(capture: capture)
+            case "template": TemplatePage(capture: capture)
+            case "war": KingdomView(capture: capture)
+            case "raids": KingdomView(capture: capture, side: .raids)
+            case "notices": NoticeSettings()
+            // On the page it is opened from, for the room its title has beside the back button.
+                case "stops": NoticeSettings().navigationDestination(isPresented: .constant(true)) { StopSettings() }
+            // The notice over a page and over a sheet, to see where it shows.
+            case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
+            case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
+            case "sheet": SheetPage(capture: capture)
+            default: StartView(capture: capture)
+            }
+        }
+        .modifier(NoticeBar())
+        .themed()
+    }
+}
+
+// Twice: a list learns how long it is as its rows come into view.
+@MainActor func toFoot(_ window: UIWindow) async {
+    for _ in 0..<2 {
+        try? await Task.sleep(for: .seconds(0.5))
+        scrollToFoot(window)
+    }
+}
+
+#if targetEnvironment(macCatalyst)
+/// Saves the page, in a window as wide as -width says, in the file -out names, and ends.
+@MainActor func draw(_ page: some View) async {
+    let defaults = UserDefaults.standard
+    guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene, let out = defaults.string(forKey: "out") else { exit(1) }
+    let window = UIWindow(windowScene: scene)
+    window.frame = CGRect(x: 0, y: 0, width: defaults.double(forKey: "width"), height: 812)
+    let host = UIHostingController(rootView: page)
+    host.traitOverrides.horizontalSizeClass = .compact
+    host.traitOverrides.userInterfaceIdiom = .phone
+    window.rootViewController = host
+    window.overrideUserInterfaceStyle = .dark
+    window.makeKeyAndVisible()
+    try? await Task.sleep(for: .seconds(2))
+    if defaults.string(forKey: "scroll") == "end" { await toFoot(window) }
+    let picture = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in window.drawHierarchy(in: window.bounds, afterScreenUpdates: true) }
+    do { try picture.write(to: URL(fileURLWithPath: out)) } catch { exit(1) }
+    exit(0)
+}
+#endif
 SWIFT
 cat > "$work/project.yml" <<YML
 name: Preview
@@ -403,16 +452,19 @@ targets:
     platform: iOS
     sources: [Sources]
     dependencies: [{package: GogglesCore}]
-    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: preview.goggles, SWIFT_VERSION: "5.0"}}
+    settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: preview.goggles, SWIFT_VERSION: "5.0", SUPPORTS_MACCATALYST: "YES", DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO", TARGETED_DEVICE_FAMILY: "1,2", CODE_SIGN_IDENTITY: "-"}}
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
 (cd "$work" && xcodegen generate >/dev/null)
 step "building"
 # Half the cores: a build on all of them alone drives the load towards the limit.
-xcodebuild -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview -destination 'generic/platform=iOS Simulator' -derivedDataPath "$work/build" build 2>&1 |
+destination='generic/platform=iOS Simulator'
+[ -z "${PREVIEW_MAC:-}" ] || destination='platform=macOS,variant=Mac Catalyst'
+xcodebuild -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview -destination "$destination" -derivedDataPath "$work/build" build 2>&1 |
     grep -E 'error:|BUILD' | tee "$work/build.log"
 grep -q 'BUILD SUCCEEDED' "$work/build.log" || { echo "the preview did not build" >&2; exit 1; }
 
+if [ -z "${PREVIEW_MAC:-}" ]; then
 step "booting the simulator"
 boot
 step "waiting for the simulator to settle"
@@ -432,9 +484,10 @@ xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator
 step "first launch"
 xcrun simctl launch "$device" preview.goggles >/dev/null
 sleep 10
+fi
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
@@ -448,9 +501,16 @@ for language in ${APP_LANGUAGE:-en}; do
                 name=raids ;;
             settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO) ;;
             esac
-            xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$name" ${extra[@]+"${extra[@]}"} -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
-            sleep 3
             shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
+            # Word by word: PREVIEW_ARGS is a list of arguments.
+            # shellcheck disable=SC2086
+            set -- -page "$name" ${extra[@]+"${extra[@]}"} -scroll $scroll -appearance "$look" -AppleLanguages "($language)" ${PREVIEW_ARGS:-}
+            if [ -n "${PREVIEW_MAC:-}" ]; then
+                timeout 30 "$work/build/Build/Products/Debug-maccatalyst/Preview.app/Contents/MacOS/Preview" "$@" -width "$PREVIEW_MAC" -out "$shot" 2>/dev/null
+                continue
+            fi
+            xcrun simctl launch --terminate-running-process "$device" preview.goggles "$@" >/dev/null
+            sleep 3
             xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
         done
     done

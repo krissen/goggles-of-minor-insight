@@ -34,12 +34,12 @@ public enum Part: String, CaseIterable {
 public enum KingdomSide {
     case war, raids
 
-    /// The page a tap on a notification opens: nil for one that is not about Kingdom, or whose part is off.
-    public static func of(notice id: String, in defaults: UserDefaults = .standard) -> KingdomSide? {
-        switch id {
-        case "war", "stop", "stops-read": Part.kingdom.isOn(in: defaults) ? .war : nil
-        case "raid": RaidLog.isOn(in: defaults) ? .raids : nil
-        default: nil
+    /// The page a tap on a notification of the kind opens: nil for one that is not about Kingdom, or whose part is off.
+    public static func of(_ kind: NoticeKind, in defaults: UserDefaults = .standard) -> KingdomSide? {
+        switch kind {
+        case .warStart, .warList, .warRead, .warAgain, .warScrollAgain, .stop: Part.kingdom.isOn(in: defaults) ? .war : nil
+        case .raid: RaidLog.isOn(in: defaults) ? .raids : nil
+        case .item, .itemStop, .record, .recordStop, .captureStopped: nil
         }
     }
 }

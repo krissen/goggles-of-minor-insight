@@ -42,7 +42,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Sections")
             } footer: {
-                Text("A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+                Text("A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Notifications") { NoticeSettings() }
@@ -105,7 +105,7 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on.")
+                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
@@ -155,7 +155,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Player record")
             } footer: {
-                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export.").footerFont()
+                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place is kept on this phone, and goes into your backups and the files you export.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Goggles data"))
@@ -272,6 +272,7 @@ struct DiagnosticsPage: View {
                             hasSaved = FrameSink.hasSavedDiagnostics
                         }
                     }
+                Text("The button does not reach the log the keyboard keeps without Full Access. The keyboard removes it when it is next shown with Save diagnostics off.").lookFont(.footnote)
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
                 Button {
                     FrameSink.note("share debug log: tapped")

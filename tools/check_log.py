@@ -143,7 +143,7 @@ VALUES = {
         "RaidLog.resetLine": "a fixed line in Sources",
     },
     "App/Notices.swift": {r'"notice in the app: \(notice.failed ? "failure" : "success"): \(notice.text) | \((notice.detail ?? "").replacingOccurrences(of: "\n", with: " / "))"': "the notice itself, as for a notification",
-                          r'"notice tapped: \(kind), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it",
+                          r'"notice tapped: \(request.identifier), \(asked ? "reset war" : marks ? "raid marked" : "opened")"': "the kind of notice, one of the app's own words for it",
                           r'"notice \(war ? "shown" : "not shown"), the app is in front: \(notification.request.identifier)"': "one of the app's own words for the kind of notice"},
     "App/KeyboardSettings.swift": {r'"setting keyboard letters: \(keyboardLayout)"': "one of the app's layouts"},
     "App/NotedEdit.swift": {"line": "the literal given to noteEdit, checked there"},

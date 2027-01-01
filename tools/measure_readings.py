@@ -83,7 +83,7 @@ def report(capture):
         print(f"  vision, app {state}: {len(of)} readings, median {statistics.median(r[5] for r in of):.0f} ms, processor {statistics.median(r[6] for r in of):.0f} ms")
 
 
-SENT = re.compile(r"^(?:notice sent \[(?P<id>[\w-]+)\]|(?P<felt>stop signal|war read): vibration asked)")
+SENT = re.compile(r"^(?:notice sent \[(?P<id>[\w-]+)\]|(?P<felt>stop signal|(?:war|record|item) read): vibration asked)")
 LOGGED = re.compile(r"^(\d+:\d\d:\d\d) reading \d+: (stop|live|screenshot), (\w+), (\d+) ms[^;]*;(?: age (\d+) ms,)?")
 
 
@@ -161,7 +161,7 @@ def sends(lines):
             if gap > LIMIT and stood is None:
                 stood = stamped[j][0]
         age = max(0, at - due)
-        queued = sort in ("war", "war read vibration", "stops-read")
+        queued = sort in ("war", "war read vibration", "record read vibration", "item read vibration", "stops-read")
         yield capture, clock, sort, 0 if queued and (stood is None or stood - due <= LIMIT) else age, age, silent
 
 

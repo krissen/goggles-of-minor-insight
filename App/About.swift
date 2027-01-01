@@ -30,7 +30,7 @@ struct AboutView: View {
             Section {
                 Text("I am Kristian Niemi (IGN: ShaidarHaran). Made the app to scratch my own, highly subjective itches. Maybe you’ll find some of it useful, too?")
             } header: {
-                Heading("Who makes it")
+                Heading("Developer")
             }
             Section {
                 link("Documentation", Self.repository + "#documentation")
@@ -59,7 +59,7 @@ struct AboutView: View {
                 Heading("Thanks to")
             }
             Section {
-                link("Privacy", Self.repository + "#privacy")
+                link("Privacy", Self.repository + "/blob/HEAD/docs/privacy.md")
                 contactRow(String(localized: "Version"), BuildInfo.version, "doc.on.doc") { copy(BuildInfo.identity) { FrameSink.note("about: version copied") } }
             } footer: {
                 Text("A fan project, not affiliated with Northern Forge Studios. The game, its names and its art belong to them. GoMI is free software under the MIT licence.").footerFont()
@@ -101,7 +101,7 @@ struct AboutView: View {
             HStack {
                 Text(verbatim: name)
                 Spacer()
-                Text(verbatim: value).foregroundStyle(.secondary)
+                Text(verbatim: value).buttonAside()
                 Image(systemName: sign).accessibilityHidden(true)
             }
         }
@@ -116,21 +116,70 @@ struct AboutView: View {
     }
 }
 
-/// The licences of what the app is made with, as THIRD-PARTY-NOTICES.md has them; the file is part of the app.
+/// The licences of what the app is made with, a row for each project. The texts are THIRD-PARTY-NOTICES.md, which is
+/// part of the app.
 struct LicencesView: View {
-    private let paragraphs = Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md")
-        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(LicenceText.paragraphs) ?? []
+    private let sections = Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md")
+        .flatMap { try? String(contentsOf: $0, encoding: .utf8) }.map(LicenceText.sections) ?? []
 
     var body: some View {
         ThemedForm {
-            ForEach(paragraphs.indices, id: \.self) { index in
-                // Read as Markdown for the links in it; the words are the file's.
-                Text((try? AttributedString(markdown: paragraphs[index], options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
-                    ?? AttributedString(paragraphs[index]))
-                    .lookFont(.footnote)
-                    .listRowSeparator(.hidden)
+            // LicenceTextTests holds the file to these two, in this order.
+            if sections.count == 2 {
+                project("OrnaCodex (YACO)", page: "OrnaCodex", uses: "Assessing items, including base stats.",
+                        licence: "MIT licence", sections[0])
+                project("Typefaces", page: "Typefaces", uses: "Headings in Cinzel Decorative, other text in Merriweather Sans.",
+                        licence: "SIL Open Font License 1.1", sections[1])
             }
         }
         .themedTitle("Licences")
+    }
+
+    private func project(_ name: LocalizedStringKey, page: LocalizedStringKey, uses: LocalizedStringKey, licence: LocalizedStringKey,
+                         _ section: LicenceText.Section) -> some View {
+        NavigationLink {
+            LicencePage(title: page, uses: uses, licence: licence, section: section)
+        } label: {
+            VStack(alignment: .leading) {
+                Text(name)
+                Group {
+                    Text(uses)
+                    Text(licence)
+                }
+                .lookFont(.footnote).foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+}
+
+/// One project's licence, opened from its row.
+struct LicencePage: View {
+    let title, uses, licence: LocalizedStringKey
+    let section: LicenceText.Section
+
+    var body: some View {
+        ThemedForm {
+            Group {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(uses)
+                    Group {
+                        Text(licence)
+                        ForEach(section.copyrights, id: \.self) { Text(verbatim: $0) }
+                    }
+                    .lookFont(.footnote).foregroundStyle(.secondary)
+                }
+                // A row each, so that a long licence is laid out as it is scrolled to.
+                ForEach(section.licence.indices, id: \.self) { index in
+                    Text(verbatim: section.licence[index]).lookFont(.caption2).foregroundStyle(.secondary)
+                        // The list's own air around a row would part the paragraphs of a licence.
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                }
+            }
+            .listRowSeparator(.hidden)
+        }
+        // A list also holds a row to a finger's height, more than a paragraph of one line needs.
+        .environment(\.defaultMinListRowHeight, 0)
+        .themedTitle(title)
     }
 }

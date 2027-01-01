@@ -19,6 +19,8 @@ struct GogglesApp: App {
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
+        // Builds before 2027-01-01 kept one until the app had been opened.
+        if !SharedStore.diagnostics { SharedStore.removeKeyboardLog() }
         Self.shareLanguage()
         WarStore.joinDoubles()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
@@ -466,8 +468,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var reader = StopReader()
     /// Touched only on the main thread.
     private var background = UIBackgroundTaskIdentifier.invalid
-    /// When a reading last found the War page, and nil once one finds another screen: a stop soon after is told before it is read.
-    private var warSeen: Date?
+    /// When a reading last found a page that is read by stops, and nil once one finds another screen: a stop soon after is
+    /// told before it is read.
+    private var pageSeen: (page: ScrolledPage, at: Date)?
+    /// Touched only on `looks`: the player record or an adorned item, while it is scrolled and its stops are signalled.
+    private var scrolls: ScrolledPage?
+    /// When a stop last showed another page than the one before it, and when the newest picture read of the record or an item
+    /// was on screen: until that is as late, the stops that follow may be of the other page. Touched only on `looks`.
+    private var (pageLeft, pageProven) = (Date.distantPast, Date.distantPast)
+    /// Whose stop was read last. Touched only on `looks`.
+    private var stopsOf = ScrolledPage.war
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
     private var warDone = false
     /// Touched only on `looks`: the War page was seen by one of the last readings.
@@ -498,6 +508,18 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// values the player has been told are saved. A look at it ends like one at a war, after `lookOver`.
     private var lastRecord = Date.distantPast
     private var recordEnd = false
+    /// Whether the last reading is of the record, and whether its last line has been read in this look.
+    private var recordSeen = false
+    private var recordRead = false
+    /// The record or the item that is scrolled, the page the last reading was of, and how many readings in a row were of
+    /// neither. Touched only on `queue`, like the two below.
+    private var scrolled, followed: ScrolledPage?
+    private var awayFromPage = 0
+    /// When the picture read last was on screen, and the tracker's count of items at the reading before.
+    private var lastShown = Date.distantPast
+    private var announced = 0
+    /// Whether the item of the reading before had adornments to scroll through.
+    private var itemAwaited = false
     private var recordTold = 0
     private var recordLook = 0
     /// The day of the look under way, and whether it has read a value that is not written yet.
@@ -548,12 +570,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var scheduled = false
     private var ticks = 0
     private let ciContext = CIContext()
-    private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
 
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, warSeen, warDone) = (nil, nil, false)
+            (latest, pageSeen, scrolls, warDone) = (nil, nil, nil, false)
+            (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
             (idle, lastFrame) = (0, nil)
             reader.restart()
@@ -571,6 +593,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             raids = RaidReader(names: Catalog.bundled.raids)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
             (awayFromWar, warSighted) = (0, .distantPast)
+            (recordSeen, recordRead, scrolled, followed, awayFromPage, lastShown, announced, itemAwaited) = (false, false, nil, nil, 0, .distantPast, 0, false)
             (recordDay, recordUnsaved) = (nil, false)
             recordLook += 1
             lookReading += 1
@@ -642,7 +665,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func inFront(_ on: Bool) {
         looks.async { [self] in
             front = on
-            if on { (latest, warSeen) = (nil, nil) }
+            if on { (latest, pageSeen) = (nil, nil) }
         }
     }
 
@@ -671,13 +694,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Ten times a second: has the page stood still long enough to be a stop? A still screen may send no
     /// frames, so the newest one is looked at again.
     private func look() {
-        // A stop is for the war while its page is on screen, and for the raids while one may start: each by its own switch.
+        // A stop is for the war while its page is on screen, for the record or an adorned item while it is scrolled, and for
+        // the raids while one may start: each by its own switch.
         let war = Self.byStops && atWar && Part.kingdom.isOn(), raid = Date() <= raidStartBy && RaidLog.isOn()
-        guard war || raid, let pixels = latest?.imageBuffer else { return }
+        let page = scrolls ?? (war ? .war : nil)
+        guard page != nil || raid, let pixels = latest?.imageBuffer else { return }
         let image = CIImage(cvPixelBuffer: pixels)
         reader.detector.hold = UserDefaults.standard.object(forKey: Self.stopHoldKey) as? Double ?? StopDetector().hold
         reader.detector.limit = UserDefaults.standard.object(forKey: Self.stopLimitKey) as? Double ?? StopDetector().limit
-        switch reader.look(small(image), at: ProcessInfo.processInfo.systemUptime) {
+        let grey = small(image)
+        switch reader.look(grey, at: ProcessInfo.processInfo.systemUptime) {
         case .nothing: return
         case .passed: return FrameSink.note("stop passed over: \(Int(reader.waiting)) frames wait to be read")
         case .keep: break
@@ -690,20 +716,30 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("stop: frame kept, \(Int(reader.waiting)) to read")
         // What the frame shows was on screen now, whenever it is read.
         let seen = Date()
-        let told = war && !warDone && Self.stopSignalTime == .atOnce && warSeen.map { Date().timeIntervalSince($0) < StopSignalTime.recent } ?? false
-        if told { signalStop(seen: seen) }
+        // The record or an item may have been closed since it was last read: told at once only if the page has been scrolled.
+        var fits = page == .war && !warDone
+        if scrolls != nil, let before = reader.detector.before {
+            let change = StopDetector.change(from: before, to: grey, width: Self.smallWidth)
+            let scrolled = change < StopDetector.scrollLimit
+            if !scrolled { pageLeft = seen }
+            fits = scrolled && pageProven >= pageLeft
+            FrameSink.note("stop: \(scrolled ? "the page is scrolled" : "another page, or scrolled far"), \(Int(min(change, 9.99) * 100)) % differs")
+        }
+        let told = fits && Self.stopSignalTime == .atOnce && pageSeen.map { $0.page == page && seen.timeIntervalSince($0.at) < StopSignalTime.recent } ?? false
+        if told, let page { signalStop(of: page, seen: seen) }
         stops.async { [self] in
             // A raid's started page can be gone in 1.4 s, so the live frames go first while one may follow. A kept stop
             // loses nothing by waiting, but once the capture has ended no live frame can come.
             while queue.sync(execute: { raids.awaitsStart(at: Date()) }), looks.sync(execute: { leftAtEnd == 0 }) { Thread.sleep(forTimeInterval: 0.1) }
             // Read also after a war with nothing left to read: only the reading tells which war the frame is of.
-            let onWar = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
+            let read = queue.sync { readStop(CIImage(cgImage: kept), seen: seen) }
             looks.async { [self] in
-                warSeen = onWar ? Date() : nil
+                pageSeen = read.map { ($0, Date()) }
                 // Read late, with a later stop already waiting, it is not told: the player has scrolled on. Nor is a stop
                 // kept for a raid alone.
-                if war, onWar, !told, reader.waiting == 1 { signalStop(seen: seen) }
-                stopDone(counted: onWar, seen: seen)
+                if let read, read != .war || war, !told, reader.waiting == 1 { signalStop(of: read, seen: seen) }
+                stopsOf = read ?? stopsOf
+                stopDone(counted: read != nil, seen: seen)
             }
         }
     }
@@ -720,23 +756,31 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
         guard let caught else { return }
         FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
-        if caught.missed == 0, warDone {
-            // That the war is read is the last word on it: a second notice would take its place on the screen.
-            FrameSink.note("no notice of the reading caught up: the war is read")
-        } else if caught.missed == 0 {
-            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning of the war has caught up."), kind: .stop, id: "stops-read", due: seen, logged: "that the reading has caught up")
-        } else if !warDone, caught.stops > 0 || warSeen != nil {
-            notify(String(localized: "Some stops were missed"), detail: String(localized: "Scroll through the lists again: \(caught.missed) stops were not read."), kind: .warScrollAgain, id: "stops-read",
-                   due: seen, logged: "that \(Int(caught.missed)) stops were missed")
+        // That the war is read, or the item assessed, is the last word on it: a second notice would take its place on the screen.
+        let (page, missed) = (stopsOf, caught.missed)
+        let done = page == .war ? warDone : page == .item && scrolls != .item
+        if missed == 0, done {
+            FrameSink.note("no notice of the reading caught up: the \(page == .war ? "war" : "item") is read")
+        } else if missed == 0 {
+            notify(String(localized: "All stops are read"), detail: String(localized: "The scanning has caught up."), kind: page.stop, id: "stops-read", due: seen, logged: "that the reading has caught up")
+        } else if !done, caught.stops > 0 || pageSeen != nil {
+            let detail = switch page {
+            case .war: String(localized: "Scroll through the lists again: \(missed) stops were not read.")
+            case .record: String(localized: "Scroll through the record again: \(missed) stops were not read.")
+            case .item: String(localized: "Scroll through the adornments again: \(missed) stops were not read.")
+            }
+            notify(String(localized: "Some stops were missed"), detail: detail, kind: page == .war ? .warScrollAgain : page == .record ? .record : .item,
+                   id: "stops-read", due: seen, logged: "that \(Int(missed)) stops were missed")
         } else {
-            FrameSink.note("no notice of stops passed over: \(warDone ? "the war is read" : "no war page was read")")
+            FrameSink.note("no notice of stops passed over: \(!done ? "no page that is scrolled was read" : page == .war ? "the war is read" : "the item is read")")
         }
     }
 
+    private static let smallWidth = 150
     /// The picture as the stop detector compares it: small, grey, without the top, where banners and the status
     /// bar are, and the foot with its round buttons.
     private func small(_ image: CIImage) -> [UInt8] {
-        let (width, height) = (150, 326)
+        let (width, height) = (Self.smallWidth, 326)
         let scaled = image.transformed(by: CGAffineTransform(scaleX: Double(width) / image.extent.width, y: Double(height) / image.extent.height),
                                        highQualityDownsample: true)
         // Rows from the top 0.18 to 0.875; Core Image counts from the foot.
@@ -746,13 +790,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         return grey
     }
 
-    /// Reads the kept frame of a stop, and says whether it shows the War page.
-    private func readStop(_ image: CIImage, seen: Date) -> Bool {
+    /// Reads the kept frame of a stop, and says which page that is read by stops it shows, if any.
+    private func readStop(_ image: CIImage, seen: Date) -> ScrolledPage? {
         let started = Date()
         var found: [(box: CGRect, text: String)] = []
         var took = 0.0
         shownAt = seen
-        let onPage = StopReader.read(seen: seen, lastRead: lastOCR, recognise: {
+        followed = nil
+        let onPage = StopReader.read(seen: seen, lastRead: lastShown, recognise: {
             found = recognise(image, kind: "stop", seen: seen)
             took = Date().timeIntervalSince(started)
             sight(found, seen: seen)
@@ -773,13 +818,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 diagnose(image, lines: seenLines.map(\.1), ocrSeconds: Date().timeIntervalSince(started), outcome: "stop on the war page")
             }
         }
-        return onPage
+        return onPage ? .war : followed
     }
 
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
-    private func signalStop(seen: Date) {
-        guard !warDone else { return FrameSink.note("stop signal: none, the war is read") }
-        guard NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
+    private func signalStop(of page: ScrolledPage, seen: Date) {
+        guard page != .war || !warDone else { return FrameSink.note("stop signal: none, the war is read") }
+        guard page != .war || NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
         switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
         case .none:
             FrameSink.note("stop signal: none")
@@ -787,12 +832,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             Self.vibrate(Self.stopVibration.times, for: "stop signal", due: seen)
         case let way:
             let content = UNMutableNotificationContent()
-            content.title = String(localized: "Stop taken")
+            content.title = String(localized: "Picture taken")
             content.body = String(localized: "Scroll on.")
             content.sound = way == .sound ? .default : nil
             let sound = way == .sound
             // The same identifier for every stop: one banner is replaced and none pile up.
-            Self.send(content, kind: .stop, id: "stop", due: seen) { error in
+            Self.send(content, kind: page.stop, id: "stop", due: seen) { error in
                 if let error {
                     FrameSink.note("stop signal: notice \(sound ? "with" : "without") sound refused: \(FrameSink.code(error))")
                 } else {
@@ -885,11 +930,16 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let scrolling = announcer.searching && Date().timeIntervalSince(lastSeen) < 30 || Date().timeIntervalSince(lastRecord) < 10
             || raids.awaitsStart(at: Date())
         let pace: TimeInterval = scrolling ? 0.5 : 2
+        // On a page read by stops everything is read in the order it was seen: a frame older than the newest stop shows nothing
+        // the stop did not, unless a doubted reading asks for a second look, and a later one waits for the stops. Not while a
+        // raid may start: the stops then wait for the live frames.
+        if scrolled != nil, arrival < lastShown, !tracker.doubtful { waiting = nil; return }
+        let behind = scrolled != nil && !raids.awaitsStart(at: Date()) && looks.sync { reader.waiting } > 0
         // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
         // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
         if Self.byStops, arrival < lastWarStop { waiting = nil; return }
         let held = Self.byStops ? lastWarStop.addingTimeInterval(10).timeIntervalSinceNow : 0
-        let wait = max(pace - Date().timeIntervalSince(lastOCR), held)
+        let wait = max(pace - Date().timeIntervalSince(lastOCR), held, behind ? 0.5 : 0)
         guard wait > 0 else { read(frame); return }
         waiting = (frame, arrival)
         guard !scheduled else { return }
@@ -918,6 +968,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
         let shown = sampleBuffer.flatMap(Self.shown)
         shownAt = stop?.seen ?? shown ?? Date()
+        (lastShown, recordSeen) = (shownAt, false)
         // A stop's reading was made before this call, and counts in the time of the pass.
         let started = Date() - (stop?.took ?? 0)
         let found = stop?.found ?? recognise(image, kind: sampleBuffer == nil ? "screenshot" : "live", buffer: sampleBuffer?.imageBuffer,
@@ -966,6 +1017,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let choice = QualityChoice.current()
         // The slot count ends a scroll through the adornments: what is missing is told then, also when the
         // item's quality was known before and there is nothing else new.
+        let (awaited, held) = (announcer.outcome == .scroll, tracker.items)
         var notice = reading.flatMap { announcer.take($0, items: tracker.items, template: template, quality: choice) }
         if let reading, let scan = reading.scan, let wearing = scan.wearing, reading.slotsRead {
             let compared = WishlistStore.load().heard.adornmentLines(item: scan.item.id, wearing: wearing)
@@ -977,6 +1029,17 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.insert, detail: "") }
         }
+        if sampleBuffer != nil || stop != nil {
+            let ended = reading?.adorned == true && reading?.slotsKnown == true && [.assessed, .celestial].contains(announcer.outcome)
+            let awaits = reading?.adorned == true && !ended && [.scroll, .unexplained, .assessed, .celestial].contains(announcer.outcome)
+            follow(reading, awaitsSlots: awaits)
+            // Felt like a war read, where the item had to be scrolled.
+            if awaited || itemAwaited, ended, announced == held, NoticeKind.item.vibrates() {
+                Self.vibrate(3, for: "item read", due: Self.due(queued: shownAt))
+            }
+            itemAwaited = awaits
+        }
+        announced = held
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
         // Where no name was read, the item before is still the one read last.
         if let outcome = announcer.outcome, outcome != .unread, reading?.screen != nil || reading?.scan != nil {
@@ -1056,6 +1119,27 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         finishReading(found, war: isWar)
         if assesses, tracker.doubtful, waiting == nil, sampleBuffer != nil || stop != nil, let (frame, at) = looks.sync(execute: { latest.map { ($0, arrived) } }) { consider(frame, at: at) }
         return changed
+    }
+
+    /// Notes whether the reading is of a page whose stops are signalled: the player record until its end is told, or an
+    /// item with adornments until Slots is read, also when its quality is known before. One reading of another screen can be a page in
+    /// movement, two are another page. Without a stop signal chosen no stops are taken, and the live screen is read.
+    private func follow(_ reading: Tracker.Reading?, awaitsSlots awaits: Bool) {
+        let onItem = reading?.onPage == true
+        // Without the three vibrations its last stop is told like the others.
+        let recordOver = recordRead && NoticeKind.record.vibrates()
+        let page: ScrolledPage? = onItem ? (awaits ? .item : nil) : recordSeen && !recordOver ? .record : nil
+        let here = page.flatMap { $0.stop.isSent() ? $0 : nil }
+        awayFromPage = here == nil ? awayFromPage + 1 : 0
+        let before = scrolled
+        if here != nil || awayFromPage > 1 || onItem || (before == .item ? !awaits : recordOver) { scrolled = here }
+        if scrolled != before { Self.note("stops: \(scrolled == .record ? "looked for, the player record is seen" : scrolled == .item ? "looked for, an adorned item is seen" : "not looked for, the page is left or read")") }
+        followed = here
+        looks.async { [self, scrolled, shownAt] in
+            scrolls = scrolled
+            if here != nil { pageProven = max(pageProven, shownAt) }
+            if let here { pageSeen = (here, Date()) } else if pageSeen?.page != .war { pageSeen = nil }
+        }
     }
 
     /// Counts a kingdom raid that the player starts.
@@ -1201,7 +1285,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private func watchForStops(_ there: Bool, seen: Date) {
         // A kept frame from before the page was last seen says nothing about where the player is now.
         if there { warSighted = max(warSighted, seen) } else if seen < warSighted { return }
-        looks.async { [self] in warSeen = there ? Date() : nil }
+        // From the record or an item straight to the war: its page has no stops left to signal.
+        if there { scrolled = nil }
+        looks.async { [self] in
+            if there { (pageSeen, scrolls) = ((.war, Date()), nil) } else if pageSeen?.page == .war { pageSeen = nil }
+        }
         let before = awayFromWar < 2
         awayFromWar = there ? 0 : min(awayFromWar + 1, 2)
         let now = awayFromWar < 2
@@ -1449,6 +1537,13 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                     awaitRecordLookOver()
                 }
             }
+            recordSeen = live && log.holds(screen)
+            // Not with stops passed over, since the player is then asked to scroll through it again.
+            if recordSeen, recordEnd, !recordRead, screen.reachesEnd, looks.sync(execute: { reader.missed }) == 0 {
+                recordRead = true
+                Self.note("record: read to its last line")
+                if NoticeKind.record.vibrates() { Self.vibrate(3, for: "record read", due: Self.due(queued: seen)) }
+            }
             let today = log.measurements.last { $0.day == day }.map { day in ranks.compactMap(day.number) } ?? []
             if news.count == 3 || !ranksTold && today.count == 3 && ranks.allSatisfy({ screen.stats[$0] != nil }) {
                 // The ranks are a third of the way down: the player is told that there is more to read below.
@@ -1500,7 +1595,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let count = RankStore.load().measurements.last { $0.day == day }?.stats.count ?? 0
         if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
         if recordEnd { tellRecordSaved(values: count) }
-        (recordDay, recordUnsaved, recordEnd) = (nil, false, false)
+        (recordDay, recordUnsaved, recordEnd, recordRead) = (nil, false, false, false)
     }
 
     /// The text of each reading, a line per OCR pass in screen.txt, and the five most recent frames as JPEG.
@@ -1519,12 +1614,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if let space = CGColorSpace(name: CGColorSpace.sRGB) {
             try? ciContext.writeJPEGRepresentation(
                 of: image,
-                to: documents.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
+                to: Self.folder.appendingPathComponent("frame-\(ticks % 5).jpg"), colorSpace: space)
         }
     }
 
     private static let logLock = NSLock()
-    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    private static let folder = DiagnosticsLog.folder(in: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0])
 
     /// Whether there is anything to share.
     static var hasSavedDiagnostics: Bool { !DiagnosticsLog.saved(in: folder).isEmpty }
@@ -1639,6 +1734,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             done?(nil)
             return
         }
+        if let kind { content.userInfo[NoticeKind.infoKey] = kind.rawValue }
         let sent = ownNotices.withLock { notices in
             notices.add(title: content.title, body: content.body)
             return notices

@@ -56,7 +56,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSPhotoLibraryAddUsageDescription: Saves the picture of a war to your photos when you choose Save Image.
         NSLocationDefaultAccuracyReduced: true
-        NSLocationWhenInUseUsageDescription: Saved with your rank measurements, to tell which region a regional rank is for. It stays on this phone.
+        NSLocationWhenInUseUsageDescription: Saved with your rank measurements, to tell which region a regional rank is for. It leaves the phone only in your backups and the files you export.
     entitlements:
       path: App/Goggles.entitlements
       properties:

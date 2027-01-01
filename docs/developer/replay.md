@@ -28,6 +28,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
 | `freeze T SECONDS` | The app stands still where it reads from T: what was to happen meanwhile happens after. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
+| `plain` | The screen is black under its rows. Use it for a page that is scrolled, since the background of the others would stand still. |
 | `like NAME` | The screen is drawn on the background of the screen NAME: the same page, as the stop detector sees it. |
 | `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |
 | `screenshots T NAME...` | The screens chosen as screenshots. |
@@ -51,7 +52,7 @@ Committed scenarios are written as text with invented names. Recordings and pict
 
 The rule, for whoever fixes it: a fault the owner finds becomes a scenario that fails before it is fixed.
 
-1. Put the diagnostics in `local/diag-DATE-NAME/`, from the zip of **Share the debug log** on the Diagnostics page or over a cable with `xcrun devicectl device copy from`: `log.txt` says what the app did and when, `screen.txt` what each reading saw and how long it took (both need diagnostics and saved screen text on).
+1. Put the diagnostics in `local/diag-DATE-NAME/`, from the zip of **Share the debug log** on the Diagnostics page or over a cable with `xcrun devicectl device copy from` (the folder `Documents/diagnostics`): `log.txt` says what the app did and when, `screen.txt` what each reading saw and how long it took (both need diagnostics and saved screen text on).
 2. Find the fault's time in `log.txt`, and the readings around it in `screen.txt`. Note for each screen the `ocr N ms` and whether it was a stop.
 3. Write one `screen` per page that matters, with `ocr=` from the log. Take the words from `screen.txt`, and replace every player and kingdom name with an invented one. `screen.txt` has no positions: take them from a saved `frame-N.jpg` or a recording (middle of each text as parts of width and height), or from a scenario of the same page. A War page needs two "VS" or its heading, names left of 0.4 and right of 0.6, and `line` where a list ends. For an item screen, `tools/replay/from_log.py local/diag-DATE-NAME/screen.txt HH:MM:SS HH:MM:SS` writes the screens and their times of that span; add `end` and the expectations.
 4. Put the screens on the clock with `at`, `moving` (the page animates) or `front`. A still page sends one frame.

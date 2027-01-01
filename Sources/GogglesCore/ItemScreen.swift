@@ -177,6 +177,8 @@ public struct ItemScreen: Equatable {
     /// a covered header or another app must not replace the last good scan. `underNotice` says that the lines are what
     /// was left below one of the app's own notices, see `OwnNotices`.
     public init?(lines: [String], underNotice: Bool = false) {
+        // A mark read in front of a name, as "• Broken …" under the picture, is no part of it. A line of marks alone stays.
+        let lines = lines.map { $0.replacing(#/^[^\p{L}\p{N}]+(?=[\p{L}\p{N}])/#, with: "") }
         guard !Self.isRenaming(lines),
               let statsStart = lines.firstIndex(where: { $0.hasPrefix("STATS") })
         else { return nil }

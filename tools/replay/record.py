@@ -81,7 +81,7 @@ for number, (recording, name, scenario, seconds) in enumerate(prepared):
     failed |= run.returncode != 0
     print(f"== {recording.name}: {seconds:.1f} s, all output in {out}")
     print("\n".join(l for l in run.stdout.splitlines() if l[7:].startswith(("TOLD", "SAVED", "KEPT", "RANK", "RAID", "ROW"))
-                    or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught", "raid"))))
+                    or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught", "raid", "vibration"))))
     if run.returncode:
         print(run.stderr or run.stdout[-2000:])
 sys.exit(failed)

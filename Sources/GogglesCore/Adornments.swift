@@ -130,6 +130,13 @@ public struct Adornments: Equatable {
     /// True when slots are filled but no row has been read: the stats shown are then not the item's own.
     public var unread: Bool { kinds.isEmpty && (used ?? 0) > 0 }
 
+    /// Whether a frame has an adornment's row or the slot count in it.
+    static func shown(in lines: [String]) -> Bool {
+        var frame = Adornments()
+        frame.add(lines: lines, header: false)
+        return !frame.kinds.isEmpty || frame.used != nil
+    }
+
     /// Takes the adornment rows and the slot count out of one frame's lines. `header` says whether the
     /// ADORNMENTS header is anywhere in the frame: the rows under it are then the first ones.
     public mutating func add(lines: [String], header: Bool? = nil) {

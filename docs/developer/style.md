@@ -4,7 +4,7 @@ How the app's pages are put together, so that a new page looks like the others. 
 
 ## Looks
 
-The app has the game's look, which is the default, and the system's look. Every page is made for both. `tools/preview_pages.sh local/preview` draws each page in both looks, and `APP_LANGUAGE=sv` in front of it draws them in Swedish.
+The app has the game's look, which is the default, and the system's look. Every page is made for both. `tools/preview_pages.sh local/preview` draws each page in both looks, and `APP_LANGUAGE=sv` in front of it draws them in Swedish. `PREVIEW_MAC=375` draws them on the Mac as wide as the narrowest phone, without a simulator, and `PREVIEW_ARGS` sets the settings.
 
 ## Buttons
 
@@ -21,6 +21,8 @@ A button has one of five roles. The role decides how it looks, and the text of a
 A button that only tries something out, as the test of a signal, follows the same rules: it is a second button, and a row says that the trial is under way and when it is over.
 
 Every button shows that it is pressed. What the press led to is told where the player is looking, and felt as well when it can go more than one way: one haptic for done, another for failed. A failure is written out in red.
+
+A second text inside a button, such as the value at the end of a row that copies it, takes `.buttonAside()` and not `.secondary`: inside a button, secondary is the tint dimmed once more and cannot be read.
 
 `tools/check_style.sh` fails when a page under `App/` sets a button style itself, or opens a confirmation from a red row instead of a `DestructiveButton`.
 

@@ -21,6 +21,16 @@
         }
       }
     },
+    "Assessing items, including base stats." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Värdering av föremål, inklusive grundvärden."
+          }
+        }
+      }
+    },
     "Capture" : {
       "localizations" : {
         "sv" : {
@@ -37,6 +47,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Avläsningen avbröts"
+          }
+        }
+      }
+    },
+    "Developer" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utvecklare"
           }
         }
       }
@@ -64,12 +84,32 @@
         }
       }
     },
+    "Headings in Cinzel Decorative, other text in Merriweather Sans." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rubriker i Cinzel Decorative, övrig text i Merriweather Sans."
+          }
+        }
+      }
+    },
     "Item notifications" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Föremålsnotis"
+          }
+        }
+      }
+    },
+    "MIT licence" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIT-licens"
           }
         }
       }
@@ -84,12 +124,12 @@
         }
       }
     },
-    "Off: no notifications or stop signal from the war. On: the ones chosen below." : {
+    "Off: no notifications or scroll-on signals from the war. On: the ones chosen below." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: inga notiser eller stoppsignaler om kriget. På: det du väljer nedan."
+            "value" : "Av: inga notiser om kriget och inga signaler att bläddra vidare där. På: det du väljer nedan."
           }
         }
       }
@@ -184,12 +224,12 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a stop signal chosen under Notifications, you are told when to scroll on." : {
+    "On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en stoppsignal vald under Notiser får du veta när du kan bläddra vidare."
+            "value" : "Bläddra en bit på krigssidan och stanna: varje paus tas som en bild. Med en signal att bläddra vidare vald under Notiser får du veta när bilden är tagen."
           }
         }
       }
@@ -250,16 +290,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Starta den igen i Goggles."
-          }
-        }
-      }
-    },
-    "Stops" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stopp"
           }
         }
       }
@@ -3310,6 +3340,16 @@
         }
       }
     },
+    "Typefaces" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typsnitt"
+          }
+        }
+      }
+    },
     "Upgrade level" : {
       "localizations" : {
         "sv" : {
@@ -3640,12 +3680,12 @@
         }
       }
     },
-    "Stop taken" : {
+    "Picture taken" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppet är taget"
+            "value" : "Bilden är tagen"
           }
         }
       }
@@ -3720,12 +3760,32 @@
         }
       }
     },
+    "Scroll through the adornments again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom utsmyckningarna igen: %lld stopp lästes inte."
+          }
+        }
+      }
+    },
     "Scroll through the lists again: %lld stops were not read." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bläddra igenom listorna igen: %lld stopp lästes inte."
+          }
+        }
+      }
+    },
+    "Scroll through the record again: %lld stops were not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra igenom Player Record igen: %lld stopp lästes inte."
           }
         }
       }
@@ -3746,6 +3806,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ta bort loggen och bildrutorna?"
+          }
+        }
+      }
+    },
+    "The button does not reach the log the keyboard keeps without Full Access. The keyboard removes it when it is next shown with Save diagnostics off." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Knappen når inte loggen som tangentbordet för utan full åtkomst. Tangentbordet tar bort den nästa gång det visas med Spara diagnostik avstängd."
           }
         }
       }
@@ -4330,12 +4400,12 @@
         }
       }
     },
-    "Stop signal" : {
+    "Scroll-on signal" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Stoppsignal"
+            "value" : "Signal att bläddra vidare"
           }
         }
       }
@@ -4430,12 +4500,12 @@
         }
       }
     },
-    "Off: only the notification. On: the phone also vibrates three times when both lists are complete." : {
+    "Off: only the notification. On: the phone also vibrates three times when both lists are complete, and when the player record or an adorned item has been read." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara."
+            "value" : "Av: bara notisen. På: telefonen vibrerar också tre gånger när båda listorna är klara, och när Player Record eller ett utsmyckat föremål är läst."
           }
         }
       }
@@ -4510,12 +4580,12 @@
         }
       }
     },
-    "The scanning of the war has caught up." : {
+    "The scanning has caught up." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skanningen av kriget har hunnit ikapp."
+            "value" : "Skanningen har hunnit ikapp."
           }
         }
       }
@@ -4880,12 +4950,12 @@
         }
       }
     },
-    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place stays on this phone and in the files you export." : {
+    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place is kept on this phone, and goes into your backups and the files you export." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen stannar på den här telefonen och i filerna du exporterar."
+            "value" : "En regional placering gäller en region på kartan, enligt en spelarguide en ruta på tio grader runt din hemstad i spelet. Med detta på sparar varje mätning telefonens ungefärliga position när avläsningen startade, och diagrammet ritar en egen linje för varje ruta. Långt från din hemstad kan rutan bli fel. Platsen sparas på den här telefonen och följer med i dina säkerhetskopior och i filerna du exporterar."
           }
         }
       }
@@ -5160,12 +5230,12 @@
         }
       }
     },
-    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
+            "value" : "En avstängd del visas inte och skannar inte efter något. Kingdom War och Kingdom Raids delar fliken Rike. Det som lästs tidigare finns kvar på telefonen och följer med i exporten och i dina säkerhetskopior. Med Inventarie av bedöms inget föremål och inget namn går till tangentbordet."
           }
         }
       }
@@ -5716,16 +5786,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Om appen"
-          }
-        }
-      }
-    },
-    "Who makes it" : {
-      "localizations" : {
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vem som gör den"
           }
         }
       }
