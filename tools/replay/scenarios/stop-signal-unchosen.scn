@@ -25,4 +25,4 @@ screen top ocr=400
 at 0.5 top
 end 6
 expect 0 end log   stop signal: none
-never 0 end TOLD  Stop taken
+never 0 end TOLD  Picture taken

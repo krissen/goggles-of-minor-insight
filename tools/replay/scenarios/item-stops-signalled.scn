@@ -1,0 +1,125 @@
+# Each stop on the way down an adorned item is signalled until Slots has given its quality, which is told with three
+# vibrations; the page after it is silent. The adornment rows are a recorded reading, the rest of the page is invented.
+setting stopSignal vibration
+setting warReadVibration true
+screen elsewhere ocr=400
+0.30 0.150 0.90 Achievements
+0.50 0.300 0.90 Gladiator VIII
+0.40 0.330 0.90 Defeat 25 000 players
+0.50 0.480 0.90 Master Angler VI
+0.40 0.510 0.90 Catch 400 fish
+0.50 0.660 0.90 The Explorer VII
+0.40 0.690 0.90 Explore 10 000 areas
+screen i1 ocr=400
+plain
+0.50 0.094 0.90 Godforged Bulwark
+0.50 0.116 0.90 Inventory
+0.50 0.200 0.90 Godforged Bulwark
+0.50 0.220 0.90 Level 13
+0.50 0.250 0.90 A shield carried by the last of a line of wardens.
+0.50 0.300 0.90 STATS
+0.50 0.320 0.90 HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8)
+0.50 0.340 0.90 Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38)
+0.50 0.400 0.90 ADORNMENTS
+0.50 0.430 0.90 Legendary Jewel of the End
+0.50 0.460 0.90 A destructive adornment that grants vast power.
+0.50 0.490 0.90 Adorning an item with it cannot be undone.
+0.50 0.520 0.90 HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2%
+0.50 0.590 0.90 Legendary Manticore Eye
+0.50 0.620 0.90 An adornment of a beast that saw in the dark.
+0.50 0.650 0.90 Adorning an item with it cannot be undone.
+0.50 0.680 0.90 HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.750 0.90 Legendary Manticore Eye
+0.50 0.780 0.90 An adornment of a beast that saw in the dark.
+0.50 0.810 0.90 Adorning an item with it cannot be undone.
+0.50 0.840 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.910 0.90 Legendary Soul of Rhada
+0.50 0.940 0.90 A spirit bound within your armour for safety.
+screen i2 ocr=400
+plain
+0.50 0.030 0.90 STATS
+0.50 0.050 0.90 HP: 46 (-13) Mana: 46 (-31) Att: 15 (-8) Mag: 15 (-8)
+0.50 0.070 0.90 Def: 1 202 (+765) Res: 1 202 (+765) Ward: 42% (+38)
+0.50 0.130 0.90 ADORNMENTS
+0.50 0.160 0.90 Legendary Jewel of the End
+0.50 0.190 0.90 A destructive adornment that grants vast power.
+0.50 0.220 0.90 Adorning an item with it cannot be undone.
+0.50 0.250 0.90 HP: 26 Mana: 26 Def: 13 Res: 13 Ward: 2%
+0.50 0.320 0.90 Legendary Manticore Eye
+0.50 0.350 0.90 An adornment of a beast that saw in the dark.
+0.50 0.380 0.90 Adorning an item with it cannot be undone.
+0.50 0.410 0.90 HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.480 0.90 Legendary Manticore Eye
+0.50 0.510 0.90 An adornment of a beast that saw in the dark.
+0.50 0.540 0.90 Adorning an item with it cannot be undone.
+0.50 0.570 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.640 0.90 Legendary Soul of Rhada
+0.50 0.670 0.90 A spirit bound within your armour for safety.
+0.50 0.700 0.90 Adorning an item with it cannot be undone.
+0.50 0.730 0.90 Def: 26 Res: 26 Ward: 2%
+0.50 0.800 0.90 Legendary Soul of Rhada
+0.50 0.830 0.90 A spirit bound within your armour for safety.
+0.50 0.860 0.90 Adorning an item with it cannot be undone.
+0.50 0.890 0.90 Def: 25 Res: 25 Ward: 2%
+0.50 0.960 0.90 Legendary Manticore Eye
+screen i3 ocr=400
+plain
+0.50 0.050 0.90 Legendary Manticore Eye
+0.50 0.080 0.90 An adornment of a beast that saw in the dark.
+0.50 0.110 0.90 Adorning an item with it cannot be undone.
+0.50 0.140 0.90 HP: 6 Mana: 6 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.210 0.90 Legendary Manticore Eye
+0.50 0.240 0.90 An adornment of a beast that saw in the dark.
+0.50 0.270 0.90 Adorning an item with it cannot be undone.
+0.50 0.300 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.370 0.90 Legendary Soul of Rhada
+0.50 0.400 0.90 A spirit bound within your armour for safety.
+0.50 0.430 0.90 Adorning an item with it cannot be undone.
+0.50 0.460 0.90 Def: 26 Res: 26 Ward: 2%
+0.50 0.530 0.90 Legendary Soul of Rhada
+0.50 0.560 0.90 A spirit bound within your armour for safety.
+0.50 0.590 0.90 Adorning an item with it cannot be undone.
+0.50 0.620 0.90 Def: 25 Res: 25 Ward: 2%
+0.50 0.690 0.90 Legendary Manticore Eye
+0.50 0.720 0.90 An adornment of a beast that saw in the dark.
+0.50 0.750 0.90 Adorning an item with it cannot be undone.
+0.50 0.780 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.850 0.90 DETAILS
+0.50 0.890 0.90 Equip place Torso
+0.50 0.930 0.90 Slots 6/6
+0.50 0.960 0.90 Max: 6
+screen i4 ocr=400
+plain
+0.50 0.030 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.100 0.90 Legendary Soul of Rhada
+0.50 0.130 0.90 A spirit bound within your armour for safety.
+0.50 0.160 0.90 Adorning an item with it cannot be undone.
+0.50 0.190 0.90 Def: 26 Res: 26 Ward: 2%
+0.50 0.260 0.90 Legendary Soul of Rhada
+0.50 0.290 0.90 A spirit bound within your armour for safety.
+0.50 0.320 0.90 Adorning an item with it cannot be undone.
+0.50 0.350 0.90 Def: 25 Res: 25 Ward: 2%
+0.50 0.420 0.90 Legendary Manticore Eye
+0.50 0.450 0.90 An adornment of a beast that saw in the dark.
+0.50 0.480 0.90 Adorning an item with it cannot be undone.
+0.50 0.510 0.90 HP: 7 Mana: 7 Att: 5 Mag: 5 Def: 5 Res: 5 Ward: 2%
+0.50 0.580 0.90 DETAILS
+0.50 0.620 0.90 Equip place Torso
+0.50 0.660 0.90 Slots 6/6
+0.50 0.690 0.90 Max: 6
+at 0.5 elsewhere
+at 4.0 i1
+at 6.5 i2
+at 9.0 i3
+at 11.5 i4
+at 15 elsewhere
+end 20
+never 0 4 vibration asked
+once 4 6.5 stop signal: vibration asked, times: 1
+once 6.5 9 stop signal: vibration asked, times: 1
+once 9 11.5 stop signal: vibration asked, times: 1
+once 11.5 14 stop signal: vibration asked, times: 1
+once 11.5 14 item read: vibration asked, times: 3
+never 0 11.5 item read: vibration asked
+never 14 end vibration asked
+once 11 end TOLD  194% Bulwark

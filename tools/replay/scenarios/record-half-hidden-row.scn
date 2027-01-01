@@ -1,0 +1,149 @@
+# A row half hidden at the foot of the screen is read as another line with another value: it is not saved as one.
+# The places are from a recording of 2027-01-01; names and numbers are invented.
+setting stopSignal vibration
+setting warReadVibration true
+screen r1 ocr=400
+plain
+0.170 0.083 0.90 Circle of Anguish
+0.169 0.115 0.90 Titanfelled Guild
+0.174 0.150 0.90 Blades of Finesse
+0.170 0.185 0.90 Spelunking Guild
+0.131 0.217 0.90 Seer's Guild
+0.178 0.252 0.90 Conqueror's Guild
+0.183 0.285 0.90 Monumental Guild
+0.139 0.320 0.90 King's Guard
+0.161 0.428 0.90 Path of Despair
+0.191 0.464 0.90 Path of Melancholy
+0.151 0.497 0.90 Path of Agony
+0.170 0.531 0.90 Path of Torment
+0.156 0.641 0.90 Monsters slain
+0.134 0.678 0.90 bosses slain
+0.169 0.715 0.90 Players defeated
+0.178 0.751 0.90 Quests completed
+0.153 0.786 0.90 Areas explored
+0.131 0.822 0.90 Areas taken
+0.177 0.859 0.90 Dungeons cleared
+0.194 0.894 0.90 Monuments cleared
+0.155 0.930 0.90 Towers cleared
+0.498 0.373 0.90 ANGUISH
+0.498 0.586 0.90 STATISTICS
+0.891 0.083 0.90 Level 85
+0.893 0.116 0.90 Level 40
+0.901 0.151 0.90 Level 3
+0.895 0.184 0.90 Level 11
+0.896 0.217 0.90 Level 21
+0.893 0.252 0.90 Level 70
+0.893 0.286 0.90 Level 31
+0.893 0.320 0.90 Level 16
+0.901 0.429 0.90 Level 3
+0.897 0.464 0.90 Level 11
+0.896 0.497 0.90 Level 30
+0.902 0.532 0.90 Level 6
+0.838 0.646 0.90 714 242
+0.839 0.681 0.90 22294
+0.844 0.718 0.90 59 280
+0.852 0.753 0.90 71 777
+0.850 0.789 0.90 3 906
+0.850 0.825 0.90 9 595
+0.850 0.862 0.90 7 399
+0.875 0.897 0.90 49
+0.874 0.933 0.90 72
+screen moving ocr=400
+plain
+0.169 0.076 0.90 nantened ound
+0.172 0.108 0.90 Blades of Finesse
+0.170 0.144 0.90 Spelunking Guild
+0.131 0.175 0.90 Seer's Guild
+0.178 0.210 0.90 Conqueror's Guild
+0.183 0.244 0.90 Monumental Guild
+0.139 0.278 0.90 King's Guard
+0.161 0.387 0.90 Path of Despair
+0.191 0.421 0.90 Path of Melancholy
+0.151 0.456 0.90 Path of Agony
+0.172 0.489 0.90 Path of Torment
+0.158 0.600 0.90 Monsters slain
+0.136 0.634 0.90 Bosses slain
+0.170 0.671 0.90 Players defeated
+0.178 0.709 0.90 Quests completed
+0.155 0.745 0.90 Areas explored
+0.132 0.780 0.90 Areas taken
+0.177 0.817 0.90 Dungeons cleared
+0.192 0.852 0.90 Monuments cleared
+0.156 0.887 0.90 Towers cleared
+0.151 0.924 0.90 Coliseum wins
+0.159 0.958 0.90 Itame linoradad
+0.500 0.333 0.90 ANGUISH
+0.498 0.545 0.90 STATISTICS
+0.893 0.077 0.90 Lever 40
+0.901 0.109 0.90 Level 3
+0.895 0.142 0.90 Level 11
+0.896 0.175 0.90 Level 21
+0.892 0.210 0.90 Level 70
+0.890 0.245 0.90 Level 31
+0.893 0.278 0.90 Level 16
+0.901 0.389 0.90 Level 3
+0.894 0.422 0.90 Level 11
+0.894 0.456 0.90 Level 30
+0.900 0.490 0.90 Level 6
+0.836 0.605 0.90 714 242
+0.841 0.639 0.90 22294
+0.870 0.675 0.90 59 280 5
+0.852 0.712 0.90 71 777
+0.850 0.749 0.90 3 906
+0.850 0.783 0.90 9 595
+0.850 0.820 0.90 7 399
+0.877 0.855 0.90 49
+0.874 0.892 0.90 72
+0.885 0.927 0.90 7
+0.856 0.960 0.90 / 846
+screen r2 ocr=400
+plain
+0.161 0.184 0.90 Path of Despair
+0.189 0.218 0.90 Path of Melancholy
+0.150 0.251 0.90 Path of Agony
+0.169 0.285 0.90 Path of Torment
+0.155 0.395 0.90 Monsters slain
+0.134 0.430 0.90 Bosses slain
+0.169 0.467 0.90 Players defeated
+0.181 0.503 0.90 Quests completed
+0.156 0.539 0.90 Areas explored
+0.134 0.576 0.90 Areas taken
+0.180 0.611 0.90 Dungeons cleared
+0.196 0.646 0.90 Monuments cleared
+0.155 0.683 0.90 Towers cleared
+0.151 0.719 0.90 Coliseum wins
+0.159 0.758 0.90 Items upgraded
+0.129 0.792 0.90 Fish caught
+0.178 0.828 0.90 Distance travelled
+0.125 0.863 0.90 Reputation
+0.151 0.897 0.90 Endless record
+0.180 0.935 0.90 Entries completed
+0.500 0.127 0.90 ANGUISH
+0.500 0.339 0.90 STATISTICS
+0.894 0.075 0.90 LEVEI IU
+0.901 0.184 0.90 Level 3
+0.894 0.219 0.90 Level 11
+0.893 0.251 0.90 Level 30
+0.901 0.286 0.90 Level 6
+0.836 0.400 0.90 714242
+0.839 0.434 0.90 22294
+0.844 0.471 0.90 59 280
+0.852 0.507 0.90 71 777
+0.852 0.544 0.90 3 906
+0.850 0.579 0.90 9 595
+0.850 0.616 0.90 7 399
+0.877 0.650 0.90 49
+0.875 0.686 0.90 72
+0.885 0.722 0.90 7
+0.853 0.760 0.90 5095
+0.864 0.796 0.90 372
+0.868 0.830 0.90 6 965471m
+0.850 0.866 0.90 9 254
+0.820 0.901 0.90 Floor 430
+0.868 0.937 0.90 122
+at 0.5 r1
+at 3 moving
+at 5.5 r2
+end 30
+never 0 end linoradad =
+once 0 end Items upgraded =

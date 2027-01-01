@@ -1,0 +1,180 @@
+# The last line of the player record comes to rest at the foot of the screen, and the record is closed there: its end is told.
+# The places are from a recording of 2027-01-01; names and numbers are invented.
+setting stopSignal vibration
+setting warReadVibration true
+screen r1 ocr=400
+plain
+0.162 0.080 0.90 Kingsfall
+0.238 0.113 0.90 * Frostfallen: Chapter 4
+0.167 0.148 0.90 •i Ornaversary!
+0.500 0.201 0.90 GUILDS
+0.161 0.257 0.90 Traveler's Guild
+0.150 0.291 0.90 Angler's Guild
+0.174 0.326 0.90 Circle of Anguish
+0.170 0.357 0.90 Titanfelled Guild
+0.175 0.391 0.90 Blades of Finesse
+0.172 0.426 0.90 Spelunking Guild
+0.132 0.459 0.90 Seer's Guild
+0.181 0.494 0.90 Conqueror's Guild
+0.186 0.527 0.90 Monumental Guild
+0.140 0.562 0.90 King's Guard
+0.498 0.616 0.90 ANGUISH
+0.161 0.671 0.90 Path of Despair
+0.191 0.705 0.90 Path of Melancholy
+0.152 0.739 0.90 Path of Agony
+0.172 0.774 0.90 Path of Torment
+0.498 0.828 0.90 STATISTICS
+0.155 0.883 0.90 Monsters slain
+0.134 0.919 0.90 Bosses slain
+0.169 0.955 0.90 Plavers defeated
+0.899 0.078 0.90 Rank 21
+0.905 0.113 0.90 Rank 3
+0.907 0.147 0.90 Rank 3
+0.894 0.258 0.90 Level 29
+0.891 0.291 0.90 Level 37
+0.891 0.326 0.90 Level 85
+0.894 0.359 0.90 Level 40
+0.901 0.393 0.90 Level 3
+0.896 0.426 0.90 Level 11
+0.899 0.460 0.90 Level 21
+0.893 0.495 0.90 Level 70
+0.893 0.528 0.90 Level 31
+0.894 0.562 0.90 Level 16
+0.899 0.672 0.90 Level 3
+0.894 0.707 0.90 Level 11
+0.893 0.740 0.90 Level 30
+0.901 0.775 0.90 Level 6
+0.836 0.888 0.90 714 242
+0.841 0.924 0.90 22 294
+0.842 0.959 0.90 21.67%
+screen r2 ocr=400
+plain
+0.170 0.083 0.90 Circle of Anguish
+0.169 0.115 0.90 Titanfelled Guild
+0.174 0.150 0.90 Blades of Finesse
+0.170 0.185 0.90 Spelunking Guild
+0.131 0.217 0.90 Seer's Guild
+0.178 0.252 0.90 Conqueror's Guild
+0.183 0.285 0.90 Monumental Guild
+0.139 0.320 0.90 King's Guard
+0.161 0.428 0.90 Path of Despair
+0.191 0.464 0.90 Path of Melancholy
+0.151 0.497 0.90 Path of Agony
+0.170 0.531 0.90 Path of Torment
+0.156 0.641 0.90 Monsters slain
+0.134 0.678 0.90 bosses slain
+0.169 0.715 0.90 Players defeated
+0.178 0.751 0.90 Quests completed
+0.153 0.786 0.90 Areas explored
+0.131 0.822 0.90 Areas taken
+0.177 0.859 0.90 Dungeons cleared
+0.194 0.894 0.90 Monuments cleared
+0.155 0.930 0.90 Towers cleared
+0.498 0.373 0.90 ANGUISH
+0.498 0.586 0.90 STATISTICS
+0.891 0.083 0.90 Level 85
+0.893 0.116 0.90 Level 40
+0.901 0.151 0.90 Level 3
+0.895 0.184 0.90 Level 11
+0.896 0.217 0.90 Level 21
+0.893 0.252 0.90 Level 70
+0.893 0.286 0.90 Level 31
+0.893 0.320 0.90 Level 16
+0.901 0.429 0.90 Level 3
+0.897 0.464 0.90 Level 11
+0.896 0.497 0.90 Level 30
+0.902 0.532 0.90 Level 6
+0.838 0.646 0.90 714 242
+0.839 0.681 0.90 22294
+0.844 0.718 0.90 59 280
+0.852 0.753 0.90 71 777
+0.850 0.789 0.90 3 906
+0.850 0.825 0.90 9 595
+0.850 0.862 0.90 7 399
+0.875 0.897 0.90 49
+0.874 0.933 0.90 72
+screen r3 ocr=400
+plain
+0.161 0.184 0.90 Path of Despair
+0.189 0.218 0.90 Path of Melancholy
+0.150 0.251 0.90 Path of Agony
+0.169 0.285 0.90 Path of Torment
+0.155 0.395 0.90 Monsters slain
+0.134 0.430 0.90 Bosses slain
+0.169 0.467 0.90 Players defeated
+0.181 0.503 0.90 Quests completed
+0.156 0.539 0.90 Areas explored
+0.134 0.576 0.90 Areas taken
+0.180 0.611 0.90 Dungeons cleared
+0.196 0.646 0.90 Monuments cleared
+0.155 0.683 0.90 Towers cleared
+0.151 0.719 0.90 Coliseum wins
+0.159 0.758 0.90 Items upgraded
+0.129 0.792 0.90 Fish caught
+0.178 0.828 0.90 Distance travelled
+0.125 0.863 0.90 Reputation
+0.151 0.897 0.90 Endless record
+0.180 0.935 0.90 Entries completed
+0.500 0.127 0.90 ANGUISH
+0.500 0.339 0.90 STATISTICS
+0.894 0.075 0.90 LEVEI IU
+0.901 0.184 0.90 Level 3
+0.894 0.219 0.90 Level 11
+0.893 0.251 0.90 Level 30
+0.901 0.286 0.90 Level 6
+0.836 0.400 0.90 714242
+0.839 0.434 0.90 22294
+0.844 0.471 0.90 59 280
+0.852 0.507 0.90 71 777
+0.852 0.544 0.90 3 906
+0.850 0.579 0.90 9 595
+0.850 0.616 0.90 7 399
+0.877 0.650 0.90 49
+0.875 0.686 0.90 72
+0.885 0.722 0.90 7
+0.853 0.760 0.90 5095
+0.864 0.796 0.90 372
+0.868 0.830 0.90 6 965471m
+0.850 0.866 0.90 9 254
+0.820 0.901 0.90 Floor 430
+0.868 0.937 0.90 122
+screen character ocr=400
+plain
+0.312 0.104 0.90 24 687 694 871 614 858 269
+0.956 0.089 0.90 -435
+0.902 0.105 0.90 INBOX
+0.297 0.183 0.90 Inventory
+0.497 0.182 0.90 Runeshop
+0.697 0.182 0.90 Arena
+0.899 0.183 0.90 Dungeon
+0.498 0.267 0.90 Status
+0.246 0.313 0.90 Achievements
+0.749 0.313 0.90 Party
+0.145 0.417 0.90 Spells
+0.852 0.418 0.90 Equipment
+0.440 0.441 0.90 Druid
+0.593 0.440 0.90 Druid
+0.498 0.460 0.90 Level 701 • * 21
+0.497 0.482 0.90 Ascension Level 49
+0.248 0.520 0.90 Codex
+0.749 0.522 0.90 Appearance
+0.498 0.567 0.90 Change Class
+0.386 0.613 0.90 KARMIC RETRIBUTION
+0.407 0.637 0.90 Fills as you collect Proofs of Anguish.
+0.890 0.626 0.90 55%
+0.401 0.761 0.90 37:70:70
+0.670 0.761 0.90 21:22:30
+0.221 0.879 0.90 Main
+0.219 0.900 0.90 Menu
+0.500 0.880 0.90 Options
+0.774 0.882 0.90 Get help
+0.314 0.944 0.90 MORE FROM
+at 0.5 r1
+at 3 r2
+at 5.5 r3
+at 9 character
+end 20
+once 3 5.5 stop signal: vibration asked, times: 1
+once 5.5 9 stop signal: vibration asked, times: 1
+once 5.5 9 record read: vibration asked, times: 3
+never 9 end vibration asked

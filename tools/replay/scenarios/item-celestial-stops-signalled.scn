@@ -1,0 +1,176 @@
+# A celestial weapon has no quality to find, but adornments to scroll through: its stops are signalled until Slots is read,
+# which is told with three vibrations, once.
+# The screens are from a recording of 2026-12-28, as they were read.
+setting stopSignal vibration
+setting warReadVibration true
+screen achievements ocr=400
+plain
+0.315 0.104 0.90 34 334 278 129 087 182 803
+0.956 0.089 0.90 -29°
+0.904 0.105 0.90 INBOX
+0.297 0.183 0.90 Inventory
+0.180 0.222 0.90 Achievements
+0.497 0.182 0.90 Runeshop
+0.497 0.222 0.90 Player Record
+0.697 0.182 0.90 Arena
+0.897 0.184 0.90 Dungeon
+0.814 0.221 0.90 Leaderboards
+0.121 0.286 0.90 Search….
+0.808 0.287 0.90 • Hide completed
+0.366 0.350 0.90 MONSTER SLAYER X
+0.363 0.378 0.90 Defeat 418,335 monsters
+0.379 0.445 0.90 Reward:
+0.811 0.419 0.90 580087 / 479211
+0.645 0.447 0.90 2 201 623 orns
+0.331 0.508 0.90 GLADIATOR VIIT
+0.336 0.536 0.90 Defeat 42,335 players
+0.828 0.579 0.90 42251 / 35213
+0.402 0.604 0.90 Reward:
+0.626 0.605 0.90 & 479 211 orns
+0.366 0.668 0.90 ARCH-GLADIATOR 6
+0.372 0.693 0.90 Defeat 9 players in live PvP
+0.897 0.737 0.90 6/9
+0.451 0.762 0.90 Reward:
+0.629 0.764 0.90 • 55 orns
+0.364 0.826 0.90 MASTER ANGLER VI
+0.278 0.852 0.90 Catch 630 fish
+0.860 0.895 0.90 222 / 630
+0.383 0.921 0.90 Rewa
+0.661 0.921 0.90 o 335 orns
+screen i1 ocr=400
+plain
+0.131 0.094 0.90 Celestial Lute
+0.131 0.115 0.90 Inventory
+0.502 0.256 0.90 Celestial Lute
+0.498 0.274 0.90 100% Celestial Lute
+0.498 0.293 0.90 Level 20
+0.497 0.321 0.90 Locked
+0.503 0.358 0.90 × 10
+0.498 0.396 0.90 An extremely malleable yet durable weapon, constructed of
+0.498 0.419 0.90 refined Skyshards. With great vises, a Titan can augment it
+0.500 0.442 0.90 to fit your needs.
+0.498 0.483 0.90 This is a special item which cannot be sold, dropped, or
+0.500 0.508 0.90 dismantled.
+0.125 0.546 0.90 STATS
+0.486 0.573 0.90 HP: 180 (+180) Att: 1 625 (+1 337) Mag: 1 625 (+1 337)
+0.486 0.600 0.90 Def: 210 (+210) Res: 210 (+210) Ward: 26% (+26)
+0.333 0.626 0.90 Crit: 1% (+1)
+0.596 0.627 0.90 Follower Stats: +7%
+0.207 0.674 0.90 ADORNMENTS
+0.527 0.712 0.90 Ornate Steady Hands of Selene
+0.497 0.743 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.770 0.90 to augment celestial weapons at a Titan Workshop.
+0.484 0.797 0.90 Att: 169 Mag: 169
+0.524 0.840 0.90 Legendary Steady Hands of Selene
+0.497 0.872 0.90 A piece of a Titan themself. These pieces can be used
+0.270 0.899 0.90 to augment celestial y
+0.737 0.897 0.90 at a Titan Workshop.
+0.391 0.924 0.90 Att: 1
+0.590 0.925 0.90 142
+screen i2 ocr=400
+plain
+0.573 0.075 0.90 rovo, u
+0.500 0.095 0.90 to fit your needs.
+0.498 0.136 0.90 This is a special item which cannot be sold, dropped, or
+0.500 0.161 0.90 dismantled.
+0.125 0.198 0.90 STATS
+0.197 0.225 0.90 HP: 180 (+180)
+0.446 0.226 0.90 Att: 1 625 (+1 337)
+0.741 0.227 0.90 Mag: 1 625 (+1 337)
+0.486 0.251 0.90 Def: 210 (+210) Res: 210 (+210) Ward: 26% (+26)
+0.334 0.278 0.90 Crit: 1% (+1)
+0.596 0.278 0.90 Follower Stats: +7%
+0.203 0.328 0.90 ADORNMENTS
+0.521 0.364 0.90 Ornate Steady Hands of Selene
+0.497 0.395 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.423 0.90 to augment celestial weapons at a Titan Workshop.
+0.484 0.450 0.90 Att: 169 Mag: 169
+0.519 0.493 0.90 Legendary Steady Hands of Selene
+0.497 0.523 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.551 0.90 to augment celestial weapons at a Titan Workshop.
+0.486 0.579 0.90 Att: 142 Mag: 142
+0.521 0.621 0.90 Legendary Steady Hands of Selene
+0.497 0.651 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.679 0.90 to augment celestial weapons at a Titan Workshop.
+0.486 0.706 0.90 Att: 128 Mag: 128
+0.527 0.747 0.90 Ornate Arms of Selene
+0.497 0.779 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.807 0.90 to augment celestial weapons at a Titan Workshop.
+0.498 0.833 0.90 This piece will make hybrid spells and skills more
+0.500 0.859 0.90 effective.
+0.350 0.887 0.90 Att: 46
+0.448 0.886 0.90 Mas
+0.617 0.886 0.90 Crit: 1%
+0.331 0.929 0.90 Ornate Stur
+0.696 0.928 0.90 of Prometheus
+0.498 0.958 0.90 A niece of a Titan themself These nieces can he used
+screen i3 ocr=400
+plain
+0.527 0.106 0.90 Legendary Steady Hands of Selene
+0.497 0.137 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.164 0.90 to augment celestial weapons at a Titan Workshop.
+0.486 0.192 0.90 Att: 142 Mag: 142
+0.525 0.234 0.90 Legendary Steady Hands of Selene
+0.497 0.265 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.292 0.90 to augment celestial weapons at a Titan Workshop.
+0.487 0.320 0.90 Att: 128 Mag: 128
+0.527 0.361 0.90 Ornate Arms of Selene
+0.497 0.393 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.420 0.90 to augment celestial weapons at a Titan Workshop.
+0.498 0.446 0.90 This piece will make hybrid spells and skills more
+0.500 0.472 0.90 effective.
+0.486 0.501 0.90 Att: 46 Mag: 46 Crit: 1%
+0.508 0.544 0.90 • Ornate Sturdy Feet of Prometheus
+0.497 0.574 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.601 0.90 to augment celestial weapons at a Titan Workshop.
+0.500 0.627 0.90 This piece allows one to recover Ward with each turn.
+0.486 0.655 0.90 Ward: 4%
+0.147 0.711 0.90 DETAILS
+0.472 0.742 0.90 Equip place Weapon
+0.524 0.775 0.90 Acquired 2025-03-04
+0.524 0.810 0.90 Category Instruments
+0.486 0.845 0.90 Slots 5/5
+0.547 0.873 0.90 Max: 5
+0.382 0.904 0.90 Useable
+0.694 0.906 0.90 hallan/Summoner
+0.580 0.932 0.90 pses
+screen i4 ocr=400
+plain
+0.484 0.089 0.90 Att: 128 Mag: 128
+0.527 0.130 0.90 Ornate Arms of Selene
+0.497 0.163 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.190 0.90 to augment celestial weapons at a Titan Workshop.
+0.497 0.215 0.90 This piece will make hybrid spells and skills more
+0.499 0.242 0.90 effective.
+0.486 0.270 0.90 Att: 46 Mag: 46 Crit: 1%
+0.527 0.313 0.90 Ornate Sturdy Feet of Prometheus
+0.497 0.344 0.90 A piece of a Titan themself. These pieces can be used
+0.500 0.371 0.90 to augment celestial weapons at a Titan Workshop.
+0.500 0.396 0.90 This piece allows one to recover Ward with each turn.
+0.486 0.423 0.90 Ward: 4%
+0.145 0.481 0.90 DETAILS
+0.472 0.512 0.90 Equip place Weapon
+0.525 0.545 0.90 Acquired 2025-03-04
+0.524 0.579 0.90 Category Instruments
+0.486 0.614 0.90 Slots 5/5
+0.547 0.643 0.90 Max: 5
+0.577 0.676 0.90 Useable by Valhallan/Summoner
+0.560 0.701 0.90 classes
+0.287 0.766 0.90 APPRAISER'S LOUPE
+0.762 0.767 0.90 RENAME
+0.260 0.825 0.90 TO UNLOCK
+0.760 0.825 0.90 SEND TO STORAGE
+at 0.5 achievements
+at 4.0 i1
+at 6.5 i2
+at 9.0 i3
+at 11.5 i4
+at 14.0 achievements
+end 20.0
+never 0 4 vibration asked
+once 4.0 6.5 stop signal: vibration asked, times: 1
+once 6.5 9.0 stop signal: vibration asked, times: 1
+once 9.0 11.5 stop signal: vibration asked, times: 1
+once 9.0 11.5 item read: vibration asked, times: 3
+once 0 end item read: vibration asked
+never 11.6 end vibration asked
