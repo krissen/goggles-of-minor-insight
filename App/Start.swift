@@ -62,14 +62,14 @@ struct StartView: View {
                         }
                     }
             } footer: {
-                Text("Several screenshots of one item, from the top down to its slots, are scanned as one scroll.")
+                Text("The app reads several screenshots of one item, from the top down to its slots, as one scroll.")
                     .footerFont()
             }
             if !capture.notificationsAllowed {
                 Section {
                     LabeledContent("Notifications", value: capture.notifications)
                 } footer: {
-                    Text("The app tells what it finds during a capture in notifications.").footerFont()
+                    Text("Notifications tell you what the app finds during a capture.").footerFont()
                 }
             }
             Section {

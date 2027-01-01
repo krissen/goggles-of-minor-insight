@@ -26,7 +26,7 @@ struct KeyboardSettings: View {
             } header: {
                 Heading("Sound and feel")
             } footer: {
-                Text("For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
+                Text("For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere.").footerFont()
             }
             Section {
                 Toggle("Correct misspelt words", isOn: $autocorrect)
@@ -52,16 +52,16 @@ struct KeyboardSettings: View {
                         SharedStore.typesOnTouch = typesOnTouch
                         FrameSink.note("setting keys type at the touch: \(typesOnTouch ? "on" : "off")")
                     }
-                Text("On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first.")
+                Text("Off: a key types when the finger lifts, as on the system keyboard, so you can slide to another key first. On: it types as soon as the finger lands, which is quickest.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
                 Button("Calibrate keyboard to your touch") { calibrating = true }
-                Text("You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance below. Each time you type it again adds to what is known.")
+                Text("Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Typing it again teaches it more.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
                 Stepper("Aim \(touchLift) pt above the touch", value: $touchLift, in: 0...12)
                     .onChange(of: touchLift) { SharedStore.touchLift = touchLift }
                     // Stepped to a value a point at a time, so the line is written when the page is left.
                     .noteEdit("setting aim above the touch: \(Double(touchLift)) pt", of: touchLift, editing: true)
-                Text("A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above.")
+                Text("A finger lands a little below the key it aims at. Raise the value if you often hit the key below, lower it if you hit the key above.")
                     .lookFont(.footnote).foregroundStyle(.secondary)
             } header: {
                 Heading("Touch and aim")

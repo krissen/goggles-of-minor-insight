@@ -25,12 +25,12 @@ public enum NameTemplate {
 
     /// Every variable with a short explanation, in the order the editor lists them.
     public static let variables: [(name: String, meaning: String)] = [
-        ("quality", String(localized: "Quality in percent, as chosen in Settings when the stats allow more than one, ? when nothing fits")),
+        ("quality", String(localized: "Quality in percent; if several fit, as chosen in Settings; ? if none fits")),
         ("quality.max", String(localized: "The highest quality the stats allow")),
-        ("quality.range", String(localized: "Both ends when the stats allow more than one quality, such as 182–183")),
+        ("quality.range", String(localized: "The lowest and highest quality the stats allow, such as 182–183")),
         ("forged", String(localized: "Quality with the forge bonus added, the number the game's rating counts: 173 for a Masterforged item of 172")),
         ("rating", String(localized: "The rating the game's Appraiser's Loupe gives, out of 100: half of the quality with the forge bonus")),
-        ("base", String(localized: "Name of the item, with what makes it another item (Arisen, Fey), without the element")),
+        ("base", String(localized: "Item name with Arisen, Fey and the like, without the element")),
         ("element", String(localized: "The element word in front of the name: Angelic, Natural …")),
         ("name", String(localized: "Name as shown, with the element, without the quality word")),
         ("rarity", String(localized: "Quality word: Ornate, Legendary, Godforged …")),

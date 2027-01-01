@@ -53,7 +53,7 @@ struct NoticeSettings: View {
             }
             if kingdom || others {
                 Section {
-                    if kingdom { NoticeSwitch(.war, "War notifications", "Off: no notifications or scroll-on signals from the war. On: the ones chosen below.") }
+                    if kingdom { NoticeSwitch(.war, "War notifications", "Off: no war notifications or scroll-on signals. On: as chosen below.") }
                     if kingdom, war {
                         NoticeSwitch(.warStart, "The scan starts", "Off: no notifications. On: a notification when the war page is seen.")
                         NoticeSwitch(.warList, "A list is read", "Off: no notifications. On: a notification that Attack or Defense is read.")
@@ -66,7 +66,7 @@ struct NoticeSettings: View {
                         }
                     }
                     if kingdom, war {
-                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new.")
+                        NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification as soon as the war is read, and later of new outcomes or that nothing is new.")
                         Picker("Repeat “nothing new” after", selection: $warQuiet) {
                             Text("Every look").tag(0.0)
                             ForEach([900, 3600, 14400], id: \.self) {
@@ -147,7 +147,7 @@ struct StopSettings: View {
     var body: some View {
         ThemedForm {
             Section {
-                Explained("You feel a vibration at once. A notification comes with a delay.") {
+                Explained("You feel a vibration at once. A notification takes a moment.") {
                     Picker("Scroll-on signal", selection: $stopSignal) {
                         ForEach(StopSignal.allCases, id: \.self) { Text($0.title).tag($0) }
                     }
@@ -178,7 +178,7 @@ struct StopSettings: View {
                     }
                 }
             } footer: {
-                Text("With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
+                Text("With “Nothing”, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again.").footerFont()
             }
         }
         .themedTitle("Scroll-on signal", small: true)

@@ -44,7 +44,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Sections")
             } footer: {
-                Text("A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
+                Text("A section that is off is hidden, and nothing is scanned for it. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard.").footerFont()
             }
             Section {
                 NavigationLink("Notifications") { NoticeSettings() }
@@ -66,7 +66,7 @@ struct SettingsView: View {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             } footer: {
-                Text("The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region.").footerFont()
+                Text("Choose the language on the app's page in iOS Settings. If it has no Language row, first add the language under Settings › General › Language & Region.").footerFont()
             }
             if inventory {
                 Section {
@@ -88,7 +88,7 @@ struct SettingsView: View {
                 } header: {
                     Heading("Name template")
                 } footer: {
-                    Text("Off, the name is added to what is in the field. On, the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room.").footerFont()
+                    Text("Off: the name is added to what is in the field. On: the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room.").footerFont()
                 }
             }
             if kingdom {
@@ -107,7 +107,7 @@ struct SettingsView: View {
                         }
                         .onChange(of: stopLimit) { FrameSink.note("setting still limit: \(Double(stopLimit))") }
                     }
-                    Text("On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken.")
+                    Text("On the War page, scroll a little and pause: the app takes a picture at each pause. Choose a scroll-on signal under Notifications to be told when each picture is taken.")
                         .lookFont(.footnote).foregroundStyle(.secondary)
                     Toggle("Share the CSV as a file", isOn: $tableAsFile)
                         .onChange(of: tableAsFile) { FrameSink.note("setting share the CSV as a file: \(tableAsFile ? "on" : "off")") }
@@ -116,7 +116,7 @@ struct SettingsView: View {
                 } header: {
                     Heading("Kingdom war")
                 } footer: {
-                    Text("Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text.").footerFont()
+                    Text("Off: shared as text you can copy. On: shared as a file.").footerFont()
                 }
             }
             if raids {
@@ -157,7 +157,7 @@ struct SettingsView: View {
             } header: {
                 Heading("Player record")
             } footer: {
-                Text("A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place is kept on this phone, and goes into your backups and the files you export.").footerFont()
+                Text("According to a community guide, a regional rank covers a square of ten degrees around your origin town. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each square. Far from your origin town the square may be wrong. The place is kept on this phone, and goes into your backups and the files you export.").footerFont()
             }
             Section {
                 ShareLink("Export all data", item: Backup.current, preview: SharePreview("Goggles data"))
@@ -177,7 +177,7 @@ struct SettingsView: View {
                             unreadable = KeptKind.unreadable
                         }
                     } message: {
-                        Text("The list of items read is emptied. The counts of how many you have read stay.")
+                        Text("The list of items read is emptied. The counts stay.")
                     }
             }
             Section {
@@ -281,7 +281,7 @@ struct DiagnosticsPage: View {
                         SharedStore.exitsOnHang = exitsOnHang
                         FrameSink.note("setting restart a stuck keyboard: \(exitsOnHang ? "on" : "off")")
                     }
-                Text("On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot.").lookFont(.footnote)
+                Text("On: if the keyboard starts to close and never finishes, it ends its own process so that it can start again. This tests whether that stops it coming up empty after a screenshot.").lookFont(.footnote)
                 if removedScreenText { Text("The text of the screen and the frames are removed.").lookFont(.footnote) }
                 DestructiveButton("Remove the log and the frames") { asksRemoval = true }
                     .confirmationDialog("Remove the log and the frames?", isPresented: $asksRemoval, titleVisibility: .visible) {
@@ -292,7 +292,7 @@ struct DiagnosticsPage: View {
                             hasSaved = FrameSink.hasSavedDiagnostics
                         }
                     }
-                Text("The button does not reach the log the keyboard keeps without Full Access. The keyboard removes it when it is next shown with Save diagnostics off.").lookFont(.footnote)
+                Text("This button cannot reach the keyboard's log without Full Access. The keyboard removes that log the next time it is shown with Save diagnostics off.").lookFont(.footnote)
                 if removed { Text("The log and the frames are removed.").lookFont(.footnote) }
                 Button {
                     FrameSink.note("share debug log: tapped")
@@ -310,7 +310,7 @@ struct DiagnosticsPage: View {
                 Text("The file is not cleaned. It can hold names, chat and notifications from your screen. Look through it before you send it, above all to a public place.").lookFont(.footnote)
                 if !hasSaved { Text("Nothing is saved to share. Turn on Save diagnostics first.").lookFont(.footnote) }
             } footer: {
-                Text("Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app.")
+                Text("Diagnostics saves a debug log of what the app and its keyboard do, how every notification was worded, and the system's reports of crashes and hangs. The log is in the app's Documents folder. The second switch also saves all text on the screen, from any app, including other players' names, and the latest frames. Turn it off to remove them. Logging goes on until you remove the log here or delete the app.")
                     .footerFont()
             }
             Section {
@@ -325,7 +325,7 @@ struct DiagnosticsPage: View {
             } header: {
                 Heading("Reading speed")
             } footer: {
-                Text("For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare.").footerFont()
+                Text("For test runs, with Save diagnostics on. The log always has the readings that take over a second; the first switch adds all the others. The other three change how the text is read, for comparison.").footerFont()
             }
             Section {
                 LabeledContent("Status", value: capture.status)

@@ -171,7 +171,7 @@
         }
       }
     },
-    "Diagnostics is the debug log of what the app and its keyboard do, and of every notification as it was worded, with the system's reports of the app's crashes and hangs. The app's log is in its Documents folder. The second switch adds all text on the screen, from any app, also other players' names, and the latest frames; turning it off removes them. The log goes on until you remove it here or delete the app." : {
+    "Diagnostics saves a debug log of what the app and its keyboard do, how every notification was worded, and the system's reports of crashes and hangs. The log is in the app's Documents folder. The second switch also saves all text on the screen, from any app, including other players' names, and the latest frames. Turn it off to remove them. Logging goes on until you remove the log here or delete the app." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -314,7 +314,7 @@
         }
       }
     },
-    "Off: no notifications or scroll-on signals from the war. On: the ones chosen below." : {
+    "Off: no war notifications or scroll-on signals. On: as chosen below." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -364,7 +364,7 @@
         }
       }
     },
-    "Off: no notifications. On: a notification at once that the war is read, then of new outcomes or that nothing is new." : {
+    "Off: no notifications. On: a notification as soon as the war is read, and later of new outcomes or that nothing is new." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -424,7 +424,7 @@
         }
       }
     },
-    "On the War page, scroll a little and pause: each pause is taken as one picture. With a scroll-on signal chosen under Notifications, you are told when the picture is taken." : {
+    "On the War page, scroll a little and pause: the app takes a picture at each pause. Choose a scroll-on signal under Notifications to be told when each picture is taken." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -820,7 +820,7 @@
         }
       }
     },
-    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values when the lines are of one size, and change in per cent when they are not." : {
+    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values when the lines are of similar size, and change in per cent when they are not." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -900,7 +900,7 @@
         }
       }
     },
-    "%lld pairs read in Attack and %lld in Defense, and a war has as many in each." : {
+    "%lld pairs read in Attack and %lld in Defense. A war has the same number in both." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1380,7 +1380,7 @@
         }
       }
     },
-    "A calibration is in use, from before touches were kept. The next one saved replaces it." : {
+    "The calibration in use is from before touches were kept. A new calibration replaces it when saved." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1400,7 +1400,7 @@
         }
       }
     },
-    "A finger lands a little below the key it aims at. Raise this if you often get the key below the one you meant, lower it if you get the one above." : {
+    "A finger lands a little below the key it aims at. Raise the value if you often hit the key below, lower it if you hit the key above." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1420,7 +1420,7 @@
         }
       }
     },
-    "A kingdom that keeps its wars on a web page has the names spelt right there. The app fetches that page when you tap the button, and at no other time, and spells the kingdoms and players by it. A name you have corrected yourself stays as you wrote it." : {
+    "If your kingdom lists its wars on a web page, the names are spelt right there. The app fetches the page only when you tap the button, and spells kingdom and player names by it. A name you have corrected stays as you wrote it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1430,7 +1430,7 @@
         }
       }
     },
-    "A list is a file of items wanted for a build. A notification about an item on a list names the list." : {
+    "A list is a file of the items you want for a build. A notification about an item on a list names the list." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1440,7 +1440,7 @@
         }
       }
     },
-    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe one without a list right to move it." : {
+    "A pair is read when both names are in view. Open both Attack and Defense in the game and scroll each list to its end. Tap a name that was misread to correct it: the app keeps your spelling and uses it when the name is read again. Swipe a pair left to remove it; swipe a pair without a list right to move it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -1610,7 +1610,7 @@
         }
       }
     },
-    "Both ends when the stats allow more than one quality, such as 182–183" : {
+    "The lowest and highest quality the stats allow, such as 182–183" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2270,7 +2270,7 @@
         }
       }
     },
-    "Longer than the %lld characters the game takes. An emoji counts as two or more." : {
+    "Longer than the game's limit of %lld characters. An emoji counts as two or more." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2330,7 +2330,7 @@
         }
       }
     },
-    "Name of the item, with what makes it another item (Arisen, Fey), without the element" : {
+    "Item name with Arisen, Fey and the like, without the element" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2490,7 +2490,7 @@
         }
       }
     },
-    "Not saved. Of %lld touches, the wrong key would have come from %lld with no correction and %lld with a calibration like this one, so it would not help. Typing the text again may give another result." : {
+    "Not saved. Of %lld touches, %lld would have hit the wrong key with no correction and %lld with a calibration like this one, so it would not help. Type the text again and the result may differ." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2550,7 +2550,7 @@
         }
       }
     },
-    "On it below that: %@." : {
+    "On the item in lower quality: %@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2570,7 +2570,7 @@
         }
       }
     },
-    "On, a key types as soon as the finger lands, which answers quickest. Off, it types when the finger lifts, as the system keyboard does, and a finger can slide to the next key first." : {
+    "Off: a key types when the finger lifts, as on the system keyboard, so you can slide to another key first. On: it types as soon as the finger lands, which is quickest." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2930,7 +2930,7 @@
         }
       }
     },
-    "Rests on %@ and %@%@." : {
+    "Based on %@ and %@%@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -2990,7 +2990,7 @@
         }
       }
     },
-    "Saved. Of %lld touches, the wrong key would have come from %lld with no correction%@ and %lld with a calibration like this one (each half judged by the other half). On average you land %@ and %@ the key's centre." : {
+    "Saved. Of %lld touches, %lld would have hit the wrong key with no correction%@ and %lld with a calibration like this one (each half judged by the other half). On average you land %@ and %@ the key's centre." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3020,7 +3020,7 @@
         }
       }
     },
-    "Pairs without a list: %lld. Scroll slower, so that each screen overlaps the one before." : {
+    "Pairs without a list: %lld. Scroll more slowly, so that the screens overlap." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3340,7 +3340,7 @@
         }
       }
     },
-    "The calibration from before is unchanged. If you now hold the phone in another way, remove it first." : {
+    "The old calibration is unchanged. If you now hold the phone differently, remove it first." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3350,7 +3350,7 @@
         }
       }
     },
-    "The calibration in use is for the %@ letters. One saved for %@ replaces it." : {
+    "The calibration in use is for the %@ letters. A new calibration for %@ replaces it." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3380,7 +3380,7 @@
         }
       }
     },
-    "The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. %@" : {
+    "The chosen lines have only one measurement in this time. A line needs two. %@" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3390,7 +3390,7 @@
         }
       }
     },
-    "The dot shows where each key has been moved from its centre, drawn twice as far." : {
+    "Each dot shows how far its key has been moved from the centre, drawn twice as far." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3410,7 +3410,7 @@
         }
       }
     },
-    "The emoji that begins the title of such a notification. Leave it empty for none." : {
+    "The emoji before the title of a wishlist notification. Leave it empty for none." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3460,7 +3460,7 @@
         }
       }
     },
-    "The language is chosen on this app's page in iOS Settings. If there is no Language row there, first add the language under Settings › General › Language & Region." : {
+    "Choose the language on the app's page in iOS Settings. If it has no Language row, first add the language under Settings › General › Language & Region." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3480,7 +3480,7 @@
         }
       }
     },
-    "The list of items read is emptied. The counts of how many you have read stay." : {
+    "The list of items read is emptied. The counts stay." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3520,7 +3520,7 @@
         }
       }
     },
-    "The region is the square the phone was in, which is yours if you were near your origin town." : {
+    "The region is the square the phone was in. Near your origin town, that is your region." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3620,7 +3620,7 @@
         }
       }
     },
-    "Turn on to share as a file; it cannot be copied directly. Turn off to share as plain text." : {
+    "Off: shared as text you can copy. On: shared as a file." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3750,7 +3750,7 @@
         }
       }
     },
-    "What was read of it is deleted from this phone." : {
+    "The war's data is deleted from this phone." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3810,7 +3810,7 @@
         }
       }
     },
-    "With Nothing, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
+    "With “Nothing”, no notification about stops is sent, not even that all are read. You are still told when stops were missed and a list has to be scrolled again." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -3830,7 +3830,7 @@
         }
       }
     },
-    "You feel a vibration at once. A notification comes with a delay." : {
+    "You feel a vibration at once. A notification takes a moment." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4130,7 +4130,7 @@
         }
       }
     },
-    "The button does not reach the log the keyboard keeps without Full Access. The keyboard removes it when it is next shown with Save diagnostics off." : {
+    "This button cannot reach the keyboard's log without Full Access. The keyboard removes that log the next time it is shown with Save diagnostics off." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4240,7 +4240,7 @@
         }
       }
     },
-    "You type a short text, and the keyboard learns where your touches land on each key. This replaces the fixed distance below. Each time you type it again adds to what is known." : {
+    "Type a short text and the keyboard learns where you touch each key. This replaces the fixed distance below. Typing it again teaches it more." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4280,7 +4280,7 @@
         }
       }
     },
-    "Your ranks, a chart of them over time and every value of the Player Record will be here." : {
+    "This page will show your ranks, a chart of them over time and every value of the Player Record." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4390,7 +4390,7 @@
         }
       }
     },
-    "The sections turned on and off will be replaced by the file's." : {
+    "Your choice of sections will be replaced by the file's." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4610,7 +4610,7 @@
         }
       }
     },
-    "What has been scanned of the items on this list is forgotten." : {
+    "The scans of this list's items are forgotten." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4830,7 +4830,7 @@
         }
       }
     },
-    "The app tells what it finds during a capture in notifications." : {
+    "Notifications tell you what the app finds during a capture." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4910,7 +4910,7 @@
         }
       }
     },
-    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. It is for nothing else, and we suggest leaving Full Access off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
+    "For haptics, also turn on Allow Full Access for the keyboard, under Settings › General › Keyboard › Keyboards › Goggles. The app uses it for nothing else, so leave it off unless you want haptics. The keyboard has no network code and sends nothing anywhere." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4930,7 +4930,7 @@
         }
       }
     },
-    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead." : {
+    "Start a capture, open Player Record in the game, under Achievements, and scroll to the end. Or scan a screenshot of the page." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -4940,7 +4940,7 @@
         }
       }
     },
-    "Several screenshots of one item, from the top down to its slots, are scanned as one scroll." : {
+    "The app reads several screenshots of one item, from the top down to its slots, as one scroll." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5200,7 +5200,7 @@
         }
       }
     },
-    "What was scanned of it is forgotten. The count of times seen stays." : {
+    "Its scans are forgotten. The count of times seen stays." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5260,7 +5260,7 @@
         }
       }
     },
-    "For test runs. Save diagnostics has to be on. A reading that takes over a second is always written to the log; the first switch writes every one. The other three change how the text is read, to compare." : {
+    "For test runs, with Save diagnostics on. The log always has the readings that take over a second; the first switch adds all the others. The other three change how the text is read, for comparison." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5270,7 +5270,7 @@
         }
       }
     },
-    "A regional rank is for a region of the map, by a community guide a square of ten degrees around your origin town. With this on, each measurement keeps the approximate position of the phone when the capture started, and the chart draws each square as a line of its own. Away from your origin town the square may be the wrong one. The place is kept on this phone, and goes into your backups and the files you export." : {
+    "According to a community guide, a regional rank covers a square of ten degrees around your origin town. With this on, each measurement keeps the phone's approximate position when the capture started, and the chart draws a line for each square. Far from your origin town the square may be wrong. The place is kept on this phone, and goes into your backups and the files you export." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5420,7 +5420,7 @@
         }
       }
     },
-    "No pairs of this war are read. Scroll Attack and Defense in the game to their ends." : {
+    "No pairs of this war are read. Scroll Attack and Defense to their ends in the game." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5460,7 +5460,7 @@
         }
       }
     },
-    "On: a keyboard that starts to close and never finishes ends its own process, so that a new one can start. This tests whether the keyboard then stops coming up empty after a screenshot." : {
+    "On: if the keyboard starts to close and never finishes, it ends its own process so that it can start again. This tests whether that stops it coming up empty after a screenshot." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5470,7 +5470,7 @@
         }
       }
     },
-    "Quality in percent, as chosen in Settings when the stats allow more than one, ? when nothing fits" : {
+    "Quality in percent; if several fit, as chosen in Settings; ? if none fits" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5540,7 +5540,7 @@
         }
       }
     },
-    "Off, the name is added to what is in the field. On, the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room." : {
+    "Off: the name is added to what is in the field. On: the key with the name on the keyboard replaces it, and the Clear key is left out to give the name more room." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
@@ -5550,7 +5550,7 @@
         }
       }
     },
-    "A section that is off is not shown and scans for nothing. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard." : {
+    "A section that is off is hidden, and nothing is scanned for it. Kingdom war and Kingdom raids share the Kingdom tab. What was read before stays on this phone and goes with the export and your backups. With Inventory off, no item is assessed and no name goes to the keyboard." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {

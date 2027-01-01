@@ -80,11 +80,11 @@ extension WarNotice {
         switch self {
         case let .short(list, attack, defence):
             (list == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again"),
-             String(localized: "\(attack) pairs read in Attack and \(defence) in Defense, and a war has as many in each."))
+             String(localized: "\(attack) pairs read in Attack and \(defence) in Defense. A war has the same number in both."))
         case let .unplaced(pairs, list):
             (list.map { $0 == .attack ? String(localized: "Scroll Attack again") : String(localized: "Scroll Defense again") }
                 ?? String(localized: "Scroll both lists again"),
-             String(localized: "Pairs without a list: \(pairs). Scroll slower, so that each screen overlaps the one before."))
+             String(localized: "Pairs without a list: \(pairs). Scroll more slowly, so that the screens overlap."))
         default: nil
         }
     }

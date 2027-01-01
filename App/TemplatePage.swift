@@ -17,7 +17,7 @@ struct TemplatePage: View {
                 let shown = NameTemplate.render(template, scan: capture.lastScan ?? .sample, quality: choice)
                 Text(verbatim: shown)
                 if !NameTemplate.fits(shown) {
-                    Text("Longer than the \(NameTemplate.limit) characters the game takes. An emoji counts as two or more.")
+                    Text("Longer than the game's limit of \(NameTemplate.limit) characters. An emoji counts as two or more.")
                         .lookFont(.footnote).foregroundStyle(.orange)
                 }
                 if capture.lastScan == nil { Text("An example, until an item has been read.").lookFont(.footnote).foregroundStyle(.secondary) }

@@ -33,7 +33,7 @@ let notices: [(kind: String, title: String, body: String)] = [
     ("war known", "Kingdom war read", "This war was last read 30 dec. 2026 7:53. There is nothing more to scan. Pairs you have removed: 1."),
     ("war part", "Kingdom war seen in part", "12 of 26 pairs seen, nothing new. Defense was not read to its end."),
     ("war updated", "Kingdom war updated", "2 duels have a new outcome. 3 duels still have no outcome."),
-    ("war again", "Scroll both lists again", "Pairs without a list: 2. Scroll slower, so that each screen overlaps the one before."),
+    ("war again", "Scroll both lists again", "Pairs without a list: 2. Scroll more slowly, so that the screens overlap."),
     ("ranks", "Rank saved", "Global #1203 · Regional #44 · Competitive #310. Keep scrolling to add the rest of the record."),
     ("record", "Player record saved", "212 values read today."),
     ("raid", "Raid started: Fallen Titan", "2 000 000 orns. 6 000 000 today."),

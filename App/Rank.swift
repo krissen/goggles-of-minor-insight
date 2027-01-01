@@ -228,7 +228,7 @@ struct Import {
         case .replaced: losses.append(String(localized: "The calibration on this phone will be replaced by the file's."))
         case nil: break
         }
-        if backup?.choices?.changesSections() == true { losses.append(String(localized: "The sections turned on and off will be replaced by the file's.")) }
+        if backup?.choices?.changesSections() == true { losses.append(String(localized: "Your choice of sections will be replaced by the file's.")) }
         if Banner.replaces(at: RankStore.banner, with: backup?.banner) { losses.append(String(localized: "The banner on the record page will be replaced by the file's.")) }
         let days = RankStore.load().daysLost(to: backup?.rank ?? ranks, wholeDays: backup != nil)
         if days > 0 { losses.append(String(localized: "\(days) days of the record will be replaced by the file's.")) }
@@ -336,8 +336,8 @@ struct RankView: View {
             }
             if days.isEmpty, !kept.locked {
                 Section {
-                    Text("Your ranks, a chart of them over time and every value of the Player Record will be here.")
-                    Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. A screenshot of it can be scanned instead.")
+                    Text("This page will show your ranks, a chart of them over time and every value of the Player Record.")
+                    Text("Start a capture, open Player Record in the game, under Achievements, and scroll to the end. Or scan a screenshot of the page.")
                         .foregroundStyle(.secondary)
                     Button("Go to Start") {
                         FrameSink.note("record: to Start from the empty page")
@@ -365,7 +365,7 @@ struct RankView: View {
                     } else if !series.contains(where: { $0.points.count > 1 }) {
                         // One measurement is a dot in an empty frame, which says nothing.
                         let hint = from == nil ? String(localized: "Rankings has the most measurements.") : String(localized: "Choose a longer time below, or lines with more measurements.")
-                        Text("The chosen lines have one measurement in this time, so there is nothing to compare yet. A line is drawn from the second one. \(hint)")
+                        Text("The chosen lines have only one measurement in this time. A line needs two. \(hint)")
                             .lookFont(.footnote).foregroundStyle(.secondary)
                     } else {
                         Chart(points.indices, id: \.self) { at in
@@ -400,7 +400,7 @@ struct RankView: View {
                 } header: {
                     Heading("Over time")
                 } footer: {
-                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of one size, and change in per cent when they are not.").footerFont()
+                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of similar size, and change in per cent when they are not.").footerFont()
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
@@ -457,7 +457,7 @@ struct RankView: View {
                         Heading("Latest")
                     } footer: {
                         let read = latest.region.map { String(localized: "Read \(latest.day) in \($0).") } ?? String(localized: "Read \(latest.day).")
-                        let region = latest.region == nil ? "" : " " + String(localized: "The region is the square the phone was in, which is yours if you were near your origin town.")
+                        let region = latest.region == nil ? "" : " " + String(localized: "The region is the square the phone was in. Near your origin town, that is your region.")
                         Text("\(read) Tap a line to draw it or take it out of the chart. Hold a line to remove one that was read wrong.\(region)")
                             .footerFont()
                     }
