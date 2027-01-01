@@ -1343,6 +1343,11 @@ public struct WarTeller {
     /// only what comes after is told later.
     public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, goesOn: Bool = false, note: (String) -> Void = { _ in }) -> WarNotice? {
         defer { if !goesOn { (look, loose) = (nil, nil) } }
+        // A pass of the page, as on the way to the raids, is no look: nothing is told, and nothing is used up.
+        if let look, look.seen.isEmpty {
+            note("no notice at the end of a look: none of the war's pairs was seen")
+            return nil
+        }
         // One notice for a look: a new outcome comes first, then pairs without a list, which stay and are asked for
         // after the next look, and then what the look saw of a war read before.
         // Nothing can change in a war that is read and whose result the page gives, so nothing more is asked of it.

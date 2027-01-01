@@ -163,6 +163,9 @@ struct SettingsView: View {
             Section {
                 NavigationLink("Diagnostics") { DiagnosticsPage(capture: capture) }
             }
+            Section {
+                NavigationLink("About") { AboutView() }
+            }
         }
         .themedTitle("Settings")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json, .commaSeparatedText, .plainText]) { result in
