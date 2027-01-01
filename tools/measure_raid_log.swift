@@ -60,10 +60,14 @@ extension Bundle { static var module: Bundle { .main } }
         time("days of every raid") { _ = Dictionary(grouping: read.entries) { calendar.startOfDay(for: $0.date) } }
         time("spans (period and earlier periods)") { _ = read.spans }
         time("sum of every raid") { _ = RaidLog.orns(read.entries) }
-        time("Total: a row a kind, count and sum, newest ten") {
-            _ = Dictionary(grouping: read.entries) { "\($0.raid)\u{1}\($0.cost)\u{1}\($0.duo)" }
-                .map { ($0.value.count, RaidLog.orns($0.value), Array($0.value.suffix(10))) }
+        time("Total: its sum and rows, once each time the log changes") {
+            let counted = read.counted
+            _ = (RaidLog.orns(counted), RaidLog.kinds(counted, keeping: 10))
         }
+        time("rows of one day, at each drawing") {
+            for (_, entries) in read.days(.day, of: past, calendar: calendar) { _ = RaidLog.kinds(entries.reversed()) }
+        }
+        time("rows of one month, at each drawing") { _ = RaidLog.kinds(read.days(.month, of: past, calendar: calendar).flatMap(\.entries)) }
         time("Start's row (lastRead)") { _ = read.lastRead }
         // The same log as a binary property list, to say whether another format would do.
         let binary = PropertyListEncoder()

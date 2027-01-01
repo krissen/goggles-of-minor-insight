@@ -2,6 +2,8 @@
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
+# PREVIEW_DEVICE picks the simulator's device type (iPhone-16-Pro; iPhone-13-mini is 375 points wide).
+# raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
@@ -178,7 +180,7 @@ if xcrun simctl list devices booted | grep -v 'goggles-preview (' | grep '(Boote
 fi
 boot() {
     runtime=$(xcrun simctl list runtimes | grep -o 'com.apple.CoreSimulator.SimRuntime.iOS[0-9-]*' | tail -1)
-    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.iPhone-16-Pro "$runtime")
+    device=$(xcrun simctl create goggles-preview com.apple.CoreSimulator.SimDeviceType.${PREVIEW_DEVICE:-iPhone-16-Pro} "$runtime")
     xcrun simctl boot "$device"
     xcrun simctl bootstatus "$device" >/dev/null
 }
@@ -200,6 +202,10 @@ cp -R "$root/App/Fonts" "$root/App/Assets.xcassets" "$root"/App/*.xcstrings "$wo
 find "$root/App" -maxdepth 1 -name '*.swift' ! -name GogglesApp.swift ! -name SystemReports.swift -exec cp {} "$work/Sources/" \;
 cp "$root"/Shared/*.swift "$root/Keyboard/KeyboardViewController.swift" \
    "$root"/Sources/GogglesCore/{Typing,TouchModel,KeyboardText}.swift "$work/Sources/"
+# The Raids page starts in the view, and with the row open, that the launch asks for: no tap reaches a simulator here.
+/usr/bin/sed -i '' -e 's/@State var chosen = RaidLog.Pane.day$/@State var chosen = RaidLog.Pane(rawValue: UserDefaults.standard.string(forKey: "pane") ?? "") ?? .day/' \
+    -e 's/@State private var showsAll = false$/@State private var showsAll = UserDefaults.standard.bool(forKey: "all")/' \
+    -e '/private func kindRows/,$s/let open = isOpen(id, from: false)$/let open = isOpen(id, from: kind.name == UserDefaults.standard.string(forKey: "open"))/' "$work/Sources/Raids.swift"
 # The app's first page and template page, without the capture that follows them in the file.
 sed -e '/^import AudioToolbox$/d' -e '/^import Vision$/d' -e '/ScreenCaptureKit$/d' -e 's/^@main$//' -e 's/read(screenshots: chosen)/read(screenshots: chosen as [Any])/' -e '/^final class Capture:/,$d' "$root/App/GogglesApp.swift" |
     sed '$ { /^@MainActor$/d; }' > "$work/Sources/GogglesApp.swift"
@@ -307,11 +313,18 @@ struct SheetPage: View {
         for key in [Part.kingdom.key, RaidLog.key] { UserDefaults.standard.set(true, forKey: key) }
         RaidStore.update { log in
             guard log.entries.isEmpty else { return }
-            // Hours ago, the oldest in an earlier period.
-            for (ago, raid, cost, duo) in [(400, "FOMOR", 650, false), (390, "ARISEN EBON SCRUUG", 5300, true), (26, "ARISEN MORRIGAN", 10300, true), (2, "SCRUUG", 1300, false), (1, "DRACON", 650, false)] {
-                _ = log.add(.init(date: .now.addingTimeInterval(Double(-ago) * 3600), raid: raid, cost: cost, duo: duo, berserk: ago == 1), calendar: .current)
+            // Invented: a day of 50 raids and one raid of its own, and three years before it (issue #119).
+            let today = Calendar.current.startOfDay(for: .now)
+            let kinds = [("DRACON", 650, 18, 1204, 0), ("FOMOR", 650, 12, 877, 0), ("SCRUUG", 1300, 9, 515, 0),
+                         ("ARISEN EBON SCRUUG", 5300, 7, 240, 0), ("ARISEN MORRIGAN", 10300, 4, 96, 2)]
+            var raids: [RaidLog.Entry] = []
+            for (raid, cost, now, all, duos) in kinds {
+                for i in 0..<now { raids.append(.init(date: today.addingTimeInterval(Double(raids.count) * 600), raid: raid, cost: cost, duo: i < duos)) }
+                for i in 0..<(all - now) { raids.append(.init(date: today.addingTimeInterval(Double(-(i * 1090 / (all - now)) - 1) * 86400 + Double(i % 12) * 3600 + 30000), raid: raid, cost: cost, duo: duos > 0 && i % 3 == 0)) }
             }
-            log.reset(at: .now.addingTimeInterval(-300 * 3600))
+            raids.append(.init(date: today.addingTimeInterval(36000), raid: "ARIES", cost: 2300, berserk: true))
+            for raid in raids.sorted(by: { $0.date < $1.date }) { _ = log.add(raid, calendar: .current) }
+            for days in [61, 31, 0] { log.reset(at: today.addingTimeInterval(Double(-days) * 86400 - 1)) }
         }
         let file = """
             {"format": 1, "name": "Ember build", "class": "Mage", "purpose": "Raids", "entries": [
@@ -424,7 +437,17 @@ for language in ${APP_LANGUAGE:-en}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
-            xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "${page%-end}" -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
+            name=${page%-end}
+            extra=()
+            case $name in
+            raids-*)
+                extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES)
+                [ "$name" != raids-total ] || extra+=(-open "Arisen Morrigan")
+                [ "$name" != raids-all ] || extra=(-pane total -all YES)
+                name=raids ;;
+            settings-raids) name=settings extra=(-part-kingdom NO -part-inventory NO -part-record NO) ;;
+            esac
+            xcrun simctl launch --terminate-running-process "$device" preview.goggles -page "$name" ${extra[@]+"${extra[@]}"} -scroll $scroll -appearance "$look" -AppleLanguages "($language)" >/dev/null
             sleep 3
             shot=$("$root/tools/guard_write.sh" "$out/$look-$page${APP_LANGUAGE:+-$language}.png")
             xcrun simctl io "$device" screenshot "$shot" >/dev/null 2>&1
