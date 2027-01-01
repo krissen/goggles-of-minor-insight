@@ -525,6 +525,21 @@ final class AdornmentTests: XCTestCase {
         XCTAssertNil(ItemScreen(lines: lines("07:00 | Inventory | \(rest)")))
     }
 
+    /// From the app's log on 2027-01-01: a mark read in front of the name under the picture joined the header with
+    /// the battery's level above it, and the item was not read.
+    func testAMarkInFrontOfTheNameUnderThePicture() throws {
+        let page = "09:13 1 | | 10 | Broken Ancient Fire Essence | Inventory | • Broken Ancient Fire Essence | * 10 | The ancient elves seldomly carried essences to ward off the | STATS | HP: 58 (+58) | Mana: 58 (+58) Att: 15 (-5) Mag: 15 (-5) | DETAILS"
+        for underNotice in [false, true] {
+            let screen = ItemScreen(lines: lines(page), underNotice: underNotice)
+            XCTAssertEqual(screen?.displayName, "Broken Ancient Fire Essence", "under notice: \(underNotice)")
+        }
+        // The same where a toast hides the header, and where the mark is on the header.
+        for other in [page.replacingOccurrences(of: "Broken Ancient Fire Essence | Inventory", with: "Used: Potion"),
+                      page.replacingOccurrences(of: "Broken Ancient Fire Essence | Inventory", with: "• Broken Ancient Fire Essence | Inventory")] {
+            XCTAssertEqual(ItemScreen(lines: lines(other))?.displayName, "Broken Ancient Fire Essence", other)
+        }
+    }
+
     /// The rating's point as two readings of one screenshot gave it: 97 alone is another quality, 194 for 195.
     func testARatingWhosePointIsReadAsAnotherMark() {
         for written in ["97.5", "97,5", "97•5", "97-5", "97·5"] {

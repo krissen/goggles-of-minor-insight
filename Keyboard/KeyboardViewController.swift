@@ -16,16 +16,20 @@ private enum KeyboardLog {
     private static let on = Bundle.main.bundlePath.hasSuffix(".appex")
     /// Why the last line was not written, for the bar; nil when it was.
     private(set) static var failure: String?
-    private static var files: [URL] {
-        [FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStore.appGroup).map(KeyboardLogFile.shared),
-         FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appending(path: KeyboardLogFile.name)].compactMap { $0 }
+    private static var own: URL? {
+        FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?.appending(path: KeyboardLogFile.name)
     }
 
     static func note(_ line: String) {
-        guard on, SharedStore.diagnostics else { return failure = nil }
+        guard on else { return }
+        let own = [own].compactMap { $0 }
+        guard SharedStore.diagnostics else {
+            SharedStore.removeUnwantedLog(own)
+            return failure = nil
+        }
         logger.notice("\(line, privacy: .public)")
         let text = "\(Date().formatted(.iso8601)) \(ProcessInfo.processInfo.processIdentifier) \(line)\n"
-        failure = KeyboardLogFile.append(text, to: files)
+        failure = KeyboardLogFile.append(text, to: [SharedStore.keyboardLogShared].compactMap { $0 } + own)
         if let failure { logger.error("the log is not written: \(failure, privacy: .public)") }
     }
 }

@@ -14,6 +14,20 @@ public enum DiagnosticsLog {
     /// How many of the system's reports of crashes and hangs are kept; the oldest go first.
     public static let reportsKept = 20
 
+    /// The folder diagnostics is saved in, inside `documents`, left out of backups. The mark is the folder's, since a
+    /// file that is rewritten loses its own. What an earlier build saved beside it is moved in.
+    public static func folder(in documents: URL) -> URL {
+        let folder = documents.appendingPathComponent("diagnostics", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        KeyboardLogFile.excludeFromBackup(folder)
+        for url in saved(in: documents) {
+            let moved = folder.appendingPathComponent(url.lastPathComponent)
+            try? FileManager.default.removeItem(at: moved)
+            try? FileManager.default.moveItem(at: url, to: moved)
+        }
+        return folder
+    }
+
     private static func isFrame(_ name: String) -> Bool { name.wholeMatch(of: #/frame-\d\.jpg/#) != nil }
     private static func isReport(_ name: String) -> Bool { name.wholeMatch(of: #/report-\d{8}-\d{6}-[0-9A-F]{8}\.json/#) != nil }
 

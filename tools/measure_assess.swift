@@ -133,10 +133,46 @@ func unrated(_ s: Seen) -> String { "\(s.screen.displayName) L\(s.screen.level) 
         }
         let today = try catalog(items) { $0 }, both = try catalog(items) { _ in 0 }, other = try catalog(items) { -$0 }
         selfCheck(today)
+        if paths.count > 3 { return names(sources, notices: notices, today) }
         for hidden in [false, true] { scaling(sources, today: today, both: both, other: other, hidden: hidden) }
         bands(run(sources, today, hideRating: false), today)
         separators(sources)
         header(sources, notices: notices)
+    }
+
+    /// --names: every name read on an item page, as built, and in how many frames, so that two versions of the parser
+    /// can be compared; then the names the catalog lacks, with those one letter from a name it has.
+    static func names(_ sources: [(String, [String])], notices: [String: [(title: String, body: String)]], _ catalog: Catalog) {
+        var read: [String: Int] = [:], unlisted: [String: (frames: Int, near: String)] = [:], near: [String: String] = [:]
+        var (pages, unread) = (0, 0)
+        for (source, frames) in sources {
+            var sent = OwnNotices()
+            for notice in notices[source] ?? [] { sent.add(title: notice.title, body: notice.body) }
+            for frame in frames {
+                let lines = frame.components(separatedBy: " | ").map { $0.hasPrefix("~") ? String($0.dropFirst()) : $0 }
+                guard ItemScreen.statBlock(lines) != nil, !ItemScreen.isRenaming(lines) else { continue }
+                pages += 1
+                let rows = lines.enumerated().map { (y: 0.04 + 0.031 * Double($0.offset), text: $0.element) }
+                let end = sent.reach(rows)
+                let below = end.map { end in rows.filter { $0.y >= end }.map(\.text) } ?? lines
+                guard let screen = ItemScreen(lines: below, underNotice: end != nil) else {
+                    unread += 1
+                    continue
+                }
+                read["\(screen.displayName) | \(source)", default: 0] += 1
+                guard !screen.random, catalog.matches(name: screen.name).isEmpty else { continue }
+                if near[screen.name] == nil {
+                    let words = screen.name.lowercased().split(separator: " ")
+                    let tails = words.indices.prefix { $0 == 0 || Elements.words.contains(String(words[$0 - 1])) }.map { words[$0...].joined(separator: " ") }
+                    near[screen.name] = catalog.items.first { item in tails.contains { ItemScreen.oneApart($0, item.name.lowercased()) } }?.name ?? ""
+                }
+                unlisted[screen.displayName, default: (0, near[screen.name]!)].frames += 1
+            }
+        }
+        print("frames with stats \(pages): name read \(pages - unread), not read \(unread)")
+        for (name, count) in read.sorted(by: { $0.key < $1.key }) { print("name: \(name) x\(count)") }
+        print("names not in the catalog: \(unlisted.count)")
+        for (name, it) in unlisted.sorted(by: { $0.key < $1.key }) { print("  \(name) x\(it.frames)\(it.near.isEmpty ? "" : " | one letter from \(it.near)")") }
     }
 
     /// What it takes to read a screen as an item's, on the same frames: "header" asks for "Inventory" under the
