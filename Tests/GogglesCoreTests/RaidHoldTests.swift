@@ -1,3 +1,4 @@
+import CoreVideo
 import XCTest
 @testable import GogglesCore
 
@@ -32,6 +33,56 @@ final class RaidHoldTests: XCTestCase {
                 XCTAssertLessThan(RaidHold.filled(RaidHold.rows(pixels(y, 0, colour)), at: y), RaidHold.orange, "at rest")
             }
         }
+    }
+
+    /// A frame of the capture with the area drawn as `pixels` has it, each of its pixels a block. The rest is a colour that would show.
+    private func frame(_ pixels: [UInt8], _ format: OSType) -> CVPixelBuffer {
+        var frame: CVPixelBuffer?
+        CVPixelBufferCreate(nil, 1206, 2622, format, nil, &frame)
+        CVPixelBufferLockBaseAddress(frame!, [])
+        defer { CVPixelBufferUnlockBaseAddress(frame!, []) }
+        func colour(_ x: Int, _ y: Int) -> [Double] {
+            let column = Int(((Double(x) + 0.5) / 1206 - RaidHold.area.minX) / RaidHold.area.width * Double(RaidHold.width))
+            let row = Int(((Double(y) + 0.5) / 2622 - RaidHold.area.minY) / RaidHold.area.height * Double(RaidHold.height))
+            guard (0..<RaidHold.width).contains(column), (0..<RaidHold.height).contains(row) else { return [255, 0, 255] }
+            return (0..<3).map { Double(pixels[(row * RaidHold.width + column) * 4 + $0]) }
+        }
+        let planar = format != kCVPixelFormatType_32BGRA, video = format == kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        for y in 0..<2622 {
+            for x in 0..<1206 {
+                let rgb = colour(x, y)
+                guard planar else {
+                    let at = CVPixelBufferGetBaseAddress(frame!)! + y * CVPixelBufferGetBytesPerRow(frame!) + x * 4
+                    for part in 0..<3 { at.storeBytes(of: UInt8(rgb[2 - part]), toByteOffset: part, as: UInt8.self) }
+                    continue
+                }
+                let light = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+                let at = CVPixelBufferGetBaseAddressOfPlane(frame!, 0)! + y * CVPixelBufferGetBytesPerRowOfPlane(frame!, 0) + x
+                at.storeBytes(of: UInt8(video ? 16 + light * 219 / 255 : light), as: UInt8.self)
+                guard x % 2 == 0, y % 2 == 0 else { continue }
+                let pair = CVPixelBufferGetBaseAddressOfPlane(frame!, 1)! + y / 2 * CVPixelBufferGetBytesPerRowOfPlane(frame!, 1) + x
+                for (part, apart) in [(rgb[2] - light) / 1.8556, (rgb[0] - light) / 1.5748].enumerated() {
+                    pair.storeBytes(of: UInt8(clamping: Int((128 + apart * (video ? 224.0 / 255 : 1)).rounded())), toByteOffset: part, as: UInt8.self)
+                }
+            }
+        }
+        return frame!
+    }
+
+    func testAFrameIsReadInTheFormatsTheCaptureGives() {
+        for format in [kCVPixelFormatType_32BGRA, kCVPixelFormatType_420YpCbCr8BiPlanarFullRange, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange] {
+            for (colour, part) in [(0, 0.5), (1, 0.9), (1, 0)] {
+                let drawn = pixels(0.511, part, colour), read = RaidHold.pixels(of: frame(drawn, format))
+                XCTAssertEqual(read?.count, drawn.count)
+                XCTAssertEqual(RaidHold.filled(RaidHold.rows(read ?? []), at: 0.511), RaidHold.filled(RaidHold.rows(drawn), at: 0.511), accuracy: 0.02, "\(format), \(part) of colour \(colour)")
+            }
+        }
+    }
+
+    func testAFrameInAnotherFormatIsLeftToTheApp() {
+        var frame: CVPixelBuffer?
+        CVPixelBufferCreate(nil, 64, 64, kCVPixelFormatType_420YpCbCr10BiPlanarFullRange, nil, &frame)
+        XCTAssertNil(RaidHold.pixels(of: frame!))
     }
 
     func testOrangeElsewhereIsNotTheButtons() {

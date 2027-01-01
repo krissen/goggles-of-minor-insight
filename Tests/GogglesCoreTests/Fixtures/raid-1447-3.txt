@@ -1,0 +1,124 @@
+0.000	
+0.300	
+0.600	
+0.900	
+1.200	
+1.500	
+1.800	467 orns
+1.900	RAID COMPLETE! | 467 orns
+2.100	RAID COMPLETE! | • 467 orns
+2.400	RAID COMPLETE! | • 467 orns
+2.600	Kingdom Raid | ? | RAID COMPLETE! | 467 orns | Battle with Kingdom
+2.700	Kingdom Raid | SCRUUG | Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+2.800	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+3.401	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+3.901	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+4.901	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+5.201	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+5.501	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+6.018	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+6.334	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+6.601	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+6.901	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+7.201	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+7.518	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+7.801	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.101	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.401	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.701	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.001	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.302	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.602	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.902	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.202	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.502	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.802	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+11.118	START RAID | • 1 300 orns
+11.235	KINGDOM RAIDS
+11.602	KINGDOM RAIDS
+12.102	KINGDOM RAIDS
+12.202	
+12.502	
+12.802	
+13.102	
+13.402	
+13.602	SUMMON A RAID
+13.902	SUMMON A RAID
+14.002	
+14.302	
+14.602	
+14.902	
+15.203	
+15.703	
+16.203	
+16.703	Costs:est 650 orns | START RAID
+16.803	Kingdom Raid | FOMOR | Costs: $ 650 orns | START RAID
+17.103	Kingdom Raid | FOMOR | Costs: $ 650 orns | START RAID
+17.436	Kingdom Raid | FOMOR | Costs: $ 650 orns | START RAID
+17.536	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+17.603	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+17.903	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+18.003	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+18.103	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+18.203	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+18.403	Kingdom Raid | FOMOR | Costs: • 650 orns | START RAID
+18.503	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+18.803	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+19.103	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+19.403	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+19.703	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+20.203	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+20.737	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+21.003	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+21.303	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+21.604	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+21.904	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+22.204	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+22.504	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+22.837	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+23.304	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+23.737	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+24.037	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+24.337	Kingdom Raid | FOMOR | Costs: & 650 orns | START RAID
+24.604	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+25.037	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+25.304	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+25.604	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+25.904	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+26.004	START RAID | + 650 orns
+26.304	START RAID | + 650 orns
+26.438	START RAID | 650 orns
+26.504	START RAID | + 650 orns
+26.604	START RAID | % 650 orns
+26.704	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+26.804	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+26.904	Kingdom Raid | FOMOR | Costs: $ 650 orns | START RAID
+27.004	Kingdom Raid | FOMOR | Costs: % 650 orns | START RAID
+27.104	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+27.405	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+27.705	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+28.005	Kingdom Raid | FOMOR | Costs: 9 650 orns | START RAID
+28.505	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.305	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.605	Kingdom Raid | FOMOR | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.705	Kingdom Raid | FOMOR | Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+30.805	HOLD TO BATTLE | Battle with Kingdom
+31.205	HOLD TO BATTLE | Battle with Kingdom
+31.505	HOLD TO BATTLE | Battle with Kingdom
+31.605	Battle with Kingdom
+31.705	
+32.005	
+32.305	
+32.605	
+32.905	
+33.205	
+33.505	
+33.805	
+34.105	
+34.405	
+34.706	
+35.022	
+35.306	
+35.639	
+35.906	
+36.206	

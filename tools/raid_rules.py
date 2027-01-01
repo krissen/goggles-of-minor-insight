@@ -196,7 +196,7 @@ def self_test():
     assert score(apply("R3", [cost(0), started(5)]), starts) == ({}, 0)
     assert score(apply("R2", [cost(0), started(5)]), starts) == ({0: 5}, 0)
     assert score([(5, "A", 1), (6, "A", 2), (7, "B", 1)], starts) == ({0: 1}, 2)
-    assert sum(map(len, truth().values())) == 11
+    assert sum(map(len, truth().values())) == 16
 
 
 def main(paths):

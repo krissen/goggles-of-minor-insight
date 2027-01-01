@@ -1,7 +1,8 @@
 # The raids started and the holds let go in the recordings, read off their frames (tools/raid_states.py), not from
 # any rule. hold: the amber of the held button first seen. page: "Started:"
 # first on the screen. gone: the started page no longer there. readable: the longest the cost page stood readable
-# before the start. All in seconds from the start of the recording.
+# before the start. All in seconds from the start of the recording. The five of 1447 are clips of one film, measured ten
+# times a second.
 recording	kind	hold	page	gone	readable	cost	raid
 0634	start	2.08	5.77	11.44	2.8	10300	ARISEN MORRIGAN
 0640	start	7.63	10.93	13.56	5.2	10300	ARISEN MORRIGAN
@@ -23,3 +24,20 @@ recording	kind	hold	page	gone	readable	cost	raid
 1122	start	48.81	52.99	56.21	8.6	650	DRACON
 1122	start	88.95	92.73	94.48	9.0	650	DRACON
 1122	start	119.90	124.79	126.16	6.2	650	FOMOR
+1447-1	start	9.00	12.24	14.30	7.7	1300	SCRUUG
+1447-2	start	6.62	10.02	12.00	2.1	1300	SCRUUG
+1447-3	aborted	6.33	-	-	-	-	SCRUUG
+1447-3	aborted	7.70	-	-	-	-	SCRUUG
+1447-3	aborted	9.44	-	-	-	-	SCRUUG
+1447-3	aborted	17.70	-	-	-	-	FOMOR
+1447-3	aborted	18.90	-	-	-	-	FOMOR
+1447-3	aborted	20.80	-	-	-	-	FOMOR
+1447-3	start	25.20	28.50	30.80	9.1	650	FOMOR
+1447-4	aborted	5.50	-	-	-	-	FOMOR
+1447-4	aborted	10.54	-	-	-	-	LAST TITAN
+1447-4	aborted	12.60	-	-	-	-	LAST TITAN
+1447-4	aborted	18.50	-	-	-	-	LAST TITAN
+1447-4	start	20.80	24.44	27.20	8.5	1650	LAST TITAN
+1447-5	aborted	16.60	-	-	-	-	SISTER MACHA
+1447-5	aborted	19.50	-	-	-	-	SISTER MACHA
+1447-5	start	24.90	28.61	36.41	5.3	5300	SISTER MACHA

@@ -6,6 +6,8 @@
 //   local/raid-measure/measure_raid --fill old.tsv local/raid/recording.mp4 > local/raid-measure/recording.tsv
 //
 // --fill measures only the column "fill" anew and copies the rest of the rows, which takes a minute and not an hour.
+//   local/raid-measure/measure_raid --looks recording.mov > recording.tsv             only ten frames a second, as often as the app looks
+//   local/raid-measure/measure_raid --ways old.tsv local/raid/recording.mp4     the looks for a hold compared: 420f, 420v, BGRA and Core Image
 // A recording that "cannot be opened" is made over first: ffmpeg -i REC -an -fps_mode passthrough -c:v h264_videotoolbox -b:v 12M NEW.mov
 //
 // With a second argument the shrunk grey looks behind "differ" are written there, one after another in the order of
@@ -68,11 +70,61 @@ import Vision
         return grey
     }
 
-    static func fill(_ image: CIImage, at y: Double) -> String {
+    /// The ways to look for a hold: the app's own in each format it knows, and Core Image's, which the app falls back on.
+    enum Way: String, CaseIterable { case full = "420f", video = "420v", bgra = "BGRA", drawn = "Core Image" }
+
+    /// The picture as a frame of the capture, in the format of `way`.
+    static func frame(_ image: CIImage, _ way: Way) -> CVPixelBuffer {
+        let format = switch way {
+        case .full, .drawn: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange
+        case .video: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange
+        case .bgra: kCVPixelFormatType_32BGRA
+        }
+        var frame: CVPixelBuffer?
+        CVPixelBufferCreate(nil, Int(image.extent.width), Int(image.extent.height), format, [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &frame)
+        for (key, value) in [(kCVImageBufferTransferFunctionKey, kCVImageBufferTransferFunction_sRGB), (kCVImageBufferYCbCrMatrixKey, kCVImageBufferYCbCrMatrix_ITU_R_709_2),
+                             (kCVImageBufferColorPrimariesKey, kCVImageBufferColorPrimaries_ITU_R_709_2)] { CVBufferSetAttachment(frame!, key, value, .shouldPropagate) }
+        context.render(image, to: frame!, bounds: image.extent, colorSpace: CGColorSpace(name: CGColorSpace.sRGB)!)
+        return frame!
+    }
+
+    /// How far the button at `y` is filled, measured in one way, and the seconds that the look took.
+    static func fill(_ image: CIImage, at y: Double, _ way: Way = .full) -> (part: Double, seconds: Double) {
+        let frame = frame(image, way), began = Date()
+        let rows = RaidHold.rows(way == .drawn ? drawn(CIImage(cvPixelBuffer: frame)) : RaidHold.pixels(of: frame)!)
+        return (RaidHold.filled(rows, at: y), Date().timeIntervalSince(began))
+    }
+
+    static func drawn(_ image: CIImage) -> [UInt8] {
         let (size, area) = (image.extent.size, RaidHold.area)
         let part = image.transformed(by: CGAffineTransform(translationX: -area.minX * size.width, y: -(1 - area.maxY) * size.height)
             .concatenating(CGAffineTransform(scaleX: Double(RaidHold.width) / (area.width * size.width), y: Double(RaidHold.height) / (area.height * size.height))))
-        return String(format: "%.3f", RaidHold.filled(RaidHold.rows(pixels(part, CGRect(x: 0, y: 0, width: RaidHold.width, height: RaidHold.height))), at: y))
+        return pixels(part, CGRect(x: 0, y: 0, width: RaidHold.width, height: RaidHold.height))
+    }
+
+    /// Every way on every frame of an earlier run: how far each comes from Core Image's, how often it says otherwise
+    /// whether the button is orange, and what a look costs.
+    static func compare(_ old: String, _ generator: AVAssetImageGenerator, _ times: [CMTime]) async throws {
+        let lines = try String(contentsOfFile: old, encoding: .utf8).split(separator: "\n"), y = lines[0].split(separator: "\t").firstIndex(of: "y")!
+        var parts: [Way: [Double]] = [:], seconds: [Way: [Double]] = [:]
+        for line in lines.dropFirst() {
+            let row = line.split(separator: "\t", omittingEmptySubsequences: false)
+            guard let y = Double(row[y]), let at = Double(row[0]) else { continue }
+            let image = CIImage(cgImage: try await generator.image(at: times.min { abs($0.seconds - at) < abs($1.seconds - at) }!).image)
+            for way in Way.allCases {
+                let filled = fill(image, at: y, way)
+                parts[way, default: []].append(filled.part)
+                seconds[way, default: []].append(filled.seconds)
+            }
+        }
+        print("way\tframes\torange\tother side\tmost apart\tmedian us\tp95 us")
+        for way in Way.allCases {
+            guard let own = parts[way], let core = parts[.drawn], let took = seconds[way]?.sorted() else { continue }
+            let orange = { (part: Double) in part >= RaidHold.orange }
+            print([way.rawValue, "\(own.count)", "\(own.count(where: orange))", "\(zip(own, core).count { orange($0) != orange($1) })",
+                   String(format: "%.3f", zip(own, core).map { abs($0 - $1) }.max()!),
+                   String(format: "%.0f\t%.0f", took[took.count / 2] * 1e6, took[took.count * 95 / 100] * 1e6)].joined(separator: "\t"))
+        }
     }
 
     /// The rows of an earlier run with their fill measured anew.
@@ -84,7 +136,7 @@ import Vision
             var row = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             if let known { row.remove(at: known) }
             let time = times.min { abs($0.seconds - Double(row[0])!) < abs($1.seconds - Double(row[0])!) }!
-            let filled = if let y = Double(row[y]) { fill(CIImage(cgImage: try await generator.image(at: time).image), at: y) } else { "-" }
+            let filled = if let y = Double(row[y]) { String(format: "%.3f", fill(CIImage(cgImage: try await generator.image(at: time).image), at: y).part) } else { "-" }
             print((row.dropLast() + [filled, row.last!]).joined(separator: "\t"))
         }
     }
@@ -108,19 +160,20 @@ import Vision
     static func main() async throws {
         setvbuf(stdout, nil, _IOLBF, 0)
         // -h and --help say how to run it; any other argument with "-" is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }), flag != "--fill" {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") }), !["--fill", "--ways", "--looks"].contains(flag) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv   (built as the head of tools/measure_raid.swift says)")
+            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --ways rows.tsv recording   (built as the head of tools/measure_raid.swift says)")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
-        let refills = CommandLine.arguments[1...].first == "--fill"
+        let compares = CommandLine.arguments[1...].first == "--ways", refills = compares || CommandLine.arguments[1...].first == "--fill"
+        let looks = CommandLine.arguments[1...].first == "--looks"
         guard refills ? CommandLine.arguments.count == 4 : (2...3).contains(CommandLine.arguments.count) else {
-            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv")
+            print("usage: measure_raid recording [greys] | --fill rows.tsv recording > rows.tsv | --looks recording > rows.tsv | --ways rows.tsv recording")
             exit(64)
         }
         var greys: FileHandle?
-        if !refills, CommandLine.arguments.count == 3 {
+        if !refills, !looks, CommandLine.arguments.count == 3 {
             let target = try guarded(CommandLine.arguments[2])
             guard FileManager.default.createFile(atPath: target, contents: nil),
                   let handle = FileHandle(forWritingAtPath: target) else {
@@ -129,18 +182,26 @@ import Vision
             }
             greys = handle
         }
-        let asset = AVURLAsset(url: URL(fileURLWithPath: CommandLine.arguments[refills ? 3 : 1]))
+        let asset = AVURLAsset(url: URL(fileURLWithPath: CommandLine.arguments[refills ? 3 : looks ? 2 : 1]))
         let generator = AVAssetImageGenerator(asset: asset)
         generator.requestedTimeToleranceBefore = .zero
         generator.requestedTimeToleranceAfter = .zero
         generator.dynamicRangePolicy = .forceSDR
+        if compares { return try await compare(CommandLine.arguments[2], generator, times(asset)) }
         if refills { return try await refill(CommandLine.arguments[2], generator, times(asset)) }
         print("t\tlight\tdiffer\tbutton\tbox\ty\tr\tg\tb\thue\thead\tbattle\tstop\tfill\ttext")
         var still: Double?, told = false, kept: [UInt8]?
         var last: (time: Double, grey: [UInt8])?
         var held: (x: Double, y: Double)?
-        for time in try await times(asset) {
-            let image = CIImage(cgImage: try await generator.image(at: time).image)
+        var due = 0.0
+        for time in try await times(asset) where !looks || time.seconds >= due {
+            due += 0.1
+            // A clip cut without encoding it anew can end with a frame that cannot be drawn.
+            guard let drawn = try? await generator.image(at: time).image else {
+                FileHandle.standardError.write(Data("no picture at \(time.seconds) s\n".utf8))
+                continue
+            }
+            let image = CIImage(cgImage: drawn)
             let grey = small(image)
             try greys?.write(contentsOf: grey)
             let light = Double(grey.reduce(0) { $0 + Int($1) }) / Double(grey.count) / 255
@@ -189,7 +250,7 @@ import Vision
             let head = lines.contains { $0.text.caseInsensitiveCompare("Kingdom Raid") == .orderedSame }
             let battle = lines.filter { ["ATTACK", "DEFEND", "SPELL", "ITEM", "FLEE"].contains($0.text.uppercased()) }.count > 1
             print([String(format: "%.3f", time.seconds), String(format: "%.3f", light), String(format: "%.4f", differ), button?.text ?? "-", from,
-                   colour, head ? "H" : "-", battle ? "B" : "-", stop ? "S" : "-", held.map { fill(image, at: $0.y) } ?? "-", lines.map(\.text).joined(separator: " | ")].joined(separator: "\t"))
+                   colour, head ? "H" : "-", battle ? "B" : "-", stop ? "S" : "-", held.map { String(format: "%.3f", fill(image, at: $0.y).part) } ?? "-", lines.map(\.text).joined(separator: " | ")].joined(separator: "\t"))
         }
     }
 }
