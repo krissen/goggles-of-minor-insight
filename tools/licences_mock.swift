@@ -32,7 +32,7 @@ private func projects() -> [Project] {
             .map { $0.replacingOccurrences(of: "\n", with: " ") }.joined(separator: "\n\n")
     }
     return [
-        Project(name: "OrnaCodex (YACO)", uses: "Assessing items, including base stats.", licence: "MIT licence",
+        Project(name: "OrnaCodex (YACO)", uses: "Assessing items, including base stats.", licence: "MIT licence for the formulas",
                 text: texts[0]),
         Project(name: "Typefaces", uses: "Headings in Cinzel Decorative, other text in Merriweather Sans.",
                 licence: "SIL Open Font License 1.1",

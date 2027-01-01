@@ -51,7 +51,7 @@ struct AboutView: View {
                 Heading("Contact")
             }
             Section {
-                credit("YACO (OrnaCodex), 67au", "Assessment formulas and base stats. MIT licence.")
+                credit("YACO (OrnaCodex), 67au", "Assessment formulas (MIT licence) and base stats.")
                 credit("Orna Fight Tracker, Pokrzywnik", "The list of element words.")
                 credit("Cinzel Decorative, Merriweather Sans", "Typefaces. SIL Open Font License 1.1.")
                 NavigationLink("Licences") { LicencesView() }
@@ -127,7 +127,7 @@ struct LicencesView: View {
             // LicenceTextTests holds the file to these two, in this order.
             if sections.count == 2 {
                 project("OrnaCodex (YACO)", page: "OrnaCodex", uses: "Assessing items, including base stats.",
-                        licence: "MIT licence", sections[0])
+                        licence: "MIT licence for the formulas", sections[0])
                 project("Typefaces", page: "Typefaces", uses: "Headings in Cinzel Decorative, other text in Merriweather Sans.",
                         licence: "SIL Open Font License 1.1", sections[1])
             }

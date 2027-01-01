@@ -430,7 +430,7 @@ struct PreviewPage: View {
                 let notices = (try? String(contentsOf: Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md")!, encoding: .utf8)) ?? ""
                 LicencePage(title: typefaces ? "Typefaces" : "OrnaCodex",
                             uses: typefaces ? "Headings in Cinzel Decorative, other text in Merriweather Sans." : "Assessing items, including base stats.",
-                            licence: typefaces ? "SIL Open Font License 1.1" : "MIT licence", section: LicenceText.sections(notices)[typefaces ? 1 : 0])
+                            licence: typefaces ? "SIL Open Font License 1.1" : "MIT licence for the formulas", section: LicenceText.sections(notices)[typefaces ? 1 : 0])
             case "keyboard": KeyboardSettings()
             case "calibration": Calibration()
             case "diagnostics": DiagnosticsPage(capture: capture)

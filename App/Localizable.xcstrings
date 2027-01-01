@@ -274,12 +274,12 @@
         }
       }
     },
-    "MIT licence" : {
+    "MIT licence for the formulas" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "MIT-licens"
+            "value" : "MIT-licens för formlerna"
           }
         }
       }
@@ -6170,12 +6170,12 @@
         }
       }
     },
-    "Assessment formulas and base stats. MIT licence." : {
+    "Assessment formulas (MIT licence) and base stats." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formler för värderingen och grundvärden. MIT-licens."
+            "value" : "Formler för värderingen (MIT-licens) och grundvärden."
           }
         }
       }

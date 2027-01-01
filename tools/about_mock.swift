@@ -68,7 +68,7 @@ private struct About: View {
             Contact(name: "Bluesky", value: "@hurlumhei.bsky.social", sign: "arrow.up.right")
             Contact(name: "Email", value: "goggles.gomi.app@gmail.com", sign: "arrow.up.right")
             Head(title: "Thanks to")
-            Row("YACO (OrnaCodex), 67au", .nothing, "Assessment formulas and base stats. MIT licence.")
+            Row("YACO (OrnaCodex), 67au", .nothing, "Assessment formulas (MIT licence) and base stats.")
             Row("Orna Fight Tracker, Pokrzywnik", .nothing, "The list of element words.")
             Row("Cinzel Decorative, Merriweather Sans", .nothing, "Typefaces. SIL Open Font License 1.1.")
             link("Licences")
