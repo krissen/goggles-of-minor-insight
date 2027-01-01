@@ -2,7 +2,9 @@
 """Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--jobs N] [--source DIR] REC.mp4 ...
 
 The frames, what was read from them and the output stay under local/replay/rec/, which git ignores: recordings
-show other players' names. A second run recognizes nothing again, and recordings already recognized play at once. See docs/developer/replay.md.
+show other players' names. A second run recognizes nothing again, and recordings already recognized play at once.
+A file REC.NAME.scn beside REC.mp4 has lines to add to its scenario, such as what to expect, and each such file is a run of
+its own. Without recordings, those under local/ that have such files are played. See docs/developer/replay.md.
 """
 import argparse
 import pathlib
@@ -25,9 +27,18 @@ jobs.add_argument(parser, 4)
 parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"),
                     help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
 parser.add_argument("--wars", type=pathlib.Path, help="the wars the player has at the start: a wars.json of the app's")
-parser.add_argument("recordings", nargs="+", type=pathlib.Path)
+parser.add_argument("recordings", nargs="*", type=pathlib.Path)
 args = parser.parse_args()
-rec, = guard_write.check(here.parent.parent / "local/replay/rec")
+local = here.parent.parent / "local"
+rec, = guard_write.check(local / "replay/rec")
+
+
+def beside(recording):
+    """The files with lines to add to a recording's scenario."""
+    return sorted(recording.parent.glob(f"{recording.stem}.*.scn"))
+
+
+recordings = args.recordings or sorted(film for film in local.glob("*/*.m[op][v4]") if beside(film))
 
 
 def to_sdr(recording):
@@ -40,7 +51,7 @@ def to_sdr(recording):
             "scale_vt=color_matrix=bt709:color_primaries=bt709:color_transfer=bt709,hwdownload,format=p010le,scale=in_color_matrix=bt709,")
 
 
-def prepare(recording):
+def prepare(recording, added=None):
     name = f"{recording.stem}-{args.fps}fps"
     frames = rec / name
     if not (frames / "done").exists():
@@ -49,7 +60,8 @@ def prepare(recording):
         subprocess.run(["ffmpeg", "-v", "error", "-y", *source, "-i", str(recording), "-vf", f"{colours}fps={args.fps}", "-q:v", "2", str(frames / "%05d.jpg")], check=True)
         (frames / "done").touch()
     seconds = len(list(frames.glob("*.jpg"))) / args.fps
-    scenario = rec / f"{name}.scn"
+    run = f"{name}-{added.name.split('.')[-2]}" if added else name
+    scenario = rec / f"{run}.scn"
     # The page stands still after each look, so that what is left to read is read and the look is over.
     lines, at = [f"setting {key} {value}" for key, value in args.setting] + ([f"wars {args.wars.resolve()}"] if args.wars else []) + [f"frames 0 {name} {args.fps} ocr={args.ocr}"], seconds + 30
     for span in args.again:
@@ -61,7 +73,8 @@ def prepare(recording):
                 (part / jpg.name).symlink_to(jpg)
         lines.append(f"frames {at:.0f} {part.name} {args.fps} ocr={args.ocr}")
         at += stop - start + 30
-    scenario.write_text("\n".join(lines + [f"end {at:.0f}", ""]))
+    # Last, so that an "end" among the lines added is the one that counts.
+    scenario.write_text("\n".join(lines + [f"end {at:.0f}", added.read_text() if added else "", ""]))
     return recording, name, scenario, seconds
 
 
@@ -79,7 +92,7 @@ def play(prepared):
     return subprocess.run(run_py + ["--no-build", str(prepared[2])], capture_output=True, text=True, check=False)
 
 
-prepared = [prepare(recording) for recording in args.recordings]
+prepared = [prepare(recording, added) for recording in recordings for added in beside(recording) or [None]]
 alike = [args.jobs == 1 or recognized(name) for _, name, _, _ in prepared]
 # The first recognition of a recording is heavy: those are played one at a time, before the others start.
 cold = {number: play(one) for number, one in enumerate(prepared) if not alike[number]}
@@ -87,11 +100,11 @@ warm = jobs.in_order(play, [one for number, one in enumerate(prepared) if alike[
 failed = False
 for number, (recording, name, scenario, seconds) in enumerate(prepared):
     run = cold[number] if number in cold else next(warm)
-    out = rec / f"{name}-{args.ocr}ms.out"
+    out = scenario.with_name(f"{scenario.stem}-{args.ocr}ms.out")
     out.write_text(run.stdout + run.stderr)
     failed |= run.returncode != 0
-    print(f"== {recording.name}: {seconds:.1f} s, all output in {out}")
-    print("\n".join(l for l in run.stdout.splitlines() if l[7:].startswith(("TOLD", "SAVED", "KEPT", "RANK", "RAID", "ROW"))
+    print(f"== {scenario.stem}: {seconds:.1f} s, all output in {out}")
+    print("\n".join(l for l in run.stdout.splitlines() if l[7:].startswith(("TOLD", "SAVED", "KEPT", "RANK", "RAID", "ROW")) or l.startswith("FAIL") or " checks, " in l
                     or l[7:].startswith("log   ") and any(w in l for w in ("war", "stop", "notice", "caught", "raid", "vibration"))))
     if run.returncode:
         print(run.stderr or run.stdout[-2000:])
