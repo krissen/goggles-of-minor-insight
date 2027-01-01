@@ -471,6 +471,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var pageSeen: (page: ScrolledPage, at: Date)?
     /// Touched only on `looks`: the player record or an adorned item, while it is scrolled and its stops are signalled.
     private var scrolls: ScrolledPage?
+    /// When a stop last showed another page than the one before it, and when the newest picture read of the record or an item
+    /// was on screen: until that is as late, the stops that follow may be of the other page. Touched only on `looks`.
+    private var (pageLeft, pageProven) = (Date.distantPast, Date.distantPast)
     /// Whose stop was read last. Touched only on `looks`.
     private var stopsOf = ScrolledPage.war
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
@@ -569,6 +572,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     func reset() {
         looks.async { [self] in
             (latest, pageSeen, scrolls, warDone) = (nil, nil, nil, false)
+            (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
             (idle, lastFrame) = (0, nil)
             reader.restart()
@@ -713,8 +717,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         var fits = page == .war && !warDone
         if scrolls != nil, let before = reader.detector.before {
             let change = StopDetector.change(from: before, to: grey, width: Self.smallWidth)
-            fits = change < StopDetector.scrollLimit
-            FrameSink.note("stop: \(fits ? "the page is scrolled" : "another page, or scrolled far"), \(Int(min(change, 9.99) * 100)) % differs")
+            let scrolled = change < StopDetector.scrollLimit
+            if !scrolled { pageLeft = seen }
+            fits = scrolled && pageProven >= pageLeft
+            FrameSink.note("stop: \(scrolled ? "the page is scrolled" : "another page, or scrolled far"), \(Int(min(change, 9.99) * 100)) % differs")
         }
         let told = fits && Self.stopSignalTime == .atOnce && pageSeen.map { $0.page == page && seen.timeIntervalSince($0.at) < StopSignalTime.recent } ?? false
         if told, let page { signalStop(of: page, seen: seen) }
@@ -922,9 +928,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             || raids.awaitsStart(at: Date())
         let pace: TimeInterval = scrolling ? 0.5 : 2
         // On a page read by stops everything is read in the order it was seen: a frame older than the newest stop shows nothing
-        // the stop did not, unless a doubted reading asks for a second look, and a later one waits for the stops.
+        // the stop did not, unless a doubted reading asks for a second look, and a later one waits for the stops. Not while a
+        // raid may start: the stops then wait for the live frames.
         if scrolled != nil, arrival < lastShown, !tracker.doubtful { waiting = nil; return }
-        let behind = scrolled != nil && looks.sync { reader.waiting } > 0
+        let behind = scrolled != nil && !raids.awaitsStart(at: Date()) && looks.sync { reader.waiting } > 0
         // A frame from before the newest stop of the War page shows nothing the stop did not. A later one waits while
         // stops are read, or it would only hold those up, and is not dropped: the page may now stand still.
         if Self.byStops, arrival < lastWarStop { waiting = nil; return }
@@ -1123,8 +1130,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if here != nil || awayFromPage > 1 || onItem || (before == .item ? !awaits : recordOver) { scrolled = here }
         if scrolled != before { Self.note("stops: \(scrolled == .record ? "looked for, the player record is seen" : scrolled == .item ? "looked for, an adorned item is seen" : "not looked for, the page is left or read")") }
         followed = here
-        looks.async { [self, scrolled] in
+        looks.async { [self, scrolled, shownAt] in
             scrolls = scrolled
+            if here != nil { pageProven = max(pageProven, shownAt) }
             if let here { pageSeen = (here, Date()) } else if pageSeen?.page != .war { pageSeen = nil }
         }
     }
