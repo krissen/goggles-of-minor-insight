@@ -1,0 +1,34 @@
+0.000	KINGDOM RAIDS
+2.101	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+2.401	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+3.101	Kingdom Raid | SCRUUG | START RAID | 1 300 orns
+7.702	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.002	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+8.902	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.202	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.502	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.802	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+9.902	START RAID | • 1 300 orns
+10.219	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.502	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+10.802	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+11.102	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+11.502	Kingdom Raid | SCRUUG | Costs: % 1 300 orns | START RAID
+12.236	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+12.703	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+13.903	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+14.203	Kingdom Raid | SCRUUG | Difficulty: Easy Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+14.303	HOLD TO BATTLE | Battle with Kingdom
+14.703	HOLD TO BATTLE | Battle with Kingdom
+14.803	
+15.103	
+15.403	
+15.720	
+16.003	
+16.337	
+16.620	
+16.904	
+17.204	
+17.504	
+17.804	
+18.004	

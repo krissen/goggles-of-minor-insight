@@ -1,0 +1,92 @@
+0.000	
+0.300	
+0.600	
+0.900	
+1.200	
+1.500	
+1.800	
+2.100	
+2.400	
+2.700	
+3.001	616 orns
+3.101	RAID COMPLETE! | 616 orns
+3.401	RAID COMPLETE! | 616 orns
+3.501	Kingdom Raid | missed | RAID COMPLETE! | 616 orns
+3.601	Kingdom Raid | LAST TITAN | Started: 2027-01-01 | RAID COMPLETE! | HOLD TO BATTLE | 616 orns | Battle with Kingdom
+3.701	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+4.101	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+4.601	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+5.101	Kingdom Raid | LAST TITAN | Difficulty: Normal Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+5.501	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+5.701	Kingdom Raid | LAST TITAN | Costs: % 1650 orns | START RAID
+5.818	Kingdom Raid | LAST TITAN | Costs: • 1650 orns | START RAID
+5.918	Kingdom Raid | LAST TITAN | % 1 650 orns | START RAID
+6.401	
+7.001	
+7.501	
+8.301	
+8.501	SUMMON A RAID
+8.801	SUMMON A RAID
+9.101	SUMMON A RAID
+9.401	SUMMON A RAID
+9.702	SUMMON A RAID
+10.002	SUMMON A RAID
+10.302	SUMMON A RAID
+10.602	SUMMON A RAID
+11.702	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns | START RAID | SUMMON A RAID
+11.802	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+12.102	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+13.602	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+14.102	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+14.402	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns | START RAID
+15.803	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+16.403	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+16.703	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+17.003	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+17.103	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns
+17.203	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+17.503	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+19.403	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+19.603	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns | START RAID
+19.703	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+20.003	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+20.303	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+20.603	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+20.703	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns
+20.803	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+21.103	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+24.721	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+25.004	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+25.204	Kingdom Raid | SISTER MACHA | Costs: • 5 300 orns
+25.304	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+25.604	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+25.704	START RAID | 8 5 300 orns
+25.804	START RAID | + 5 300 orns
+26.104	START RAID | + 5 300 orns
+26.404	START RAID | + 5 300 orns
+26.704	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+27.004	Kingdom Raid | SISTER MACHA | START RAID | Costs: • 5 300 orns
+28.605	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+29.305	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+29.805	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+32.405	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+32.805	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+35.906	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+36.206	Kingdom Raid | SISTER MACHA | Difficulty: Hard Started: 2027-01-01 | HOLD TO BATTLE | Battle with Kingdom
+36.406	HOLD TO BATTLE | Battle with Kingdom
+36.706	Battle with Kingdom
+36.806	
+37.106	
+37.406	
+37.706	
+38.006	
+38.306	
+38.606	
+38.906	
+39.206	
+39.506	
+39.806	
+40.106	
+40.406	
+40.723	
+41.006	
