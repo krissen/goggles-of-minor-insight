@@ -14,7 +14,7 @@ private let phones: [(name: String, width: CGFloat, margin: CGFloat)] = [("iPhon
 private let rest = "of Minor Insight"
 /// The longest fixed status there is; what was read from screenshots can be longer still.
 private let longest = "Det här bygget saknar föremålskatalog. Se Building i README."
-private let recommended = Variant.c
+private let recommended = Variant.a
 
 private enum Variant: String, CaseIterable {
     case a = "A. Own line, heading typeface 11 pt. Goggles 22 pt, status 13 pt."
