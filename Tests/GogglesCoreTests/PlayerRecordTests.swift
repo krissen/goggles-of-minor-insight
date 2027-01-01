@@ -42,6 +42,14 @@ final class PlayerRecordTests: XCTestCase {
         XCTAssertEqual(read.stats.count, 8)
     }
 
+    func testTheListEndsWhereNothingFollowsItsLastLine() {
+        XCTAssertTrue(PlayerScreen(rows: tail + [(0.04, 0.3, 0.835, "Entries completed")]).reachesEnd)
+        XCTAssertFalse(PlayerScreen(rows: tail + [(0.04, 0.3, 0.88, "Fish caught")]).reachesEnd)
+        // A value and a heading low on the screen are no labels, and an empty screen has no end.
+        XCTAssertTrue(PlayerScreen(rows: tail + [(0.8, 0.96, 0.95, "12")]).reachesEnd)
+        XCTAssertFalse(PlayerScreen(rows: []).reachesEnd)
+    }
+
     func testValuesAsNumbers() {
         var log = RankLog()
         log.take(PlayerScreen(rows: screen + [(0.04, 0.16, 0.9, "Riftfall"), (0.84, 0.96, 0.9, "Rank 65")]), day: "2026-01-02")

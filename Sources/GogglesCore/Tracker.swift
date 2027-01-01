@@ -35,6 +35,8 @@ public struct Tracker {
         public var slotsKnown = false
         /// The held item's page has shown adornments.
         public var adorned = false
+        /// This frame is of the held item's page: its top, its adornments or its slot count is in view.
+        public var onPage = false
         /// Set once for each item, when its numbers were read with another thousands separator than a space.
         public var separator: Character?
         /// The catalog's item of the name on screen, for a screen that gives no scan.
@@ -94,10 +96,11 @@ public struct Tracker {
         }
         let scan = held.flatMap { screen != nil || adornments != before ? Scan(screen: $0, adornments: adornments, catalog: catalog) : nil }
         if let scan, scan.result.exact, adornments.used != nil { settled = true }
+        let onPage = screen != nil || held != nil && !ItemScreen.isRenaming(lines) && (lines.contains { $0.hasPrefix("ADORN") } || Adornments.shown(in: whole))
         let separator = held == nil || separatorTold ? nil : ItemScreen.separator(in: lines)
         separatorTold = separatorTold || separator != nil
         return Reading(screen: screen, scan: scan, slotsRead: adornments.used.map { $0 != 0 && $0 != before.used } ?? false,
-                       slotsKnown: adornments.used != nil, adorned: header || !adornments.kinds.isEmpty, separator: separator,
+                       slotsKnown: adornments.used != nil, adorned: header || !adornments.kinds.isEmpty, onPage: onPage, separator: separator,
                        listed: scan == nil ? screen.flatMap { catalog.matches(name: $0.name).first } : nil, rating: rating)
     }
 }

@@ -12,6 +12,11 @@ public struct PlayerScreen: Equatable {
     public var headed: Bool { !sections.isEmpty }
     /// The labels of the rows left out because no number could be read at their right.
     public var unread: [String] = []
+    /// Where the lowest line at the left edge stands, where the labels are.
+    public var lowest: Double?
+    /// Nothing follows the last line on screen: the list ends there. In 54 pictures of two scrolls through the record the
+    /// lowest line stood at 0.88 or lower while there was more below, and at 0.835 or higher once the last was in view.
+    public var reachesEnd: Bool { lowest.map { $0 < 0.86 } ?? false }
 
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
@@ -19,6 +24,7 @@ public struct PlayerScreen: Equatable {
         // In capitals only: the app's own page has a "Rankings" too, and must not be read as the game.
         let tops = rows.filter { Self.headers.contains($0.text) }.sorted { $0.y < $1.y }
         sections = Set(tops.map(\.text))
+        lowest = rows.filter { $0.left < 0.15 && $0.right < 0.6 }.map(\.y).max()
         // The player's own details are words; everywhere else a value has a digit in it.
         let player = tops.firstIndex { $0.text == "PLAYER" }
             .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
