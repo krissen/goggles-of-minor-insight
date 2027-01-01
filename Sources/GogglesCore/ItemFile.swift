@@ -5,7 +5,7 @@ import Foundation
 public final class ItemFile: @unchecked Sendable {
     /// Posted after every change, on the thread that made it.
     public static let changed = Notification.Name("itemListChanged")
-    private let file: KeptFile<ItemLog>
+    public let file: KeptFile<ItemLog>
     private let note: @Sendable (String) -> Void
     private let lock = NSLock()
     private let writer = DispatchQueue(label: "goggles.items", qos: .utility)

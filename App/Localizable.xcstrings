@@ -6439,6 +6439,376 @@
           }
         }
       }
+    },
+    "Raid not saved: %@" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raid inte sparad: %@"
+          }
+        }
+      }
+    },
+    "Kingdom war not saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War inte sparat"
+          }
+        }
+      }
+    },
+    "Player record not saved" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spelarstatistiken inte sparad"
+          }
+        }
+      }
+    },
+    "Saved raids" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade raider"
+          }
+        }
+      }
+    },
+    "Saved wars" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade krig"
+          }
+        }
+      }
+    },
+    "Saved record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad statistik"
+          }
+        }
+      }
+    },
+    "Saved wishlists" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade önskelistor"
+          }
+        }
+      }
+    },
+    "Share the file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dela filen"
+          }
+        }
+      }
+    },
+    "Remove the file" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort filen"
+          }
+        }
+      }
+    },
+    "Remove the file?" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta bort filen?"
+          }
+        }
+      }
+    },
+    "It keeps the old file until %@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den sparar den gamla filen till %@."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids. It saves no raids until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider. Den sparar inga raider förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved raids. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade raider. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved raids. It started a new file on %@ and keeps the old until %@. An update might restore your raids before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade raider. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina raider innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new raids stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya raider finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars. It saves no wars until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig. Den sparar inga krig förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved wars. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade krig. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wars. It started a new file on %@ and keeps the old until %@. An update might restore your wars before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade krig. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina krig innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new wars stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya krig finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record. It saves no record until it can read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik. Den sparar ingen statistik förrän den kan läsa den."
+          }
+        }
+      }
+    },
+    "The export lacks your saved player record. The app cannot read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar din sparade spelarstatistik. Appen kan inte läsa den."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved player record. It started a new file on %@ and keeps the old until %@. An update might restore your record before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade spelarstatistik. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa din statistik innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new record stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Din nya statistik finns kvar."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists. It saves no wishlists until it can read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor. Den sparar inga önskelistor förrän den kan läsa dem."
+          }
+        }
+      }
+    },
+    "The export lacks your saved wishlists. The app cannot read them." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar dina sparade önskelistor. Appen kan inte läsa dem."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved wishlists. It started a new file on %@ and keeps the old until %@. An update might restore your wishlists before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa dina sparade önskelistor. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina önskelistor innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new wishlists stay." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Dina nya önskelistor finns kvar."
+          }
+        }
+      }
+    },
+    "Saved items" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparade föremål"
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list. It saves no items until it can read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista. Den sparar inga föremål förrän den kan läsa den."
+          }
+        }
+      }
+    },
+    "The export lacks your saved item list. The app cannot read it." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exporten saknar din sparade föremålslista. Appen kan inte läsa den."
+          }
+        }
+      }
+    },
+    "The app cannot read your saved item list. It started a new file on %@ and keeps the old until %@. An update might restore your items before then." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appen kan inte läsa din sparade föremålslista. Den började en ny fil %@ och sparar den gamla till %@. En uppdatering kan kanske återställa dina föremål innan dess."
+          }
+        }
+      }
+    },
+    "You can remove the old file now. Your new list stays." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du kan ta bort den gamla filen nu. Din nya lista finns kvar."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -5,7 +5,7 @@ import SwiftUI
 /// The kingdom raids the player has started, kept in a file like the wars.
 enum RaidStore {
     private static let lock = NSLock()
-    private static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("raids.json"), empty: RaidLog()) { FrameSink.note($0) }
+    static let file = KeptFile(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("raids.json"), empty: RaidLog()) { FrameSink.note($0) }
 
     static func removeOld() { file.removeOld() }
 
@@ -35,7 +35,7 @@ enum RaidStore {
     static func mark(_ id: UUID, duo: Bool) {
         var passed: RaidLog.Passed?
         guard let raid = update({ passed = $0.mark(id, duo: duo, calendar: .current) }).entries.first(where: { $0.id == id }) else {
-            return FrameSink.note("raid: not marked, it is no longer kept")
+            return FrameSink.note(file.lastReadFailed ? "raid: not marked, the saved raids cannot be read" : "raid: not marked, it is no longer kept")
         }
         FrameSink.note(RaidLog.markedLine(raid))
         if let passed { FrameSink.note(RaidLog.passedLine(passed)) }
@@ -149,6 +149,7 @@ struct RaidsView: View {
     @State private var turned: Set<String> = []
     @State private var asksPeriod = false
     @State private var showsAll = false
+    @State private var kept = KeptState()
     @Environment(\.look) private var look
 
     private var panes: [RaidLog.Pane] { zip(RaidLog.Pane.allCases, [day, week, month, period, total]).filter(\.1).map(\.0) }
@@ -157,6 +158,7 @@ struct RaidsView: View {
         let panes = panes
         let pane = panes.contains(chosen) ? chosen : panes.first
         List {
+            KeptRow(kind: .raids, file: RaidStore.file, state: kept)
             // A section of their own: in the system's look the card under them then has round corners.
             Section {
                 KingdomChoice(choice: choice)
@@ -169,19 +171,23 @@ struct RaidsView: View {
                     .listRowSeparator(.hidden)
                 }
             }
-            if raids.log.entries.isEmpty {
+            if raids.log.entries.isEmpty, !kept.locked {
                 Text("No raid has been counted yet. Start a capture, open a raid of your kingdom in the game and start it.").foregroundStyle(.secondary)
             }
-            switch pane {
-            case .day: calendar(.day)
-            case .week: calendar(.week)
-            case .month: calendar(.month)
-            case .period: periods
-            case .total: everything
-            case nil: Text("Every view is off. Turn one on behind the gear.").foregroundStyle(.secondary)
+            // A file that cannot be read has no sums: none would be true.
+            if !kept.locked {
+                switch pane {
+                case .day: calendar(.day)
+                case .week: calendar(.week)
+                case .month: calendar(.month)
+                case .period: periods
+                case .total: everything
+                case nil: Text("Every view is off. Turn one on behind the gear.").foregroundStyle(.secondary)
+                }
             }
         }
         .themedPage()
+        .keptWarning(RaidStore.file, $kept) { raids.log = RaidStore.load() }
         .navigationDestination(isPresented: $showsAll) { AllRaidsView() }
     }
 

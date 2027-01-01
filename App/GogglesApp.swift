@@ -250,7 +250,10 @@ final class Capture: NSObject, ObservableObject {
         self.told = nil
         var lines = [String(localized: "\(told.opened) of \(told.chosen) screenshots could be opened.")]
         if !told.names.isEmpty { lines.append(String(localized: "Items: \(told.names.joined(separator: ", ")).")) }
-        for day in days {
+        let (noRecord, noWars) = (RankStore.file.lastReadFailed, WarStore.file.lastReadFailed)
+        if noRecord, !days.isEmpty || notSaved > 0 { lines.append(KeptKind.record.locked) }
+        if noWars { lines.append(KeptKind.wars.locked) }
+        for day in days where !noRecord {
             let count = rank.measurements.last { $0.day == day }?.stats.count ?? 0
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
@@ -258,10 +261,10 @@ final class Capture: NSObject, ObservableObject {
         if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under Kingdom.")) }
         if told.names.isEmpty, told.headless {
             lines.append(String(localized: "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing."))
-        } else if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0 { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
-        let nothing = told.names.isEmpty && days.isEmpty && notSaved == 0 && told.pairs == 0
+        } else if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0, !noWars { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
+        let nothing = told.names.isEmpty && days.isEmpty && notSaved == 0 && told.pairs == 0 && !noWars
         Notices.shared.show(Notice(nothing ? String(localized: "Nothing was found in the screenshots.") : String(localized: "Screenshots read"),
-                                   detail: lines.joined(separator: "\n"), failed: nothing || told.opened < told.chosen || notSaved > 0))
+                                   detail: lines.joined(separator: "\n"), failed: nothing || told.opened < told.chosen || notSaved > 0 || noWars || noRecord && !days.isEmpty))
         status = lines.dropFirst().joined(separator: " ")
     }
 
@@ -1216,6 +1219,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                                      duo: UserDefaults.standard.bool(forKey: RaidLog.duoKey), berserk: start.berserk)
             var passed: RaidLog.Passed?
             let log = RaidStore.update { passed = $0.add(raid, calendar: .current) }
+            if RaidStore.file.lastReadFailed {
+                notify(String(localized: "Raid not saved: \(raid.name)"), detail: KeptKind.raids.locked,
+                       kind: .raid, id: "raid", due: Self.due(queued: raid.date), logged: "that a raid was not saved")
+                continue
+            }
             if let passed { Self.note(RaidLog.passedLine(passed)) }
             let today = log.sum(.day, of: raid.date, calendar: .current).formatted()
             notify(String(localized: "Raid started: \(raid.name)"),
@@ -1436,6 +1444,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let (pairs, log, before) = timed("store") { file([(rows, Date())], seen: seen) }
         // Other pages have two "VS" too, the Gauntlet's for one: with no pair and no heading this is not the war page.
         guard pairs > 0 || heading else { return false }
+        if WarStore.file.lastReadFailed {
+            if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
+            return true
+        }
         // The top of the page may show no pair yet, and the reading has begun all the same.
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
@@ -1485,6 +1497,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// `vibrates` when a war that becomes read here has not been so before in this reading of it.
     private func tell(_ notice: WarNotice, war: UUID?, vibrates: Bool = false, due: Date? = nil) {
+        // Nothing of a war is saved then, so whatever was to be told is that.
+        if WarStore.file.lastReadFailed {
+            return notify(String(localized: "Kingdom war not saved"), detail: KeptKind.wars.locked, kind: notice.kind, id: "war", due: due, logged: "that the war is not saved")
+        }
         let title, detail, logged: String
         switch notice {
         case let .already(_, closed, removed):
@@ -1591,7 +1607,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 if live { recordUnsaved = true } else { FrameSink.note("record: saved, \(Int(count)) values for the day") }
             }
             // Also when nothing changed: the time of the reading did.
-            if changed || screen.headed { onRank?(log) }
+            let saves = !RankStore.file.lastReadFailed
+            if saves, changed || screen.headed { onRank?(log) }
             // A record that was read earlier today changes nothing, and the player is told all the same:
             // what counts is that the record is in view under one of its headings, not that it is new.
             if changed || screen.headed {
@@ -1606,7 +1623,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             recordSeen = live && log.holds(screen, events: Catalog.bundled.events)
             // Not with stops passed over, since the player is then asked to scroll through it again.
-            if recordSeen, recordEnd, !recordRead, screen.reachesEnd, looks.sync(execute: { reader.missed }) == 0 {
+            if saves, recordSeen, recordEnd, !recordRead, screen.reachesEnd, looks.sync(execute: { reader.missed }) == 0 {
                 recordRead = true
                 Self.note("record: read to its last line")
                 if NoticeKind.record.vibrates() { Self.vibrate(3, for: "record read", due: Self.due(queued: seen)) }
@@ -1659,6 +1676,12 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         recordLook += 1
         RankStore.save()
         guard let day = recordDay else { return }
+        if RankStore.file.lastReadFailed {
+            notify(String(localized: "Player record not saved"), detail: KeptKind.record.locked, kind: .record, id: "rank",
+                   due: lastRecord.addingTimeInterval(Self.lookOver), logged: "that the record is not saved")
+            (recordDay, recordUnsaved, recordEnd, recordRead) = (nil, false, false, false)
+            return
+        }
         let count = RankStore.load().measurements.last { $0.day == day }?.stats.count ?? 0
         if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
         if recordEnd { tellRecordSaved(values: count) }
