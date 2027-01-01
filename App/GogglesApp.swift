@@ -516,6 +516,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// When the picture read last was on screen, and the tracker's count of items at the reading before.
     private var lastShown = Date.distantPast
     private var announced = 0
+    /// Whether the item of the reading before had adornments to scroll through.
+    private var itemAwaited = false
     private var recordTold = 0
     private var recordLook = 0
     /// The day of the look under way, and whether it has read a value that is not written yet.
@@ -590,7 +592,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             raids = RaidReader(names: Catalog.bundled.raids)
             (recordEnd, recordTold, ranksTold, warTeller, warVisit) = (false, 0, false, WarTeller(), WarVisit())
             (awayFromWar, warSighted) = (0, .distantPast)
-            (recordSeen, recordRead, scrolled, followed, awayFromPage, lastShown, announced) = (false, false, nil, nil, 0, .distantPast, 0)
+            (recordSeen, recordRead, scrolled, followed, awayFromPage, lastShown, announced, itemAwaited) = (false, false, nil, nil, 0, .distantPast, 0, false)
             (recordDay, recordUnsaved) = (nil, false)
             recordLook += 1
             lookReading += 1
@@ -1027,11 +1029,14 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if notice == nil, !compared.isEmpty || !wearing.qualityLines.isEmpty { notice = Announcer.Notice(title: announcer.insert, detail: "") }
         }
         if sampleBuffer != nil || stop != nil {
-            follow(reading)
-            // Felt like a war read, where the quality had to be scrolled for.
-            if awaited, announced == held, reading?.adorned == true, announcer.outcome == .assessed, NoticeKind.item.vibrates() {
+            let ended = reading?.adorned == true && reading?.slotsKnown == true && [.assessed, .celestial].contains(announcer.outcome)
+            let awaits = reading?.adorned == true && !ended && [.scroll, .unexplained, .assessed, .celestial].contains(announcer.outcome)
+            follow(reading, awaitsSlots: awaits)
+            // Felt like a war read, where the item had to be scrolled.
+            if awaited || itemAwaited, ended, announced == held, NoticeKind.item.vibrates() {
                 Self.vibrate(3, for: "item read", due: Self.due(queued: shownAt))
             }
+            itemAwaited = awaits
         }
         announced = held
         if let reading, let scan = reading.scan, reading.slotsRead || notice != nil { onScan?(scan) }
@@ -1116,10 +1121,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
 
     /// Notes whether the reading is of a page whose stops are signalled: the player record until its end is told, or an
-    /// item that has shown adornments and whose quality awaits Slots. One reading of another screen can be a page in
+    /// item with adornments until Slots is read, also when its quality is known before. One reading of another screen can be a page in
     /// movement, two are another page. Without a stop signal chosen no stops are taken, and the live screen is read.
-    private func follow(_ reading: Tracker.Reading?) {
-        let awaits = announcer.outcome == .scroll && reading?.adorned == true
+    private func follow(_ reading: Tracker.Reading?, awaitsSlots awaits: Bool) {
         let onItem = reading?.onPage == true
         // Without the three vibrations its last stop is told like the others.
         let recordOver = recordRead && NoticeKind.record.vibrates()
