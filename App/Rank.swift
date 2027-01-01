@@ -105,6 +105,8 @@ struct Backup: Codable, Transferable {
     var banner: Data?
     /// The item read last. Absent from a file written before it was kept.
     var lastItem: LastItem?
+    /// The items read and their counts. Absent from a file written before they were kept.
+    var items: ItemLog?
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .json) { backup in
@@ -123,6 +125,7 @@ struct Backup: Codable, Transferable {
         // A file that cannot be read is left out, not handed on as empty; the page says so.
         func read<V, F>(_ value: V, _ file: KeptFile<F>) -> V? { file.lastReadFailed ? nil : value }
         let (rank, wars, raids, lists) = (RankStore.load(), WarStore.load(), RaidStore.load(), WishlistStore.load())
+        let items = FrameSink.readItems.load()
         return Backup(
             rank: read(rank, RankStore.file), wars: read(wars, WarStore.file), raids: read(raids, RaidStore.file), wishlists: read(lists, WishlistStore.file),
             wishlistMark: UserDefaults.standard.string(forKey: WishlistStore.markKey), template: UserDefaults.standard.string(forKey: FrameSink.templateKey),
@@ -132,7 +135,8 @@ struct Backup: Codable, Transferable {
             calibration: SharedStore.calibration.mapValues { [$0.x, $0.y] },
             calibrationRounds: SharedStore.calibrationRounds, calibrationTouches: SharedStore.calibrationTouches,
             appearance: UserDefaults.standard.string(forKey: Appearance.key), clearsBeforeInsert: SharedStore.clearsBeforeInsert,
-            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner), lastItem: LastItem.load())
+            choices: Choices.current(), banner: try? Data(contentsOf: RankStore.banner), lastItem: LastItem.load(),
+            items: read(items, FrameSink.readItems.file))
     }
 
     private static func pairs(_ calibration: [String: [Double]]) -> [String: [Double]] { calibration.filter { $0.value.count == 2 } }
@@ -167,6 +171,11 @@ struct Backup: Codable, Transferable {
         }
         restoreWishlists()
         lastItem?.restore()
+        if let items {
+            var added = 0
+            FrameSink.readItems.update { added = $0.merge(items) }
+            FrameSink.note("item restore: \(Int(added)) items added")
+        }
         choices?.restore()
         if Banner.restore(banner, to: RankStore.banner) { FrameSink.note("restore: banner written") }
         FrameSink.note("restore: \(rank?.measurements.count ?? 0) measurements and \(wars?.wars.count ?? 0) wars merged, the file's settings replace the app's")

@@ -211,7 +211,7 @@ struct RaidsView: View {
             ForEach(days, id: \.day) { day, entries in
                 let open = isOpen("\(day)", from: Calendar.current.isDateInToday(day))
                 FoldRow(isOpen: open) { turned.formSymmetricDifference(["\(day)"]) } label: {
-                    CountLabel(title: dayName(day), count: entries.count, sum: RaidLog.orns(entries)).bold()
+                    CountLabel(title: dayTitle(day), count: entries.count, sum: RaidLog.orns(entries)).bold()
                 }
                 if open { kindRows(RaidLog.kinds(entries.reversed()), in: "\(day)", dated: false) }
             }
@@ -224,12 +224,6 @@ struct RaidsView: View {
         case .week: raidDates(shown.start, shown.end.addingTimeInterval(-1))
         case .month: shown.start.formatted(.dateTime.month(.wide).year())
         }
-    }
-
-    private func dayName(_ day: Date) -> Text {
-        if Calendar.current.isDateInToday(day) { return Text("Today") }
-        if Calendar.current.isDateInYesterday(day) { return Text("Yesterday") }
-        return Text(day, format: .dateTime.weekday(.wide).day().month(.wide))
     }
 
     // MARK: Period and total

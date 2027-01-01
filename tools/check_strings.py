@@ -36,6 +36,8 @@ LOGGED = re.compile(r"\b(note|noteEdit|noteWithBattery)\(|\blogged(:| \+?=) ")
 # Literals that are not read by the player: keys, identifiers, file names, formats, the game's own words.
 # fmt: off
 NOT_SHOWN = {
+    # The file of the item list
+    "read-items.json",
     # About: links, the developer's names there, the projects thanked and the file of their licences
     "https://github.com/krissen/goggles-of-minor-insight", "#documentation", "/issues", "/blob/HEAD/docs/privacy.md", "goggles.gomi.app@gmail.com", "mailto:\\(Self.email)?subject=GoMI", "Discord", "krissen.", "Reddit", "u/krisniem",
     "https://www.reddit.com/user/krisniem", "Bluesky", "@hurlumhei.bsky.social", "https://bsky.app/profile/hurlumhei.bsky.social", "doc.on.doc", "arrow.up.right",

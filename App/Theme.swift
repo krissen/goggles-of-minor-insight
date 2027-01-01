@@ -312,6 +312,10 @@ extension View {
     }
     /// A small choice among several in a row, such as the chart's presets.
     func chipButton() -> some View { buttonStyle(.bordered).controlSize(.small) }
+    /// A filter over a list, filled while it narrows the list.
+    @ViewBuilder func filterChip(on: Bool) -> some View {
+        if on { buttonStyle(.borderedProminent).controlSize(.small).foregroundStyle(.black) } else { chipButton() }
+    }
     /// A button drawn by what it holds, as the parts of the notice are.
     func bareButton() -> some View { buttonStyle(Bare()) }
     func themed() -> some View {

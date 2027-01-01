@@ -143,9 +143,13 @@ struct InventoryView: View {
     @ObservedObject var capture: Capture
     @AppStorage(FrameSink.templateKey) private var template = NameTemplate.standard
     @AppStorage(QualityChoice.key) private var choice = QualityChoice.lowest
+    @State private var items = FrameSink.readItems.load()
+    @State private var showsAll = false
+    @State private var kept = KeptState()
 
     var body: some View {
         List {
+            KeptRow(kind: .items, file: FrameSink.readItems.file, state: kept)
             Section {
                 if capture.lastScan == nil && capture.lastItem == "–" {
                     Text("No item has been read yet. Start a capture or scan a screenshot on Start.").foregroundStyle(.secondary)
@@ -166,6 +170,7 @@ struct InventoryView: View {
             } header: {
                 Heading("Latest item")
             }
+            RecentItems(capture: capture, items: items, showsAll: $showsAll)
             Section {
                 NavigationLink("Your lists") { WishlistsPage() }
             } header: {
@@ -184,5 +189,8 @@ struct InventoryView: View {
         }
         .themedPage()
         .themedTitle("Inventory")
+        .followsItems($items)
+        .keptWarning(FrameSink.readItems.file, $kept) { items = FrameSink.readItems.load() }
+        .navigationDestination(isPresented: $showsAll) { AllItemsView(capture: capture) }
     }
 }

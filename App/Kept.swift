@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The words for one saved file. A new file of this kind needs a case here, `keptWarning` on its page and a `KeptRow` in it.
 enum KeptKind {
-    case raids, wars, record, wishlists
+    case raids, wars, record, wishlists, items
 
     var title: LocalizedStringKey {
         switch self {
@@ -13,6 +13,7 @@ enum KeptKind {
         case .wars: "Saved wars"
         case .record: "Saved record"
         case .wishlists: "Saved wishlists"
+        case .items: "Saved items"
         }
     }
 
@@ -22,6 +23,7 @@ enum KeptKind {
         case .wars: String(localized: "The app cannot read your saved wars.")
         case .record: String(localized: "The app cannot read your saved player record.")
         case .wishlists: String(localized: "The app cannot read your saved wishlists.")
+        case .items: String(localized: "The app cannot read your saved item list.")
         }
     }
 
@@ -32,6 +34,7 @@ enum KeptKind {
         case .wars: String(localized: "The app cannot read your saved wars. It saves no wars until it can read them.")
         case .record: String(localized: "The app cannot read your saved player record. It saves no record until it can read it.")
         case .wishlists: String(localized: "The app cannot read your saved wishlists. It saves no wishlists until it can read them.")
+        case .items: String(localized: "The app cannot read your saved item list. It saves no items until it can read it.")
         }
     }
 
@@ -41,6 +44,7 @@ enum KeptKind {
         case .wars: String(localized: "The export lacks your saved wars. The app cannot read them.")
         case .record: String(localized: "The export lacks your saved player record. The app cannot read it.")
         case .wishlists: String(localized: "The export lacks your saved wishlists. The app cannot read them.")
+        case .items: String(localized: "The export lacks your saved item list. The app cannot read it.")
         }
     }
 
@@ -51,6 +55,7 @@ enum KeptKind {
         case .wars: String(localized: "The app cannot read your saved wars. It started a new file on \(started) and keeps the old until \(until). An update might restore your wars before then.")
         case .record: String(localized: "The app cannot read your saved player record. It started a new file on \(started) and keeps the old until \(until). An update might restore your record before then.")
         case .wishlists: String(localized: "The app cannot read your saved wishlists. It started a new file on \(started) and keeps the old until \(until). An update might restore your wishlists before then.")
+        case .items: String(localized: "The app cannot read your saved item list. It started a new file on \(started) and keeps the old until \(until). An update might restore your items before then.")
         }
     }
 
@@ -60,6 +65,7 @@ enum KeptKind {
         case .wars: "You can remove the old file now. Your new wars stay."
         case .record: "You can remove the old file now. Your new record stays."
         case .wishlists: "You can remove the old file now. Your new wishlists stay."
+        case .items: "You can remove the old file now. Your new list stays."
         }
     }
 
@@ -68,7 +74,8 @@ enum KeptKind {
     /// The saved files that cannot be read now.
     static var unreadable: [KeptKind] {
         [(raids, RaidStore.file.read() == nil), (wars, WarStore.file.read() == nil),
-         (record, RankStore.file.read() == nil), (wishlists, WishlistStore.file.read() == nil)].filter(\.1).map(\.0)
+         (record, RankStore.file.read() == nil), (wishlists, WishlistStore.file.read() == nil),
+         (items, FrameSink.readItems.file.read() == nil)].filter(\.1).map(\.0)
     }
 }
 

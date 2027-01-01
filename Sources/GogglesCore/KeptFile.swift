@@ -68,12 +68,16 @@ public final class KeptFile<Value: Codable>: @unchecked Sendable {
 
     /// At the player's word, before its time is out.
     public func remove(_ aside: KeptAside) {
+        lock.lock()
+        defer { lock.unlock() }
         guard asides().contains(aside), (try? FileManager.default.removeItem(at: aside.url)) != nil else { return }
         note("\(url.lastPathComponent): removed \(aside.url.lastPathComponent), as the player asked")
     }
 
     /// Removes the files set aside 90 days ago or more, by the time in their names.
     public func removeOld(now: Date = Date()) {
+        lock.lock()
+        defer { lock.unlock() }
         for aside in asides() where now >= aside.removed && (try? FileManager.default.removeItem(at: aside.url)) != nil {
             note("\(url.lastPathComponent): removed \(aside.url.lastPathComponent), set aside 90 days ago or more")
         }
