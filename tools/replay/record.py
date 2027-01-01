@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--source DIR] REC.mp4 ...
+"""Play a screen recording to the app's FrameSink: tools/replay/record.py [--again FROM-TO] [--fps N] [--ocr MS] [--jobs N] [--source DIR] REC.mp4 ...
 
 The frames, what was read from them and the output stay under local/replay/rec/, which git ignores: recordings
-show other players' names. A second run recognizes nothing again. See docs/developer/replay.md.
+show other players' names. A second run recognizes nothing again, and recordings already recognized play at once. See docs/developer/replay.md.
 """
 import argparse
 import pathlib
@@ -11,8 +11,9 @@ import sys
 
 here = pathlib.Path(__file__).resolve().parent
 sys.dont_write_bytecode = True
-sys.path.append(str(here.parent))  # -I leaves it out
+sys.path += [str(here), str(here.parent)]  # -I leaves them out
 import guard_write
+import jobs
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--fps", type=int, default=10, help="frames a second, the rate the app looks for stops at")
@@ -20,14 +21,16 @@ parser.add_argument("--ocr", type=int, default=400, help="milliseconds a reading
 parser.add_argument("--again", action="append", default=[], metavar="FROM-TO",
                     help="then look once more at these seconds of it, after a pause long enough to end the look before; repeatable")
 parser.add_argument("--source", help="passed on to run.py")
+jobs.add_argument(parser, 4)
 parser.add_argument("--setting", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"),
                     help="a setting of the app for the run, such as timeEveryReading true, which logs what each reading took")
 parser.add_argument("--wars", type=pathlib.Path, help="the wars the player has at the start: a wars.json of the app's")
 parser.add_argument("recordings", nargs="+", type=pathlib.Path)
 args = parser.parse_args()
 rec, = guard_write.check(here.parent.parent / "local/replay/rec")
-failed = False
-for recording in args.recordings:
+
+
+def prepare(recording):
     name = f"{recording.stem}-{args.fps}fps"
     frames = rec / name
     if not (frames / "done").exists():
@@ -48,8 +51,31 @@ for recording in args.recordings:
         lines.append(f"frames {at:.0f} {part.name} {args.fps} ocr={args.ocr}")
         at += stop - start + 30
     scenario.write_text("\n".join(lines + [f"end {at:.0f}", ""]))
-    command = [sys.executable, str(here / "run.py")] + (["--source", args.source] if args.source else []) + [str(scenario)]
-    run = subprocess.run(command, capture_output=True, text=True, check=False)
+    return recording, name, scenario, seconds
+
+
+def recognized(name):
+    """Whether every frame has its reading, so that a run of it does no recognizing and can go beside others."""
+    return all(jpg.with_name(jpg.name + ".vision").exists() for jpg in (rec / name).glob("*.jpg"))
+
+
+run_py = [sys.executable, str(here / "run.py")] + (["--source", args.source] if args.source else [])
+# Built once, so that runs at once do not wait for one another to build.
+subprocess.run(run_py + ["--build-only"], check=True)
+
+
+def play(prepared):
+    return subprocess.run(run_py + ["--no-build", str(prepared[2])], capture_output=True, text=True, check=False)
+
+
+prepared = [prepare(recording) for recording in args.recordings]
+alike = [args.jobs == 1 or recognized(name) for _, name, _, _ in prepared]
+# The first recognition of a recording is heavy: those are played one at a time, before the others start.
+cold = {number: play(one) for number, one in enumerate(prepared) if not alike[number]}
+warm = jobs.in_order(play, [one for number, one in enumerate(prepared) if alike[number]], args.jobs)
+failed = False
+for number, (recording, name, scenario, seconds) in enumerate(prepared):
+    run = cold[number] if number in cold else next(warm)
     out = rec / f"{name}-{args.ocr}ms.out"
     out.write_text(run.stdout + run.stderr)
     failed |= run.returncode != 0
