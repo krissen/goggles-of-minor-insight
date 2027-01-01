@@ -237,6 +237,13 @@ final class RaidReaderTests: XCTestCase {
         }
     }
 
+    /// The reads of the cost page before a counted start do not vote on the next one's cost (#108).
+    func testACountedStartEndsTheVoteOnTheCost() {
+        let misread = Self.cost("DRACON", "9 650 orns"), started = Self.started("DRACON")
+        let events = Self.events([(1, misread), (2, misread), (4, started), (6, Self.cost("DRACON")), (8, started)])
+        XCTAssertEqual(Self.starts(events).map(\.cost), [9650, 650])
+    }
+
     func testNoStartIsAwaitedAfterTheList() {
         var reader = RaidReader()
         let at = { Date(timeIntervalSince1970: $0) }
