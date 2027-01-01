@@ -1,5 +1,5 @@
-# A finished war read whole is scrolled on, faster than the frames are read: nothing is missed, and the frames that wait
-# are dropped, since there is nothing more in them. Names are invented.
+# A finished war read whole is scrolled on, faster than the frames are read: every frame that is kept is
+# read, since only the reading tells which war it is of, and nothing is said to be missed. Names are invented.
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -344,6 +344,6 @@ at 27.2 f12
 at 27.8 f13
 end 70
 once 0 20 pairs in each list.
-expect 20 end stop dropped: the war is read
+never 20 end stop dropped
 expect 20 end reading caught up
 never 0 end TOLD  Some stops were missed
