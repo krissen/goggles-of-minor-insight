@@ -1226,8 +1226,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Counts a kingdom raid that the player starts.
     private func raid(_ found: [(box: CGRect, text: String)], at time: Date) {
         guard RaidLog.isOn() else { return }
-        let button = found.first { $0.text.contains("START RAID") }.map { Double(1 - $0.box.midY) }
-        for event in raids.read(found.map(\.text), at: time, button: button, hold: looks.sync { raidHold }) {
+        for event in raids.read(found.map(\.text), at: time, hold: looks.sync { raidHold }) {
             Self.note(event.line)
             guard case .started(let start) = event else { continue }
             let raid = RaidLog.Entry(date: start.time, raid: start.raid, cost: start.cost,

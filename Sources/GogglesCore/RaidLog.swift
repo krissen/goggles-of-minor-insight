@@ -264,6 +264,7 @@ extension RaidReader.Event {
             "raid: hold on \(raid): " + (seen.orange == 0 ? "no orange, \(seen.looks) looks"
                 : String(format: "orange in %d of %d looks, up to %d %%, from %.1f to %.1f s before its started page was seen",
                          seen.orange, seen.looks, Int(seen.most * 100), seen.first, seen.last))
+                + String(format: ", at most %.1f s between looks", seen.gap) + (seen.orange > 0 || seen.unheld ? "" : ", so a hold can have been missed")
         case .notCounted(let raid, .noCostPage): "raid: \(raid) not counted: no cost page read before it"
         case .notCounted(let raid, .otherName(let other)): "raid: \(raid) not counted: the cost page was of \(other)"
         case .notCounted(let raid, .noHold): "raid: \(raid) not counted: START RAID was not seen held, so another player may have started it"

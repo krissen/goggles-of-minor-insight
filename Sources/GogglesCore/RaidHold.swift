@@ -10,27 +10,41 @@ public struct RaidHold {
     public static let width = 72, height = 164
     /// The button at rest has an orange edge, which measures up to an eighth of it.
     public static let orange = 0.2
-    /// How long before "Started:" the orange counts.
-    static let window: TimeInterval = 10
+    /// How long before the cost page was last read the orange counts. The first orange of a hold is at most 5 s from the started page.
+    static let window: TimeInterval = 6
+    /// Shorter than the 0.77 s that a finished hold is orange without a break, so a look at least this often sees it.
+    static let blind: TimeInterval = 0.7
     /// shortcut: looks this much older than the newest are forgotten; longer only if stops are ever read later.
     private static let kept: TimeInterval = 60
 
-    /// What was seen of a button before its raid was started: in how many of the looks it was orange and how far, and how
-    /// long before the started page was seen, in seconds.
+    /// What was seen of a button before its raid was started: in how many of the looks it was orange and how far, how
+    /// long before the started page was seen, in seconds, and the longest time without a look.
     public struct Seen: Equatable {
         public let orange: Int, looks: Int
         public let most: Double
-        public let first, last: TimeInterval
+        public let first, last, gap: TimeInterval
+
+        /// No orange, though the looks came often enough to have seen a hold.
+        public var unheld: Bool { orange == 0 && gap < RaidHold.blind }
     }
 
-    private var looks: [(seen: Date, rows: [Double])] = []
+    private var looks: [(seen: Date, part: Double)] = []
 
     public init() {}
 
     /// `pixels` is `area` as red, green, blue and alpha, a byte each.
     public mutating func look(_ pixels: [UInt8], at seen: Date) {
+        look(filled: Self.filled(Self.rows(pixels)), at: seen)
+    }
+
+    mutating func look(filled: Double, at seen: Date) {
         looks.removeAll { $0.seen < seen - Self.kept }
-        looks.append((seen, Self.rows(pixels)))
+        looks.append((seen, filled))
+    }
+
+    /// As `filled(_:at:)`, wherever in the area the button stands: it moves with the options, and a slow phone may not have read where it was held.
+    public static func filled(_ rows: [Double]) -> Double {
+        (0..<height).map { filled(rows, at: area.minY + (Double($0) + 0.5) / Double(height) * area.height) }.max()!
     }
 
     /// `area` of a frame, as `look` takes it, or nil if the frame is neither BGRA nor 420 in two planes of bytes. Read
@@ -91,12 +105,13 @@ public struct RaidHold {
         }
     }
 
-    /// What the looks from after `since` to `time` saw of the button, which was read at the places `ys`.
-    func seen(at ys: [Double], since: Date, to time: Date) -> Seen {
-        let between = looks.filter { $0.seen > max(since, time - Self.window) && $0.seen < time }
-        let filled = between.map { look in (seen: look.seen, part: ys.map { Self.filled(look.rows, at: $0) }.max() ?? 0) }
-        let orange = filled.filter { $0.part >= Self.orange }
-        return Seen(orange: orange.count, looks: between.count, most: filled.map(\.part).max() ?? 0,
-                    first: orange.first.map { time.timeIntervalSince($0.seen) } ?? 0, last: orange.last.map { time.timeIntervalSince($0.seen) } ?? 0)
+    /// What the looks between `since` and `time` saw.
+    func seen(since: Date, to time: Date) -> Seen {
+        let between = looks.filter { $0.seen > since && $0.seen < time }
+        let orange = between.filter { $0.part >= Self.orange }
+        let times = [since] + between.map(\.seen) + [time]
+        return Seen(orange: orange.count, looks: between.count, most: between.map(\.part).max() ?? 0,
+                    first: orange.first.map { time.timeIntervalSince($0.seen) } ?? 0, last: orange.last.map { time.timeIntervalSince($0.seen) } ?? 0,
+                    gap: zip(times, times.dropFirst()).map { $1.timeIntervalSince($0) }.max()!)
     }
 }

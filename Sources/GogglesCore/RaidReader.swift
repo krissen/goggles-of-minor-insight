@@ -1,7 +1,7 @@
 import Foundation
 
 /// Tells from the game's texts that the player started a kingdom raid: the raid's page with its cost, then within
-/// `limit` seconds the same raid's page as started, with START RAID seen held before it. docs/developer/prior-art.md says how this was measured.
+/// `limit` seconds the same raid's page as started, with START RAID seen held before it if it was looked at. docs/developer/prior-art.md says how this was measured.
 public struct RaidReader {
     public struct Start: Equatable {
         public let raid: String
@@ -13,12 +13,12 @@ public struct RaidReader {
     /// From the last read of the cost page to the first of the started page.
     public static let limit: TimeInterval = 10
 
-    /// The reads of cost pages, the lists of raids and the started pages counted, each at the time the screen was seen.
+    /// The reads of cost pages, the lists of raids and the started pages settled (counted, or another player's), each at the time the screen was seen.
     /// A kept stop is read after newer frames, so what a started page follows is found by those times, not by which was
     /// read first.
-    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date, button: Double?)] = []
+    private var costs: [(raid: String, cost: Int, signed: Bool, seen: Date)] = []
     private var lists: [Date] = []
-    private var counted: [Date] = []
+    private var settled: [Date] = []
     /// shortcut: what is this much older than the newest read is forgotten; longer only if stops are ever read later.
     private static let kept: TimeInterval = 600
     /// What was last said of a cost page, and the started page on the screen, so that neither is said at every read.
@@ -33,9 +33,9 @@ public struct RaidReader {
         self.names = Dictionary(names.map { (War.letters($0), $0) }, uniquingKeysWith: { first, _ in first })
     }
 
-    /// Until when the newest cost page can still be followed by its start: not after the list or a count.
+    /// Until when the newest cost page can still be followed by its start: not after the list or a settled start.
     public var startBy: Date? {
-        guard let last = costs.map(\.seen).max(), !(lists + counted).contains(where: { $0 >= last }) else { return nil }
+        guard let last = costs.map(\.seen).max(), !(lists + settled).contains(where: { $0 >= last }) else { return nil }
         return last + Self.limit
     }
 
@@ -45,9 +45,9 @@ public struct RaidReader {
     }
 
     /// What one read of the screen's lines, in reading order, changes. At most one `started` for one start. `time` is
-    /// when the screen was seen: a kept stop can be read after newer frames. `button` is where START RAID was read, in parts
-    /// of the screen from its top, and `hold` what was seen of it.
-    public mutating func read(_ lines: [String], at time: Date, button: Double? = nil, hold: RaidHold? = nil) -> [Event] {
+    /// when the screen was seen: a kept stop can be read after newer frames. `hold` is what was
+    /// seen of START RAID while the screen was looked at; without it every start counts.
+    public mutating func read(_ lines: [String], at time: Date, hold: RaidHold? = nil) -> [Event] {
         forget(before: time - Self.kept)
         if lines.contains(where: { $0.contains("KINGDOM RAIDS") }) {
             lists.append(time)
@@ -70,7 +70,7 @@ public struct RaidReader {
         }
         showing = nil
         guard lines.contains(where: { $0.contains("START RAID") }), let (cost, signed) = lines.lazy.compactMap(Self.cost).first else { return said }
-        costs.append((raid, cost, signed, time, button))
+        costs.append((raid, cost, signed, time))
         // Only the newest cost page is said.
         guard !costs.contains(where: { $0.seen > time }), let page = page(at: time), saidCost.map({ !same($0.raid, page.raid) || $0.cost != page.cost }) ?? true
         else { return said }
@@ -78,7 +78,7 @@ public struct RaidReader {
         return said + [.costPage(raid: page.raid, cost: page.cost)]
     }
 
-    /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list or the counted
+    /// The cost page a screen seen at `time` follows: the reads of the last one's raid, from after the list or the settled
     /// start before it and at most `limit` seconds apart.
     private func page(at time: Date) -> (raid: String, cost: Int, unsure: Bool, seen: Date)? {
         let before = costs.filter { $0.seen <= time }.sorted { $0.seen < $1.seen }
@@ -87,7 +87,7 @@ public struct RaidReader {
         var signed: Set<Int> = last.signed ? [last.cost] : []
         for read in before.dropLast().reversed() {
             guard same(read.raid, last.raid), from.timeIntervalSince(read.seen) <= Self.limit,
-                  !(lists + counted).contains(where: { $0 > read.seen && $0 < from }) else { break }
+                  !(lists + settled).contains(where: { $0 > read.seen && $0 < from }) else { break }
             (first, from) = (read.raid, read.seen)
             votes[read.cost, default: 0] += 1
             if read.signed { signed.insert(read.cost) }
@@ -105,17 +105,18 @@ public struct RaidReader {
             // A kept stop can be read late, and show what was on the screen before the cost page.
             return costs.isEmpty ? not(.noCostPage) : events
         }
-        // The same start as one counted, unless a cost page was seen between the two.
-        let again = counted.contains { other in !costs.contains { $0.seen > min(other, time) && $0.seen <= max(other, time) } }
+        // The same start as one settled, unless a cost page was seen between the two.
+        let again = settled.contains { other in !costs.contains { $0.seen > min(other, time) && $0.seen <= max(other, time) } }
         guard !again, !lists.contains(where: { $0 > page.seen && $0 < time }) else { return not(.noCostPage) }
         guard same(page.raid, raid) else { return not(.otherName(page.raid)) }
-        // The button moves when the options are opened, and a hold can be over before the page is read.
-        let since = (lists + counted).filter { $0 < time }.max() ?? .distantPast
-        let held = hold?.seen(at: costs.filter { $0.seen > since && $0.seen < time }.compactMap(\.button), since: since, to: time)
+        // A hold can be over before its page is read.
+        let since = (lists + settled).filter { $0 < time }.max() ?? .distantPast
+        let held = hold?.seen(since: max(since, page.seen - RaidHold.window), to: time)
         if new, let held { events.append(.held(raid: page.raid, held)) }
         guard time.timeIntervalSince(page.seen) <= Self.limit else { return not(.limitPassed) }
-        if let held, held.orange == 0 { return not(.noHold) }
-        counted.append(time)
+        // Settled also when it is not counted, or the looks at the pages that follow would be asked next.
+        settled.append(time)
+        if let held, held.unheld { return not(.noHold) }
         saidCost = nil
         events.append(.started(Start(raid: page.raid, cost: page.cost, time: time, berserk: berserk)))
         return page.unsure ? events + [.noCoinRead(raid: page.raid, cost: page.cost)] : events
@@ -124,7 +125,7 @@ public struct RaidReader {
     private mutating func forget(before time: Date) {
         costs.removeAll { $0.seen < time }
         lists.removeAll { $0 < time }
-        counted.removeAll { $0 < time }
+        settled.removeAll { $0 < time }
     }
 
     /// The listed name that was read: the one with the same letters, else the only nearest one with at most one
