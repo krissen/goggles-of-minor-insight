@@ -28,6 +28,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `front T on` / `off` | The app itself comes in front, or the game does. A build that does not ask says so and reads on. |
 | `freeze T SECONDS` | The app stands still where it reads from T: what was to happen meanwhile happens after. |
 | `line Y` | A frame line of the War page under the screen it follows, from the top: it ends a list. |
+| `plain` | The screen is black under its rows. Use it for a page that is scrolled, since the background of the others would stand still. |
 | `like NAME` | The screen is drawn on the background of the screen NAME: the same page, as the stop detector sees it. |
 | `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |
 | `screenshots T NAME...` | The screens chosen as screenshots. |

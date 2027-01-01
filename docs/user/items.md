@@ -1,6 +1,6 @@
 # Items
 
-The Items row on the Start tab shows the last item that was read. An orange mark means that the app cannot tell the item's quality yet. Scroll slowly down to "Slots" in the game to finish it. The mark goes away when the quality is found, or when you open another item.
+The Items row on the Start tab shows the last item that was read. An orange mark means that the app cannot tell the item's quality yet. Scroll slowly down to "Slots" in the game to finish it. With a scroll-on signal chosen under [Notifications](notifications.md), each stop on the way down an item with adornments is signalled until Slots is read, also when its quality is told at once and for a celestial weapon. An item without adornments gives no signal. The mark goes away when the quality is found, or when you open another item.
 
 ## From screenshots
 

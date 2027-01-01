@@ -28,4 +28,4 @@ screen top ocr=400
 at 0.5 top
 end 6
 expect 0 end stop signal: vibration asked, times: 2
-never 0 end TOLD  Stop taken
+never 0 end TOLD  Picture taken

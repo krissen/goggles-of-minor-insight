@@ -6,7 +6,7 @@ final class OwnNoticesTests: XCTestCase {
     private let sent: OwnNotices = {
         var sent = OwnNotices()
         sent.add(title: "190% Asgard Helmet", body: "Ornate Shocking Asgard Helmet, level 1.")
-        sent.add(title: "Stop taken", body: "Scroll on.")
+        sent.add(title: "Picture taken", body: "Scroll on.")
         sent.add(title: "Scanning the kingdom war", body: "Scroll on to the end of both Attack and Defense.")
         sent.add(title: "Kingdom war read", body: "The war is already read. 26 pairs seen,\nnothing new.")
         return sent
@@ -17,11 +17,11 @@ final class OwnNoticesTests: XCTestCase {
     }
 
     func testANoticeReachesUnderItsLastLine() throws {
-        XCTAssertEqual(try XCTUnwrap(reach(["Stop taken", "Scroll on.", "Birch"])), 0.151, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(reach(["Picture taken", "Scroll on.", "Birch"])), 0.151, accuracy: 0.0001)
         XCTAssertEqual(try XCTUnwrap(reach(["Scanning the kingdom war", "Scroll on to the end of both Attack", "and Defense.", "KINGDOM WAR"])), 0.177, accuracy: 0.0001)
         // While it slides in, and as the phone reads it: run together with what shines through, a letter wrong, the time beside it.
-        XCTAssertNotNil(reach(["Stop taken", "Scroll on."], from: 0.077))
-        XCTAssertNotNil(reach(["Stop taken", "Scroll on.ter Dorado"]))
+        XCTAssertNotNil(reach(["Picture taken", "Scroll on."], from: 0.077))
+        XCTAssertNotNil(reach(["Picture taken", "Scroll on.ter Dorado"]))
         XCTAssertNotNil(reach(["Scanning the kingdom war nu", "Scroll on to the end of both Attaek"]))
         XCTAssertNotNil(reach(["Ornate AriScanning the kingdom war", "0Scroll on to the end of both Attack"]))
         XCTAssertNotNil(reach(["Scanning the king…", "Scroll on to the end of both Attack"]))
@@ -32,9 +32,9 @@ final class OwnNoticesTests: XCTestCase {
         XCTAssertNil(reach(["190% Asgard Helmet", "Inventory"]))
         XCTAssertNil(reach(["190% Asgard Helmet", "Level 1"]))
         // The same words further down, on a page that lists them.
-        XCTAssertNil(sent.reach([(0.40, "Stop taken"), (0.426, "Scroll on.")]))
+        XCTAssertNil(sent.reach([(0.40, "Picture taken"), (0.426, "Scroll on.")]))
         XCTAssertNil(reach(["Another app", "Scroll on."]))
-        XCTAssertNil(OwnNotices().reach([(0.095, "Stop taken"), (0.121, "Scroll on.")]))
+        XCTAssertNil(OwnNotices().reach([(0.095, "Picture taken"), (0.121, "Scroll on.")]))
     }
 
     func testTheLastOnesAreKeptAndOutliveTheRun() throws {
@@ -42,7 +42,7 @@ final class OwnNoticesTests: XCTestCase {
         for number in 0..<39 { many.add(title: "\(number)% Helmet", body: "Broken Helmet, level \(number).") }
         let read = try JSONDecoder().decode(OwnNotices.self, from: JSONEncoder().encode(many))
         XCTAssertEqual(read, many)
-        XCTAssertNil(read.reach([(0.095, "Stop taken"), (0.121, "Scroll on.")]))
+        XCTAssertNil(read.reach([(0.095, "Picture taken"), (0.121, "Scroll on.")]))
         XCTAssertNotNil(read.reach([(0.095, "Kingdom war read"), (0.121, "The war is already read. 26 pairs seen,")]))
     }
 

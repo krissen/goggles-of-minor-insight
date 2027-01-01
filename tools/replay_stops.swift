@@ -7,7 +7,8 @@
 // The recordings are <name>.mp4, and a track is <name>-10.txt as tools/stitch_war.swift writes it with --fps 10:
 // With --clip instead it takes one recording of the phone and says, for each stop the detector takes, when it is, how
 // much it differs from the stop kept before, and how far the page has moved since then: a stop with no movement is
-// one the page did not call for (a banner, a lit button, a figure that moves).
+// one the page did not call for (a banner, a lit button, a figure that moves). The last figure is what differs of the two
+// pages laid over each other, as a part of how much they vary themselves: under 0.7 for a page that is scrolled.
 //
 //   /tmp/replay_stops --clip REC.mov
 //
@@ -94,8 +95,9 @@ struct Replay {
             }
             let best = (-150...150).min { apart($0) < apart($1) }!
             if best == 0 { unmoved += 1 }
-            print(String(format: "%6.1f s: %.2f %% from the stop kept at %.1f s; the page moved %d of %d rows (%.2f %% left), %.2f %% unmoved", time,
-                         StopDetector.difference(grey, last.grey) * 100, last.time, best, height, apart(best) * 100, apart(0) * 100))
+            print(String(format: "%6.1f s: %.2f %% from the stop kept at %.1f s; the page moved %d of %d rows (%.2f %% left), %.2f %% unmoved; %.2f of its own variation", time,
+                         StopDetector.difference(grey, last.grey) * 100, last.time, best, height, apart(best) * 100, apart(0) * 100,
+                         StopDetector.change(from: last.grey, to: grey, width: width)))
             before = (time, grey)
         }
         print("\(count) stops, \(unmoved) with the page where it was")

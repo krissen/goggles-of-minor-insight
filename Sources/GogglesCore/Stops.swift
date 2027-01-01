@@ -13,6 +13,8 @@ public struct StopDetector {
     private var still: Double?
     private var told = false
     private var kept: [UInt8]?
+    /// The stop kept before the one that `take` gave last.
+    public private(set) var before: [UInt8]?
 
     public init(limit: Double = 0.005, hold: Double = 0.2) {
         (self.limit, self.hold) = (limit, hold)
@@ -42,8 +44,45 @@ public struct StopDetector {
         told = true
         // The bottom two thirds: the pictures are rows from the top, so these are the end of the array.
         if let kept, Self.difference(grey, kept) < limit || Self.difference(Array(grey.suffix(grey.count * 2 / 3)), Array(kept.suffix(grey.count * 2 / 3))) < limit { return false }
-        kept = grey
+        (before, kept) = (kept, grey)
         return true
+    }
+
+    /// Under this `change` the picture is the page of the last one scrolled up or down, and not another page. Measured on
+    /// recordings of the record and of adorned items: 60 of 61 scrolls are under it, the other one being of nearly a whole
+    /// screen, and 12 of 789 pairs of unrelated pages.
+    public static let scrollLimit = 0.7
+
+    /// What differs of two pictures once they are laid over each other where they fit best, as a part of how much they vary
+    /// themselves. At least 40 rows lie over each other: with fewer, more unrelated pages fit by chance.
+    public static func change(from last: [UInt8], to next: [UInt8], width: Int) -> Double {
+        let rows = next.count / width
+        guard last.count == next.count, rows > 160 else { return .infinity }
+        // The top quarter is left out, where a tall banner can lie; every third column is enough.
+        let top = rows / 4, columns = Array(stride(from: 0, to: width, by: 3))
+        func sums(_ grey: [UInt8]) -> [Int] { (0..<rows).map { row in columns.reduce(0) { $0 + Int(grey[row * width + $1]) } } }
+        let (lastSums, nextSums) = (sums(last), sums(next))
+        return last.withUnsafeBufferPointer { last in
+            next.withUnsafeBufferPointer { next in
+                var best = Double.infinity
+                for shift in -(rows - top - 40)...(rows - top - 40) {
+                    let from = max(top, top - shift), to = min(rows, rows - shift)
+                    guard to - from >= 40 else { continue }
+                    let count = (to - from) * columns.count
+                    let nextMean = nextSums[from..<to].reduce(0, +) / count, lastMean = lastSums[(from + shift)..<(to + shift)].reduce(0, +) / count
+                    var (apart, varies) = (0, 0)
+                    for row in from..<to {
+                        for column in columns {
+                            let a = Int(next[row * width + column]), b = Int(last[(row + shift) * width + column])
+                            apart += abs(a - b)
+                            varies += abs(a - nextMean) + abs(b - lastMean)
+                        }
+                    }
+                    best = min(best, Double(apart) / max(Double(varies) / 2, Double(count)))
+                }
+                return best
+            }
+        }
     }
 }
 
