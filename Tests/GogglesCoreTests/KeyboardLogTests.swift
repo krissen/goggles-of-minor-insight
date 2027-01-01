@@ -20,8 +20,20 @@ final class KeyboardLogTests: XCTestCase {
         XCTAssertEqual(KeyboardLogFile.append("c\n", to: []), "no folder")
     }
 
-    /// A switch that cannot be read, or that the app has not written yet, leaves the log on.
-    func testOnlyAnOffThatIsReadStopsTheLog() {
-        XCTAssertEqual([nil, "on", "off"].map(KeyboardLogFile.wanted), [true, true, false])
+    /// The switch is off until the player turns it on, also before the app has written it.
+    func testOnlyAnOnThatIsReadKeepsTheLog() {
+        XCTAssertEqual([nil, "", "on", "off"].map(KeyboardLogFile.wanted), [false, false, true, false])
+    }
+
+    func testAnOffThatIsReadRemovesTheLogAndASwitchThatIsNotReadLeavesIt() throws {
+        let log = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: log) }
+        for (stored, stays) in [(nil, true), ("on", true), ("off", false)] as [(String?, Bool)] {
+            XCTAssertNil(KeyboardLogFile.append("a\n", to: [log]))
+            KeyboardLogFile.removeUnwanted([log], stored: stored)
+            XCTAssertEqual(FileManager.default.fileExists(atPath: log.path), stays, stored ?? "nil")
+        }
+        // Nothing there is no fault.
+        KeyboardLogFile.removeUnwanted([log], stored: "off")
     }
 }

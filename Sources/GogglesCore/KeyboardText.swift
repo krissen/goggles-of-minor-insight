@@ -104,8 +104,14 @@ public enum KeyboardLogFile {
     /// Under Library: a Mac can fetch nothing at the shared folder's root.
     public static func shared(_ container: URL) -> URL { container.appending(path: "Library/" + name) }
 
-    /// The log is on unless the app's switch is read as off: the keyboard may not be able to read it.
-    public static func wanted(stored: String?) -> Bool { stored != "off" }
+    /// The log is off until the app's switch is read as on, also where the app has not yet been opened to write it.
+    public static func wanted(stored: String?) -> Bool { stored == "on" }
+
+    /// Removes the log when the switch is read as off. One that is not read says nothing, and the log stays.
+    public static func removeUnwanted(_ files: [URL], stored: String?) {
+        guard stored == "off" else { return }
+        for file in files { try? FileManager.default.removeItem(at: file) }
+    }
 
     /// Here and not with the diagnostics, as this file is all of them that the keyboard is built with.
     static func excludeFromBackup(_ url: URL) {

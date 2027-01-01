@@ -19,6 +19,8 @@ struct GogglesApp: App {
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
+        // Builds before 2027-01-01 kept one until the app had been opened.
+        if !SharedStore.diagnostics { SharedStore.removeKeyboardLog() }
         Self.shareLanguage()
         WarStore.joinDoubles()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
