@@ -2640,12 +2640,12 @@
         }
       }
     },
-    "On the item in lower quality: %@." : {
+    "On it, lower: %@." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I lägre kvalitet på föremålet: %@."
+            "value" : "På föremålet, lägre: %@."
           }
         }
       }
