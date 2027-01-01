@@ -125,7 +125,7 @@ def adornments_of(value):
     others under "or". Count and quality are the choice's, whichever of them they are written at.
     """
     # A bracket is read as "or ...", and what it joins with "+" is one choice, not two adornments.
-    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASEGNORECASE)
+    value = re.sub(r"\(\s*(?:opt\w*\s*:|or\b)\s*((?:[^()]|\([^()]*\))*)\)?", lambda m: f" or {m[1].replace(' + ', chr(0))}, ", value, flags=re.IGNORECASE)
     # "Ashen/Ruby" is one name written with a slash; two names have a space in one of them.
     value = re.sub(r"(^|[,\n+]\s*)((?:\d+x\s+)?[A-Za-z']+)/(?=[A-Za-z']+\s*(?:$|[,\n+]))", r"\1\2 ", value)
     # "ashen/crimson pinions" is Ashen Pinions or Crimson Pinions.
