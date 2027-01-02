@@ -7,6 +7,7 @@ struct AboutView: View {
     static let email = "goggles.gomi.app@gmail.com"
     private static let repository = "https://github.com/krissen/goggles-of-minor-insight"
     @Environment(\.openURL) private var openURL
+    @State private var showsIntro = false
 
     var body: some View {
         ThemedForm {
@@ -33,6 +34,8 @@ struct AboutView: View {
                 Heading("Developer")
             }
             Section {
+                Button("Introduction") { showsIntro = true }
+                    .sheet(isPresented: $showsIntro) { IntroView() }
                 link("Documentation", Self.repository + "#documentation")
                 link("Report a fault", Self.repository + "/issues")
                 link("Source code", Self.repository)

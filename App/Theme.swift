@@ -31,7 +31,7 @@ enum Look {
         case .terminal: return .system(style, design: .monospaced)
         case .game:
             // The system's own sizes at the standard text size.
-            let sizes: [Font.TextStyle: CGFloat] = [.title2: 22, .title3: 20, .headline: 17, .callout: 16, .footnote: 13, .caption2: 11]
+            let sizes: [Font.TextStyle: CGFloat] = [.title2: 22, .title3: 20, .headline: 17, .callout: 16, .subheadline: 15, .footnote: 13, .caption2: 11]
             return .custom(heading ? Self.headings : Self.text, size: sizes[style] ?? 17, relativeTo: style)
         }
     }
@@ -256,13 +256,15 @@ struct Heading: View {
 
 /// The heading of a part of a section, a level under `Heading`.
 struct SubHeading: View {
+    @Environment(\.look) private var look
     private let title: Text
 
     init(_ title: LocalizedStringKey) { self.title = Text(title) }
     init(verbatim title: String) { self.title = Text(verbatim: title) }
 
     var body: some View {
-        title.lookFont(.subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
+        // In the game's look it is as large as the rows under it: at the system's 15 points it read as less than they are.
+        title.font(look == .game ? .custom(Look.text, size: 17, relativeTo: .subheadline) : look.font(.subheadline) ?? .subheadline).bold().foregroundStyle(.secondary).accessibilityAddTraits(.isHeader)
     }
 }
 

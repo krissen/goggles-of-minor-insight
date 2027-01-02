@@ -1,6 +1,7 @@
 #!/bin/bash
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
+# UI_STYLE=dark sets the simulator dark, which only the system's look follows (default light).
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
 # raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
@@ -15,6 +16,8 @@
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
 # PREVIEW_ARGS="-stopSignal vibration -notice-war <false/>" starts the pages with those settings.
+# PREVIEW_PROBE=<file.swift> runs that UI test against the app as it starts, in place of the pictures of the pages; see
+# tools/intro_probe.sh.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
@@ -477,6 +480,8 @@ struct PreviewPage: View {
             case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
             case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
             case "sheet": SheetPage(capture: capture)
+            // The introduction over Start, as the first launch shows it.
+            case "intro": StartView(capture: capture).sheet(isPresented: .constant(true)) { IntroView() }
             default: StartView(capture: capture)
             }
         }
@@ -527,8 +532,54 @@ targets:
     settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: preview.goggles, SWIFT_VERSION: "5.0", SUPPORTS_MACCATALYST: "YES", DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO", TARGETED_DEVICE_FAMILY: "1,2", CODE_SIGN_IDENTITY: "-"}}
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
+if [ -n "${PREVIEW_PROBE:-}" ]; then
+    # The app's own start in place of the preview's, with its question about notifications.
+    /usr/bin/sed -i '' 's/^@main struct Preview/struct Preview/' "$work/Sources/Stand.swift"
+    /usr/bin/sed -i '' 's/^struct GogglesApp: App/@main struct GogglesApp: App/' "$work/Sources/GogglesApp.swift"
+    /usr/bin/sed -i '' 's/func requestNotifications() async {}$/func requestNotifications() async { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }/' "$work/Sources/Stand.swift"
+    /usr/bin/sed -i '' 's/^import SwiftUI$/import SwiftUI; import UserNotifications/' "$work/Sources/Stand.swift"
+    mkdir "$work/UITests"
+    cp "$PREVIEW_PROBE" "$work/UITests/Probe.swift"
+    echo "let probeOut = \"$out\"" >"$work/UITests/Out.swift"
+    cat >>"$work/project.yml" <<YML
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: Preview}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-"}}
+schemes:
+  Preview:
+    build: {targets: {Preview: all, UITests: [test]}}
+    test: {targets: [UITests]}
+YML
+fi
 (cd "$work" && xcodegen generate >/dev/null)
 mkdir -p "$work/home/Documents" "$work/home/Library"
+if [ -n "${PREVIEW_PROBE:-}" ]; then
+    step "booting the simulator"
+    boot
+    probe() {
+        xcodebuild "$@" -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/build" >"$work/probe.log" 2>&1 ||
+            { grep -E 'error:|failed|BUILD' "$work/probe.log" | tail -20 >&2; exit 1; }
+    }
+    step "building"
+    probe build-for-testing
+    # In this order: a clean installation closed with the button, another one dragged down, then the file emptied.
+    for name in testButton testDragged testEmptiedFile; do
+        step "$name"
+        case $name in
+        testDragged) xcrun simctl uninstall "$device" preview.goggles ;;
+        testEmptiedFile) : >"$(xcrun simctl get_app_container "$device" preview.goggles data)/Documents/intro.json" ;;
+        esac
+        probe test-without-building "-only-testing:UITests/Probe/$name"
+        echo "passed $name"
+    done
+    step 'done'
+    echo "$out"
+    exit 0
+fi
 step "building"
 # Half the cores: a build on all of them alone drives the load towards the limit.
 destination='generic/platform=iOS Simulator'
@@ -552,6 +603,7 @@ while load=$(load_now); above "$load" "$limit"; do
 done
 [ -z "${PREVIEW_APPEARANCE:-}" ] || xcrun simctl ui "$device" appearance "$PREVIEW_APPEARANCE"
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
+[ -z "${UI_STYLE:-}" ] || xcrun simctl ui "$device" appearance "$UI_STYLE"
 step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
@@ -561,7 +613,7 @@ sleep 10
 fi
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day intro}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
