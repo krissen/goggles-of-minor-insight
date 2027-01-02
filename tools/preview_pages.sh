@@ -16,6 +16,8 @@
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
 # PREVIEW_ARGS="-stopSignal vibration -notice-war <false/>" starts the pages with those settings.
+# PREVIEW_PROBE=<file.swift> runs that UI test against the app as it starts, in place of the pictures of the pages; see
+# tools/intro_probe.sh.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
 # A run leaves the pictures and no simulator: its device, goggles-preview, is shut down and deleted when the run ends,
@@ -530,8 +532,54 @@ targets:
     settings: {base: {PRODUCT_BUNDLE_IDENTIFIER: preview.goggles, SWIFT_VERSION: "5.0", SUPPORTS_MACCATALYST: "YES", DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: "NO", TARGETED_DEVICE_FAMILY: "1,2", CODE_SIGN_IDENTITY: "-"}}
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
+if [ -n "${PREVIEW_PROBE:-}" ]; then
+    # The app's own start in place of the preview's, with its question about notifications.
+    /usr/bin/sed -i '' 's/^@main struct Preview/struct Preview/' "$work/Sources/Stand.swift"
+    /usr/bin/sed -i '' 's/^struct GogglesApp: App/@main struct GogglesApp: App/' "$work/Sources/GogglesApp.swift"
+    /usr/bin/sed -i '' 's/func requestNotifications() async {}$/func requestNotifications() async { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }/' "$work/Sources/Stand.swift"
+    /usr/bin/sed -i '' 's/^import SwiftUI$/import SwiftUI; import UserNotifications/' "$work/Sources/Stand.swift"
+    mkdir "$work/UITests"
+    cp "$PREVIEW_PROBE" "$work/UITests/Probe.swift"
+    echo "let probeOut = \"$out\"" >"$work/UITests/Out.swift"
+    cat >>"$work/project.yml" <<YML
+  UITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [{target: Preview}]
+    settings: {base: {GENERATE_INFOPLIST_FILE: YES, SWIFT_VERSION: "5.0", CODE_SIGN_IDENTITY: "-"}}
+schemes:
+  Preview:
+    build: {targets: {Preview: all, UITests: [test]}}
+    test: {targets: [UITests]}
+YML
+fi
 (cd "$work" && xcodegen generate >/dev/null)
 mkdir -p "$work/home/Documents" "$work/home/Library"
+if [ -n "${PREVIEW_PROBE:-}" ]; then
+    step "booting the simulator"
+    boot
+    probe() {
+        xcodebuild "$@" -jobs $(($(sysctl -n hw.ncpu) / 2)) -project "$work/Preview.xcodeproj" -scheme Preview \
+            -destination "platform=iOS Simulator,id=$device" -derivedDataPath "$work/build" >"$work/probe.log" 2>&1 ||
+            { grep -E 'error:|failed|BUILD' "$work/probe.log" | tail -20 >&2; exit 1; }
+    }
+    step "building"
+    probe build-for-testing
+    # In this order: a clean installation closed with the button, another one dragged down, then the file emptied.
+    for name in testButton testDragged testEmptiedFile; do
+        step "$name"
+        case $name in
+        testDragged) xcrun simctl uninstall "$device" preview.goggles ;;
+        testEmptiedFile) : >"$(xcrun simctl get_app_container "$device" preview.goggles data)/Documents/intro.json" ;;
+        esac
+        probe test-without-building "-only-testing:UITests/Probe/$name"
+        echo "passed $name"
+    done
+    step 'done'
+    echo "$out"
+    exit 0
+fi
 step "building"
 # Half the cores: a build on all of them alone drives the load towards the limit.
 destination='generic/platform=iOS Simulator'

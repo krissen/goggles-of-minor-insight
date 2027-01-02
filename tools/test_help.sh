@@ -60,7 +60,7 @@ for tool in "$tmp"/repo/tools/* "$tmp"/repo/tools/replay/*; do
     case ${tool##*/} in
         # The replay runner's folder, scenarios and the two sources run.py builds into it; a table of data; what
         # measure_assessment.sh and check_notices_sv.py build; and those tried below, built as their heads say.
-        replay | scenarios | Main.swift | Shim.swift | specializations.json | measure_assessment.swift | notices_sv.swift) continue ;;
+        replay | scenarios | Main.swift | Shim.swift | specializations.json | measure_assessment.swift | notices_sv.swift | intro_probe.swift) continue ;;
         about_mock.swift | bar_icons.swift | item_list_mock.swift | kept_file_mock.swift | licences_mock.swift | measure_item_list.swift | measure_banner.swift | measure_cost.swift | measure_scroll_pages.swift | measure_tabs.swift | notice_matrix.swift | notice_mock.swift | read_item.swift | replay_stops.swift | start_heading.swift | start_rows.swift | stops_mock.swift | war_names.swift | measure_raid_log.swift | raid_views_mock.swift | measure_chart.swift) continue ;;
         # Not run by themselves: a module, the sourced lines, and the part of measure_assess.py that it builds.
         guard_write.py | jobs.py | usage.py | usage.sh | measure_assess.swift | war_count.swift | war_lines.swift | measure_raid.swift | mock_kit.swift) continue ;;
