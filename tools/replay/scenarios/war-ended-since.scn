@@ -1,5 +1,5 @@
-# A war read while it went on, and over when it is opened again: the player is asked to scroll both lists, and is then told
-# how it went, also when no duel has changed (#168). The look after that has nothing to tell. Names are invented.
+# A war read while it went on, and over when it is opened again: the player is told how it went once
+# every pair is seen, also when no duel has changed (#168) and soon after it was read (#178). The look after that has nothing to tell. Names are invented.
 screen going ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
@@ -92,7 +92,6 @@ at 70.5 further
 at 73 defence
 end 100
 once 0 20 pairs in each list.
-once 26 36 Scroll both lists for new outcomes.
+never 26 end This war was last read
 once 36 66 TOLD  Kingdom war read: Defeat
-once 66 end TOLD  Kingdom war
-once 66 end There is nothing more to scan.
+never 66 end TOLD  Kingdom war

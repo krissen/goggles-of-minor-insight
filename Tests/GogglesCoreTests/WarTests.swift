@@ -239,7 +239,7 @@ final class WarTests: XCTestCase {
     private func look(_ rows: [War.Row], _ log: inout WarLog, _ teller: inout WarTeller) -> WarNotice? {
         let before = log.wars
         log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-        return teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+        return teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows), now: log.wars.last!.read, quiet: 0)
     }
 
     /// Attack has three pairs and Defense three, both seen to their ends.
@@ -252,15 +252,17 @@ final class WarTests: XCTestCase {
     /// A look at a war: its screens, then the end of the look, so many seconds after the war was read.
     private func glance(_ screens: [[War.Row]], _ log: inout WarLog, at seconds: TimeInterval, file: StaticString = #filePath, line: UInt = #line) -> WarNotice? {
         var teller = WarTeller()
-        let readBefore = log.wars.last!.read
+        let readBefore = log.wars.last!.read, now = Date(timeIntervalSince1970: seconds)
+        let quiet = log.wars.last!.whole.map { now.timeIntervalSince($0) < 3600 } ?? false
         for (at, rows) in screens.enumerated() {
             let before = log.wars
             log.read(rows, at: Date(timeIntervalSince1970: seconds), day: "2026-01-01")
-            let said = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            let said = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows), now: now, quiet: 3600)
+            XCTAssertEqual(teller.isQuiet(log.wars.last!.id), quiet, file: file, line: line)
             // That the war is read already is told by the first screen and by no other, with the time of the look before.
-            XCTAssertEqual(said, at == 0 ? .already(read: readBefore, closed: before.last!.isClosed) : nil, file: file, line: line)
+            XCTAssertEqual(said, at == 0 && !quiet ? .already(read: readBefore, closed: before.last!.isClosed) : nil, file: file, line: line)
         }
-        return teller.finish(&log, now: Date(timeIntervalSince1970: seconds), quiet: 3600)
+        return teller.finish(&log)
     }
 
     /// The screens without the page's word for how the war ended.
@@ -285,7 +287,7 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
         // The look that read the war has said so, and ends without a word.
         XCTAssertNil(look(further + attackEnd, &log, &teller))
-        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
+        XCTAssertNil(teller.finish(&log))
         let held = log.wars[0].war
         // Its result is given, so that it is read already is all there is to say.
         XCTAssertNil(glance(wholeScreens, &log, at: 100))
@@ -319,14 +321,14 @@ final class WarTests: XCTestCase {
         var (log, teller) = (WarLog(), WarTeller())
         XCTAssertEqual(whole(&log, &teller), .read(pairs: 3))
         _ = look(turned, &log, &teller)
-        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600))
+        XCTAssertNil(teller.finish(&log))
     }
 
     /// Nothing can change in a war whose result the page gives, so a look that saw part of it asks for no more.
     func testAFinishedWarIsNotAskedToBeScrolledFurther() {
         var (log, teller) = (WarLog(), WarTeller())
         _ = whole(&log, &teller)
-        _ = teller.finish(&log, now: Date(timeIntervalSince1970: 0), quiet: 3600)
+        _ = teller.finish(&log)
         XCTAssertEqual(log.wars[0].war.outcome, "DEFEAT")
         XCTAssertNil(glance([top, further + attackEnd], &log, at: 100))
         // A new outcome is still told.
@@ -337,7 +339,7 @@ final class WarTests: XCTestCase {
         var notes: [String] = []
         _ = look(bare, &log, &teller)
         XCTAssertEqual(log.wars[0].war.unplaced, 1)
-        let told = teller.finish(&log, now: Date(timeIntervalSince1970: 4000), quiet: 3600) { notes.append($0) }
+        let told = teller.finish(&log) { notes.append($0) }
         if case .unplaced = told { XCTFail("asked to scroll again") }
         XCTAssertEqual(notes.first, "no notice of pairs without a list: the war is read and the page gives its result")
     }
@@ -376,12 +378,12 @@ final class WarTests: XCTestCase {
         let entry = WarLog.Entry(war: War(), day: "2027-01-01", read: Date(timeIntervalSince1970: 0), done: true)
         var log = WarLog(), teller = WarTeller(), notes: [String] = []
         log.wars = [entry]
-        XCTAssertNotNil(teller.already(entry))
+        XCTAssertNotNil(teller.already(entry, now: entry.read, quiet: 0))
         for goesOn in [true, false] {
-            XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 9), quiet: 3600, goesOn: goesOn) { notes.append($0) })
+            XCTAssertNil(teller.finish(&log, goesOn: goesOn) { notes.append($0) })
         }
         XCTAssertEqual(notes, Array(repeating: "no notice at the end of a look: none of the war's pairs was seen", count: 2))
-        XCTAssertNil(log.wars[0].toldNothing)
+        XCTAssertNil(log.wars[0].whole)
     }
 
     /// Seen on the phone: the notice came 20 s after the last pair was seen.
@@ -393,9 +395,9 @@ final class WarTests: XCTestCase {
         func see(_ rows: [War.Row]) {
             let before = log.wars
             log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows), now: log.wars.last!.read, quiet: 0)
         }
-        func tell(goesOn: Bool = true) -> WarNotice? { teller.finish(&log, now: Date(timeIntervalSince1970: 9), quiet: 3600, goesOn: goesOn) }
+        func tell(goesOn: Bool = true) -> WarNotice? { teller.finish(&log, goesOn: goesOn) }
         let screens = goingOn(wholeScreens)
         see(screens[0])
         XCTAssertNil(teller.seenWhole(log))
@@ -424,15 +426,15 @@ final class WarTests: XCTestCase {
             for (at, rows) in screens.enumerated() {
                 let before = log.wars
                 log.read(rows, at: Date(timeIntervalSince1970: time), day: "2026-01-01")
-                _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+                _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows), now: log.wars.last!.read, quiet: 0)
                 XCTAssertEqual(teller.walkOver(log.wars[0]), closed || at == 2)
             }
-            return teller.finish(&log, now: Date(timeIntervalSince1970: time), quiet: 3600)
+            return teller.finish(&log)
         }
         // Told of a minute ago, and a part of it once it has ended: the other list is still asked for.
         XCTAssertNotNil(walk(goingOn(wholeScreens), at: 0))
         let still = log
-        guard case .known(seen: 2, of: 6, open: _, left: _, result: nil) = walk([wholeScreens[0]], at: 60) else { return XCTFail("a part") }
+        guard case .known(seen: 2, of: 6, open: _, left: _, result: "Defeat") = walk([wholeScreens[0]], at: 60) else { return XCTFail("a part") }
         log = still
         let said = try XCTUnwrap(walk(wholeScreens, at: 60))
         guard case let .known(seen: 6, of: 6, open: open, left: nil, result: result?) = said else { return XCTFail("\(said)") }
@@ -501,7 +503,7 @@ final class WarTests: XCTestCase {
         for rows in goingOn(wholeScreens) + goingOn(wholeScreens) {
             let before = log.wars
             log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
-            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+            _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows), now: log.wars.last!.read, quiet: 0)
             over.append(teller.walkOver(log.wars[0]))
             ends.append(teller.walkEnds(log.wars[0]))
         }
@@ -554,7 +556,7 @@ final class WarTests: XCTestCase {
         log.removePair(log.wars[0].war.lines[2], in: id)
         XCTAssertEqual(log.wars[0].war.lines.count, 3)
         XCTAssertTrue(log.wars[0].isRead)
-        XCTAssertEqual(teller.already(log.wars[0]), .already(read: log.wars[0].read, closed: false, removed: 1))
+        XCTAssertEqual(teller.already(log.wars[0], now: log.wars[0].read, quiet: 0), .already(read: log.wars[0].read, closed: false, removed: 1))
         // Both halves of a duel removed are as many in each list too.
         log.removePair(log.wars[0].war.lines[0], in: id)
         XCTAssertTrue(log.wars[0].isRead)
@@ -573,24 +575,104 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(WarNotice.known(seen: 26, of: 26, open: 0).lookDetail, "The war is already read. 26 pairs seen, nothing new.")
     }
 
-    func testNothingNewIsSaidOnceInTheQuietTimeAndAChangeAlways() {
+    /// Seen on the phone (#178): a war read to its ends was asked to be scrolled again 37 seconds later.
+    func testAWarJustReadWholeIsQuietAndAChangeIsAlwaysTold() throws {
         var (log, teller) = (WarLog(), WarTeller())
         // A war that is going on: one whose result the page gives is asked for no more.
         for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
-        // Only the top of the page: the part that was seen is told, and does not start the quiet time.
-        XCTAssertEqual(glance(goingOn([top]), &log, at: 0), .known(seen: 2, of: 6, open: open(log)))
-        XCTAssertEqual(glance(goingOn(wholeScreens), &log, at: 1), .known(seen: 6, of: 6, open: open(log)))
-        XCTAssertNil(glance(goingOn(wholeScreens), &log, at: 3600))
-        XCTAssertNil(glance(goingOn([top]), &log, at: 3600))
-        XCTAssertEqual(glance([turned], &log, at: 3600), .changed(2, seen: 2, of: 6, open: open(log)))
-        XCTAssertEqual(glance(goingOn([top]), &log, at: 3601), .known(seen: 2, of: 6, open: open(log)))
+        XCTAssertEqual(log.wars[0].whole, Date(timeIntervalSince1970: 0))
+        // The time is saved, and a look at a part neither ends nor renews it.
+        log = try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log))
+        XCTAssertNil(glance(goingOn([top]), &log, at: 37))
+        XCTAssertNil(glance(goingOn([top]), &log, at: 3599))
+        XCTAssertEqual(glance(goingOn([top]), &log, at: 3600), .known(seen: 2, of: 6, open: open(log)))
+        XCTAssertEqual(glance(goingOn(wholeScreens), &log, at: 3601), .known(seen: 6, of: 6, open: open(log)))
+        // That look read both lists to their ends, and so does a quiet one.
+        XCTAssertNil(glance(goingOn(wholeScreens), &log, at: 7000))
+        XCTAssertNil(glance(goingOn([top]), &log, at: 10000))
+        XCTAssertEqual(glance([turned], &log, at: 10001), .changed(2, seen: 2, of: 6, open: open(log)))
+        // It has ended since: told with its score when every pair was seen, else with the word alone.
+        let still = log
+        let result = glance(wholeScreens, &log, at: 10002)
+        XCTAssertEqual(result?.lookDetail?.hasPrefix(log.wars[0].standing() + ". "), true)
+        log = still
+        XCTAssertEqual(glance([top], &log, at: 10002)?.lookDetail?.hasPrefix("Defeat. 2 of 6 pairs seen so far."), true)
+        // What a look reads after the last pair is no new reading of the whole war.
+        log = still
+        teller = WarTeller()
+        for (at, rows) in goingOn(wholeScreens + [top]).enumerated() {
+            let before = log.wars, now = Date(timeIntervalSince1970: 20000 + Double(at))
+            log.read(rows, at: now, day: "2026-01-01")
+            _ = teller.notice(for: log.wars[0], end: log.end(of: rows), before: before, seen: log.places(on: rows), now: now, quiet: 3600)
+            if at >= 2 { _ = teller.finish(&log, goesOn: at == 2) }
+        }
+        XCTAssertEqual(log.wars[0].whole, Date(timeIntervalSince1970: 20002))
+        // Saved before the time was kept.
+        log = still
+        log.wars[0].whole = nil
+        XCTAssertNotNil(glance(goingOn([top]), &log, at: 10003))
+    }
+
+    func testTheQuietTimeIsTheOneChosen() throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "quiet-\(UUID())"))
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        func isQuiet(after seconds: TimeInterval) -> Bool {
+            var teller = WarTeller()
+            let said = teller.already(log.wars[0], now: Date(timeIntervalSince1970: seconds), quiet: QuietTime.current(in: defaults))
+            XCTAssertEqual(said == nil, teller.isQuiet(log.wars[0].id))
+            return said == nil
+        }
+        XCTAssertEqual([isQuiet(after: 0), isQuiet(after: 599), isQuiet(after: 600)], [true, true, false])
+        defaults.set(0.0, forKey: QuietTime.key)
+        XCTAssertFalse(isQuiet(after: 0))
+        for chosen in QuietTime.choices.dropFirst() {
+            defaults.set(chosen, forKey: QuietTime.key)
+            XCTAssertEqual([isQuiet(after: chosen - 1), isQuiet(after: chosen)], [true, false])
+        }
+        XCTAssertTrue(QuietTime.choices.contains(QuietTime.standard))
+    }
+
+    /// Nor is the end of the walk felt, or a pair without a list asked for.
+    func testAQuietLookIsNotFeltAndAsksForNothing() {
+        let bare: [War.Row] = [(0.5, 0.45, 0.9, "VS"), (0.25, 0.45, 0.9, "Iris"), (0.75, 0.45, 0.9, "Juniper"),
+                               (0.25, 0.465, 0.7, "Level 250 Deity Ara"), (0.75, 0.465, 0.7, "Level 250 Deity Ara")]
+        for quiet in [0.0, 600] {
+            var (log, teller) = (WarLog(), WarTeller())
+            for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+            teller = WarTeller()
+            func see(_ rows: [War.Row]) -> Bool {
+                let before = log.wars, now = Date(timeIntervalSince1970: 37)
+                log.read(rows, at: now, day: "2026-01-01")
+                _ = teller.notice(for: log.wars[0], end: log.end(of: rows), before: before, seen: log.places(on: rows), now: now, quiet: quiet)
+                return teller.walkEnds(log.wars[0])
+            }
+            XCTAssertEqual(goingOn(wholeScreens).map(see), [false, false, quiet == 0])
+            _ = see(bare)
+            XCTAssertEqual(log.wars[0].war.unplaced, 1)
+            var notes: [String] = []
+            let told = teller.finish(&log) { notes.append($0) }
+            if case .unplaced = told { XCTAssertEqual(quiet, 0) } else { XCTAssertEqual(quiet, 600) }
+            XCTAssertEqual(notes.first, quiet == 0 ? nil : "no notice of pairs without a list: the war had just been read whole when the look began")
+        }
+    }
+
+    func testAWarReadInPartHasNoQuietTime() {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn([top, further + attackEnd]) { _ = look(rows, &log, &teller) }
+        XCTAssertNil(log.wars[0].whole)
+        let before = log.wars
+        teller = WarTeller()
+        log.read(goingOn([top])[0], at: Date(timeIntervalSince1970: 37), day: "2026-01-01")
+        XCTAssertEqual(teller.notice(for: log.wars[0], end: nil, before: before, now: Date(timeIntervalSince1970: 37), quiet: 3600), .begun)
+        XCTAssertFalse(teller.isQuiet(log.wars[0].id))
     }
 
     func testALookThatSawAllOfOneListNamesTheOther() {
         var (log, teller) = (WarLog(), WarTeller())
         // A war that is going on: one whose result the page gives is asked for no more.
         for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
-        XCTAssertEqual(glance(goingOn([top, further + attackEnd]), &log, at: 0), .known(seen: 3, of: 6, open: open(log), left: .defence))
+        XCTAssertEqual(glance(goingOn([top, further + attackEnd]), &log, at: 3600), .known(seen: 3, of: 6, open: open(log), left: .defence))
         XCTAssertEqual(WarNotice.known(seen: 13, of: 26, open: 0, left: .defence).lookDetail, "13 of 26 pairs seen so far. Scroll Defense as well.")
         XCTAssertEqual(WarNotice.changed(1, seen: 13, of: 26, open: 0, left: .attack).lookDetail,
                        "1 duel has a new outcome. 13 of 26 pairs seen so far. Scroll Attack as well.")
@@ -710,7 +792,7 @@ final class WarTests: XCTestCase {
         func look(_ rows: [War.Row]) -> WarNotice? {
             let before = joined.wars
             joined.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01", taken: Date(timeIntervalSince1970: 0))
-            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows), before: before)
+            return teller.notice(for: joined.wars.last!, end: joined.end(of: rows), before: before, now: Date(), quiet: 0)
         }
         XCTAssertEqual(look(going("Ends: 20:00:00")), .begun)
         XCTAssertEqual(look(further + attackEnd), .ended(.attack))
@@ -928,10 +1010,10 @@ final class WarTests: XCTestCase {
         let rows = list("NORTHREACH", "Ash", "Birch").filter { $0.y != 0.55 }
         log.read(rows, at: Date(timeIntervalSince1970: 0), day: "2026-01-01")
         XCTAssertEqual(log.wars[0].war.unplaced, 1)
-        _ = teller.notice(for: log.wars[0], end: nil, before: [])
+        _ = teller.notice(for: log.wars[0], end: nil, before: [], now: Date(), quiet: 0)
         log.movePair(log.wars[0].war.lines[0], to: .defence, in: log.wars[0].id)
         XCTAssertEqual(log.wars[0].war.lines, [War.Line(list: .defence, own: "Birch", foe: "Ash", won: nil, fought: false)])
-        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 1), quiet: 60))
+        XCTAssertNil(teller.finish(&log))
     }
 
     func testTheNameSeenMostOftenInBothListsIsKept() {
@@ -1388,7 +1470,7 @@ final class WarTests: XCTestCase {
         func read(_ rows: [War.Row], _ seconds: TimeInterval) {
             let before = log.wars
             log.read(rows, seen: Date(timeIntervalSince1970: seconds)) { notes.append($0) }
-            _ = teller.notice(for: log.wars.last!, end: nil, before: before)
+            _ = teller.notice(for: log.wars.last!, end: nil, before: before, now: Date(), quiet: 0)
         }
         read([(0.5, 0.10, 0.9, "KINGDOM WAR"), (0.9, 0.10, 0.9, "Ends: 20:00:00")] + tabbed(.attack, ("Alder", "Birch")), 0)
         read(bare(("Cedar", "Dahlia")), 5)
@@ -1397,11 +1479,11 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(log.wars[0].war.lines.map(\.list), [.attack, .attack, .defence, .defence])
         XCTAssertEqual(notes.filter(placing), ["war: 1 pairs placed by the tab", "war: 1 pairs placed by the tab seen on the screen before",
                                               "war: 1 pairs placed by the tab", "war: 1 pairs placed by the tab seen on the screen before"])
-        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 60), quiet: 3600))
+        XCTAssertNil(teller.finish(&log))
         read(bare(("Iris", "Juniper")), 100)
         XCTAssertEqual(log.wars[0].war.unplaced, 1)
-        XCTAssertEqual(teller.finish(&log, now: Date(timeIntervalSince1970: 130), quiet: 3600), .unplaced(1, nil))
-        XCTAssertNil(teller.finish(&log, now: Date(timeIntervalSince1970: 131), quiet: 3600))
+        XCTAssertEqual(teller.finish(&log), .unplaced(1, nil))
+        XCTAssertNil(teller.finish(&log))
     }
 
     /// The tab carried from the screen before is no line of the page: what stands above a list is left out with it as without.

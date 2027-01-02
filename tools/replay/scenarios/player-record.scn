@@ -1,4 +1,4 @@
-# Scrolling the Player Record tells the ranks once, and that the record is saved once the statistics have been seen and a look brings nothing new.
+# Scrolling the Player Record tells the ranks once, and that the record is saved once its last line is read.
 # The kingdom name and the numbers are invented.
 screen top ocr=400
 0.18 0.05 0.90 Achievements
@@ -22,6 +22,8 @@ screen stats ocr=400
 0.86 0.2 0.90 9 876
 0.12 0.3 0.90 Bosses slain
 0.86 0.3 0.90 432
+0.12 0.9 0.90 Quests completed
+0.86 0.9 0.90 1 044
 screen tail ocr=400
 0.12 0.2 0.90 Monsters slain
 0.86 0.2 0.90 9 876

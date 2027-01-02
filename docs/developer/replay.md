@@ -32,6 +32,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `plain` | The screen is black under its rows. Use it for a page that is scrolled, since the background of the others would stand still. |
 | `like NAME` | The screen is drawn on the background of the screen NAME, so that the stop detector takes them for the same page. |
 | `start Y PART` | A raid's START RAID under the rows of the screen before, with PART of it (0 to 1) filled with orange from the left, as while it is held |
+| `wide W` | The width of the line of text before it, as part of the picture. It is 0.16 without this. |
 | `button X Y LIGHT` | A filled rectangle under the rows of the screen before, 0.4 of the width: a tab's button, 0.31 when chosen and 0.137 when not |
 | `screenshots T NAME...` | The screens chosen as screenshots. |
 | `expect FROM TO TEXT` | A printed line between FROM and TO holds TEXT. TO may be `end`. |
@@ -40,7 +41,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `receipts` | No kept stop gets two receipts, and none comes late in a clump. |
 | `wishlist JSON` | One of the player's lists, on one line, in the format of the app's list files. |
 | `wars PATH` | The player's wars at the start, from one of the app's `wars.json` files. |
-| `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. |
+| `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. A war and the player record are quiet for ten minutes after they were read; `quietAfterReading 15` makes that 15 seconds, for a scenario with a later look. |
 | `day T DATE` | The day the player gives for screenshots without one. `none` gives no day. |
 | `end T` | The capture is stopped. |
 

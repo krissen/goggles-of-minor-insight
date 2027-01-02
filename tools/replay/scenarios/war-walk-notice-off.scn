@@ -1,5 +1,7 @@
 # The three vibrations of a walk through a read war come also where the notice of that walk is turned off. Names
 # are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 setting stopSignal vibration
 setting warReadVibration true
 setting notice-warAgain false

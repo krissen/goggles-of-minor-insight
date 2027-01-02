@@ -17,7 +17,7 @@ struct NoticeSettings: View {
     @AppStorage(NoticeKind.warReadVibrationKey) private var warReadVibration = false
     @AppStorage(FrameSink.stopsKey) private var byStops = true
     @AppStorage(FrameSink.stopSignalKey) private var stopSignal = StopSignal.standard
-    @AppStorage(FrameSink.warQuietKey) private var warQuiet = 3600.0
+    @AppStorage(QuietTime.key) private var quiet = QuietTime.standard
     /// Whether iOS lets none of the app's notices through.
     @State private var refused = false
     @Environment(\.scenePhase) private var scenePhase
@@ -46,7 +46,7 @@ struct NoticeSettings: View {
             }
             if record {
                 Section {
-                    NoticeSwitch(.record, "Record notifications", "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved.")
+                    NoticeSwitch(.record, "Record notifications", "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the scan starts, when the ranks are read and when the record is saved.")
                 } header: {
                     Heading("Player record")
                 }
@@ -67,19 +67,27 @@ struct NoticeSettings: View {
                     }
                     if kingdom, war {
                         NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification when you open a war already read, and later one about new outcomes or that nothing is new.")
-                        Picker("Repeat “nothing new” after", selection: $warQuiet) {
-                            Text("Every look").tag(0.0)
-                            ForEach([900, 3600, 14400], id: \.self) {
-                                Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag(Double($0))
-                            }
-                        }
-                        .onChange(of: warQuiet) { FrameSink.note("setting nothing new said again after: \(Int(warQuiet)) s") }
                     }
                     if kingdom && war && byStops || others {
                         NavigationLink { StopSettings() } label: { LabeledContent("Scroll-on signal") { Text(stopSignal.title) } }
                     }
                 } header: {
                     Heading("Kingdom war")
+                }
+            }
+            if kingdom && war || record && recordNotices {
+                Section {
+                    Explained("No notifications or scroll-on signals when you open the same war or the player record again. New outcomes and ranks are still told.") {
+                        Picker("Quiet after reading", selection: $quiet) {
+                            Text("Off").tag(0.0)
+                            ForEach(QuietTime.choices.filter { $0 > 0 }, id: \.self) {
+                                Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag($0)
+                            }
+                        }
+                        .onChange(of: quiet) { FrameSink.note("setting quiet after reading: \(Int(quiet)) s") }
+                    }
+                } header: {
+                    Heading("War and record")
                 }
             }
             if raids {

@@ -3,7 +3,7 @@ import Foundation
 /// The settings the app keeps for itself, as they go into the export. A field the file lacks changes nothing.
 public struct Choices: Codable, Equatable {
     public var inventory, record, kingdom, raids, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
-    public var stopHold, stopLimit, warQuiet: Double?
+    public var stopHold, stopLimit, quietAfterReading: Double?
     public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
     /// The views of the Raids page that have been turned on or off, by name.
     public var raidViews: [String: Bool]?
@@ -26,7 +26,7 @@ public struct Choices: Codable, Equatable {
         chosen.raidViews = views.isEmpty ? nil : Dictionary(uniqueKeysWithValues: views)
         chosen.raidsDuo = defaults.object(forKey: RaidLog.duoKey) as? Bool
         (chosen.raidOrderInDay, chosen.raidOrderInPeriod) = (defaults.string(forKey: RaidLog.Order.dayKey), defaults.string(forKey: RaidLog.Order.spanKey))
-        chosen.warQuiet = defaults.object(forKey: "warQuiet") as? Double
+        chosen.quietAfterReading = defaults.object(forKey: QuietTime.key) as? Double
         (chosen.stopSignalTime, chosen.stopVibration) = (defaults.string(forKey: "stopSignalTime"), defaults.string(forKey: "stopVibration"))
         chosen.warReadVibration = defaults.object(forKey: NoticeKind.warReadVibrationKey) as? Bool
         chosen.stopSignalInReadWar = defaults.object(forKey: NoticeKind.stopSignalInReadWarKey) as? Bool
@@ -44,7 +44,7 @@ public struct Choices: Codable, Equatable {
     public func restore(to defaults: UserDefaults = .standard) {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
-                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, "warQuiet": warQuiet,
+                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, QuietTime.key: quietAfterReading,
                                       "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
                                       NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,

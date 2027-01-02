@@ -1,5 +1,7 @@
 # Passing the War page of a war already read, as on the way to the raids, shows none of its pairs and is told nothing
 # when the page has been left, only that the war is read when it opens. The words are a phone's; names are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS

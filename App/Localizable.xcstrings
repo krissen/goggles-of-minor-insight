@@ -444,12 +444,12 @@
         }
       }
     },
-    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved." : {
+    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the scan starts, when the ranks are read and when the record is saved." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis om placeringarna eller spelarstatistiken; båda sparas ändå. På: en notis när placeringarna är lästa och när spelarstatistiken är sparad."
+            "value" : "Av: ingen notis om placeringarna eller spelarstatistiken; båda sparas ändå. På: en notis när skanningen börjar, när placeringarna är lästa och när spelarstatistiken är sparad."
           }
         }
       }
@@ -594,12 +594,32 @@
         }
       }
     },
-    "Repeat “nothing new” after" : {
+    "War and record" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upprepa ”inget nytt” efter"
+            "value" : "Krig och spelarstatistik"
+          }
+        }
+      }
+    },
+    "Quiet after reading" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tyst efter läsning"
+          }
+        }
+      }
+    },
+    "No notifications or scroll-on signals when you open the same war or the player record again. New outcomes and ranks are still told." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga notiser och ingen signal att bläddra vidare när du öppnar samma krig eller spelarstatistiken igen. Nya utfall och placeringar sägs ändå."
           }
         }
       }
@@ -2050,6 +2070,16 @@
         }
       }
     },
+    "Global #%@ · Regional #%@ · Competitive #%@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global #%1$@ · Regional #%2$@ · Competitive #%3$@."
+          }
+        }
+      }
+    },
     "Global #%@ · Regional #%@ · Competitive #%@. Keep scrolling to add the rest of the record." : {
       "localizations" : {
         "sv" : {
@@ -2836,6 +2866,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placeringar lästa, samma som tidigare i dag"
+          }
+        }
+      }
+    },
+    "Scanning the player record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannar spelarstatistiken"
+          }
+        }
+      }
+    },
+    "Scroll on to its last line." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra vidare till sista raden."
           }
         }
       }
@@ -4790,12 +4840,12 @@
         }
       }
     },
-    "Every look" : {
+    "Off" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varje gång"
+            "value" : "Av"
           }
         }
       }

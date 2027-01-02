@@ -87,7 +87,7 @@ end 100
 once 0 20 pairs in each list.
 once 26 66 TOLD  Kingdom war updated: 2 duels have a new outcome.
 never 66 end TOLD  Kingdom war updated
-once 66 end TOLD  Kingdom war read: This war was last read
+never 26 end This war was last read
 # No winner is unsaid: neither pair is ever saved without one again.
 never 36 end Cedar - Dogwood,
 never 36 end Elm - Fir,
