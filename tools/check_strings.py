@@ -56,7 +56,7 @@ NOT_SHOWN = {
     "\\(Date().formatted(date: .omitted, time: .standard)) \\(line)\\n",
     "\\(time) tick \\(ticks) frame \\(frames) \\(size) ocr \\(Int(ocrSeconds * 1000)) ms [\\(outcome)]: ", "appearance",
     "auto", "banner.jpg", "calibration-touches.txt", "capture stopped",
-    "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale", "\\(number)\\u{a0}%",
+    "capture stopped: \\(error.localizedDescription)", "change", "chartLines", "chartRange", "chartScale", "chartScales", "own", "OTHER", "\\(number)\\u{a0}%",
     "en_US_POSIX", ", frame \\(frames) at \\(time), \\(lines.count) text lines", "frame-\\(ticks % 5).jpg",
     "goggles.frames", "icon-test", "latest-scan", "log.txt", "saveScreenText",
     "name '\\(announcer.name)', holding \\(held ?? \"nothing\")\\(changed == nil ? \"\" : \", notified\")\\(reading?.scan?.ratingAgrees.map { $0 ? \", rating agrees\" : \", RATING DISAGREES\" } ?? \"\")",

@@ -77,6 +77,7 @@ NOT_LOGGED = {
         '@AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\\n")': "what the chart shows",
         '@AppStorage("chartScale") private var scale = "auto"': "what the chart shows",
         '@AppStorage("chartRange") private var range = "1Y"': "what the chart shows",
+        '@AppStorage("chartScales") private var scales = ""': "what the chart shows",
     },
     "App/ShareDebugLog.swift": {
         "do { try FileManager.default.removeItem(at: scratch) } catch {": "only a failure to clear temporary files is worth a line, in the catch",

@@ -247,7 +247,9 @@ struct RankView: View {
     /// Goes to the tab where the reading is started.
     var openStart: () -> Void = {}
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
+    /// The one choice of scale that was made before each preset had its own: it counts where none has been made.
     @AppStorage("chartScale") private var scale = "auto"
+    @AppStorage("chartScales") private var scales = ""
     @AppStorage("chartRange") private var range = "1Y"
     @State private var kept = KeptState()
     /// The times the chart can show, back from today. A year is the default: long enough for a trend, short
@@ -342,10 +344,15 @@ struct RankView: View {
         // The first region keeps the colour the regional rank has in the list; the others take the colours after the lines'.
         let drawn = byRegion ? measured.map(\.name).sorted()
             : lines.map { split && $0 == RankLog.regional ? named($0, regions[0]) : $0 } + (split ? regions.dropFirst().map { named(RankLog.regional, $0) } : [])
-        // Lines of one size share a scale of values. Lines of different sizes (a rank of a hundred beside one of
-        // thousands, two wins beside a million monsters) are drawn as change since their first measurement.
-        let sizes = series.compactMap { $0.points.map(\.value).max() }.filter { $0 > 0 }
-        let asChange = scale == "change" || scale == "auto" && (sizes.max() ?? 1) / (sizes.min() ?? 1) > 20
+        // What differs from the measurement before, for the preset that shows what moved.
+        let moved = numbers.sorted().filter { label in
+            let values = days.compactMap { $0.number(label) }
+            return values.count > 1 && values[values.count - 1] != values[values.count - 2]
+        }
+        let presets = Self.headings.compactMap { heading in groups[heading].map { (name: heading.isEmpty ? "OTHER" : heading, labels: $0) } }
+        let scaleOf = RankChart.preset(of: lines, in: presets + [(name: "Changed", labels: moved)])
+        let picked = RankChart.scale(of: scaleOf, in: scales) ?? scale
+        let asChange = picked == "change" || picked == "auto" && RankChart.drawsChange(measured.map { $0.values.map(\.value) }, preset: scaleOf)
         // A rank is better the lower it is, so ranks rise towards the top of the chart.
         let reversed = lines.allSatisfy { heading($0) == "RANKINGS" }
         // The change is counted within the region, from its own first measurement.
@@ -368,11 +375,6 @@ struct RankView: View {
             return lines.contains(label) ? seen.firstIndex { line in line.names.contains { $0 == name } }.map { strokes[$0] } : nil
         }
         let dots = series.contains { $0.points.count == 1 } || measured.map(\.values.count).reduce(0, +) <= 40 * max(lines.count, 1) / 2
-        // What differs from the measurement before, for the preset that shows what moved.
-        let moved = numbers.sorted().filter { label in
-            let values = days.compactMap { $0.number(label) }
-            return values.count > 1 && values[values.count - 1] != values[values.count - 2]
-        }
         List {
             KeptRow(kind: .record, file: RankStore.file, state: kept)
             if let banner = UIImage(contentsOfFile: RankStore.banner.path) {
@@ -455,7 +457,7 @@ struct RankView: View {
                         ForEach(Self.ranges, id: \.tag) { Text($0.label).tag($0.tag) }
                     }
                     .pickerStyle(.segmented)
-                    Picker("Scale", selection: $scale) {
+                    Picker("Scale", selection: Binding(get: { picked }, set: { scales = RankChart.keeping($0, of: scaleOf, in: scales) })) {
                         Text("Auto").tag("auto")
                         Text("Values").tag("values")
                         Text("Change").tag("change")
@@ -464,7 +466,7 @@ struct RankView: View {
                 } header: {
                     Heading("Over time")
                 } footer: {
-                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values when the lines are of similar size, and change in per cent when they are not.").footerFont()
+                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values for Player, Events and Anguish, and change in per cent for Guilds and Statistics. For other lines it takes the one where fewer changed lines look flat, and values when both are as good. The choice is kept for each preset.").footerFont()
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }
