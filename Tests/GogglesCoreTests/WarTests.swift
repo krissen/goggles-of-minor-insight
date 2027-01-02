@@ -414,6 +414,37 @@ final class WarTests: XCTestCase {
         XCTAssertNil(tell(goesOn: false))
     }
 
+    /// Seen on the phone (#168): the player was asked to scroll a war that had ended since it was read, and was told nothing then.
+    func testALookAtAWarThatHasEndedSinceTellsHowItWent() throws {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        func walk(_ screens: [[War.Row]], at time: TimeInterval) -> WarNotice? {
+            teller = WarTeller()
+            let closed = log.wars[0].isClosed
+            for (at, rows) in screens.enumerated() {
+                let before = log.wars
+                log.read(rows, at: Date(timeIntervalSince1970: time), day: "2026-01-01")
+                _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+                XCTAssertEqual(teller.walkOver(log.wars[0]), closed || at == 2)
+            }
+            return teller.finish(&log, now: Date(timeIntervalSince1970: time), quiet: 3600)
+        }
+        // Told of a minute ago, and a part of it once it has ended: the other list is still asked for.
+        XCTAssertNotNil(walk(goingOn(wholeScreens), at: 0))
+        let still = log
+        guard case .known(seen: 2, of: 6, open: _, left: _, result: nil) = walk([wholeScreens[0]], at: 60) else { return XCTFail("a part") }
+        log = still
+        let said = try XCTUnwrap(walk(wholeScreens, at: 60))
+        guard case let .known(seen: 6, of: 6, open: open, left: nil, result: result?) = said else { return XCTFail("\(said)") }
+        XCTAssertEqual(result, log.wars[0].standing())
+        XCTAssertTrue(result.hasPrefix("Defeat "), result)
+        XCTAssertEqual(open, log.wars[0].war.battles.count { $0.fought && $0.winner == nil })
+        XCTAssertEqual(said.lookDetail?.hasPrefix(result + ". 6 pairs seen."), true)
+        // It was known to be over when the next look began.
+        XCTAssertNil(walk(wholeScreens, at: 9000))
+        XCTAssertEqual(WarNotice.changed(1, seen: 26, of: 26, open: 0, result: "Victory 8 – 7").lookDetail, "Victory 8 – 7. 1 duel has a new outcome. 26 pairs seen.")
+    }
+
     /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
     func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
         var (log, teller) = (WarLog(), WarTeller())
