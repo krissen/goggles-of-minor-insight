@@ -1544,11 +1544,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             logged = "that the war is already read, \(closed ? "nothing in it can change" : "it goes on"), \(Int(removed)) pairs removed by the player"
             title = String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
-        case let .known(seen, of, open, _):
+        case let .known(seen, of, open, _, _):
             logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
-        case let .changed(duels, seen, of, open, _):
+        case let .changed(duels, seen, of, open, _, _):
             logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
             title = String(localized: "Kingdom war updated")
             detail = notice.lookDetail ?? ""

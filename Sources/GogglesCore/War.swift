@@ -21,6 +21,8 @@ public struct War: Equatable, Codable {
         /// True when a list's bottom has been seen under this pair. The pair carries it and not its list,
         /// which a capture started down a list learns only later.
         var bottom: Bool?
+        /// True when the pair right above this one in its list has been read: seen on one screen with no card between.
+        var follows: Bool?
         /// Every reading of the two names and how often each was seen. Nil in wars saved before this was kept.
         var seen: Readings?
     }
@@ -119,7 +121,7 @@ public struct War: Equatable, Codable {
     public static func textHeight(_ height: Double, of anchor: Row) -> Row { (x: anchor.x, y: anchor.y, light: height, text: heightLine) }
     /// What stands for the chosen tab among the lines of a screen: seen in its picture, or carried from the screen before.
     private static func tabMark(_ list: List, carried: Bool = false) -> String { (carried ? "↪" : "⇥") + list.rawValue }
-    private static func marked(_ rows: [Row], carried: Bool = false) -> List? {
+    static func marked(_ rows: [Row], carried: Bool = false) -> List? {
         [List.attack, .defence].first { list in rows.contains { $0.text == tabMark(list, carried: carried) } }
     }
     /// A tab carried from the screen before is not on this one, though its mark has the same letters.
@@ -174,6 +176,9 @@ public struct War: Equatable, Codable {
     /// 0.071, and a name half hidden there is misread into another. Measured with tools/war_names.swift --edge on nine
     /// recordings: the five misread so stand at most 0.0741 down, and 118 of 119 real pairs lie whole under 0.075.
     private static let pageTop = 0.075
+    /// The next pair's name is nearer than this under a pair's. Measured on twelve recordings with tools/war_names.swift
+    /// --strays: 0.087 to 0.105 of the height, and 0.177 or more with a card between that was not read.
+    static let cardBelow = 0.13
     /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
@@ -423,6 +428,7 @@ public struct War: Equatable, Codable {
         var title: String?
         // Without the tabs under it, the frame around the player's own match looks like the end of a list.
         let lines = tabs == nil && rows.contains { $0.text == "YOUR MATCH" } ? [] : rows.filter { $0.text == Self.frameLine }.map(\.y)
+        var above: Double?
         for block in blocks {
             guard let (name, other) = names(block) else { continue }
             if pairs.isEmpty, let tabs {
@@ -436,12 +442,20 @@ public struct War: Equatable, Codable {
             if battle.fought, other.light < name.light * Self.dimmed { battle.winner = .attacker }
             // Measured from a name down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
+            if let above, name.y - above < Self.cardBelow { battle.follows = true }
+            above = name.y
             pairs.append(battle)
         }
         // A removed pair is not taken again. The list's end that stood under it stands under the one above.
         pairs = pairs.reduce(into: []) { kept, pair in
             if !(removed ?? []).contains(where: { Self.same($0.attacker, pair.attacker) && Self.same($0.defender, pair.defender) }) { kept.append(pair) }
             else if pair.bottom == true, !kept.isEmpty { kept[kept.count - 1].bottom = true }
+        }
+        // The topmost pair of a screen without the tabs can be half hidden, and both its names misread. When the pair right
+        // above the next one has been read before, this is that one, and no new pair.
+        if tabs == nil, pairs.count > 1, index(of: pairs[0]) == nil, pairs[1].follows == true, let next = index(of: pairs[1]), battles[next].follows == true {
+            pairs.removeFirst()
+            note("war: the topmost pair is no reading of the one that stands there, not taken")
         }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
@@ -527,6 +541,8 @@ public struct War: Equatable, Codable {
         // Kept as they are: another pair may have its list from a player of this one.
         for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
         let pair = battles.remove(at: at)
+        // It may have been the one above another, which then has none that is known.
+        for other in battles.indices { battles[other].follows = nil }
         // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
         if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
         return pair
@@ -626,6 +642,7 @@ public struct War: Equatable, Codable {
         battles[at].title = battles[at].title ?? battle.title
         battles[at].list = tabbed ? battle.list : battles[at].list ?? battle.list
         battles[at].bottom = battle.bottom ?? battles[at].bottom
+        battles[at].follows = battle.follows ?? battles[at].follows
         var seen = readings(at)
         seen.attacker[battle.attacker, default: 0] += 1
         seen.defender[battle.defender, default: 0] += 1
@@ -914,6 +931,26 @@ public struct WarLog: Equatable, Codable {
         /// The war is read, and it is over or every duel has its outcome: nothing in it can change.
         public var isClosed: Bool { isRead && (war.outcome != nil || war.battles.allSatisfy { $0.winner != nil }) }
 
+        /// Whether the war has ended, by its countdown, with duels left whose outcome was not read and no word of the game's for it.
+        public func lacksResult(at now: Date = Date()) -> Bool {
+            war.outcome == nil && !isClosed && ends.map { $0 < now } == true
+        }
+
+        /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
+        public func standing(at now: Date = Date()) -> String {
+            let score = war.score
+            let count = "\(score.ours) – \(score.theirs)"
+            if lacksResult(at: now) { return String(localized: "\(score.ours) – \(score.theirs) when last read. Final result not read.") }
+            return switch war.standing {
+            case .victory: String(localized: "Victory") + " " + count
+            case .defeat: String(localized: "Defeat") + " " + count
+            case .draw: String(localized: "Draw") + " " + count
+            case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
+            case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
+            case .level: String(localized: "Level \(score.ours) – \(score.theirs) when read")
+            }
+        }
+
         /// The day with its time, as the page, the picture and the tables write it.
         public func when(in zone: TimeZone = .current) -> String {
             guard let began else { return day }
@@ -960,7 +997,7 @@ public struct WarLog: Equatable, Codable {
 
         /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
         private func table(_ cell: (String) -> String) -> [[String]] {
-            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? (lacksResult() ? "Not read" : "")
             let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in
@@ -1290,7 +1327,8 @@ public enum WarNotice: Equatable {
     /// how many of the war's pairs were seen, and how many duels have no outcome yet. `left` is the list still to
     /// scroll when the look saw all of the other one and not all of the war.
     case already(read: Date, closed: Bool, removed: Int = 0)
-    case known(seen: Int, of: Int, open: Int, left: War.List? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil)
+    /// `result` is how the war went, when it was over at the look and not at the one before, and every pair was seen.
+    case known(seen: Int, of: Int, open: Int, left: War.List? = nil, result: String? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil, result: String? = nil)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
     /// So many pairs are in no list; the named one has fewer pairs, or neither.
@@ -1318,10 +1356,12 @@ extension WarNotice {
             return (closed ? String(localized: "This war was last read \(when). There is nothing more to scan.")
                     : String(localized: "This war was last read \(when). Scroll both lists for new outcomes."))
                 + (removed == 0 ? "" : " " + String(localized: "Pairs you have removed: \(removed)."))
-        case let .known(seen, of, open, left):
+        case let .known(seen, _, open, _, result?):
+            return result + ". " + String(localized: "\(seen) pairs seen.") + stillNone(open)
+        case let .known(seen, of, open, left, nil):
             return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.") : part(seen, of, left)) + stillNone(open)
-        case let .changed(duels, seen, of, open, left):
-            return (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
+        case let .changed(duels, seen, of, open, left, result):
+            return (result.map { $0 + ". " } ?? "") + (duels == 1 ? String(localized: "1 duel has a new outcome.") : String(localized: "\(duels) duels have a new outcome."))
                 + stillNone(open) + " " + (seen >= of ? String(localized: "\(seen) pairs seen.") : part(seen, of, left))
         default: return nil
         }
@@ -1378,13 +1418,12 @@ public struct WarTeller {
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
     }
 
-    /// Whether nothing is left to walk through in a war: it is closed, the look under way read it whole, or that look
+    /// Whether nothing is left to walk through in a war: it was closed when the look began, the look under way read it whole, or that look
     /// has seen every pair of it. A screen with a pair that has no list leaves it to be scrolled again.
     public func walkOver(_ entry: WarLog.Entry) -> Bool {
         guard entry.isRead else { return false }
-        if entry.isClosed { return true }
-        guard let look, look.war == entry.id else { return false }
-        return look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
+        guard let look, look.war == entry.id else { return entry.isClosed }
+        return look.closed || look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
     }
 
     /// True once for a look at a war read before, when it has seen every pair of it. A war that was closed when
@@ -1427,23 +1466,26 @@ public struct WarTeller {
         }
         guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
         let battles = log.wars[at].war.battles
-        let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil }.count
         let war = log.wars[at].war
+        // A duel not fought when the war is over stays without an outcome.
+        let seen = look.seen.count, of = battles.count, open = battles.filter { $0.winner == nil && (war.outcome == nil || $0.fought) }.count
         let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
-        let done = log.wars[at].isClosed
-        let left: War.List? = !done && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
+        // What counts is what the player was told when the look began: a war that was going on then may be over now.
+        let ended = war.outcome != nil && !look.closed
+        let result = ended && seen >= of ? log.wars[at].standing() : nil
+        let left: War.List? = !look.closed && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
         // In the look that read the war whole, an outcome that comes later belongs to that reading and is no news.
         self.look?.told = seen
         self.look?.changed = []
-        if !look.completed, !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left) }
+        if !look.completed, !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left, result: result) }
         if look.completed || look.told == seen { return nil }
-        if done {
+        if look.closed {
             note("no notice at the end of a look: nothing in the war can change, which was told when it began")
             return nil
         }
-        if log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
+        if !ended, log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
         // Only a look at the whole war uses up the quiet time.
         if seen >= of { log.wars[at].toldNothing = now }
-        return .known(seen: seen, of: of, open: open, left: left)
+        return .known(seen: seen, of: of, open: open, left: left, result: result)
     }
 }

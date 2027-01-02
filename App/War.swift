@@ -92,20 +92,6 @@ struct WarView: View {
         }
     }
 
-    /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
-    static func standing(_ war: War) -> String {
-        let score = war.score
-        let count = "\(score.ours) – \(score.theirs)"
-        return switch war.standing {
-        case .victory: String(localized: "Victory") + " " + count
-        case .defeat: String(localized: "Defeat") + " " + count
-        case .draw: String(localized: "Draw") + " " + count
-        case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
-        case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
-        case .level: String(localized: "Level \(score.ours) – \(score.theirs) when read")
-        }
-    }
-
     /// How each list went, a line for each.
     static func lists(_ war: War) -> [String] {
         let score = war.score
@@ -129,7 +115,7 @@ struct WarView: View {
     @MainActor private func picture(_ entry: WarLog.Entry) -> URL {
         // Asked for each time the page is drawn, during a capture too: rendering and writing it anew each time took
         // half the main thread's time on this page (CPU report of 2026-12-28).
-        Self.drawn.value(for: entry) {
+        Self.drawn.value(for: Drawn(entry: entry, standing: entry.standing())) {
             let renderer = ImageRenderer(content: WarCard(entry: entry))
             renderer.scale = 3
             let image = renderer.uiImage ?? UIImage()
@@ -138,7 +124,9 @@ struct WarView: View {
             return file
         }
     }
-    @MainActor private static var drawn = Last<WarLog.Entry, URL>()
+    /// The words for how the war went change when its end has passed, with the entry as it was.
+    private struct Drawn: Equatable { var entry: WarLog.Entry, standing: String }
+    @MainActor private static var drawn = Last<Drawn, URL>()
 
     /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
@@ -212,7 +200,7 @@ struct WarView: View {
                     HStack {
                         VStack(alignment: .leading) {
                             Text(verbatim: war.war.theirs ?? "?")
-                            Text(verbatim: war.war.lines.isEmpty ? war.when() : "\(war.when()) · \(Self.standing(war.war))")
+                            Text(verbatim: war.war.lines.isEmpty ? war.when() : "\(war.when()) · \(war.standing())")
                                 .lookFont(.footnote).foregroundStyle(.secondary)
                         }
                         .foregroundStyle(.primary)
@@ -258,7 +246,7 @@ struct WarView: View {
                     if let theirs = entry.war.theirs { kingdom("Against", theirs) } else { LabeledContent("Against", value: "?") }
                     LabeledContent("Read", value: entry.when())
                     if !lines.isEmpty {
-                        LabeledContent("Result", value: Self.standing(entry.war))
+                        LabeledContent("Result", value: entry.standing())
                         ForEach(Self.lists(entry.war), id: \.self) { Text($0) }
                     }
                 } header: {
@@ -471,7 +459,7 @@ struct WarCard: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: "\(entry.war.ours ?? "?") – \(entry.war.theirs ?? "?")").font(.title3.bold())
             Group {
-                Text(verbatim: "\(entry.when()) · \(WarView.standing(entry.war))")
+                Text(verbatim: "\(entry.when()) · \(entry.standing())")
                 ForEach(WarView.lists(entry.war), id: \.self) { Text(verbatim: $0) }
             }
             .font(.subheadline).foregroundStyle(.gray)

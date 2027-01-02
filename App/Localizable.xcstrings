@@ -4520,6 +4520,16 @@
         }
       }
     },
+    "%lld – %lld when last read. Final result not read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld – %2$lld när det senast lästes. Slutresultatet är inte läst."
+          }
+        }
+      }
+    },
     "Leading %lld – %lld when read" : {
       "localizations" : {
         "sv" : {

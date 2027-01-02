@@ -414,6 +414,81 @@ final class WarTests: XCTestCase {
         XCTAssertNil(tell(goesOn: false))
     }
 
+    /// Seen on the phone (#168): the player was asked to scroll a war that had ended since it was read, and was told nothing then.
+    func testALookAtAWarThatHasEndedSinceTellsHowItWent() throws {
+        var (log, teller) = (WarLog(), WarTeller())
+        for rows in goingOn(wholeScreens) { _ = look(rows, &log, &teller) }
+        func walk(_ screens: [[War.Row]], at time: TimeInterval) -> WarNotice? {
+            teller = WarTeller()
+            let closed = log.wars[0].isClosed
+            for (at, rows) in screens.enumerated() {
+                let before = log.wars
+                log.read(rows, at: Date(timeIntervalSince1970: time), day: "2026-01-01")
+                _ = teller.notice(for: log.wars.last!, end: log.end(of: rows), before: before, seen: log.places(on: rows))
+                XCTAssertEqual(teller.walkOver(log.wars[0]), closed || at == 2)
+            }
+            return teller.finish(&log, now: Date(timeIntervalSince1970: time), quiet: 3600)
+        }
+        // Told of a minute ago, and a part of it once it has ended: the other list is still asked for.
+        XCTAssertNotNil(walk(goingOn(wholeScreens), at: 0))
+        let still = log
+        guard case .known(seen: 2, of: 6, open: _, left: _, result: nil) = walk([wholeScreens[0]], at: 60) else { return XCTFail("a part") }
+        log = still
+        let said = try XCTUnwrap(walk(wholeScreens, at: 60))
+        guard case let .known(seen: 6, of: 6, open: open, left: nil, result: result?) = said else { return XCTFail("\(said)") }
+        XCTAssertEqual(result, log.wars[0].standing())
+        XCTAssertTrue(result.hasPrefix("Defeat "), result)
+        XCTAssertEqual(open, log.wars[0].war.battles.count { $0.fought && $0.winner == nil })
+        XCTAssertEqual(said.lookDetail?.hasPrefix(result + ". 6 pairs seen."), true)
+        // It was known to be over when the next look began.
+        XCTAssertNil(walk(wholeScreens, at: 9000))
+        XCTAssertEqual(WarNotice.changed(1, seen: 26, of: 26, open: 0, result: "Victory 8 – 7").lookDetail, "Victory 8 – 7. 1 duel has a new outcome. 26 pairs seen.")
+    }
+
+    /// A lead at the last look was taken for the result of a war that had ended since (#171).
+    func testAnEndedWarWhoseResultWasNotReadSaysSo() throws {
+        func entry(_ outcome: String?, ends: Date?, winners: Bool = false) -> WarLog.Entry {
+            var war = War(of: [War.Battle(attacker: "Alder", defender: "Birch", list: .attack, fought: true, winner: .attacker),
+                               War.Battle(attacker: "Birch", defender: "Alder", list: .defence, fought: winners, winner: winners ? .attacker : nil)])
+            war.outcome = outcome
+            return WarLog.Entry(war: war, day: "2026-01-01", read: Date(timeIntervalSince1970: 0), ends: ends, done: true)
+        }
+        let end = Date(timeIntervalSince1970: 1000), before = end - 1, after = end + 1
+        XCTAssertEqual(entry(nil, ends: end).standing(at: before), "Leading 1 – 0 when read")
+        XCTAssertEqual(entry(nil, ends: end).standing(at: after), "1 – 0 when last read. Final result not read.")
+        XCTAssertEqual(entry(nil, ends: nil).standing(at: after), "Leading 1 – 0 when read")
+        XCTAssertEqual(entry("VICTORY", ends: end).standing(at: after), "Victory 1 – 0")
+        // With every duel decided the count is the last one.
+        XCTAssertEqual(entry(nil, ends: end, winners: true).standing(at: after), "Level 1 – 1 when read")
+        XCTAssertTrue(entry(nil, ends: end).csv.contains(",Not read,Attack,1,"))
+        XCTAssertTrue(entry(nil, ends: end).markdown.contains("| Not read | Attack | 1 |"))
+        XCTAssertTrue(entry(nil, ends: .distantFuture).csv.contains(",,Attack,1,"))
+    }
+
+    /// Seen on the phone (#169): both names of a pair half under the status bar were misread, and it was counted twice.
+    func testTheTopmostPairMisreadIsNoNewPair() {
+        let pairs = [("Alder", "Birch"), ("Cedar", "Dogwood"), ("Elm", "Fir"), ("Gorse", "Hazel"), ("Ivy", "Juniper"), ("Larch", "Maple")]
+        func screen(_ shown: [(String, String)?], tab: Bool = false) -> [War.Row] {
+            (tab ? [(0.28, 0.05, 0.99, "Attack"), (0.72, 0.05, 0.99, "Defense")] : []) + shown.enumerated().flatMap { at, pair -> [War.Row] in
+                guard let pair else { return [] }
+                let y = 0.12 + 0.1 * Double(at)
+                return [(0.5, y - 0.01, 0.6, "VS"), (0.2, y, 0.9, pair.0), (0.8, y, 0.9, pair.1), (0.2, y + 0.016, 0.9, "Level 250 Deity Ursa"), (0.8, y + 0.016, 0.9, "Level 250 Deity Ursa")]
+            }
+        }
+        func names(_ screens: [[War.Row]]) -> [String] {
+            var war = War()
+            for rows in screens { war.read(rows) }
+            return war.battles.map(\.attacker)
+        }
+        let junk = ("Ced4n", "D0gwoocl"), all = pairs.map(\.0)
+        // Down the list, and back to where the second pair stands half hidden.
+        XCTAssertEqual(names([screen(Array(pairs[0..<4]), tab: true), screen([junk] + pairs[2..<6])]), all)
+        // Up the list a pair that stands over the known ones is new, and the one above it too.
+        XCTAssertEqual(Set(names([screen(Array(pairs[3..<6])), screen(Array(pairs[2..<5])), screen(Array(pairs[1..<4])), screen(Array(pairs[0..<3]))])), Set(all))
+        // A card that was not read leaves room for its pair.
+        XCTAssertEqual(Set(names([screen([pairs[0], nil, pairs[2], pairs[3]]), screen(Array(pairs[1..<6]))])), Set(all))
+    }
+
     /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
     func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
         var (log, teller) = (WarLog(), WarTeller())

@@ -100,6 +100,13 @@ func guarded(_ path: String) throws -> URL {
     return URL(fileURLWithPath: String(decoding: printed.dropLast(), as: UTF8.self))
 }
 
+// --strays tells how often a screen gives a pair that no name of finds its duel, where on the screen it stands and how sure
+// Vision is of it, beside the real pairs. names.txt has the true names, one a line. It also reads each folder down and up,
+// taking each picture or each third, sixth, tenth or twentieth, and prints the fewest real pairs, the most strays and how
+// many topmost pairs were left out. Build it with War.cardBelow = 0 to see the same without that rule:
+//
+//   local/war_names --strays names.txt local/war/ongoing local/war/paused
+//
 @main struct WarNames {
     /// `way` is how the pictures are read when not as the app does, and is part of the cache's name.
     static func rows(in folder: String, way: String = "app", words: [String] = []) throws -> [[Seen]] {
@@ -219,6 +226,61 @@ func guarded(_ path: String) throws -> URL {
     static func rows(_ screen: [Seen]) -> [War.Row] {
         let lines: [War.Row] = screen.map { (x: $0.x, y: $0.y, light: 0.5, text: $0.text) }
         return lines + zip(lines, screen).compactMap { line, seen in War.isAnchor(seen.text) ? seen.height.map { War.textHeight($0, of: line) } : nil }
+    }
+
+    static func strays(_ arguments: [String]) throws {
+        let names = try String(contentsOfFile: arguments[0], encoding: .utf8).split(separator: "\n").map(String.init)
+        var real: [(y: Double, place: Int, sure: Float)] = [], stray = real
+        for folder in arguments.dropFirst() {
+            for (number, seen) in try rows(in: folder).enumerated() {
+                let screen = rows(seen)
+                guard screen.contains(where: { War.isHeading($0.text) }) || screen.filter({ $0.text == "VS" }).count > 1 else { continue }
+                // As in the app, where the tab seen before is carried to a screen without the tabs.
+                let tabs = War.showsTabs(screen), pairs = War().pairs(on: tabs ? screen : screen + [War.carried(.attack)])
+                for (place, pair) in pairs.enumerated() {
+                    let lines = [pair.attacker, pair.defender].map { text in seen.first { $0.text == text } }
+                    let sure = lines.map { $0?.confidence ?? -1 }, y = lines.compactMap { $0?.y }.min() ?? -1
+                    let at = (y: y, place: tabs ? place + 100 : place, sure: sure.max()!)
+                    if [pair.attacker, pair.defender].contains(where: { text in names.contains { War.same($0, text) } }) { real.append(at); continue }
+                    stray.append(at)
+                    print(String(format: "%@ picture %d: pair %d%@ at %.4f, confidence %.1f %.1f: ", folder.split(separator: "/").last.map(String.init)!, number + 1, place + 1, tabs ? " under the tabs" : "", y, sure[0], sure[1]) + "\(pair.attacker) - \(pair.defender)")
+                }
+            }
+        }
+        // Read in several orders and paces, as scrolling down and up and stopping often or seldom.
+        for folder in arguments.dropFirst() {
+            let screens = try rows(in: folder).map { rows($0) }.filter { screen in screen.contains { War.isHeading($0.text) } || screen.filter { $0.text == "VS" }.count > 1 }
+            var gaps: [Double] = []
+            for screen in screens {
+                let ys = War().pairs(on: War.showsTabs(screen) ? screen : screen + [War.carried(.attack)]).compactMap { pair in screen.first { $0.text == pair.attacker }?.y }
+                gaps += zip(ys.dropFirst(), ys).map { $0 - $1 }.filter { $0 > 0 }
+            }
+            gaps.sort()
+            var line = "\(folder.split(separator: "/").last!): next pair \(gaps.isEmpty ? "-" : [0, gaps.count / 2, gaps.count * 9 / 10, gaps.count * 99 / 100, gaps.count - 1].map { String(format: "%.3f", gaps[$0]) }.joined(separator: " ")) below; real pairs, strays, left out:"
+            for up in [false, true] {
+                for pace in [1, 3, 6, 10, 20] {
+                    var least = (Int.max, 0, 0)
+                    for first in 0..<min(pace, 6) {
+                        var war = War(), tab: War.List?, left = 0
+                        for screen in stride(from: first, to: screens.count, by: pace).map({ up ? screens[screens.count - 1 - $0] : screens[$0] }) {
+                            if let list = War.marked(screen) { tab = list }
+                            war.read(War.showsTabs(screen) ? screen : screen + (tab.map { [War.carried($0)] } ?? [])) { if $0.contains("not taken") && $0.contains("topmost") { left += 1 } }
+                        }
+                        let wrong = war.battles.count { pair in ![pair.attacker, pair.defender].contains { text in names.contains { War.same($0, text) } } }
+                        least = (min(least.0, war.battles.count - wrong), max(least.1, wrong), least.2 + left)
+                    }
+                    line += " \(up ? "up" : "down")/\(pace) \(least.0) \(least.1) \(least.2)"
+                }
+            }
+            print(line)
+        }
+        for (name, all) in [("real", real), ("stray", stray)] {
+            print("\(name): \(all.count) pairs; first without the tabs \(all.count { $0.place == 0 }), first under them \(all.count { $0.place == 100 })")
+            for y in [0.075, 0.08, 0.085, 0.09, 0.1, 0.11, 0.12, 0.15, 0.2] {
+                let high = all.filter { $0.place == 0 && $0.y < y }
+                print(String(format: "  first and above %.3f: %d, both names unsure in %d", y, high.count, high.count { $0.sure <= 0.3 }))
+            }
+        }
     }
 
     /// What holding pairs back would do, and what becomes of a Defense screen with lines missing. Each folder is read in its own order and with its Defense screens first,
@@ -693,13 +755,14 @@ func guarded(_ path: String) throws -> URL {
 
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried", "--signs", "--reading", "--respell"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried", "--signs", "--reading", "--respell", "--strays"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
             print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone|--edge|--signs|--respell ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
         var arguments = Array(CommandLine.arguments.dropFirst())
+        if arguments.first == "--strays", arguments.count > 2 { return try strays(Array(arguments.dropFirst())) }
         if arguments.first == "--early" { return try early(Array(arguments.dropFirst())) }
         if arguments.first == "--screens" { return try screens(Array(arguments.dropFirst())) }
         if arguments.first == "--reshape", arguments.count > 2, let factor = Double(arguments[1]) { return try arguments.dropFirst(2).forEach { try reshape($0, by: factor) } }
