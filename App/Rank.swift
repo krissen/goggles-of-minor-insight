@@ -247,8 +247,6 @@ struct RankView: View {
     /// Goes to the tab where the reading is started.
     var openStart: () -> Void = {}
     @AppStorage("chartLines") private var chosen = RankView.ranks.joined(separator: "\n")
-    /// The one choice of scale that was made before each preset had its own: it counts where none has been made.
-    @AppStorage("chartScale") private var scale = "auto"
     @AppStorage("chartScales") private var scales = ""
     @AppStorage("chartRange") private var range = "1Y"
     @State private var kept = KeptState()
@@ -351,7 +349,7 @@ struct RankView: View {
         }
         let presets = Self.headings.compactMap { heading in groups[heading].map { (name: heading.isEmpty ? "OTHER" : heading, labels: $0) } }
         let scaleOf = RankChart.preset(of: lines, in: presets + [(name: "Changed", labels: moved)])
-        let picked = RankChart.scale(of: scaleOf, in: scales) ?? scale
+        let picked = RankChart.scale(of: scaleOf, in: scales) ?? "auto"
         let asChange = picked == "change" || picked == "auto" && RankChart.drawsChange(measured.map { $0.values.map(\.value) }, preset: scaleOf)
         // A rank is better the lower it is, so ranks rise towards the top of the chart.
         let reversed = lines.allSatisfy { heading($0) == "RANKINGS" }
@@ -466,7 +464,7 @@ struct RankView: View {
                 } header: {
                     Heading("Over time")
                 } footer: {
-                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values for Player, Events and Anguish, and change in per cent for Guilds and Statistics. For other lines it takes the one where fewer changed lines look flat, and values when both are as good. The choice is kept for each preset.").footerFont()
+                    Text("\(ranged.count) of \(days.count) measurements shown; the first is from \(days.first?.day ?? ""), the latest from \(days.last?.day ?? ""). Auto draws values or change in per cent, whichever suits the lines. Your choice is kept for each preset.").footerFont()
                 }
                 if let latest = days.last {
                     let grouped = Dictionary(grouping: latest.stats.sorted { $0.key < $1.key }) { heading($0.key) }

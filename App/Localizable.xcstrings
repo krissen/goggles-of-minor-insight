@@ -930,12 +930,12 @@
         }
       }
     },
-    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values for Player, Events and Anguish, and change in per cent for Guilds and Statistics. For other lines it takes the one where fewer changed lines look flat, and values when both are as good. The choice is kept for each preset." : {
+    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values or change in per cent, whichever suits the lines. Your choice is kept for each preset." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld av %2$lld mätningar visas. Den första är från %3$@, den senaste från %4$@. Auto ritar värden för Player, Events och Anguish, och förändring i procent för Guilds och Statistics. För andra linjer väljs det där färre ändrade linjer ser platta ut, och värden när det går på ett ut. Valet sparas för varje förval."
+            "value" : "%1$lld av %2$lld mätningar visas. Den första är från %3$@, den senaste från %4$@. Auto ritar värden eller förändring i procent, beroende på vad som passar linjerna. Ditt val sparas för varje förval."
           }
         }
       }

@@ -24,7 +24,7 @@ final class ChoicesTests: XCTestCase {
 
     func testTheOtherSettingsGoThroughAFile() throws {
         for (key, value) in [("captureByStops", false), ("stopHold", 0.5), ("stopLimit", 0.01), ("stopSignal", "vibration"),
-                             ("chartLines", "Global Rank"), ("chartScale", "change"), ("chartScales", "EVENTS=values"), ("chartRange", "All"), ("warTracker", "example.org"), ("quietAfterReading", 900.0), ("qualityChoice", "middle")] as [(String, Any)] {
+                             ("chartLines", "Global Rank"), ("chartScales", "EVENTS=values"), ("chartRange", "All"), ("warTracker", "example.org"), ("quietAfterReading", 900.0), ("qualityChoice", "middle")] as [(String, Any)] {
             old.set(value, forKey: key)
         }
         let file = try throughAFile(Choices.current(in: old))
@@ -90,6 +90,14 @@ final class ChoicesTests: XCTestCase {
     func testAKingdomNeverChosenIsNotWritten() throws {
         XCTAssertNil(try throughAFile(Choices.current(in: old)).kingdom)
         XCTAssertFalse(Choices.current(in: old).changesSections(in: new))
+    }
+
+    /// An export from before each preset had its own scale: the one choice it holds is no longer read.
+    func testReadsTheOneScaleOfAnEarlierExport() throws {
+        let file = try JSONDecoder().decode(Choices.self, from: Data(#"{"chartScale":"change","chartRange":"All"}"#.utf8))
+        file.restore(to: new)
+        XCTAssertEqual(new.string(forKey: "chartRange"), "All")
+        XCTAssertNil(new.string(forKey: "chartScale"))
     }
 
     func testAFileFromBeforeChangesNothing() throws {
