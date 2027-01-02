@@ -31,6 +31,8 @@ struct IntroView: View {
                         AppName().fixedSize()
                     }
                     .frame(maxWidth: .infinity)
+                    // Air between the name and the first paragraph.
+                    .padding(.bottom, 10)
                     Text("Goggles reads Orna from your screen and tells you how good your items are. It also keeps your player record.")
                     let steps: [LocalizedStringKey] = (asks ? ["Allow notifications when the phone asks. The results are shown on top of the game."] : [])
                         + ["Tap Start capture and share the screen.", "Open an item in Orna. The game must be in English."]
