@@ -445,6 +445,26 @@ final class WarTests: XCTestCase {
         XCTAssertEqual(WarNotice.changed(1, seen: 26, of: 26, open: 0, result: "Victory 8 – 7").lookDetail, "Victory 8 – 7. 1 duel has a new outcome. 26 pairs seen.")
     }
 
+    /// A lead at the last look was taken for the result of a war that had ended since (#171).
+    func testAnEndedWarWhoseResultWasNotReadSaysSo() throws {
+        func entry(_ outcome: String?, ends: Date?, winners: Bool = false) -> WarLog.Entry {
+            var war = War(of: [War.Battle(attacker: "Alder", defender: "Birch", list: .attack, fought: true, winner: .attacker),
+                               War.Battle(attacker: "Birch", defender: "Alder", list: .defence, fought: winners, winner: winners ? .attacker : nil)])
+            war.outcome = outcome
+            return WarLog.Entry(war: war, day: "2026-01-01", read: Date(timeIntervalSince1970: 0), ends: ends, done: true)
+        }
+        let end = Date(timeIntervalSince1970: 1000), before = end - 1, after = end + 1
+        XCTAssertEqual(entry(nil, ends: end).standing(at: before), "Leading 1 – 0 when read")
+        XCTAssertEqual(entry(nil, ends: end).standing(at: after), "1 – 0 when last read. Final result not read.")
+        XCTAssertEqual(entry(nil, ends: nil).standing(at: after), "Leading 1 – 0 when read")
+        XCTAssertEqual(entry("VICTORY", ends: end).standing(at: after), "Victory 1 – 0")
+        // With every duel decided the count is the last one.
+        XCTAssertEqual(entry(nil, ends: end, winners: true).standing(at: after), "Level 1 – 1 when read")
+        XCTAssertTrue(entry(nil, ends: end).csv.contains(",Not read,Attack,1,"))
+        XCTAssertTrue(entry(nil, ends: end).markdown.contains("| Not read | Attack | 1 |"))
+        XCTAssertTrue(entry(nil, ends: .distantFuture).csv.contains(",,Attack,1,"))
+    }
+
     /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
     func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
         var (log, teller) = (WarLog(), WarTeller())

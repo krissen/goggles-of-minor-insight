@@ -914,10 +914,16 @@ public struct WarLog: Equatable, Codable {
         /// The war is read, and it is over or every duel has its outcome: nothing in it can change.
         public var isClosed: Bool { isRead && (war.outcome != nil || war.battles.allSatisfy { $0.winner != nil }) }
 
+        /// Whether the war has ended, by its countdown, with duels left whose outcome was not read and no word of the game's for it.
+        public func lacksResult(at now: Date = Date()) -> Bool {
+            war.outcome == nil && !isClosed && ends.map { $0 < now } == true
+        }
+
         /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
-        public func standing() -> String {
+        public func standing(at now: Date = Date()) -> String {
             let score = war.score
             let count = "\(score.ours) – \(score.theirs)"
+            if lacksResult(at: now) { return String(localized: "\(score.ours) – \(score.theirs) when last read. Final result not read.") }
             return switch war.standing {
             case .victory: String(localized: "Victory") + " " + count
             case .defeat: String(localized: "Defeat") + " " + count
@@ -974,7 +980,7 @@ public struct WarLog: Equatable, Codable {
 
         /// The column names and a row for each pair. `cell` guards a name against what the format reads in it.
         private func table(_ cell: (String) -> String) -> [[String]] {
-            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? ""
+            let result = ["VICTORY": "Victory", "DEFEAT": "Defeat", "DRAW": "Draw"][war.outcome ?? ""] ?? (lacksResult() ? "Not read" : "")
             let score = war.score
             var index: [War.List?: Int] = [:]
             let rows = war.lines.map { line in

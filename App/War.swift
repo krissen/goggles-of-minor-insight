@@ -115,7 +115,7 @@ struct WarView: View {
     @MainActor private func picture(_ entry: WarLog.Entry) -> URL {
         // Asked for each time the page is drawn, during a capture too: rendering and writing it anew each time took
         // half the main thread's time on this page (CPU report of 2026-12-28).
-        Self.drawn.value(for: entry) {
+        Self.drawn.value(for: Drawn(entry: entry, standing: entry.standing())) {
             let renderer = ImageRenderer(content: WarCard(entry: entry))
             renderer.scale = 3
             let image = renderer.uiImage ?? UIImage()
@@ -124,7 +124,9 @@ struct WarView: View {
             return file
         }
     }
-    @MainActor private static var drawn = Last<WarLog.Entry, URL>()
+    /// The words for how the war went change when its end has passed, with the entry as it was.
+    private struct Drawn: Equatable { var entry: WarLog.Entry, standing: String }
+    @MainActor private static var drawn = Last<Drawn, URL>()
 
     /// A table as a file, or as text where its switch is off: the share sheet then offers Copy, and Save to Files names the text "text" (seen on a phone with iOS 27).
     @ViewBuilder private func shareTable(_ entry: WarLog.Entry, _ table: WarLog.Entry.Table, asFile: Bool, label: LocalizedStringKey) -> some View {
