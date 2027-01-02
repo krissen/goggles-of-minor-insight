@@ -433,6 +433,14 @@ struct RankView: View {
                                 }
                             }
                             .chartYScale(domain: .automatic(includesZero: false, reversed: reversed))
+                            // In full, with the language's thousands apart: a short form would give close ranks the same label.
+                            .chartYAxis {
+                                AxisMarks { _ in
+                                    AxisGridLine()
+                                    AxisTick()
+                                    AxisValueLabel(format: FloatingPointFormatStyle<Double>.number)
+                                }
+                            }
                             .chartYAxisLabel(asChange ? "Change since the first measurement, %" : "")
                             .chartPlotStyle { $0.frame(height: RankChart.height) }
                             // The legend, from the top of the chart down: the latest value and every name on that line.
