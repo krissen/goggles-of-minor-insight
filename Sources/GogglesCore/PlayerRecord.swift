@@ -146,9 +146,12 @@ public struct RankLog: Equatable, Codable {
         }
 
         /// The value as a number, when it is one: "#2 516" is 2516, "Rank 65" is 65 and "2 464 687m" is 2464687.
-        /// "84d, 5h" and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
+        /// A length of time, such as "85d", and a date are not numbers. The game writes thousands in groups of three, so in "84 3" the
         /// last part is not of the number: it is the question mark beside it, read as a digit.
-        public func number(_ label: String) -> Int? { stats[label].flatMap(RankLog.number) }
+        public func number(_ label: String) -> Int? {
+            // Only here: where two readings are compared, "84d" and "85d" still differ.
+            stats[label].flatMap { $0.range(of: #"\d\s?[dh](?!\p{L})"#, options: .regularExpression) == nil ? RankLog.number($0) : nil }
+        }
     }
 
     static func number(_ text: String) -> Int? {

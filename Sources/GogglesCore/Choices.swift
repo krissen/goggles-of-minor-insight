@@ -4,7 +4,7 @@ import Foundation
 public struct Choices: Codable, Equatable {
     public var inventory, record, kingdom, raids, raidsDuo, captureByStops, warReadVibration, stopSignalInReadWar: Bool?
     public var stopHold, stopLimit, quietAfterReading: Double?
-    public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScale, chartRange, warTracker, qualityChoice: String?
+    public var stopSignal, stopSignalTime, stopVibration, chartLines, chartScales, chartRange, warTracker, qualityChoice: String?
     /// The views of the Raids page that have been turned on or off, by name.
     public var raidViews: [String: Bool]?
     /// The order of the rows in a day, and in Period and Total.
@@ -19,7 +19,7 @@ public struct Choices: Codable, Equatable {
                 captureByStops: defaults.object(forKey: "captureByStops") as? Bool,
                 stopHold: defaults.object(forKey: "stopHold") as? Double, stopLimit: defaults.object(forKey: "stopLimit") as? Double,
                 stopSignal: defaults.string(forKey: "stopSignal"), chartLines: defaults.string(forKey: "chartLines"),
-                chartScale: defaults.string(forKey: "chartScale"), chartRange: defaults.string(forKey: "chartRange"),
+                chartScales: defaults.string(forKey: "chartScales"), chartRange: defaults.string(forKey: "chartRange"),
                 warTracker: defaults.string(forKey: "warTracker"), qualityChoice: defaults.string(forKey: QualityChoice.key))
         chosen.raids = defaults.object(forKey: RaidLog.key) as? Bool
         let views = RaidLog.Pane.allCases.compactMap { pane in (defaults.object(forKey: pane.key) as? Bool).map { (pane.rawValue, $0) } }
@@ -44,7 +44,7 @@ public struct Choices: Codable, Equatable {
     public func restore(to defaults: UserDefaults = .standard) {
         for (part, on) in parts { if let on { defaults.set(on, forKey: part.key) } }
         let others: [String: Any?] = ["captureByStops": captureByStops, "stopHold": stopHold, "stopLimit": stopLimit, "stopSignal": stopSignal,
-                                      "chartLines": chartLines, "chartScale": chartScale, "chartRange": chartRange, "warTracker": warTracker, QuietTime.key: quietAfterReading,
+                                      "chartLines": chartLines, "chartScales": chartScales, "chartRange": chartRange, "warTracker": warTracker, QuietTime.key: quietAfterReading,
                                       "stopSignalTime": stopSignalTime, "stopVibration": stopVibration, NoticeKind.warReadVibrationKey: warReadVibration,
                                       NoticeKind.stopSignalInReadWarKey: stopSignalInReadWar,
                                       QualityChoice.key: qualityChoice, RaidLog.key: raids,

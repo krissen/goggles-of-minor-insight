@@ -930,12 +930,12 @@
         }
       }
     },
-    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values when the lines are of similar size, and change in per cent when they are not." : {
+    "%lld of %lld measurements shown; the first is from %@, the latest from %@. Auto draws values or change in per cent, whichever suits the lines. Your choice is kept for each preset." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%1$lld av %2$lld mätningar visas. Den första är från %3$@, den senaste från %4$@. Auto ritar värden när linjerna är av samma storlek, annars förändring i procent."
+            "value" : "%1$lld av %2$lld mätningar visas. Den första är från %3$@, den senaste från %4$@. Auto ritar värden eller förändring i procent, beroende på vad som passar linjerna. Ditt val sparas för varje förval."
           }
         }
       }

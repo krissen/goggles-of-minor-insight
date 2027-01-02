@@ -10,6 +10,12 @@ The Player record row on the Start tab has an orange mark while today's record i
 
 The Record tab in the app shows your banner, your ranks with the change since the last measurement, and a chart of any rank or statistic over time. The banner is saved again each time the top of Player Record is on the screen, so it keeps up with your look.
 
+Under the chart, each line has its latest value and its name, from the top of the chart down. Lines that lie on each other for the whole time are one line there, with all their names. With more lines than colours, lines are also dashed or dotted.
+
+A preset, such as Statistics, draws what the latest measurement with that heading has.
+
+Auto, Values or Change is kept for each preset, and for lines you choose yourself. Auto draws values for Player, Events and Anguish, and change in per cent since the first measurement for Guilds and Statistics. For Rankings, Changed and your own choice of lines it takes the one where fewer changed lines look flat. A length of time, such as your playtime, is not drawn.
+
 A screenshot of Player Record is read the same way, and its values are saved under the day the screenshot was taken. When a screenshot has no date, the app asks for the day, and saves nothing from it if you cancel.
 
 ## Regional rank
