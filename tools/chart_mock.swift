@@ -1,5 +1,5 @@
-// Draws three ways for the chart on the Record page to show lines that cover each other (issue #181), on a phone 375
-// points wide in the game's look: change, lines that all stand still, and values. From a rank.json of the app's:
+// Draws two ways for the chart on the Record page to show lines that cover each other (issue #181), on a phone 375
+// points wide in the game's look: values, change, and lines that all stand still. From a rank.json of the app's:
 //
 //   tools/preview_pages.sh --chart-mock RANK.json PICTURE.png
 //
@@ -35,7 +35,7 @@ private struct Drawn: Identifiable {
     var last: Double { points.last!.value }
 }
 
-private enum Variant: CaseIterable { case a, b, c }
+private enum Variant: CaseIterable { case a, b }
 
 private func drawn(_ lines: [Line], change: Bool) -> [Drawn] {
     var groups: [Drawn] = []
@@ -104,20 +104,10 @@ private struct Section: View {
 
     @ViewBuilder private func legend(_ groups: [Drawn]) -> some View {
         switch variant {
-        case .a:
-            // Only what moved, or can be told apart, has a colour; the rest is named in a sentence.
-            let shown = groups.filter { !$0.still }
-            columns(shown.map { ($0.colour, $0.names.joined(separator: ", ")) })
-            if let still = groups.first(where: \.still) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    dot(.gray)
-                    Text("No change: \(still.names.joined(separator: ", "))").fixedSize(horizontal: false, vertical: true)
-                }
-            }
         case .b:
             // Every line has its place, as today, with its value.
             columns(groups.flatMap { group in group.names.map { (group.colour, "\($0) \(text(group.last, change: change))") } }.sorted { $0.1 < $1.1 })
-        case .c:
+        case .a:
             // One row for each line that is seen: its value, then everything that lies on it.
             ForEach(groups.sorted { $0.last > $1.last }) { group in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -168,9 +158,8 @@ private struct Section: View {
             return points.isEmpty ? nil : Line(name: name, points: points)
         }
         let still = lines.filter { line in line.points.allSatisfy { $0.value == line.points[0].value } }
-        let cases = [("Change, all \(lines.count) events", lines, true), ("Change, none of the \(still.count) has moved", still, true),
-                     ("Values, all \(lines.count) events", lines, false)]
-        let headings: [Variant: String] = [.a: "A  Grey line and “No change”", .b: "B  Every name, with its value", .c: "C  One row per visible line"]
+        let cases = [("Values, all \(lines.count) events", lines, false), ("Change, all \(lines.count) events", lines, true), ("Change, none of the \(still.count) has moved", still, true)]
+        let headings: [Variant: String] = [.a: "A  One row per visible line", .b: "B  Every name, with its value"]
         write(arguments[1]) {
             HStack(alignment: .top, spacing: 30) {
                 ForEach(Variant.allCases, id: \.self) { variant in
