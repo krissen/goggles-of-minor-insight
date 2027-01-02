@@ -594,22 +594,22 @@
         }
       }
     },
-    "Quiet after the war is read" : {
+    "Quiet after reading" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tyst efter att kriget är läst"
+            "value" : "Tyst efter läsning"
           }
         }
       }
     },
-    "No notifications or scroll-on signals when you open the same war again. New outcomes and the result are still told." : {
+    "No notifications or scroll-on signals when you open the same war or the player record again. New outcomes and ranks are still told." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inga notiser och ingen signal att bläddra vidare när du öppnar samma krig igen. Nya utfall och resultatet sägs ändå."
+            "value" : "Inga notiser och ingen signal att bläddra vidare när du öppnar samma krig eller spelarstatistiken igen. Nya utfall och placeringar sägs ändå."
           }
         }
       }
@@ -2056,6 +2056,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spelet"
+          }
+        }
+      }
+    },
+    "Global #%@ · Regional #%@ · Competitive #%@." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Global #%1$@ · Regional #%2$@ · Competitive #%3$@."
           }
         }
       }

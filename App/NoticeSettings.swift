@@ -67,21 +67,25 @@ struct NoticeSettings: View {
                     }
                     if kingdom, war {
                         NoticeSwitch(.warAgain, "War already read", "Off: no notifications. On: a notification when you open a war already read, and later one about new outcomes or that nothing is new.")
-                        Explained("No notifications or scroll-on signals when you open the same war again. New outcomes and the result are still told.") {
-                            Picker("Quiet after the war is read", selection: $quiet) {
-                                Text("Off").tag(0.0)
-                                ForEach(QuietTime.choices.filter { $0 > 0 }, id: \.self) {
-                                    Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag($0)
-                                }
-                            }
-                            .onChange(of: quiet) { FrameSink.note("setting quiet after the war is read: \(Int(quiet)) s") }
-                        }
                     }
                     if kingdom && war && byStops || others {
                         NavigationLink { StopSettings() } label: { LabeledContent("Scroll-on signal") { Text(stopSignal.title) } }
                     }
                 } header: {
                     Heading("Kingdom war")
+                }
+            }
+            if kingdom && war || record && recordNotices {
+                Section {
+                    Explained("No notifications or scroll-on signals when you open the same war or the player record again. New outcomes and ranks are still told.") {
+                        Picker("Quiet after reading", selection: $quiet) {
+                            Text("Off").tag(0.0)
+                            ForEach(QuietTime.choices.filter { $0 > 0 }, id: \.self) {
+                                Text(Duration.seconds($0), format: .units(allowed: [.hours, .minutes], width: .abbreviated)).tag($0)
+                            }
+                        }
+                        .onChange(of: quiet) { FrameSink.note("setting quiet after reading: \(Int(quiet)) s") }
+                    }
                 }
             }
             if raids {

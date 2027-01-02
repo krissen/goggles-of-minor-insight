@@ -71,7 +71,7 @@ end 80
 once 0 20 pairs in each list.
 never 30 end TOLD
 once 42 end no notices or stop signals in this look: both lists of the war were read to their ends
-expect 42 end no notice of the reading caught up: the war had just been read whole
+expect 42 end no notice of the reading caught up: the war had just been read to its end
 once 42 end no notice at the end of a look: nothing is new in the war
 never 30 end stop signal:
 never 30 end vibration asked

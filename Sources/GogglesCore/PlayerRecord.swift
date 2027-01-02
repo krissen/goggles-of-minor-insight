@@ -169,7 +169,15 @@ public struct RankLog: Equatable, Codable {
     public private(set) var sections: [String: String]?
 
     public private(set) var measurements: [Measurement] = []
+    /// When the record was last read to its last line. Nil in files saved before this was kept.
+    public var whole: Date?
     public init() {}
+
+    /// How long ago the record was read to its last line, when that is less than the quiet time and on the same day:
+    /// a new day begins with nothing read.
+    public func quietSince(at now: Date, quiet: TimeInterval = QuietTime.current()) -> Int? {
+        whole.map { Self.day(of: $0) } == Self.day(of: now) ? QuietTime.since(whole, at: now, quiet: quiet) : nil
+    }
 
     /// The labels the log keeps a number for whose row on this screen has none that can be read. Only those:
     /// a label the log knows is the game's, so it can be written to the diagnostics log.

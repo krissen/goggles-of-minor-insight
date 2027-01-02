@@ -40,7 +40,7 @@ One directive per line, `#` for comments. Times are seconds from the start of th
 | `receipts` | No kept stop gets two receipts, and none comes late in a clump. |
 | `wishlist JSON` | One of the player's lists, on one line, in the format of the app's list files. |
 | `wars PATH` | The player's wars at the start, from one of the app's `wars.json` files. |
-| `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. A war is quiet for ten minutes after it was read; `quietAfterReading 15` makes that 15 seconds, for a scenario with a later look. |
+| `setting KEY VALUE` | A setting of the app, such as `stopSignal vibration`. A war and the player record are quiet for ten minutes after they were read; `quietAfterReading 15` makes that 15 seconds, for a scenario with a later look. |
 | `day T DATE` | The day the player gives for screenshots without one. `none` gives no day. |
 | `end T` | The capture is stopped. |
 

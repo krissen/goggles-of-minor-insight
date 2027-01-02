@@ -1299,7 +1299,7 @@ public struct WarLog: Equatable, Codable {
 }
 
 /// Whether the player is on the war page, so that they are told once for each visit that the reading has begun.
-public struct WarVisit {
+public struct PageVisit {
     private var told = false, misses = 0
     private var left = Date.distantPast, seenThere = Date.distantPast
     public init() {}
@@ -1426,10 +1426,10 @@ public struct WarTeller {
     /// Nil for one that was read whole less than `quiet` seconds ago: it is not asked to be scrolled again (#178).
     public mutating func already(_ entry: WarLog.Entry, now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
         guard look?.war != entry.id else { return nil }
-        let since = entry.whole.map { now.timeIntervalSince($0) } ?? .infinity
-        look = (entry.id, [], [], false, nil, entry.isClosed, false, (0..<quiet).contains(since))
-        if look!.quiet {
-            note("no notices or stop signals in this look: both lists of the war were read to their ends \(Int(since)) s ago")
+        let since = QuietTime.since(entry.whole, at: now, quiet: quiet)
+        look = (entry.id, [], [], false, nil, entry.isClosed, false, since != nil)
+        if let since {
+            note("no notices or stop signals in this look: both lists of the war were read to their ends \(since) s ago")
             return nil
         }
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
