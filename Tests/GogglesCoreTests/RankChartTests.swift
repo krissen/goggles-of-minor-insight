@@ -28,6 +28,14 @@ final class RankChartTests: XCTestCase {
         XCTAssertEqual(["Changed", "own", "OTHER"].map { RankChart.drawsChange(apart, preset: $0) }, [true, true, true])
     }
 
+    func testAPresetLeavesOutWhatTheLatestMeasurementOfItsHeadingLacks() {
+        let days = [RankLog.Measurement(day: "2026-12-27", stats: ["Bosses slain": "1", "Roccac clain": "1", "Global Rank": "#9"]),
+                    RankLog.Measurement(day: "2026-12-28", stats: ["Bosses slain": "2", "Global Rank": "#8"]),
+                    RankLog.Measurement(day: "2026-12-29", stats: ["Global Rank": "#7"])]
+        XCTAssertEqual(RankChart.current(["Bosses slain", "Roccac clain"], in: days), ["Bosses slain"])
+        XCTAssertEqual(RankChart.current(["Global Rank"], in: days), ["Global Rank"])
+    }
+
     func testAPresetIsKnownByItsLines() {
         let presets = [(name: "EVENTS", labels: ["a", "b"]), (name: "Changed", labels: ["b"])]
         XCTAssertEqual([["b", "a"], ["b"], ["a"], []].map { RankChart.preset(of: $0, in: presets) }, ["EVENTS", "Changed", "own", "own"])

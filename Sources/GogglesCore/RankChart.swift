@@ -35,6 +35,13 @@ public enum RankChart {
         }.count
     }
 
+    /// The labels of a heading that its preset draws: those of the latest measurement that has any of them. A label
+    /// that is not there, such as a misreading of one day, is left out.
+    public static func current(_ labels: [String], in measurements: [RankLog.Measurement]) -> [String] {
+        guard let latest = measurements.last(where: { day in labels.contains { day.stats[$0] != nil } }) else { return labels }
+        return labels.filter { latest.stats[$0] != nil }
+    }
+
     /// The preset whose lines exactly are the chosen ones, however they were chosen: a heading of the game, "Changed",
     /// or "own" when no preset has them. Of two with the same lines, the first.
     public static func preset(of lines: [String], in presets: [(name: String, labels: [String])]) -> String {

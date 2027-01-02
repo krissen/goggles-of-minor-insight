@@ -34,7 +34,7 @@ extension Bundle { static var module: Bundle { .main } }
         let numbers = Set(days.flatMap { at in at.day.stats.keys.filter { at.day.number($0) != nil } })
         let heading: (String) -> String = { ranks.contains($0) ? "RANKINGS" : log.sections?[$0] ?? "" }
         let grouped: [String: [String]] = Dictionary(grouping: numbers.sorted(), by: heading)
-        var presets: [(name: String, labels: [String])] = grouped.keys.sorted().map { ($0, grouped[$0]!) }
+        var presets: [(name: String, labels: [String])] = grouped.keys.sorted().map { ($0, RankChart.current(grouped[$0]!, in: log.measurements)) }
         presets.append(("Changed", numbers.sorted().filter { label in
             let values = days.compactMap { $0.day.number(label) }
             return values.count > 1 && values[values.count - 1] != values[values.count - 2]

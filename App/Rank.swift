@@ -314,7 +314,7 @@ struct RankView: View {
         let days = capture.rank.measurements
         // Every statistic that has been a number, under its heading.
         let numbers = Set(days.flatMap { day in day.stats.keys.filter { day.number($0) != nil } })
-        let groups = Dictionary(grouping: numbers.sorted()) { heading($0) }
+        let groups = Dictionary(grouping: numbers.sorted()) { heading($0) }.mapValues { RankChart.current($0, in: days) }
         let lines = lines.filter(numbers.contains)
         // The chart's days: those within the chosen time back from today.
         let from = Self.ranges.first { $0.tag == range }?.days.map { Date().addingTimeInterval(-86400 * Double($0)) }
