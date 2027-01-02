@@ -21,6 +21,8 @@ public struct War: Equatable, Codable {
         /// True when a list's bottom has been seen under this pair. The pair carries it and not its list,
         /// which a capture started down a list learns only later.
         var bottom: Bool?
+        /// True when the pair right above this one in its list has been read: seen on one screen with no card between.
+        var follows: Bool?
         /// Every reading of the two names and how often each was seen. Nil in wars saved before this was kept.
         var seen: Readings?
     }
@@ -119,7 +121,7 @@ public struct War: Equatable, Codable {
     public static func textHeight(_ height: Double, of anchor: Row) -> Row { (x: anchor.x, y: anchor.y, light: height, text: heightLine) }
     /// What stands for the chosen tab among the lines of a screen: seen in its picture, or carried from the screen before.
     private static func tabMark(_ list: List, carried: Bool = false) -> String { (carried ? "↪" : "⇥") + list.rawValue }
-    private static func marked(_ rows: [Row], carried: Bool = false) -> List? {
+    static func marked(_ rows: [Row], carried: Bool = false) -> List? {
         [List.attack, .defence].first { list in rows.contains { $0.text == tabMark(list, carried: carried) } }
     }
     /// A tab carried from the screen before is not on this one, though its mark has the same letters.
@@ -174,6 +176,9 @@ public struct War: Equatable, Codable {
     /// 0.071, and a name half hidden there is misread into another. Measured with tools/war_names.swift --edge on nine
     /// recordings: the five misread so stand at most 0.0741 down, and 118 of 119 real pairs lie whole under 0.075.
     private static let pageTop = 0.075
+    /// The next pair's name is nearer than this under a pair's. Measured on twelve recordings with tools/war_names.swift
+    /// --strays: 0.087 to 0.105 of the height, and 0.177 or more with a card between that was not read.
+    static let cardBelow = 0.13
     /// Two texts are at the same height when their middles are this close. Measured on the same frames: the
     /// lines of the two players of a pair are at most 0.007 apart, a player's own lines at least 0.010.
     private static let level = 0.008
@@ -423,6 +428,7 @@ public struct War: Equatable, Codable {
         var title: String?
         // Without the tabs under it, the frame around the player's own match looks like the end of a list.
         let lines = tabs == nil && rows.contains { $0.text == "YOUR MATCH" } ? [] : rows.filter { $0.text == Self.frameLine }.map(\.y)
+        var above: Double?
         for block in blocks {
             guard let (name, other) = names(block) else { continue }
             if pairs.isEmpty, let tabs {
@@ -436,12 +442,20 @@ public struct War: Equatable, Codable {
             if battle.fought, other.light < name.light * Self.dimmed { battle.winner = .attacker }
             // Measured from a name down to its list's bottom: 0.053 to 0.066 of the height; the pair above is another 0.085 or more away.
             if lines.contains(where: { (0.04..<0.08).contains($0 - name.y) }) { battle.bottom = true }
+            if let above, name.y - above < Self.cardBelow { battle.follows = true }
+            above = name.y
             pairs.append(battle)
         }
         // A removed pair is not taken again. The list's end that stood under it stands under the one above.
         pairs = pairs.reduce(into: []) { kept, pair in
             if !(removed ?? []).contains(where: { Self.same($0.attacker, pair.attacker) && Self.same($0.defender, pair.defender) }) { kept.append(pair) }
             else if pair.bottom == true, !kept.isEmpty { kept[kept.count - 1].bottom = true }
+        }
+        // The topmost pair of a screen without the tabs can be half hidden, and both its names misread. When the pair right
+        // above the next one has been read before, this is that one, and no new pair.
+        if tabs == nil, pairs.count > 1, index(of: pairs[0]) == nil, pairs[1].follows == true, let next = index(of: pairs[1]), battles[next].follows == true {
+            pairs.removeFirst()
+            note("war: the topmost pair is no reading of the one that stands there, not taken")
         }
         // The pairs of one screen are in one list, so a screen without the heading takes it from a pair read before.
         let known = title ?? pairs.compactMap { pair in battles.first { Self.same($0.attacker, pair.attacker) || Self.same($0.defender, pair.defender) }?.title }.first
@@ -527,6 +541,8 @@ public struct War: Equatable, Codable {
         // Kept as they are: another pair may have its list from a player of this one.
         for (other, list) in battles.map(list).enumerated() { battles[other].list = list }
         let pair = battles.remove(at: at)
+        // It may have been the one above another, which then has none that is known.
+        for other in battles.indices { battles[other].follows = nil }
         // shortcut: the pair read before is taken for the one above; the next reading of the list's end puts it right.
         if pair.bottom == true, at > 0, battles[at - 1].list == pair.list { battles[at - 1].bottom = true }
         return pair
@@ -626,6 +642,7 @@ public struct War: Equatable, Codable {
         battles[at].title = battles[at].title ?? battle.title
         battles[at].list = tabbed ? battle.list : battles[at].list ?? battle.list
         battles[at].bottom = battle.bottom ?? battles[at].bottom
+        battles[at].follows = battle.follows ?? battles[at].follows
         var seen = readings(at)
         seen.attacker[battle.attacker, default: 0] += 1
         seen.defender[battle.defender, default: 0] += 1

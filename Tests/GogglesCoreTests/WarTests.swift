@@ -465,6 +465,30 @@ final class WarTests: XCTestCase {
         XCTAssertTrue(entry(nil, ends: .distantFuture).csv.contains(",,Attack,1,"))
     }
 
+    /// Seen on the phone (#169): both names of a pair half under the status bar were misread, and it was counted twice.
+    func testTheTopmostPairMisreadIsNoNewPair() {
+        let pairs = [("Alder", "Birch"), ("Cedar", "Dogwood"), ("Elm", "Fir"), ("Gorse", "Hazel"), ("Ivy", "Juniper"), ("Larch", "Maple")]
+        func screen(_ shown: [(String, String)?], tab: Bool = false) -> [War.Row] {
+            (tab ? [(0.28, 0.05, 0.99, "Attack"), (0.72, 0.05, 0.99, "Defense")] : []) + shown.enumerated().flatMap { at, pair -> [War.Row] in
+                guard let pair else { return [] }
+                let y = 0.12 + 0.1 * Double(at)
+                return [(0.5, y - 0.01, 0.6, "VS"), (0.2, y, 0.9, pair.0), (0.8, y, 0.9, pair.1), (0.2, y + 0.016, 0.9, "Level 250 Deity Ursa"), (0.8, y + 0.016, 0.9, "Level 250 Deity Ursa")]
+            }
+        }
+        func names(_ screens: [[War.Row]]) -> [String] {
+            var war = War()
+            for rows in screens { war.read(rows) }
+            return war.battles.map(\.attacker)
+        }
+        let junk = ("Ced4n", "D0gwoocl"), all = pairs.map(\.0)
+        // Down the list, and back to where the second pair stands half hidden.
+        XCTAssertEqual(names([screen(Array(pairs[0..<4]), tab: true), screen([junk] + pairs[2..<6])]), all)
+        // Up the list a pair that stands over the known ones is new, and the one above it too.
+        XCTAssertEqual(Set(names([screen(Array(pairs[3..<6])), screen(Array(pairs[2..<5])), screen(Array(pairs[1..<4])), screen(Array(pairs[0..<3]))])), Set(all))
+        // A card that was not read leaves room for its pair.
+        XCTAssertEqual(Set(names([screen([pairs[0], nil, pairs[2], pairs[3]]), screen(Array(pairs[1..<6]))])), Set(all))
+    }
+
     /// Stops are signalled until this, and its end is felt once: nothing for a walk left part way or a war closed before it.
     func testAWalkThroughAReadWarEndsWhenEveryPairIsSeen() {
         var (log, teller) = (WarLog(), WarTeller())
