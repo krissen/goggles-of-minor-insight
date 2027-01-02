@@ -460,7 +460,6 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     }
     /// The longest a notice of the war is held while frames wait to be read, which may call for a newer one.
     private static let warSettles = 2.0
-    static let warQuietKey = "warQuiet"
     /// A look at a war is over when no more of it has been read for this long: between two readings of one look
     /// the phone's log showed at most 13 s with nothing waiting.
     private static let lookOver: TimeInterval = 20
@@ -503,6 +502,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var stopsOf = ScrolledPage.war
     /// Whether the war is told as read: a stop needs no receipt after that. Touched only on `looks`.
     private var warDone = false
+    /// Touched only on `looks`: the war on screen had just been read whole when the look at it began.
+    private var warQuiet = false
     /// Touched only on `looks`: the War page was seen by one of the last readings.
     private var atWar = true
     /// Touched only on `looks`: until then a raid may start, and its started page may only be in a stop.
@@ -609,7 +610,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, pageSeen, scrolls, warDone) = (nil, nil, nil, false)
+            (latest, pageSeen, scrolls, warDone, warQuiet) = (nil, nil, nil, false, false)
             (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
             (raidHold, raidLooked, raidLooks, stopLooks) = (RaidHold(), .distantPast, (0, 0), (0, 0))
@@ -771,7 +772,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let seen = Date()
         stopKept = seen
         // The record or an item may have been closed since it was last read: told at once only if the page has been scrolled.
-        var fits = page == .war && !warDone
+        var fits = page == .war && !warDone && !warQuiet
         if scrolls != nil, let before = reader.detector.before {
             let change = StopDetector.change(from: before, to: grey, width: Self.smallWidth)
             let scrolled = change < StopDetector.scrollLimit
@@ -846,6 +847,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         let done = page == .war ? warDone : page == .item && scrolls != .item
         if missed == 0, done {
             FrameSink.note("no notice of the reading caught up: the \(page == .war ? "war" : "item") is read")
+        } else if page == .war, warQuiet {
+            FrameSink.note("no notice of the reading caught up: the war had just been read whole when the look at it began")
         } else if missed == 0 {
             notify(String(localized: "All stops are read"), detail: String(localized: "The scanning has caught up."), kind: page.stop, id: "stops-read", due: seen, logged: "that the reading has caught up")
         } else if !done, caught.stops > 0 || pageSeen != nil {
@@ -908,6 +911,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Tells the player that a stop is taken and the page can be scrolled on, in the way chosen in the settings.
     private func signalStop(of page: ScrolledPage, seen: Date) {
+        // Why is in the log once, from when the look began.
+        guard page != .war || !warQuiet else { return }
         guard page != .war || !warDone else { return FrameSink.note("stop signal: none, the war is read") }
         guard page != .war || NoticeChoice.war.isOn() else { return FrameSink.note("stop signal: none, war notices are off") }
         switch UserDefaults.standard.string(forKey: Self.stopSignalKey).flatMap(StopSignal.init) ?? .standard {
@@ -1451,11 +1456,11 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         log.read(covered.map { War.uncovered(rows, below: $0) } ?? rows, seen: seen)
         if let war = log.wars.last, war.read == seen, war.isRead {
             warVisit.there(seen: seen)
-            if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old) { tell(notice, war: old.id) }
+            if let old = saved.wars.first(where: { $0.id == war.id }), old.isRead, let notice = warTeller.already(old, now: seen, quiet: QuietTime.current(), note: { FrameSink.note($0) }) { tell(notice, war: old.id) }
             return
         }
         // Another war than the one last filed may be on screen: its first stops are not to be taken for that one's.
-        looks.async { [self] in warDone = false }
+        looks.async { [self] in (warDone, warQuiet) = (false, false) }
         if warVisit.begins(seen: seen) { tell(.begun, war: nil) }
     }
 
@@ -1489,7 +1494,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         guard let entry = log.wars.last else { return true }
         lastRecord = Date()
         let notice = timed("teller") { warTeller.notice(for: entry, end: log.end(of: rows), before: before,
-                                                        seen: log.places(on: rows)) }
+                                                        seen: log.places(on: rows), now: seen, quiet: QuietTime.current(), note: { FrameSink.note($0) }) }
         // That the reading has begun is told once for a visit, by the first reading that shows the page.
         if let notice, notice != .begun || warVisit.begins(seen: seen) {
             // A misread pair can make a war unread for a while, and then it is told as read again.
@@ -1505,7 +1510,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         // A stop needs no receipt once there is nothing left to walk through, and in a war read before none at all
         // where the player has chosen so.
         let done = entry.isRead && (!Self.stopSignalInReadWar || warTeller.walkOver(entry))
-        looks.async { [self] in warDone = done }
+        let quiet = warTeller.isQuiet(entry.id)
+        looks.async { [self] in (warDone, warQuiet) = (done, quiet) }
         return true
     }
 
@@ -1522,9 +1528,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// Tells what the look at the war gave. It is over then, unless it `goesOn`.
     private func finishLook(_ war: UUID? = nil, goesOn: Bool = false) {
-        let quiet = UserDefaults.standard.object(forKey: Self.warQuietKey) as? Double ?? 3600
         var notice: WarNotice?
-        let log = WarStore.update { notice = warTeller.finish(&$0, now: Date(), quiet: quiet, goesOn: goesOn, note: { FrameSink.note($0) }) }
+        let log = WarStore.update { notice = warTeller.finish(&$0, goesOn: goesOn, note: { FrameSink.note($0) }) }
         if !goesOn { lookReading += 1 }
         guard let notice else { return }
         Self.note(goesOn ? "war: told before the look is over" : "war: a look is over")
@@ -1544,9 +1549,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             logged = "that the war is already read, \(closed ? "nothing in it can change" : "it goes on"), \(Int(removed)) pairs removed by the player"
             title = String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
-        case let .known(seen, of, open, _, _):
-            logged = "that a war read before has nothing new, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
-            title = seen < of ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war read")
+        case let .known(seen, of, open, _, result):
+            logged = "that a war read before \(result == nil ? "has nothing new" : "is over"), \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"
+            title = seen < of ? result == nil ? String(localized: "Kingdom war seen in part") : String(localized: "Kingdom war updated") : String(localized: "Kingdom war read")
             detail = notice.lookDetail ?? ""
         case let .changed(duels, seen, of, open, _, _):
             logged = "that \(Int(duels)) duels have a new outcome, \(Int(seen)) of \(Int(of)) pairs seen, \(Int(open)) duels without outcome"

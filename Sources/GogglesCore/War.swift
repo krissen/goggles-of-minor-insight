@@ -921,8 +921,9 @@ public struct WarLog: Equatable, Codable {
         public var ends: Date?
         /// Set once the war has been read whole, so that a pair misread later does not unsay it.
         public var done: Bool?
-        /// When the player was last told that a look at the war brought nothing new.
-        public var toldNothing: Date?
+        /// When both lists were last read to their ends, by the reading that made the war read or by a later look. Nil in wars
+        /// saved before this was kept.
+        public var whole: Date?
         /// The tab chosen on the last screen that showed the tabs, and when the newest screen since was seen.
         var tab: War.List?
         var tabAt: Date?
@@ -936,18 +937,25 @@ public struct WarLog: Equatable, Codable {
             war.outcome == nil && !isClosed && ends.map { $0 < now } == true
         }
 
+        /// The game's word for how the war went, once it is decided.
+        var verdict: String? {
+            switch war.standing {
+            case .victory: String(localized: "Victory")
+            case .defeat: String(localized: "Defeat")
+            case .draw: String(localized: "Draw")
+            default: nil
+            }
+        }
+
         /// Where the war stands: the game's word once it is decided, and until then who leads as far as it was read.
         public func standing(at now: Date = Date()) -> String {
             let score = war.score
-            let count = "\(score.ours) – \(score.theirs)"
+            if let verdict { return verdict + " \(score.ours) – \(score.theirs)" }
             if lacksResult(at: now) { return String(localized: "\(score.ours) – \(score.theirs) when last read. Final result not read.") }
             return switch war.standing {
-            case .victory: String(localized: "Victory") + " " + count
-            case .defeat: String(localized: "Defeat") + " " + count
-            case .draw: String(localized: "Draw") + " " + count
             case .leading: String(localized: "Leading \(score.ours) – \(score.theirs) when read")
             case .trailing: String(localized: "Trailing \(score.ours) – \(score.theirs) when read")
-            case .level: String(localized: "Level \(score.ours) – \(score.theirs) when read")
+            default: String(localized: "Level \(score.ours) – \(score.theirs) when read")
             }
         }
 
@@ -1148,7 +1156,7 @@ public struct WarLog: Equatable, Codable {
             wars.append(Entry(day: day, read: now, began: now))
         }
         let at = wars.count - 1, known = wars[at].war.theirs
-        let before = wars[at].war.battles
+        let before = wars[at].war.battles, wasRead = wars[at].isRead
         var (brought, left) = (0, 0)
         // The tab seen last goes with the screens that follow each other, until one shows the tabs again.
         if War.showsTabs(rows) {
@@ -1174,6 +1182,7 @@ public struct WarLog: Equatable, Codable {
         let turned = dropped > 0 ? 0 : zip(before, wars[at].war.battles).filter { $0.winner != nil && $0.winner != $1.winner }.count
         if turned > 0 { note("war: \(Int(turned)) outcomes read the opposite way, the new one taken") }
         if wars[at].war.isComplete { wars[at].done = true }
+        if !wasRead, wars[at].isRead { wars[at].whole = now }
         wars[at].read = now
         wars[at].ends = ends ?? wars[at].ends
         return pairs
@@ -1233,7 +1242,7 @@ public struct WarLog: Equatable, Codable {
         let old = wars[at].war
         var war = War()
         (war.ours, war.theirs) = (old.ours, old.theirs)
-        (wars[at].war, wars[at].done, wars[at].toldNothing, wars[at].tab, wars[at].tabAt) = (war, nil, nil, nil, nil)
+        (wars[at].war, wars[at].done, wars[at].whole, wars[at].tab, wars[at].tabAt) = (war, nil, nil, nil, nil)
         return old.battles.count
     }
 
@@ -1266,6 +1275,7 @@ public struct WarLog: Equatable, Codable {
             }
             (one.day, one.began) = (min(earlier.day, later.day), earlier.began ?? later.began)
             (one.ends, one.done) = (later.ends ?? earlier.ends, earlier.done == true || later.done == true || one.war.isComplete ? true : nil)
+            one.whole = [earlier.whole, later.whole].compactMap { $0 }.max()
             spell(&one.war)
             wars[at] = one
             wars.remove(at: first)
@@ -1327,7 +1337,7 @@ public enum WarNotice: Equatable {
     /// how many of the war's pairs were seen, and how many duels have no outcome yet. `left` is the list still to
     /// scroll when the look saw all of the other one and not all of the war.
     case already(read: Date, closed: Bool, removed: Int = 0)
-    /// `result` is how the war went, when it was over at the look and not at the one before, and every pair was seen.
+    /// `result` is how the war went, when it was over at the look and not at the one before: without the score when not every pair was seen.
     case known(seen: Int, of: Int, open: Int, left: War.List? = nil, result: String? = nil), changed(Int, seen: Int, of: Int, open: Int, left: War.List? = nil, result: String? = nil)
     /// Both lists have been read to their ends, and the named one has fewer pairs: a war has as many in each.
     case short(War.List, attack: Int, defence: Int)
@@ -1356,8 +1366,8 @@ extension WarNotice {
             return (closed ? String(localized: "This war was last read \(when). There is nothing more to scan.")
                     : String(localized: "This war was last read \(when). Scroll both lists for new outcomes."))
                 + (removed == 0 ? "" : " " + String(localized: "Pairs you have removed: \(removed)."))
-        case let .known(seen, _, open, _, result?):
-            return result + ". " + String(localized: "\(seen) pairs seen.") + stillNone(open)
+        case let .known(seen, of, open, left, result?):
+            return result + ". " + (seen >= of ? String(localized: "\(seen) pairs seen.") : part(seen, of, left)) + stillNone(open)
         case let .known(seen, of, open, left, nil):
             return (seen >= of ? String(localized: "The war is already read. \(seen) pairs seen, nothing new.") : part(seen, of, left)) + stillNone(open)
         case let .changed(duels, seen, of, open, left, result):
@@ -1376,8 +1386,8 @@ public struct WarTeller {
     private var ended: Set<War.List> = []
     /// What the look under way at a war that is read has seen, and whether the war became read during it.
     /// `told` is how many pairs had been seen when the player was last told of it. `closed` is a war in which
-    /// nothing could change when the look began, and `felt` a walk whose end has been taken.
-    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?, closed: Bool, felt: Bool)?
+    /// nothing could change when the look began, and `felt` a walk whose end has been taken. `quiet` is a war that had just been read whole when the look began.
+    private var look: (war: UUID, seen: Set<Int>, changed: Set<Int>, completed: Bool, told: Int?, closed: Bool, felt: Bool, quiet: Bool)?
     /// The war whose screens of this look left a pair without a list.
     private var loose: UUID?
     public init() {}
@@ -1386,35 +1396,42 @@ public struct WarTeller {
     /// learnt since the screen before is told too: the list of an end seen earlier, or a pair that was missing.
     /// `before` are the wars as they were before the screen was read, and `seen` the places of the pairs it shows.
     /// A war read before gives one notice at the first screen of a look; `finish` tells what the look gave.
-    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry], seen: Set<Int> = []) -> WarNotice? {
-        let new = entry.id != war, now = entry.war.ended
+    public mutating func notice(for entry: WarLog.Entry, end: War.List?, before: [WarLog.Entry], seen: Set<Int> = [],
+                                now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
+        let new = entry.id != war, over = entry.war.ended
         loose = entry.war.unplaced > 0 ? entry.id : nil
         if let old = before.first(where: { $0.id == entry.id }), old.isRead {
-            (war, ended, told) = (entry.id, now, nil)
-            let said = already(old)
+            (war, ended, told) = (entry.id, over, nil)
+            let said = already(old, now: now, quiet: quiet, note: note)
             look?.seen.formUnion(seen)
             look?.changed.formUnion(entry.war.outcomesChanged(since: old.war))
             return said
         }
-        let learnt = new ? nil : now.subtracting(ended).first
-        (war, ended) = (entry.id, now)
+        let learnt = new ? nil : over.subtracting(ended).first
+        (war, ended) = (entry.id, over)
         let (attack, defence) = entry.war.sizes
         var next = new ? WarNotice.begun : nil
-        if now.count == 2, end != nil || learnt != nil || attack == defence {
+        if over.count == 2, end != nil || learnt != nil || attack == defence {
             next = attack == defence ? .read(pairs: attack) : .short(attack < defence ? .attack : .defence, attack: attack, defence: defence)
         } else if let list = end ?? learnt {
             next = .ended(list)
         }
         guard let next, new || next != told else { return nil }
         told = next
-        if case .read = next { look = (entry.id, seen, [], true, nil, false, false) }
+        if case .read = next { look = (entry.id, seen, [], true, nil, false, false, false) }
         return next
     }
 
     /// That a war is read already, at the first screen of a look at it. `entry` is the war as it was before the screen.
-    public mutating func already(_ entry: WarLog.Entry) -> WarNotice? {
+    /// Nil for one that was read whole less than `quiet` seconds ago: it is not asked to be scrolled again (#178).
+    public mutating func already(_ entry: WarLog.Entry, now: Date, quiet: TimeInterval, note: (String) -> Void = { _ in }) -> WarNotice? {
         guard look?.war != entry.id else { return nil }
-        look = (entry.id, [], [], false, nil, entry.isClosed, false)
+        let since = entry.whole.map { now.timeIntervalSince($0) } ?? .infinity
+        look = (entry.id, [], [], false, nil, entry.isClosed, false, (0..<quiet).contains(since))
+        if look!.quiet {
+            note("no notices or stop signals in this look: both lists of the war were read to their ends \(Int(since)) s ago")
+            return nil
+        }
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
     }
 
@@ -1426,10 +1443,13 @@ public struct WarTeller {
         return look.closed || look.completed || loose != entry.id && look.seen.count >= entry.war.battles.count
     }
 
+    /// Whether the look under way is at a war that had just been read whole when it began.
+    public func isQuiet(_ war: UUID) -> Bool { look.map { $0.war == war && $0.quiet } ?? false }
+
     /// True once for a look at a war read before, when it has seen every pair of it. A war that was closed when
-    /// the look began asks for no walk, and a look that read the war whole tells that itself.
+    /// the look began asks for no walk, a look that read the war whole tells that itself, and a quiet one is not felt.
     public mutating func walkEnds(_ entry: WarLog.Entry) -> Bool {
-        guard let at = look, at.war == entry.id, !at.completed, !at.closed, !at.felt,
+        guard let at = look, at.war == entry.id, !at.completed, !at.closed, !at.felt, !at.quiet,
               loose != entry.id, at.seen.count >= entry.war.battles.count else { return false }
         look?.felt = true
         return true
@@ -1442,10 +1462,10 @@ public struct WarTeller {
         return look.war
     }
 
-    /// What the look gave: a change is always told, and that there is nothing new at most once in `quiet` seconds.
+    /// What the look gave: a change and the result are always told, and that there is nothing new only when the look is not quiet.
     /// The look that made the war read has told that already. The look ends with this unless it `goesOn`, and then
     /// only what comes after is told later.
-    public mutating func finish(_ log: inout WarLog, now: Date, quiet: TimeInterval, goesOn: Bool = false, note: (String) -> Void = { _ in }) -> WarNotice? {
+    public mutating func finish(_ log: inout WarLog, goesOn: Bool = false, note: (String) -> Void = { _ in }) -> WarNotice? {
         defer { if !goesOn { (look, loose) = (nil, nil) } }
         // A pass of the page, as on the way to the raids, is no look: nothing is told, and nothing is used up.
         if let look, look.seen.isEmpty {
@@ -1456,13 +1476,13 @@ public struct WarTeller {
         // after the next look, and then what the look saw of a war read before.
         // Nothing can change in a war that is read and whose result the page gives, so nothing more is asked of it.
         if look?.changed.isEmpty != false, let loose, let entry = log.wars.first(where: { $0.id == loose }), entry.war.unplaced > 0 {
-            if !entry.isClosed {
+            if !entry.isClosed, look?.quiet != true {
                 self.loose = nil
                 let lists = entry.war.lines.map(\.list)
                 let attack = lists.count { $0 == .attack }, defence = lists.count { $0 == .defence }
                 return .unplaced(entry.war.unplaced, attack < defence ? .attack : defence < attack ? .defence : nil)
             }
-            note("no notice of pairs without a list: the war is read and the page gives its result")
+            note("no notice of pairs without a list: \(entry.isClosed ? "the war is read and the page gives its result" : "the war had just been read whole when the look began")")
         }
         guard let look, let at = log.wars.firstIndex(where: { $0.id == look.war }) else { return nil }
         let battles = log.wars[at].war.battles
@@ -1472,20 +1492,23 @@ public struct WarTeller {
         let whole = [War.List.attack, .defence].filter { list in battles.indices.allSatisfy { war.list(of: battles[$0]) != list || look.seen.contains($0) } }
         // What counts is what the player was told when the look began: a war that was going on then may be over now.
         let ended = war.outcome != nil && !look.closed
-        let result = ended && seen >= of ? log.wars[at].standing() : nil
+        let result = ended ? seen >= of ? log.wars[at].standing() : log.wars[at].verdict : nil
         let left: War.List? = !look.closed && seen < of && whole.count == 1 ? (whole[0] == .attack ? .defence : .attack) : nil
         // In the look that read the war whole, an outcome that comes later belongs to that reading and is no news.
         self.look?.told = seen
         self.look?.changed = []
+        // The first time the look has seen every pair: what it reads after that is no new reading of the whole war.
+        if !look.completed, seen >= of, look.told != seen { log.wars[at].whole = log.wars[at].read }
         if !look.completed, !look.changed.isEmpty { return .changed(look.changed.count, seen: seen, of: of, open: open, left: left, result: result) }
         if look.completed || look.told == seen { return nil }
         if look.closed {
             note("no notice at the end of a look: nothing in the war can change, which was told when it began")
             return nil
         }
-        if !ended, log.wars[at].toldNothing.map({ now.timeIntervalSince($0) < quiet }) == true { return nil }
-        // Only a look at the whole war uses up the quiet time.
-        if seen >= of { log.wars[at].toldNothing = now }
+        if look.quiet, !ended {
+            note("no notice at the end of a look: nothing is new in the war, which had just been read whole when the look began")
+            return nil
+        }
         return .known(seen: seen, of: of, open: open, left: left, result: result)
     }
 }

@@ -1,5 +1,7 @@
 # A walk through a read war left before both lists are seen gives no three vibrations, and the stops that waited are
 # told as read. Names are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 setting stopSignal silent
 setting warReadVibration true
 screen top ocr=1500

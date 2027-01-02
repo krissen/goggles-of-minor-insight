@@ -80,7 +80,7 @@ import Vision
                 let before = log.wars
                 let taken = log.read(all, at: shown, day: "", taken: shown)
                 if let entry = log.wars.last, taken > 0 || rows.contains(where: { War.isHeading($0.text) }),
-                   let notice = teller.notice(for: entry, end: log.end(of: all), before: before) {
+                   let notice = teller.notice(for: entry, end: log.end(of: all), before: before, now: shown, quiet: 0) {
                     print("\(path) NOTICE \(notice), war \(log.wars.count) against \(entry.war.theirs ?? "?"), \(entry.war.battles.count) pairs")
                 }
             }

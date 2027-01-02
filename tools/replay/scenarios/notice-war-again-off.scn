@@ -1,4 +1,6 @@
 # With the switch off, the notices of a war already read is not sent. Names and numbers are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 setting notice-warAgain false
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR

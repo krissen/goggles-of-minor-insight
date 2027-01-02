@@ -262,7 +262,8 @@ private struct Scenario {
         UserDefaults.standard.removePersistentDomain(forName: ProcessInfo.processInfo.processName)
         // Held for this run only: diagnostics on, so that the log lines are written, and every tab on.
         UserDefaults.standard.register(defaults: [FrameSink.diagnosticsKey: true, Part.kingdom.key: true, "part-raids": true])
-        UserDefaults.standard.register(defaults: scenario.settings)
+        // A number as the app saves one.
+        UserDefaults.standard.register(defaults: scenario.settings.mapValues { Double($0) ?? $0 as Any })
         WishlistStore.update { $0 = scenario.lists }
         if let wars = scenario.wars { WarStore.start(with: wars) }
         // Drawn before the clock starts.

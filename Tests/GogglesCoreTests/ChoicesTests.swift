@@ -24,7 +24,7 @@ final class ChoicesTests: XCTestCase {
 
     func testTheOtherSettingsGoThroughAFile() throws {
         for (key, value) in [("captureByStops", false), ("stopHold", 0.5), ("stopLimit", 0.01), ("stopSignal", "vibration"),
-                             ("chartLines", "Global Rank"), ("chartScale", "change"), ("chartRange", "All"), ("warTracker", "example.org"), ("warQuiet", 900.0), ("qualityChoice", "middle")] as [(String, Any)] {
+                             ("chartLines", "Global Rank"), ("chartScale", "change"), ("chartRange", "All"), ("warTracker", "example.org"), ("quietAfterReading", 900.0), ("qualityChoice", "middle")] as [(String, Any)] {
             old.set(value, forKey: key)
         }
         let file = try throughAFile(Choices.current(in: old))

@@ -1,5 +1,7 @@
 # A pass of the War page that saw no pair takes nothing from the next look: a look in part at the same war is told.
 # Names are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS

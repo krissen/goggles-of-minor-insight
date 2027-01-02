@@ -1,5 +1,7 @@
 # A finished war read before and looked at again in part is not asked to be scrolled further: nothing in it can
 # change. Each look is told at its start that the war is read, and gives nothing more. Names are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS

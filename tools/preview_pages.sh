@@ -309,7 +309,6 @@ enum FrameSink {
     static let stopVibrationKey = "stopVibration"
     static let stopHoldKey = "stopHold"
     static let stopLimitKey = "stopLimit"
-    static let warQuietKey = "warQuiet"
     static func note(_ line: String, evenWhenOff: Bool = false) {}
     static func removeDiagnostics() {}
     static func removeScreenText() {}

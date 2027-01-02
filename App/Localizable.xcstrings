@@ -594,12 +594,22 @@
         }
       }
     },
-    "Repeat “nothing new” after" : {
+    "Quiet after the war is read" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Upprepa ”inget nytt” efter"
+            "value" : "Tyst efter att kriget är läst"
+          }
+        }
+      }
+    },
+    "No notifications or scroll-on signals when you open the same war again. New outcomes and the result are still told." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inga notiser och ingen signal att bläddra vidare när du öppnar samma krig igen. Nya utfall och resultatet sägs ändå."
           }
         }
       }
@@ -4790,12 +4800,12 @@
         }
       }
     },
-    "Every look" : {
+    "Off" : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Varje gång"
+            "value" : "Av"
           }
         }
       }

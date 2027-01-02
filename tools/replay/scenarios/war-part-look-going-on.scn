@@ -1,5 +1,7 @@
 # A look at a war that is going on, read before, that saw only Attack says what is left to scroll, and does not use
 # up the quiet time: the whole look after it is told that there is nothing new. Names are invented.
+# The looks come after the time a war just read is quiet for.
+setting quietAfterReading 15
 screen top ocr=400
 0.24 0.128 0.95 KINGDOM WAR
 0.52 0.222 1.00 VS
