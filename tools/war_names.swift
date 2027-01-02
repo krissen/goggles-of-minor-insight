@@ -52,6 +52,11 @@
 //
 //   local/war_names --tags $(find local -name wars.json)
 //
+// --respell lists the names of saved wars that this version of War.swift chooses otherwise than they were saved, with
+// how often each reading was seen; the files are not changed:
+//
+//   local/war_names --respell $(find local -name wars.json)
+//
 // --lone lists the pairs of saved wars that one list alone has, and which of them are no duel by War.misread; then how
 // many real duels that rule would take, were their other half unread, and which players of one roster it takes for each other:
 //
@@ -62,7 +67,17 @@
 // War.swift with another limit to see what that lets in from above the list:
 //
 //   local/war_names --edge local/war/ongoing local/war/paused
+//
+// --signs measures what becomes of the signs in the names, "_" or "[" for one: each reading of a name is held against the
+// spelling with the same letters in NAMES, a file with one name on a line, given by eye from the pictures. A line for each
+// sign and place says how often it was read, dropped or read as another, and how often a sign was read that is not there.
+// With --list every name's readings are listed, and without NAMES that is all. --reading reads the pictures another way
+// and prints how long a picture takes: "uncorrected" without language correction, "words" with NAMES as custom words,
+// "twice" from the picture at twice the size, "app" as the app does:
+//
+//   local/war_names --signs [--list] [--reading uncorrected] [NAMES.txt] local/signs/*(/)
 
+import CoreImage
 import Foundation
 import ImageIO
 import Vision
@@ -86,20 +101,98 @@ func guarded(_ path: String) throws -> URL {
 }
 
 @main struct WarNames {
-    static func rows(in folder: String) throws -> [[Seen]] {
-        let cache = URL(fileURLWithPath: folder + ".rows.json")
+    /// `way` is how the pictures are read when not as the app does, and is part of the cache's name.
+    static func rows(in folder: String, way: String = "app", words: [String] = []) throws -> [[Seen]] {
+        let cache = URL(fileURLWithPath: folder + (way == "app" ? "" : ".\(way)") + ".rows.json")
         if let data = try? Data(contentsOf: cache) { return try JSONDecoder().decode([[Seen]].self, from: data) }
         let names = try FileManager.default.contentsOfDirectory(atPath: folder).sorted().filter { $0.hasSuffix(".jpg") || $0.hasSuffix(".png") }
+        let started = Date()
         let screens = names.map { name in
             let request = VNRecognizeTextRequest()
             request.recognitionLevel = .accurate
-            do { try VNImageRequestHandler(url: URL(fileURLWithPath: "\(folder)/\(name)")).perform([request]) } catch { print("\(name): text not read: \(error)") }
+            if way == "uncorrected" { request.usesLanguageCorrection = false }
+            if way == "words" { request.customWords = words }
+            let url = URL(fileURLWithPath: "\(folder)/\(name)")
+            let large = way == "twice" ? CIImage(contentsOf: url)?.applyingFilter("CILanczosScaleTransform", parameters: ["inputScale": 2]) : nil
+            do { try (large.map { VNImageRequestHandler(ciImage: $0) } ?? VNImageRequestHandler(url: url)).perform([request]) } catch { print("\(name): text not read: \(error)") }
             return (request.results ?? []).compactMap { result in
                 result.topCandidates(1).first.map { Seen(x: result.boundingBox.midX, y: 1 - result.boundingBox.midY, text: $0.string, confidence: $0.confidence, height: result.boundingBox.height) }
             }
         }
+        print("\(folder), read as \(way): \(names.count) pictures, \(Int(Date().timeIntervalSince(started) * 1000) / max(names.count, 1)) ms each")
         try JSONEncoder().encode(screens).write(to: guarded(cache.path))
         return screens
+    }
+
+    /// What stands before the first letter of a name, between each two, and after the last.
+    static func gaps(_ name: String) -> [String] {
+        name.reduce(into: [""]) { gaps, sign in
+            if sign.isLetter || sign.isNumber { gaps.append("") } else { gaps[gaps.count - 1].append(sign) }
+        }
+    }
+
+    static func respell(_ files: [String]) throws {
+        var shown: Set<String> = [], names = 0
+        for file in files {
+            let saved = try JSONDecoder().decode(WarLog.self, from: Data(contentsOf: URL(fileURLWithPath: file)))
+            var anew = saved
+            anew.respell()
+            for (old, new) in zip(saved.wars, anew.wars) {
+                for (was, now) in zip(old.war.battles, new.war.battles) {
+                    names += 2
+                    for (from, to, seen) in [(was.attacker, now.attacker, was.seen?.attacker), (was.defender, now.defender, was.seen?.defender)] where from != to {
+                        let read = (seen ?? [:]).sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map { "\"\($0.key)\" \($0.value)" }.joined(separator: ", ")
+                        let line = "\(old.day) \(old.war.theirs ?? "?"), \(now.list?.rawValue ?? "-"): \"\(from)\" -> \"\(to)\" (in this list: \(read))"
+                        if shown.insert(line).inserted { print(line) }
+                    }
+                }
+            }
+        }
+        print("\(files.count) files, \(names) names, \(shown.count) different changes")
+    }
+
+    static func signs(_ arguments: [String]) throws {
+        var arguments = arguments, way = "app"
+        if let at = arguments.firstIndex(of: "--reading"), at + 1 < arguments.count {
+            way = arguments[at + 1]
+            arguments.removeSubrange(at...at + 1)
+            guard ["app", "uncorrected", "words", "twice"].contains(way) else { return print("unknown reading \(way)") }
+        }
+        let list = arguments.contains("--list")
+        arguments.removeAll { $0 == "--list" }
+        let given = try arguments.first { $0.hasSuffix(".txt") }.map { try String(contentsOfFile: $0, encoding: .utf8).split(separator: "\n").map(String.init) } ?? []
+        var readings: [String: [String: Int]] = [:]
+        for folder in arguments where !folder.hasSuffix(".txt") {
+            for screen in try rows(in: folder, way: way, words: given) {
+                for pair in War().pairs(on: rows(screen)) { for name in [pair.attacker, pair.defender] { readings[War.letters(name), default: [:]][name, default: 0] += 1 } }
+            }
+        }
+        if list {
+            for (letters, read) in readings.sorted(by: { $0.key < $1.key }) {
+                let name = given.first { War.letters($0) == letters }
+                print("\(name ?? "?"): " + read.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map { "\"\($0.key)\" \($0.value)" }.joined(separator: ", "))
+            }
+        }
+        guard !given.isEmpty else { return }
+        var became: [String: [String: Int]] = [:], right = 0, all = 0, otherCase = 0
+        for name in given {
+            let real = gaps(name)
+            for (reading, times) in readings[War.letters(name)] ?? [:] {
+                let read = gaps(reading)
+                all += times
+                right += reading == name ? times : 0
+                guard read.count == real.count else { continue }
+                otherCase += reading.filter { $0.isLetter || $0.isNumber } == name.filter { $0.isLetter || $0.isNumber } ? 0 : times
+                for at in real.indices {
+                    let place = at == 0 ? "before" : at == real.count - 1 ? "after" : "inside"
+                    became["\(place) \(real[at].isEmpty ? "nothing" : "\"\(real[at])\"")", default: [:]][real[at] == read[at] ? "right" : read[at].isEmpty ? "dropped" : "as \"\(read[at])\"", default: 0] += times
+                }
+            }
+        }
+        print("read as \(way): \(all) readings of \(given.count { readings[War.letters($0)] != nil }) names with their letters right, \(right) right to the sign, \(otherCase) with a letter in the other case or accent")
+        for (sign, ways) in became.sorted(by: { $0.key < $1.key }) {
+            print("  \(sign): " + ways.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
+        }
     }
 
     /// The share of the longer text that has to be changed to make the two alike, by letters and digits.
@@ -600,9 +693,9 @@ func guarded(_ path: String) throws -> URL {
 
     static func main() throws {
         // -h and --help say how to run it; any other argument with "-" that is not known is refused, before anything is read or written.
-        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried"].contains($0) }) {
+        if let flag = CommandLine.arguments.dropFirst().first(where: { $0.hasPrefix("-") && !["--early", "--screens", "--reshape", "--replay", "--units", "--list", "--unknown", "--kingdoms", "--duels", "--doubles", "--tags", "--lone", "--edge", "--carried", "--signs", "--reading", "--respell"].contains($0) }) {
             let help = !Set(CommandLine.arguments).isDisjoint(with: ["-h", "--help"])
-            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone|--edge ... | --reshape FACTOR FOLDER...")
+            print("usage: war_names wars.json FOLDER... | --early|--screens|--replay|--units|--kingdoms|--duels|--doubles|--tags|--lone|--edge|--signs|--respell ... | --reshape FACTOR FOLDER...")
             if !help { print("unknown argument \(flag)") }
             exit(help ? 0 : 2)
         }
@@ -616,6 +709,8 @@ func guarded(_ path: String) throws -> URL {
         if arguments.first == "--duels" { return try duels(Array(arguments.dropFirst())) }
         if arguments.first == "--edge" { return try edge(Array(arguments.dropFirst())) }
         if arguments.first == "--lone" { return try lone(Array(arguments.dropFirst())) }
+        if arguments.first == "--respell" { return try respell(Array(arguments.dropFirst())) }
+        if arguments.first == "--signs" { return try signs(Array(arguments.dropFirst())) }
         if arguments.first == "--tags" { return try tags(Array(arguments.dropFirst())) }
         if arguments.first == "--doubles" { return try doubles(Array(arguments.dropFirst())) }
         guard arguments.count > 1 else { return print("usage: war_names wars.json folder...") }
