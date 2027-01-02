@@ -88,10 +88,28 @@ public struct War: Equatable, Codable {
         return Set(screen.battles.compactMap(index))
     }
 
+    /// The shape of the phone that every distance on the page was measured on, as shares of its height.
+    private static let phone = 2622.0 / 1206
+    /// How many such screens a picture is tall: 1 for a phone's screen, more for a whole page in one picture.
+    public static func screens(width: Int, height: Int) -> Double {
+        let screens = Double(height) / (Double(width) * phone)
+        return screens > 1.02 ? screens : 1
+    }
+    /// What carries that number beside the rows of a taller picture.
+    private static let lengthLine = "⇕"
+    /// The rows of a picture taller than a phone's screen, placed by its width as a screen's are: a whole page in one
+    /// picture is then read as the screens of it would be.
+    public static func page(_ rows: [Row], width: Int, height: Int) -> [Row] {
+        let screens = screens(width: width, height: height)
+        guard screens > 1 else { return rows }
+        return rows.map { (x: $0.x, y: $0.y * screens, light: $0.text == heightLine ? $0.light * screens : $0.light, text: $0.text) }
+            + [(x: 0.5, y: 0, light: screens, text: lengthLine)]
+    }
+
     /// Words of the page that are no names; the second row is the kingdom's menu above the page.
     private static let words: Set<String> = ["VS", "REPLAY", "KING", "QUEEN", "HOLD TO BATTLE", "Chat",
                                               "Hall", "War", "Raids", "Gauntlet", "Research", "Admin", frameLine, heightLine,
-                                             tabMark(.attack), tabMark(.defence), tabMark(.attack, carried: true), tabMark(.defence, carried: true)]
+                                             tabMark(.attack), tabMark(.defence), tabMark(.attack, carried: true), tabMark(.defence, carried: true), lengthLine]
     /// What stands for a frame's line among the lines of text of a screen.
     private static let frameLine = "———"
     public static func frameLine(at y: Double) -> Row { (x: 0.5, y: y, light: 0, text: frameLine) }
@@ -112,10 +130,11 @@ public struct War: Equatable, Codable {
     private static let fill = 40.0
     /// What the picture adds to the lines of text of a screen: the frames' lines and the chosen tab.
     public static func marks(_ rows: [Row], in grey: [UInt8], width: Int, height: Int) -> [Row] {
-        var marks = lines(in: grey, width: width, height: height).map(frameLine(at:))
+        let screens = screens(width: width, height: height)
+        var marks = lines(in: grey, width: width, height: height, screens: screens).map(frameLine(at:))
         let tabs = ["Attack", "Defense"].compactMap { word in rows.first { same($0.text, word, cut: false) } }
         if tabs.count == 2 {
-            let light = tabs.map { Double(tabGrey(x: $0.x, y: $0.y, in: grey, width: width, height: height)) }
+            let light = tabs.map { Double(tabGrey(x: $0.x, y: $0.y, in: grey, width: width, height: height, screens: screens)) }
             if light.max()! >= fill, light.max()! > light.min()! * filled { marks.append((x: 0.5, y: tabs[0].y, light: 0, text: tabMark(light[0] > light[1] ? .attack : .defence))) }
         }
         return marks
@@ -175,11 +194,12 @@ public struct War: Equatable, Codable {
 
     /// How light a tab's button is (0 to 255) beside its word at `x`, `y` (0 to 1 from the left and from the top):
     /// the middle value of two patches clear of the word and inside the button.
-    public static func tabGrey(x: Double, y: Double, in grey: [UInt8], width: Int, height: Int) -> Int {
+    public static func tabGrey(x: Double, y: Double, in grey: [UInt8], width: Int, height: Int, screens: Double = 1) -> Int {
         var values: [UInt8] = []
         for side in [-0.13, 0.09] {
             let across = max(Int((x + side) * Double(width)), 0) ..< min(Int((x + side + 0.04) * Double(width)), width)
-            let down = max(Int((y - 0.006) * Double(height)), 0) ..< min(Int((y + 0.006) * Double(height)), height)
+            let half = 0.006 * Double(height) / screens
+            let down = max(Int(y * Double(height) - half), 0) ..< min(Int(y * Double(height) + half), height)
             for row in down { for column in across { values.append(grey[row * width + column]) } }
         }
         return values.isEmpty ? 0 : Int(values.sorted()[values.count / 2])
@@ -200,14 +220,15 @@ public struct War: Equatable, Codable {
     /// frame's bottom comes under its last pair. `grey` is the picture, one byte a pixel, the top row first.
     /// Measured: a frame's line is 3 to 5 pixels thick and at least 40 of 255 light, with black (at most 1)
     /// on both sides of it.
-    public static func lines(in grey: [UInt8], width: Int, height: Int) -> [Double] {
+    public static func lines(in grey: [UInt8], width: Int, height: Int, screens: Double = 1) -> [Double] {
         // Only the parts that the three round buttons over the foot of the page leave free, inside the frame's
         // rounded corners: a list often comes to rest with its bottom line behind them.
         let across = [6..<11, 29..<41, 59..<71, 89..<94].flatMap { width * $0.lowerBound / 100 ..< width * $0.upperBound / 100 }
         func share(_ y: Int, _ holds: (UInt8) -> Bool) -> Double {
             Double(across.reduce(0) { $0 + (holds(grey[y * width + $1]) ? 1 : 0) }) / Double(across.count)
         }
-        let apart = max(2, height / 250), thickest = max(1, height / 300)
+        let screen = Int(Double(height) / screens)
+        let apart = max(2, screen / 250), thickest = max(1, screen / 300)
         var lines: [Double] = []
         var y = apart
         while y < height - apart {
@@ -260,6 +281,13 @@ public struct War: Equatable, Codable {
         return isClass(text) ? level ? .level : .kind : nil
     }
 
+    /// Whether these are lines from under the names: "Ascension Level 60" is never a name, and "Level 250 <class>" on both
+    /// sides is no duel. A level on one side alone may be a player's name.
+    private static func isLevels(_ one: String, _ other: String) -> Bool {
+        func level(_ text: String) -> Bool { text.firstMatch(of: #/^\W*(?i:ascension +)?(?i:l?evel) +\d/#) != nil }
+        return [one, other].contains { $0.wholeMatch(of: #/\W*(?i:ascension +l?evel) +\d+\W*/#) != nil } || level(one) && level(other)
+    }
+
     /// Where a line stands on its card, told by the card's "REPLAY", or on one without it by its "VS": true where a
     /// name stands, false further down, where the class does. Nil when neither is by it, when the line is above them,
     /// and on the two monarchs' card, whose titles push its "REPLAY" down to the class.
@@ -308,8 +336,11 @@ public struct War: Equatable, Codable {
         let top = rows.first { Self.isHeading($0.text) }
         // The header's "VS" is 0.09 of the height under the heading. When it is not read, the next one is that of
         // the player's own match, 0.39 down, and the opponent there is no kingdom.
-        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y }) {
-            let names = rows.filter { $0.y > versus.y && $0.y < versus.y + 0.05 && $0.text.contains(where: \.isLetter) }
+        // A whole page in one picture is read once, and its header's "VS" was read on neither phone nor Mac in the pictures
+        // of 2026-12-31: there the names are taken where they stand without it.
+        let long = rows.contains { $0.text == Self.lengthLine }
+        if let top, let versus = rows.filter({ $0.text == "VS" && $0.y > top.y && $0.y < top.y + 0.15 }).min(by: { $0.y < $1.y })?.y ?? (long ? top.y + 0.09 : nil) {
+            let names = rows.filter { $0.y > versus && $0.y < versus + 0.05 && $0.text.contains(where: \.isLetter) }
             // A name cut off never takes the place of the whole one.
             func whole(_ held: String?, _ read: String) -> String {
                 guard let held, Self.letters(held).count > Self.letters(read).count, Self.letters(held).hasPrefix(Self.letters(read)) else { return read }
@@ -331,7 +362,8 @@ public struct War: Equatable, Codable {
         // middles are at most 0.32 or at least 0.70 from the left. The picture above a name is sometimes read as
         // text too, so the lines of a pair are those that both players have at the same height. The "VS" between
         // them is not always read, or is misread, and is not relied on.
-        let players = list.filter { !Self.words.contains($0.text) && $0.y <= 0.875 && $0.text.contains(where: \.isLetter) }
+        let foot = (rows.first { $0.text == Self.lengthLine }?.light ?? 1) - 0.125
+        let players = list.filter { !Self.words.contains($0.text) && $0.y <= foot && $0.text.contains(where: \.isLetter) }
         func lines(_ side: [Row]) -> [Row] {
             side.sorted { $0.y < $1.y }.reduce(into: []) { lines, row in
                 guard let last = lines.last, row.y - last.y < Self.level else { return lines.append(row) }
@@ -583,6 +615,8 @@ public struct War: Equatable, Codable {
     /// The readings of the names are counted here, and `agree` chooses among them.
     private mutating func take(_ battle: Battle, tabbed: Bool = false) {
         guard let at = index(of: battle) else {
+            // A line from under a name makes no player. Where the other name is of a pair already read, its reading counts.
+            guard !Self.isLevels(battle.attacker, battle.defender) else { return }
             battles.append(battle)
             battles[battles.count - 1].seen = Readings(attacker: [battle.attacker: 1], defender: [battle.defender: 1])
             return
@@ -682,6 +716,8 @@ public struct War: Equatable, Codable {
         let mirrored = Set(names.indices.filter { at in names.contains { $0.one == names[at].other && $0.other == names[at].one } })
         let kingdoms = [ours, theirs].compactMap { $0.map { Array(Self.letters($0)) } }
         return names.indices.filter { at in
+            // Saved by an earlier version from a line under a name.
+            if Self.isLevels(battles[at].attacker, battles[at].defender) { return true }
             guard !mirrored.contains(at) else { return false }
             let (one, other) = names[at]
             return kingdoms.contains(one) && kingdoms.contains(other) || mirrored.contains { duel in

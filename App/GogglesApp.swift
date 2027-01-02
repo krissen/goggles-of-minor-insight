@@ -260,7 +260,16 @@ final class Capture: NSObject, ObservableObject {
             lines.append(String(localized: "Player record of \(day): \(count) values saved."))
         }
         if notSaved > 0 { lines.append(String(localized: "\(notSaved) screenshots of the player record had no date and were not saved.")) }
-        if told.pairs > 0 { lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under Kingdom.")) }
+        // The war of the screenshots is the newest in the log. A war has each duel in both lists.
+        if told.pairs > 0, let war = wars.wars.last?.war {
+            let (attack, defence) = war.sizes
+            if attack != defence, war.unplaced == 0 {
+                lines.append(String(localized: "Kingdom war, saved under Kingdom: \(attack) pairs in Attack and \(defence) in Defense. A war has as many in both, so not all were read."))
+            } else {
+                lines.append(String(localized: "Kingdom war: \(told.pairs) pairs read, saved under Kingdom."))
+                if !war.isComplete { lines.append(String(localized: "The ends of both lists were not seen, so there may be more pairs.")) }
+            }
+        }
         if told.names.isEmpty, told.headless {
             lines.append(String(localized: "An item screenshot starts below the item's name. Take it from the top of the item, with “Inventory” showing."))
         } else if told.names.isEmpty, days.isEmpty, notSaved == 0, told.pairs == 0, !noWars { lines.append(String(localized: "No item, player record or kingdom war was found in them.")) }
@@ -973,7 +982,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                 }
                 // Asked only when one of them is evidently of the record; others only look like it.
                 let log = RankStore.load()
-                if !undated.contains(where: { log.holds(Self.screen($0.found), events: Catalog.bundled.events) }) { undated = [] }
+                if !undated.contains(where: { log.holds(Self.screen($0.found, in: $0.image), events: Catalog.bundled.events) }) { undated = [] }
                 let pairs = file(War.filingOrder(warScreens ?? [])).pairs
                 warScreens = nil
                 done.resume(returning: (names, recordDays, undated.count, pairs, headless))
@@ -994,8 +1003,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    private static func screen(_ found: [(box: CGRect, text: String)]) -> PlayerScreen {
-        PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) })
+    private static func screen(_ found: [(box: CGRect, text: String)], in image: CIImage? = nil) -> PlayerScreen {
+        PlayerScreen(rows: found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) },
+                     screens: image.map { War.screens(width: Int($0.extent.width), height: Int($0.extent.height)) } ?? 1)
     }
 
     /// Reads the frame if it is time, and otherwise keeps it until it is. The system sends no frames while
@@ -1063,7 +1073,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             timed("record") { record(found, in: image, day: RankLog.day(of: stop?.seen ?? Date()), live: true, seen: stop?.seen ?? Date()) }
         } else if let day {
             record(found, in: image, day: day, live: false)
-        } else if Self.screen(found).stats.isEmpty {
+        } else if Self.screen(found, in: image).stats.isEmpty {
             // Nothing that belongs to a day: at most the banner is kept, as from any picture.
             record(found, in: image, day: "", live: false)
         } else {
@@ -1462,6 +1472,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         rows += timed("marks") { War.marks(rows, in: page.pixels, width: page.width, height: page.height) }
         rows += found.indices.filter { War.isAnchor(found[$0].text) }.map { War.textHeight(found[$0].box.height, of: rows[$0]) }
         if let covered { rows = War.uncovered(rows, below: covered) }
+        rows = War.page(rows, width: page.width, height: page.height)
         if warScreens != nil {
             let taken = (image.properties["{Exif}"] as? [String: Any])?["DateTimeOriginal"] as? String
             warScreens?.append((rows, WarLog.moment(exif: taken)))
@@ -1609,7 +1620,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
 
     /// The game's Player Record screen: what it says is added to the day's measurement, and the banner at its top is kept.
     private func record(_ found: [(box: CGRect, text: String)], in image: CIImage, day: String, live: Bool, seen: Date = Date()) {
-        var screen = Self.screen(found)
+        var screen = Self.screen(found, in: image)
         for line in screen.correct(events: Catalog.bundled.events) where correctedLines.insert(line.read).inserted {
             Self.note("record: line read as '\(line.read)' is '\(line.name)'")
         }
