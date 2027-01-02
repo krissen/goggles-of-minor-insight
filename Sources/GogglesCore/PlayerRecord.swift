@@ -27,21 +27,25 @@ public struct PlayerScreen: Equatable {
     public var atEdge: Set<String> = []
     /// Where the lowest line at the left edge stands, where the labels are.
     public var lowest: Double?
+    /// How many phone screens the picture is tall, see `War.screens`. Places are measured in those.
+    private var screens = 1.0
     /// The list ends on this screen: its last line is read, wherever it stands, or nothing follows the lowest one. In three
     /// scrolls through the record the lowest line stood at 0.87 or lower while there was more below it. The last one can
     /// come to rest as low as that, at 0.935 in one of them, so its name counts too.
-    public var reachesEnd: Bool { stats["Entries completed"] != nil || lowest.map { $0 < 0.86 } ?? false }
+    public var reachesEnd: Bool { stats["Entries completed"] != nil || lowest.map { $0 < screens - 0.14 } ?? false }
 
     /// `rows` is each text with its place on the screen: its left and right edge and its height, all 0 to 1,
     /// with y counted from the top.
-    public init(rows: [(left: Double, right: Double, y: Double, text: String)]) {
+    public init(rows: [(left: Double, right: Double, y: Double, text: String)], screens: Double = 1) {
+        self.screens = screens
+        let rows = screens == 1 ? rows : rows.map { (left: $0.left, right: $0.right, y: $0.y * screens, text: $0.text) }
         // In capitals only: the app's own page has a "Rankings" too, and must not be read as the game.
         let tops = rows.filter { Self.headers.contains($0.text) }.sorted { $0.y < $1.y }
         sections = Set(tops.map(\.text))
         lowest = rows.filter { $0.left < 0.15 && $0.right < 0.6 }.map(\.y).max()
         // The player's own details are words; everywhere else a value has a digit in it.
         let player = tops.firstIndex { $0.text == "PLAYER" }
-            .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? 1) }
+            .map { tops[$0].y...(tops.dropFirst($0 + 1).first?.y ?? screens) }
         // A value stands on its label's line, at the right edge: it is paired by height, not by order.
         for value in rows where value.right > 0.85 && value.left > 0.5 && value.y > (tops.first?.y ?? 0) {
             // The question mark in a ring after a value is read as a character of its own: "84 3", "2 ?".
@@ -63,7 +67,7 @@ public struct PlayerScreen: Equatable {
                     continue
                 }
                 stats[label] = text
-                if !(0.085...0.95).contains(value.y) { atEdge.insert(label) }
+                if !(0.085...(screens - 0.05)).contains(value.y) { atEdge.insert(label) }
                 under[label] = tops.last { $0.y < value.y }?.text
             }
         }

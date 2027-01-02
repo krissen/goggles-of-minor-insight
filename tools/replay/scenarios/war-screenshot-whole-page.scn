@@ -1,0 +1,106 @@
+# A whole War page in one screenshot for each list is read pair by pair: its distances follow the width, not the height.
+screen attack ocr=400 height=5244
+0.22 0.0572 0.90 KINGDOM WAR
+0.27 0.1087 0.90 Our Hall
+0.75 0.1087 0.90 Their Hall
+0.50 0.1716 0.90 DEFEAT
+0.28 0.2250 0.90 Attack
+0.72 0.2250 0.90 Defense
+0.19 0.2479 0.90 Our Hall
+0.20 0.2765 0.90 Alder
+0.75 0.2765 0.20 Birchwood
+0.20 0.2820 0.90 Level 250 Deity Ursa
+0.75 0.2820 0.20 Level 250 Deity Ara
+0.20 0.2870 0.90 Ascension Level 40
+0.75 0.2870 0.20 Ascension Level 42
+0.50 0.2841 0.90 REPLAY
+0.20 0.3757 0.90 Cedarling
+0.75 0.3757 0.20 Dogwood
+0.20 0.3812 0.90 Level 250 Deity Ursa
+0.75 0.3812 0.20 Level 250 Deity Ara
+0.20 0.3862 0.90 Ascension Level 40
+0.75 0.3862 0.20 Ascension Level 42
+0.50 0.3833 0.90 REPLAY
+0.20 0.4748 0.90 Elderberry
+0.75 0.4748 0.20 Firwood
+0.20 0.4804 0.90 Level 250 Deity Ursa
+0.75 0.4804 0.20 Level 250 Deity Ara
+0.20 0.4853 0.90 Ascension Level 40
+0.75 0.4853 0.20 Ascension Level 42
+0.50 0.4825 0.90 REPLAY
+0.20 0.5740 0.90 Gorsewood
+0.75 0.5740 0.20 Hawthorn
+0.20 0.5795 0.90 Level 250 Deity Ursa
+0.75 0.5795 0.20 Level 250 Deity Ara
+0.20 0.5845 0.90 Ascension Level 40
+0.75 0.5845 0.20 Ascension Level 42
+0.50 0.5816 0.90 REPLAY
+0.20 0.6732 0.90 Ivywood
+0.75 0.6732 0.20 Juniper
+0.20 0.6787 0.90 Level 250 Deity Ursa
+0.75 0.6787 0.20 Level 250 Deity Ara
+0.20 0.6836 0.90 Ascension Level 40
+0.75 0.6836 0.20 Ascension Level 42
+0.50 0.6808 0.90 REPLAY
+0.20 0.7723 0.90 Larchwood
+0.75 0.7723 0.20 Maplewood
+0.20 0.7778 0.90 Level 250 Deity Ursa
+0.75 0.7778 0.20 Level 250 Deity Ara
+0.20 0.7828 0.90 Ascension Level 40
+0.75 0.7828 0.20 Ascension Level 42
+0.50 0.7799 0.90 REPLAY
+screen defence ocr=400 height=5244
+0.22 0.0572 0.90 KINGDOM WAR
+0.27 0.1087 0.90 Our Hall
+0.75 0.1087 0.90 Their Hall
+0.50 0.1716 0.90 DEFEAT
+0.28 0.2250 0.90 Attack
+0.72 0.2250 0.90 Defense
+0.19 0.2479 0.90 Their Hall
+0.20 0.2765 0.90 Birchwood
+0.75 0.2765 0.20 Alder
+0.20 0.2820 0.90 Level 250 Deity Ursa
+0.75 0.2820 0.20 Level 250 Deity Ara
+0.20 0.2870 0.90 Ascension Level 40
+0.75 0.2870 0.20 Ascension Level 42
+0.50 0.2841 0.90 REPLAY
+0.20 0.3757 0.90 Dogwood
+0.75 0.3757 0.20 Cedarling
+0.20 0.3812 0.90 Level 250 Deity Ursa
+0.75 0.3812 0.20 Level 250 Deity Ara
+0.20 0.3862 0.90 Ascension Level 40
+0.75 0.3862 0.20 Ascension Level 42
+0.50 0.3833 0.90 REPLAY
+0.20 0.4748 0.90 Firwood
+0.75 0.4748 0.20 Elderberry
+0.20 0.4804 0.90 Level 250 Deity Ursa
+0.75 0.4804 0.20 Level 250 Deity Ara
+0.20 0.4853 0.90 Ascension Level 40
+0.75 0.4853 0.20 Ascension Level 42
+0.50 0.4825 0.90 REPLAY
+0.20 0.5740 0.90 Hawthorn
+0.75 0.5740 0.20 Gorsewood
+0.20 0.5795 0.90 Level 250 Deity Ursa
+0.75 0.5795 0.20 Level 250 Deity Ara
+0.20 0.5845 0.90 Ascension Level 40
+0.75 0.5845 0.20 Ascension Level 42
+0.50 0.5816 0.90 REPLAY
+0.20 0.6732 0.90 Juniper
+0.75 0.6732 0.20 Ivywood
+0.20 0.6787 0.90 Level 250 Deity Ursa
+0.75 0.6787 0.20 Level 250 Deity Ara
+0.20 0.6836 0.90 Ascension Level 40
+0.75 0.6836 0.20 Ascension Level 42
+0.50 0.6808 0.90 REPLAY
+0.20 0.7723 0.90 Maplewood
+0.75 0.7723 0.20 Larchwood
+0.20 0.7778 0.90 Level 250 Deity Ursa
+0.75 0.7778 0.20 Level 250 Deity Ara
+0.20 0.7828 0.90 Ascension Level 40
+0.75 0.7828 0.20 Ascension Level 42
+0.50 0.7799 0.90 REPLAY
+screenshots 1 attack defence
+end 6
+expect 0 end [attack 6, defence 6, no list 0] DEFEAT, 6-6
+expect 0 end this against Their Hall: Alder - Birchwood (attacker)
+never 0 end Level

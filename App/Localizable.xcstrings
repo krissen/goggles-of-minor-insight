@@ -4280,6 +4280,26 @@
         }
       }
     },
+    "Kingdom war, saved under Kingdom: %lld pairs in Attack and %lld in Defense. A war has as many in both, so not all were read." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War, sparat under Rike: %1$lld par i Attack och %2$lld i Defense. Ett krig har lika många i båda, så alla lästes inte."
+          }
+        }
+      }
+    },
+    "The ends of both lists were not seen, so there may be more pairs." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Slutet av båda listorna syntes inte, så det kan finnas fler par."
+          }
+        }
+      }
+    },
     "Nothing was found in the screenshots." : {
       "localizations" : {
         "sv" : {
