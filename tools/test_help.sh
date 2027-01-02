@@ -32,7 +32,7 @@ swiftc -parse-as-library -o "$tmp/built/notice_matrix" "$tools"/../Sources/Goggl
 swiftc -parse-as-library -o "$tmp/built/measure_raid_log" "$tools"/../Sources/GogglesCore/*.swift "$tools/measure_raid_log.swift"
 swiftc -parse-as-library -o "$tmp/built/measure_scroll_pages" "$tools"/../Sources/GogglesCore/*.swift "$tools/measure_scroll_pages.swift"
 swiftc -parse-as-library -o "$tmp/built/measure_item_list" "$tools"/../Sources/GogglesCore/*.swift "$tools/measure_item_list.swift"
-for name in about_mock item_list_mock kept_file_mock licences_mock notice_mock raid_views_mock start_heading stops_mock; do
+for name in about_mock chart_mock item_list_mock kept_file_mock licences_mock notice_mock raid_views_mock start_heading stops_mock; do
     swiftc -parse-as-library -o "$tmp/built/$name" "$tools/mock_kit.swift" "$tools/$name.swift"
 done
 swiftc -parse-as-library -o "$tmp/built/start_rows" "$tools/../App/ScanRow.swift" "$tools/mock_kit.swift" "$tools/start_rows.swift"

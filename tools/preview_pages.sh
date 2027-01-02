@@ -11,6 +11,8 @@
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
+# --chart-mock RANK.json PICTURE.png draws tools/chart_mock.swift instead, a sketch of the Record page's chart, on the
+# Mac without a build of the app.
 # PREVIEW_ARGS="-stopSignal vibration -notice-war <false/>" starts the pages with those settings.
 # The pictures are named <look>-<page>.png. Needs xcodegen, timeout (coreutils) and an iOS simulator runtime.
 #
@@ -31,6 +33,17 @@
 # tools/preview_pages.sh --self-test-gates tries the lock, the swap limit and both load limits without a simulator; --self-test
 # does that and then boots a device three times, ending each run one of those ways.
 set -euo pipefail
+if [ "${1:-}" = --chart-mock ]; then
+    root=$(cd "$(dirname "$0")/.." && pwd)
+    rank=$(cd "$(dirname "${2:?"--chart-mock needs RANK.json and PICTURE.png"}")" && pwd)/$(basename "$2")
+    out=$("$root/tools/guard_write.sh" "${3:?"--chart-mock needs RANK.json and PICTURE.png"}")
+    mock=$(mktemp -d)
+    trap 'rm -rf "$mock"' EXIT
+    cd "$root" # the kit reads the fonts from here
+    swiftc -parse-as-library -o "$mock/chart_mock" tools/mock_kit.swift tools/chart_mock.swift
+    "$mock/chart_mock" "$rank" "$out"
+    exit
+fi
 for argument; do
     case $argument in
         -h | --help) /usr/bin/sed -n '2,/^[^#]/s/^# \{0,1\}//p' "$0"; exit 0 ;;
