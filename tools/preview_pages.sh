@@ -6,6 +6,8 @@
 # raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
 # raids-kept, raids-keptpage, raids-locked, war-kept, record-kept, wishlists-kept and items-kept are the warning about a saved file that cannot be read: a broken file,
 # the page behind the row, and a file that cannot be opened. Name them last, since the files stay as they leave them.
+# war-unread is the Kingdom War page with a second war, which ended without its result having been read, and war-card its
+# shared picture. Name them last too.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
@@ -232,17 +234,36 @@ import SwiftUI
     @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }
     // Invented kingdoms and players: the top of a finished war with three pairs of its Attack list, and two of its Defense list.
     @Published var wars = WarStore.update { log in
+        // Where the lines stand on a real page: the kings' duel under the kingdom's name, then a pair for each VS. The first pair needs its levels.
+        func read(_ rows: [War.Row], days: Double = 0, day: String) { log.read(rows, at: Date() - days * 86_400, day: day, taken: Date() - days * 86_400) }
+        defer {
+            // Another war, read yesterday with four hours left: it has ended since, and its result was not read.
+            if UserDefaults.standard.bool(forKey: "unread"), log.wars.count == 1 {
+                read([
+                    (0.24, 0.128, 0.95, "KINGDOM WAR"), (0.8, 0.128, 0.95, "Ends: 4:00:00"), (0.52, 0.222, 1, "VS"), (0.27, 0.245, 1, "NORTHREACH"),
+                    (0.75, 0.246, 1, "EASTFALL"), (0.28, 0.584, 1, "Attack"), (0.72, 0.584, 1, "Defense"), (0.22, 0.641, 0.95, "NORTHREACH"),
+                    (0.4, 0.672, 0.99, "QUEEN"), (0.4, 0.69, 0.68, "VS"), (0.4, 0.709, 1, "KING"), (0.4, 0.737, 0.84, "REPLAY"),
+                    (0.2, 0.714, 0.9, "Alder"), (0.2, 0.731, 0.9, "Level 250 Deity"), (0.7, 0.714, 0.2, "Gorse"), (0.53, 0.81, 0.67, "VS"), (0.28, 0.823, 0.9, "Cedar"), (0.76, 0.817, 0.9, "Hazel"),
+                ], days: 1, day: "2026-12-29")
+            }
+        }
         guard log.wars.isEmpty else { return }
-        log.read([
-            (0.24, 0.13, 0.95, "KINGDOM WAR"), (0.52, 0.22, 1, "VS"), (0.27, 0.245, 1, "NORTHREACH"), (0.75, 0.245, 1, "SOUTHMARCH"),
-            (0.5, 0.42, 1, "DEFEAT"), (0.28, 0.58, 1, "Attack"), (0.72, 0.58, 1, "Defense"), (0.22, 0.64, 0.95, "NORTHREACH"),
-            (0.2, 0.71, 0.24, "Alder"), (0.7, 0.71, 0.85, "Birch the Tall"), (0.4, 0.73, 0.84, "REPLAY"),
-            (0.2, 0.79, 0.9, "Cedar"), (0.7, 0.79, 0.9, "Dogwood"), (0.2, 0.87, 0.9, "Elm"), (0.7, 0.87, 0.2, "Fir"),
-        ], at: Date(), day: "2026-12-27")
-        log.read([
-            (0.28, 0.2, 1, "Attack"), (0.72, 0.2, 1, "Defense"), (0.2, 0.26, 0.95, "SOUTHMARCH"),
-            (0.2, 0.33, 0.9, "Birch the Tall"), (0.7, 0.33, 0.2, "Alder"), (0.2, 0.41, 0.2, "Dogwood"), (0.7, 0.41, 0.9, "Cedar"),
-        ], at: Date(), day: "2026-12-27")
+        read([
+            (0.24, 0.128, 0.95, "KINGDOM WAR"), (0.52, 0.222, 1, "VS"), (0.27, 0.245, 1, "NORTHREACH"), (0.75, 0.246, 1, "SOUTHMARCH"),
+            (0.5, 0.424, 1, "DEFEAT"), (0.28, 0.584, 1, "Attack"), (0.72, 0.584, 1, "Defense"), (0.22, 0.641, 0.95, "NORTHREACH"),
+            (0.4, 0.672, 0.99, "QUEEN"), (0.4, 0.69, 0.68, "VS"), (0.4, 0.709, 1, "KING"), (0.4, 0.737, 0.84, "REPLAY"),
+            (0.2, 0.714, 0.9, "Alder"), (0.2, 0.731, 0.9, "Level 250 Deity"), (0.7, 0.714, 0.2, "Birch the Tall"), (0.53, 0.81, 0.67, "VS"), (0.28, 0.823, 0.9, "Cedar"), (0.76, 0.817, 0.9, "Dogwood"),
+        ], day: "2026-12-27")
+        read([
+            (0.53, 0.336, 0.66, "VS"), (0.28, 0.35, 0.9, "Cedar"), (0.76, 0.344, 0.9, "Dogwood"),
+            (0.56, 0.416, 0.64, "VS"), (0.27, 0.44, 0.2, "Elm"), (0.79, 0.44, 0.9, "Fir"), (0.56, 0.448, 0.85, "REPLAY"),
+        ], day: "2026-12-27")
+        read([
+            (0.28, 0.275, 1, "Attack"), (0.72, 0.275, 1, "Defense"), (0.18, 0.334, 0.94, "SOUTHMARCH"),
+            (0.65, 0.363, 0.99, "KING"), (0.66, 0.382, 0.65, "VS"), (0.65, 0.401, 0.99, "QUEEN"), (0.66, 0.429, 0.85, "REPLAY"),
+            (0.32, 0.413, 0.9, "Birch the Tall"), (0.84, 0.413, 0.2, "Alder"),
+            (0.46, 0.478, 0.67, "VS"), (0.21, 0.51, 0.9, "Dogwood"), (0.75, 0.51, 0.2, "Cedar"), (0.46, 0.509, 0.86, "REPLAY"),
+        ], day: "2026-12-27")
     }
     func start() {}
     func stop() {}
@@ -436,6 +457,7 @@ struct PreviewPage: View {
             case "diagnostics": DiagnosticsPage(capture: capture)
             case "template": TemplatePage(capture: capture)
             case "war": KingdomView(capture: capture)
+            case "warcard": if let war = capture.wars.wars.last { WarCard(entry: war).fixedSize().scaleEffect(0.85) }
             case "raids": KingdomView(capture: capture, side: .raids)
             case "notices": NoticeSettings()
             // On the page it is opened from, for the room its title has beside the back button.
@@ -495,6 +517,7 @@ targets:
     info: {path: Info.plist, properties: {UILaunchScreen: {}, CFBundleLocalizations: [en, sv], UIAppFonts: [CinzelDecorative-Bold.ttf, MerriweatherSans.ttf]}}
 YML
 (cd "$work" && xcodegen generate >/dev/null)
+mkdir -p "$work/home/Documents" "$work/home/Library"
 step "building"
 # Half the cores: a build on all of them alone drives the load towards the limit.
 destination='generic/platform=iOS Simulator'
@@ -538,6 +561,8 @@ for language in ${APP_LANGUAGE:-en}; do
             raids-keptpage) name=raids extra=(-broken raids -all YES -keptPage YES) ;;
             raids-locked) name=raids extra=(-locked YES) ;;
             war-kept) name=war extra=(-broken wars) ;;
+            war-unread) name=war extra=(-unread YES) ;;
+            war-card) name=warcard extra=(-unread YES) ;;
             items-kept) name=inventory extra=(-broken read-items) ;;
             record-kept) name=record extra=(-broken rank) ;;
             wishlists-kept) name=wishlists extra=(-broken wishlists) ;;
@@ -552,7 +577,8 @@ for language in ${APP_LANGUAGE:-en}; do
             # shellcheck disable=SC2086
             set -- -page "$name" ${extra[@]+"${extra[@]}"} -scroll $scroll -appearance "$look" -AppleLanguages "($language)" ${PREVIEW_ARGS:-}
             if [ -n "${PREVIEW_MAC:-}" ]; then
-                timeout 30 "$work/build/Build/Products/Debug-maccatalyst/Preview.app/Contents/MacOS/Preview" "$@" -width "$PREVIEW_MAC" -out "$shot" 2>/dev/null
+                # A home of its own: the app saves in Documents, which on the Mac would be the user's.
+                CFFIXED_USER_HOME="$work/home" timeout 30 "$work/build/Build/Products/Debug-maccatalyst/Preview.app/Contents/MacOS/Preview" "$@" -width "$PREVIEW_MAC" -out "$shot" 2>/dev/null
                 continue
             fi
             xcrun simctl launch --terminate-running-process "$device" preview.goggles "$@" >/dev/null
