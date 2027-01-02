@@ -8,6 +8,9 @@
 # the page behind the row, and a file that cannot be opened. Name them last, since the files stay as they leave them.
 # war-unread is the Kingdom War page with a second war, which ended without its result having been read, and war-card its
 # shared picture. Name them last too.
+# record-EVENTS-values, record-STATISTICS-auto and the like are the Record page with that preset's lines in that scale, from
+# the measurements of the app's rank.json that PREVIEW_ARGS="-rankFile /path/rank.json" gives. PREVIEW_APPEARANCE=dark
+# draws the simulator in dark, which changes the system's look; it is light otherwise.
 # APP_LANGUAGE=sv renders in that language (default en); "en sv" draws both on the one simulator.
 # PREVIEW_MAC=375 draws in a window of that width on the Mac, without a simulator, whose first start can take more load
 # than the limit below allows. Same code and fonts, but the Mac's drawing of them: no status bar, and always dark.
@@ -244,7 +247,7 @@ import SwiftUI
     var isCapturing = false
     var failed = false
     var frames = 42, banners = 0
-    @Published var rank = RankStore.update { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") }
+    @Published var rank = RankStore.update { if UserDefaults.standard.string(forKey: "rankFile") == nil { _ = $0.importCSV("2026-10-01;7000;300;1200\n2026-11-01;5200;210;1100\n2026-12-01;2516;122;1196") } }
     // Invented kingdoms and players: the top of a finished war with three pairs of its Attack list, and two of its Defense list.
     @Published var wars = WarStore.update { log in
         // Where the lines stand on a real page: the kings' duel under the kingdom's name, then a pair for each VS. The first pair needs its levels.
@@ -360,6 +363,14 @@ struct SheetPage: View {
         for key in [Part.kingdom.key, RaidLog.key] { UserDefaults.standard.set(true, forKey: key) }
         let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         let raids = documents.appendingPathComponent("raids.json")
+        // A player's own measurements, and the lines of the preset asked for.
+        if let file = UserDefaults.standard.string(forKey: "rankFile"), let data = FileManager.default.contents(atPath: file),
+           let log = try? JSONDecoder().decode(RankLog.self, from: data) {
+            try? data.write(to: documents.appendingPathComponent("rank.json"))
+            let preset = UserDefaults.standard.string(forKey: "previewPreset")
+            let labels = (log.sections ?? [:]).filter { label, heading in heading == preset && log.measurements.contains { $0.number(label) != nil } }.keys.sorted()
+            if labels.isEmpty { UserDefaults.standard.removeObject(forKey: "chartLines") } else { UserDefaults.standard.set(labels.joined(separator: "\n"), forKey: "chartLines") }
+        }
         // What an earlier launch left as a file that cannot be read.
         if raids.hasDirectoryPath || (try? raids.resourceValues(forKeys: [.isDirectoryKey]))?.isDirectory == true { try? FileManager.default.removeItem(at: raids) }
         if let name = UserDefaults.standard.string(forKey: "broken") { try? Data("broken".utf8).write(to: documents.appendingPathComponent(name + ".json")) }
@@ -551,6 +562,7 @@ while load=$(load_now); above "$load" "$limit"; do
     fi
     sleep 5
 done
+[ -z "${PREVIEW_APPEARANCE:-}" ] || xcrun simctl ui "$device" appearance "$PREVIEW_APPEARANCE"
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
 step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
@@ -577,6 +589,9 @@ for language in ${APP_LANGUAGE:-en}; do
             war-card) name=warcard extra=(-unread YES) ;;
             items-kept) name=inventory extra=(-broken read-items) ;;
             record-kept) name=record extra=(-broken rank) ;;
+            record-*-*)
+                preset=${name#record-}
+                name=record extra=(-previewPreset "${preset%-*}" -chartScales "${preset%-*}=${preset##*-}") ;;
             wishlists-kept) name=wishlists extra=(-broken wishlists) ;;
             raids-*)
                 extra=(-pane "${name#raids-}" -raidView-week YES -raidView-month YES -open "Arisen Morrigan")
