@@ -1378,6 +1378,18 @@ extension WarNotice {
     }
 }
 
+/// How long what was read to its end can be opened again without notices and signals, as chosen in the settings. 0 is never.
+public enum QuietTime {
+    public static let key = "quietAfterReading", standard: TimeInterval = 600
+    public static let choices: [TimeInterval] = [0, 300, 600, 900, 1800, 3600]
+    public static func current(in defaults: UserDefaults = .standard) -> TimeInterval { defaults.object(forKey: key) as? Double ?? standard }
+
+    /// How long ago it was read to its end, when that is less than the quiet time.
+    public static func since(_ read: Date?, at now: Date, quiet: TimeInterval = current()) -> Int? {
+        read.map { now.timeIntervalSince($0) }.flatMap { (0..<quiet).contains($0) ? Int($0) : nil }
+    }
+}
+
 /// Says which notice each screen of a capture calls for. A new one begins with nothing told.
 public struct WarTeller {
     private var war: UUID?
@@ -1429,7 +1441,7 @@ public struct WarTeller {
         let since = QuietTime.since(entry.whole, at: now, quiet: quiet)
         look = (entry.id, [], [], false, nil, entry.isClosed, false, since != nil)
         if let since {
-            note("no notices or stop signals in this look: both lists of the war were read to their ends \(since) s ago")
+            note("no notices or stop signals in this look: both lists of the war were read to their ends \(Int(since)) s ago")
             return nil
         }
         return .already(read: entry.read, closed: entry.isClosed, removed: entry.war.removedCount)
