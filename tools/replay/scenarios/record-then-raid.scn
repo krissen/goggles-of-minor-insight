@@ -250,3 +250,6 @@ expect 4 5.8 stop signal: vibration asked, times: 1
 never 6.2 end stop signal: vibration asked
 once 10.5 15 log   raid: counted Scruug, 1300 orns
 once 0 end RAID  Scruug 1300
+# Left before its last line: told when it has not been seen for 20 seconds.
+never 0 25 TOLD  Player record saved
+once 25 end TOLD  Player record saved

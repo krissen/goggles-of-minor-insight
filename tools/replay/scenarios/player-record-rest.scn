@@ -1,4 +1,4 @@
-# A player who rests on the way down the record is told that it is saved once, when the look is over, with all its values.
+# A player who rests on the way down the record is told that it is saved once, when the last line is read, with all its values.
 # The kingdom name and the numbers are invented.
 screen top ocr=400
 0.18 0.05 0.90 Achievements
@@ -22,6 +22,8 @@ screen stats ocr=400
 0.86 0.2 0.90 9 876
 0.12 0.3 0.90 Bosses slain
 0.86 0.3 0.90 432
+0.12 0.9 0.90 Quests completed
+0.86 0.9 0.90 1 044
 screen tail ocr=400
 0.12 0.2 0.90 Monsters slain
 0.86 0.2 0.90 9 876
@@ -34,6 +36,6 @@ at 3 stats
 at 12 tail
 end 42
 once 0 end TOLD  Player record saved
-never 0 30 TOLD  Player record saved
-once 30 end TOLD  Player record saved: 8 values read today.
-once 30 end RANK  
+never 0 12 TOLD  Player record saved
+once 12 14 TOLD  Player record saved: 9 values read today.
+once 12 14 RANK  

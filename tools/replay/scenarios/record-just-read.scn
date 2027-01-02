@@ -340,7 +340,7 @@ once 50 60 no notices or stop signals at this visit: the record was read to its 
 once 90 end no notices or stop signals at this visit: the record was read to its last line
 never 48 end vibration asked
 never 48 90 TOLD
-expect 50 62 no notice of the reading caught up: the record had just been read to its end
+expect 50 62 no notice of the reading caught up: the record
 once 90 end TOLD
 once 90 end TOLD  Rank saved: Global #4318 · Regional #87 · Competitive #1001.
 never 90 end Keep scrolling

@@ -288,4 +288,5 @@ once 8.2 9.0 stop signal: vibration asked, times: 1
 once 9 end record read: vibration asked, times: 3
 once 0 end record: saved, 49 values
 expect 9 end , 0 passed over
+never 0 end TOLD  All stops are read
 never 0 end TOLD  Some stops were missed

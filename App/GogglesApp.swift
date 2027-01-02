@@ -504,6 +504,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var warDone = false
     /// Touched only on `looks`: the pages that had just been read to their ends when they were opened.
     private var quietPages: Set<ScrolledPage> = []
+    /// Touched only on `looks`: the record has been read to its last line in this visit, which is told.
+    private var recordOver = false
     /// Touched only on `looks`: the War page was seen by one of the last readings.
     private var atWar = true
     /// Touched only on `looks`: until then a raid may start, and its started page may only be in a stop.
@@ -550,6 +552,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordVisit = PageVisit()
     /// Whether the record had just been read to its last line when it was opened.
     private var recordQuiet = false
+    /// Whether the last line is read and that the record is saved is still to be told, and whether this visit has told it.
+    private var (recordUntold, recordDone) = (false, false)
     /// The record or the item that is scrolled, the page the last reading was of, and how many readings in a row were of
     /// neither. Touched only on `queue`, like the two below.
     private var scrolled, followed: ScrolledPage?
@@ -613,7 +617,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// A new capture starts with nothing held, so that the item on screen is announced again. The log goes on.
     func reset() {
         looks.async { [self] in
-            (latest, pageSeen, scrolls, warDone, quietPages) = (nil, nil, nil, false, [])
+            (latest, pageSeen, scrolls, warDone, quietPages, recordOver) = (nil, nil, nil, false, [], false)
             (pageLeft, pageProven) = (.distantPast, .distantPast)
             (atWar, raidStartBy) = (true, .distantPast)
             (raidHold, raidLooked, raidLooks, stopLooks) = (RaidHold(), .distantPast, (0, 0), (0, 0))
@@ -636,7 +640,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             correctedLines = []
             (awayFromWar, warSighted) = (0, .distantPast)
             (recordSeen, recordRead, scrolled, followed, awayFromPage, lastShown, announced, itemAwaited) = (false, false, nil, nil, 0, .distantPast, 0, false)
-            (recordDay, recordUnsaved, recordVisit, recordQuiet) = (nil, false, PageVisit(), false)
+            (recordDay, recordUnsaved, recordVisit, recordQuiet, recordUntold, recordDone) = (nil, false, PageVisit(), false, false, false)
             recordLook += 1
             lookReading += 1
             bannerNoted = false
@@ -847,9 +851,9 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         FrameSink.note("reading caught up: \(Int(caught.stops)) stops, \(Int(caught.missed)) passed over")
         // That the war is read, or the item assessed, is the last word on it: a second notice would take its place on the screen.
         let (page, missed) = (stopsOf, caught.missed)
-        let done = page == .war ? warDone : page == .item && scrolls != .item
+        let done = page == .war ? warDone : page == .record ? recordOver : scrolls != .item
         if missed == 0, done {
-            FrameSink.note("no notice of the reading caught up: the \(page == .war ? "war" : "item") is read")
+            FrameSink.note("no notice of the reading caught up: the \(page == .war ? "war" : page == .record ? "record" : "item") is read")
         } else if quietPages.contains(page) {
             FrameSink.note("no notice of the reading caught up: the \(page == .war ? "war" : "record") had just been read to its end when it was opened")
         } else if missed == 0 {
@@ -863,7 +867,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             notify(String(localized: "Some stops were missed"), detail: detail, kind: page == .war ? .warScrollAgain : page == .record ? .record : .item,
                    id: "stops-read", due: seen, logged: "that \(Int(missed)) stops were missed")
         } else {
-            FrameSink.note("no notice of stops passed over: \(!done ? "no page that is scrolled was read" : page == .war ? "the war is read" : "the item is read")")
+            FrameSink.note("no notice of stops passed over: \(!done ? "no page that is scrolled was read" : page == .war ? "the war is read" : page == .record ? "the record is read" : "the item is read")")
         }
     }
 
@@ -1428,7 +1432,10 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     /// Runs on `queue` after each kept frame, with how many still wait. What the look gave is told when none does, for
     /// they may be of the same look, and so is a notice that was held for them.
     private func stopsRead(left: Int) {
-        if left == 0 { tellWhole() }
+        if left == 0 {
+            tellWhole()
+            tellRecordRead()
+        }
         guard let held = heldNotice, left == 0 || Date().timeIntervalSince(held.since) >= Self.warSettles else { return }
         heldNotice = nil
         held.send()
@@ -1674,7 +1681,8 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             }
             // Not with stops passed over, since the player is then asked to scroll through it again.
             if saves, recordSeen, recordEnd, !recordRead, screen.reachesEnd, looks.sync(execute: { reader.missed }) == 0 {
-                recordRead = true
+                (recordRead, recordUntold) = (true, true)
+                looks.async { [self] in recordOver = true }
                 RankStore.update(later: true) { $0.whole = max(seen, $0.whole ?? seen) }
                 Self.note("record: read to its last line")
                 if !recordQuiet, NoticeKind.record.vibrates() { Self.vibrate(3, for: "record read", due: Self.due(queued: seen)) }
@@ -1691,6 +1699,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
                            logged: "of the ranks, \(Int(today[0])), \(Int(today[1])) and \(Int(today[2]))")
                 }
             }
+            if looks.sync(execute: { reader.waiting }) == 0 { tellRecordRead() }
         }
         if live, !recordSeen, recordVisit.away(seen: seen) { Self.note("record: the page is left") }
         // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
@@ -1715,15 +1724,38 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         if recordRead { (recordEnd, recordRead) = (false, false) }
         let since = log.quietSince(at: seen)
         recordQuiet = since != nil
-        looks.async { [self] in if since != nil { quietPages.insert(.record) } else { quietPages.remove(.record) } }
-        if let since { Self.note("no notices or stop signals at this visit: the record was read to its last line \(since) s ago") }
+        looks.async { [self] in
+            recordOver = false
+            if since != nil { quietPages.insert(.record) } else { quietPages.remove(.record) }
+        }
+        recordDone = false
+        if let since { return Self.note("no notices or stop signals at this visit: the record was read to its last line \(since) s ago") }
+        notify(String(localized: "Scanning the player record"), detail: String(localized: "Scroll on to its last line."), kind: .record, id: "rank",
+               logged: "that the reading of the record has begun")
     }
 
-    private func tellRecordSaved(values count: Int) {
-        guard count != recordTold else { return }
-        recordTold = count
+    /// The last line is read, and so is every stop that was kept before it: the record is written and told as saved at once.
+    private func tellRecordRead() {
+        guard recordUntold, recordDay != nil, !RankStore.file.lastReadFailed else { return }
+        let count = saveRecord()
+        recordUntold = false
+        guard !recordQuiet, !recordDone else { return }
+        (recordDone, recordTold) = (true, count)
+        tellRecordSaved(values: count)
+    }
+
+    private func tellRecordSaved(values count: Int, due: Date? = nil) {
         notify(String(localized: "Player record saved"), detail: String(localized: "\(count) values read today."), kind: .record, id: "rank",
-               due: lastRecord.addingTimeInterval(Self.lookOver), logged: "that the record is saved, \(Int(count)) values")
+               due: due, logged: "that the record is saved, \(Int(count)) values")
+    }
+
+    /// Writes what the look has read so far, and returns how many values the day has.
+    private func saveRecord() -> Int {
+        RankStore.save()
+        let count = RankStore.load().measurements.last { $0.day == recordDay }?.stats.count ?? 0
+        if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
+        recordUnsaved = false
+        return count
     }
 
     private func awaitRecordLookOver() {
@@ -1737,20 +1769,19 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
         }
     }
 
-    /// Writes what the look read, and tells once that the record is saved if it came to its last section.
+    /// Writes what the look read, and tells once that the record is saved if it came to its last section and not to its last line.
     private func finishRecordLook() {
         recordLook += 1
-        RankStore.save()
-        guard let day = recordDay else { return }
+        guard recordDay != nil else { return RankStore.save() }
+        tellRecordRead()
+        let count = saveRecord(), due = lastRecord.addingTimeInterval(Self.lookOver)
         if RankStore.file.lastReadFailed {
             notify(String(localized: "Player record not saved"), detail: KeptKind.record.locked, kind: .record, id: "rank",
-                   due: lastRecord.addingTimeInterval(Self.lookOver), logged: "that the record is not saved")
-            (recordDay, recordUnsaved, recordEnd, recordRead) = (nil, false, false, false)
-            return
+                   due: due, logged: "that the record is not saved")
+        } else if recordEnd, !recordQuiet, !recordDone, count != recordTold {
+            recordTold = count
+            tellRecordSaved(values: count, due: due)
         }
-        let count = RankStore.load().measurements.last { $0.day == day }?.stats.count ?? 0
-        if recordUnsaved { FrameSink.note("record: saved, \(Int(count)) values for the day") }
-        if recordEnd, !recordQuiet { tellRecordSaved(values: count) }
         (recordDay, recordUnsaved, recordEnd) = (nil, false, false)
     }
 

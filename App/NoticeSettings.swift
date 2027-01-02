@@ -46,7 +46,7 @@ struct NoticeSettings: View {
             }
             if record {
                 Section {
-                    NoticeSwitch(.record, "Record notifications", "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved.")
+                    NoticeSwitch(.record, "Record notifications", "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the scan starts, when the ranks are read and when the record is saved.")
                 } header: {
                     Heading("Player record")
                 }

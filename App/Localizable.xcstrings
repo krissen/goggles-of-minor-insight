@@ -444,12 +444,12 @@
         }
       }
     },
-    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the ranks are read and when the record is saved." : {
+    "Off: no notifications of the ranks or the record; both are still saved. On: a notification when the scan starts, when the ranks are read and when the record is saved." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Av: ingen notis om placeringarna eller spelarstatistiken; båda sparas ändå. På: en notis när placeringarna är lästa och när spelarstatistiken är sparad."
+            "value" : "Av: ingen notis om placeringarna eller spelarstatistiken; båda sparas ändå. På: en notis när skanningen börjar, när placeringarna är lästa och när spelarstatistiken är sparad."
           }
         }
       }
@@ -2856,6 +2856,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Placeringar lästa, samma som tidigare i dag"
+          }
+        }
+      }
+    },
+    "Scanning the player record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skannar Player Record"
+          }
+        }
+      }
+    },
+    "Scroll on to its last line." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bläddra vidare till sista raden."
           }
         }
       }
