@@ -38,6 +38,13 @@ enum WarStore {
         FrameSink.note("war: \(Int(joined)) saved wars were in two entries, joined")
     }
 
+    /// Chooses the names of the saved wars anew from what was read of them, by this version's rules.
+    static func respell() {
+        var changed = 0
+        update { changed = $0.respell() }
+        if changed > 0 { FrameSink.note("war names: \(Int(changed)) in saved wars chosen anew from their readings") }
+    }
+
     /// Frames are read on one queue and files are imported on another, so a change reads and writes the file in one go.
     @discardableResult
     static func update(_ change: (inout WarLog) -> Void) -> WarLog {

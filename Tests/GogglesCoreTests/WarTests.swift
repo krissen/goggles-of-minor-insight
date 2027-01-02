@@ -1013,6 +1013,87 @@ final class WarTests: XCTestCase {
         """)
     }
 
+    /// A war with one pair in each list, whose own player was read as told.
+    private func saved(_ attack: [String: Int], _ defence: [String: Int], rosters: [String: [String]] = [:], corrections: [String: String] = [:]) throws -> WarLog {
+        func json(_ value: some Encodable) throws -> String { String(decoding: try JSONEncoder().encode(value), as: UTF8.self) }
+        let name = attack.max { $0.value < $1.value }!.key
+        let text = """
+        {"wars":[{"id":"00000000-0000-0000-0000-000000000001","day":"2026-01-01","read":0,"war":{"ours":"NORTHREACH","theirs":"SOUTHMARCH","battles":[
+        {"attacker":\(try json(name)),"defender":"Birch","list":"attack","fought":false,"seen":{"attacker":\(try json(attack)),"defender":{"Birch":3}}},
+        {"attacker":"Birch","defender":\(try json(name)),"list":"defence","fought":false,"seen":{"attacker":{"Birch":3},"defender":\(try json(defence))}}]}}],
+        "corrections":\(try json(corrections)),"rosters":\(try json(rosters))}
+        """
+        return try JSONDecoder().decode(WarLog.self, from: Data(text.utf8))
+    }
+
+    func testAnUnderscoreInsideANameIsKeptWhenMostReadingsDropIt() throws {
+        func name(_ attack: [String: Int], _ defence: [String: Int] = ["elmtree": 1]) throws -> String {
+            var log = try saved(attack, defence)
+            log.respell()
+            XCTAssertEqual(log.respell(), 0)
+            let names = Set(log.wars[0].war.lines.map(\.own))
+            XCTAssertEqual(names.count, 1)
+            return try XCTUnwrap(names.first)
+        }
+        XCTAssertEqual(try name(["elm_tree": 2, "elmtree": 1], ["elmtree": 2]), "elm_tree")
+        XCTAssertEqual(try name(["elmtree": 9], ["elm_tree": 1]), "elm_tree")
+        XCTAssertEqual(try name(["elm tree": 5, "elm.tree": 4, "Elmtree": 3, "elm_tree": 1]), "elm_tree")
+        // One line under the letters is sometimes read as two, so one is taken when they are seen as often.
+        XCTAssertEqual(try name(["elmtree": 4, "elm__tree": 2, "elm_tree": 2]), "elm_tree")
+        XCTAssertEqual(try name(["elmtree": 4, "elm__tree": 3, "elm_tree": 2]), "elm__tree")
+        // What the reader makes up does not win: signs at the ends, and a "_" among other signs.
+        XCTAssertEqual(try name(["Elm-Tree": 3, "Elm-Tree|": 2, "Elm-Tree.": 1], ["Elm-Tree": 1]), "Elm-Tree")
+        XCTAssertEqual(try name(["Elm [QX]": 3, "Elm [QX_": 2], ["Elm [QX]": 1]), "Elm [QX]")
+        XCTAssertEqual(try name(["elm_tree": 3, "elm.tree": 2, "elm__ tree": 2, "elm_. tree": 2]), "elm_tree")
+        // Another player's name is not taken for its "_".
+        XCTAssertEqual(try name(["elmtrees": 3, "elm_tree": 1], ["elmtrees": 1]), "elmtrees")
+    }
+
+    func testTheRosterAndTheCorrectionGoBeforeAReadUnderscore() throws {
+        // The kingdom's name as the player corrected it has other capitals than the roster's.
+        let rosters = ["Northreach": ["Elm Tree"]]
+        var log = try saved(["elm_tree": 3], ["elmtree": 1], rosters: rosters, corrections: ["northreech": "NORTHREACH"])
+        log.respell()
+        XCTAssertEqual(Set(log.wars[0].war.lines.map(\.own)), ["Elm Tree"])
+        log = try saved(["elm_tree": 3], ["elmtree": 1], rosters: rosters, corrections: ["elmtree": "elmtree"])
+        log.respell()
+        XCTAssertEqual(Set(log.wars[0].war.lines.map(\.own)), ["elmtree"])
+    }
+
+    func testTheRosterIsFoundByTheLettersOfACorrectedKingdomAndByNoOtherName() throws {
+        func name(_ kingdom: String) throws -> String {
+            // SOUTHMARCH is the spelling the player gave, so it stays as it is.
+            var log = try saved(["Elmtree": 3], ["Elmtree": 3], rosters: [kingdom: ["Birch!", "Elm Tree"]], corrections: ["southmerch": "SOUTHMARCH", "southmarch": "SOUTHMARCH"])
+            log.respell()
+            XCTAssertEqual(log.wars[0].war.theirs, "SOUTHMARCH")
+            return log.wars[0].war.lines[0].foe
+        }
+        for kingdom in ["SOUTHMARCH", "Southmarch", "South March", "~South-March~"] { XCTAssertEqual(try name(kingdom), "Birch!", kingdom) }
+        for kingdom in ["Southmarch Guard", "Southmarsh", "Northmarch", "###"] { XCTAssertEqual(try name(kingdom), "Birch", kingdom) }
+        XCTAssertNil(War.roster("###", in: ["!!!": ["Birch"]]))
+        XCTAssertNil(War.roster(nil, in: ["Southmarch": ["Birch"]]))
+    }
+
+    func testRostersOfAnImportedFileSpellTheWarsHere() throws {
+        var log = try saved(["Elmtree": 3], ["Elmtree": 3]), other = WarLog()
+        other.learn(["Southmarch": ["Birch!"], "Northreach": ["Elm Tree"]])
+        log.merge(other)
+        XCTAssertEqual(log.wars[0].war.lines.map(\.foe), ["Birch!", "Birch!"])
+        XCTAssertEqual(log.wars[0].war.lines.map(\.own), ["Elm Tree", "Elm Tree"])
+    }
+
+    func testSignsInNamesComeThroughTheTablesAndTheFile() throws {
+        for name in ["elm_tree", "__elm__", "*elm* **tree**", "~~elm~~ ~tree", "`elm` #1 > [a](b) <c>", "Élm-Ørn 'x' (Дуб)."] {
+            var log = try saved(["Elmtree": 1], ["Elmtree": 1])
+            log.correct("Elmtree", to: name)
+            log.correct("Birch", to: "Birch|" + name)
+            let entry = log.wars[0]
+            XCTAssertTrue(entry.csv.contains("Attack,1,\"\(name)\",\"Birch|\(name)\","), entry.csv)
+            XCTAssertTrue(entry.markdown.contains("| Attack | 1 | \(name) | Birch\\|\(name) |"), entry.markdown)
+            XCTAssertEqual(try JSONDecoder().decode(WarLog.self, from: JSONEncoder().encode(log)), log)
+        }
+    }
+
     func testAMisreadLetterIsStillTheSameName() {
         XCTAssertTrue(War.same("Realmshifter", "Realmshitter"))
         XCTAssertTrue(War.same("Thornnik [QX]", "Thornnik [QX)"))

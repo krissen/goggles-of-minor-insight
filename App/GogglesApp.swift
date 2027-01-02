@@ -29,6 +29,7 @@ struct GogglesApp: App {
         WishlistStore.removeOld()
         FrameSink.readItems.removeOld()
         WarStore.joinDoubles()
+        WarStore.respell()
         Part.adopt(hasWars: !WarStore.load().wars.isEmpty)
         let words = Set(Catalog.bundled.items.flatMap { $0.name.lowercased().split { !$0.isLetter }.map(String.init) })
         if words != SharedStore.names {

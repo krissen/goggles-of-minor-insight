@@ -532,11 +532,20 @@ public struct War: Equatable, Codable {
         settle()
         let lists = battles.map(list)
         (ours, theirs) = (ours.map { pick($0, among: rosters.keys.sorted()) }, theirs.map { pick($0, among: rosters.keys.sorted()) })
-        let own = ours.flatMap { rosters[$0] } ?? [], foe = theirs.flatMap { rosters[$0] } ?? []
+        let own = Self.roster(ours, in: rosters) ?? [], foe = Self.roster(theirs, in: rosters) ?? []
         for (at, list) in lists.enumerated() where list != nil {
             battles[at].attacker = pick(battles[at].attacker, among: list == .attack ? own : foe)
             battles[at].defender = pick(battles[at].defender, among: list == .attack ? foe : own)
         }
+    }
+
+    /// A kingdom's players, found by the letters and digits of its name: the player may have corrected the name to other
+    /// capitals or signs than the rosters have. Nil when it is in none. No other kingdom's name is near enough to do.
+    static func roster(_ kingdom: String?, in rosters: [String: [String]]) -> [String]? {
+        guard let kingdom else { return nil }
+        let letters = letters(kingdom)
+        let alike = rosters.keys.filter { $0 == kingdom || !letters.isEmpty && Self.letters($0) == letters }.sorted()
+        return alike.isEmpty ? nil : alike.flatMap { rosters[$0]! }
     }
 
     /// The tag in brackets that a name begins or ends with.
@@ -597,14 +606,20 @@ public struct War: Equatable, Codable {
     /// Gives each player the reading seen most often in both lists together, the longest when two are seen as
     /// often: a name cut off or misread mostly comes out shorter. A pair of one list is that of the other when
     /// either name is the same, never by its place. Returns how many names the two lists had differently.
-    private mutating func agree(keeping kept: Set<String>) -> Int {
+    /// A "_" between two letters is the exception: of the readings with the same letters, those with it count alone.
+    /// It was not in 297 of 916 readings of two names that have it, and was made up in none of 13,900
+    /// readings of 66 names. Two are read for one in 84, so the shorter is taken when they are seen as often. Any other
+    /// sign is mostly read right, and the ones made up stand at the ends. Measured with tools/war_names.swift --signs.
+    @discardableResult mutating func agree(keeping kept: Set<String>) -> Int {
         let lists = battles.map(list)
         var defences = battles.indices.filter { lists[$0] == .defence }
         var apart = 0, done: Set<Int> = []
         func choose(_ names: [String], _ counts: [[String: Int]]) -> String {
             if let name = names.first(where: kept.contains) { return name }
             let all = counts.reduce(into: [String: Int]()) { $0.merge($1, uniquingKeysWith: +) }
-            return all.max { ($0.value, $0.key.count, $1.key) < ($1.value, $1.key.count, $0.key) }?.key ?? names[0]
+            guard let most = all.max(by: { ($0.value, $0.key.count, $1.key) < ($1.value, $1.key.count, $0.key) })?.key else { return names[0] }
+            return all.filter { $0.key.contains(#/[\p{L}\p{N}]_+[\p{L}\p{N}]/#) && Self.letters($0.key) == Self.letters(most) }
+                .max { ($0.value, $1.key.count, $1.key) < ($1.value, $0.key.count, $0.key) }?.key ?? most
         }
         // Those alike in both names first, so that a name cut short does not take another player's pair.
         for (both, at) in [true, false].flatMap({ both in battles.indices.map { (both, $0) } }) where lists[at] == .attack && !done.contains(at) {
@@ -703,7 +718,7 @@ public struct War: Equatable, Codable {
         (ours, theirs) = (ours ?? other.ours, theirs ?? other.theirs)
         outcome = newer ? other.outcome ?? outcome : outcome ?? other.outcome
         classes = classes.map { $0.union(other.classes ?? []) } ?? other.classes
-        _ = agree(keeping: kept)
+        agree(keeping: kept)
     }
 
     private func index(of battle: Battle) -> Int? {
@@ -1077,7 +1092,7 @@ public struct WarLog: Equatable, Codable {
         let changed = zip(before, wars[at].war.battles).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
         if changed > 0 || brought > 0 { note("war names: \(Int(changed)) changed, \(Int(brought)) brought into agreement") }
         // A screen that joined by its end may have the name misread: the first name stands, unless only the new one is in the rosters.
-        if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), rosters[theirs] == nil || rosters[known] != nil {
+        if let known, let theirs = wars[at].war.theirs, !War.same(theirs, known), War.roster(theirs, in: rosters) == nil || War.roster(known, in: rosters) != nil {
             wars[at].war.theirs = known
         }
         let dropped = wars[at].war.dropMisread()
@@ -1111,6 +1126,17 @@ public struct WarLog: Equatable, Codable {
         war.spell(by: rosters, keeping: Set(corrections.values))
         if !corrections.isEmpty { war.rename(spelt) }
         war.mendTags(keeping: Set(corrections.values))
+    }
+
+    /// Chooses the names of the saved wars anew from their readings, as reading another screen of them would, and says
+    /// how many changed: a war read by an earlier version has its names as that one chose them.
+    @discardableResult public mutating func respell() -> Int {
+        let before = wars.flatMap(\.war.battles)
+        for at in wars.indices {
+            wars[at].war.agree(keeping: Set(corrections.values))
+            spell(&wars[at].war)
+        }
+        return zip(before, wars.flatMap(\.war.battles)).reduce(0) { $0 + ($1.0.attacker == $1.1.attacker ? 0 : 1) + ($1.0.defender == $1.1.defender ? 0 : 1) }
     }
 
     private func corrected(_ rows: [War.Row]) -> [War.Row] {
@@ -1177,12 +1203,15 @@ public struct WarLog: Equatable, Codable {
         return joined
     }
 
-    /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here.
+    /// Takes in the wars of an exported file that are not here already, and its corrections of names not corrected here,
+    /// and writes all wars by them.
     public mutating func merge(_ other: WarLog) {
         wars = (wars + other.wars.filter { new in !wars.contains { $0.id == new.id } }).sorted { $0.read < $1.read }
         corrections.merge(other.corrections) { mine, _ in mine }
         rosters.merge(other.rosters) { Array(Set($0 + $1)).sorted() }
         joinDoubles()
+        // The file may bring rosters and corrections that the wars here have not had.
+        respell()
     }
 }
 
