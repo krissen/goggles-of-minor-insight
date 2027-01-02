@@ -1,0 +1,27 @@
+# The top of the player record while iOS moves the game aside in a swipe between apps: its picture is not saved then, only when
+# the page is in its place (#180). The places at rest are from a recording of 2027-01-01; the moved ones are those of the
+# picture once saved askew. Names are invented.
+screen moved ocr=400
+plain
+0.127 0.246 0.90 Achievements
+0.414 0.249 0.90 Player Record
+wide 0.20
+0.703 0.246 0.90 Leaderboards
+0.417 0.374 0.90 ALDERBRANCH
+0.417 0.420 0.90 Deity Ara - Oracle
+screen rest ocr=400
+plain
+0.181 0.221 0.90 Achievements
+0.497 0.224 0.90 Player Record
+wide 0.20
+0.814 0.221 0.90 Leaderboards
+0.497 0.361 0.90 ALDERBRANCH
+0.500 0.412 0.90 Deity Ara - Oracle
+at 0.5 moved
+at 5 rest
+at 9 moved
+end 14
+once 0 4 record: banner picture not saved, the page is not in its place
+never 0 4 record: banner picture saved
+once 5 8 record: banner picture saved
+never 8 end record: banner picture saved

@@ -570,7 +570,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
     private var recordUnsaved = false
     /// Whether the ranks have been told in this capture, so that reading them again says so once.
     private var ranksTold = false
-    private var bannerNoted = false
+    private var (bannerNoted, askewNoted) = (false, false)
     /// The record of the reading under way, the times of the capture's readings and what they are counted from.
     /// Touched only on `queue`.
     private var reading: (record: ReadingRecord, recognised: Date)?
@@ -643,7 +643,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             (recordDay, recordUnsaved, recordVisit, recordQuiet, recordUntold, recordDone) = (nil, false, PageVisit(), false, false, false)
             recordLook += 1
             lookReading += 1
-            bannerNoted = false
+            (bannerNoted, askewNoted) = (false, false)
             FrameSink.note("capture starting \(Date().formatted(Date.ISO8601FormatStyle(timeZone: .current).year().month().day().dateSeparator(.dash))), \(BuildInfo.identity)")
             (readingTimes, slowReadings, readings, lastReadingEnded, captureBegan) = (ReadingTimes(), SlowReadings(), 0, nil, Date())
             Self.standstill.withLock { $0.mark() }
@@ -983,7 +983,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             queue.async { [self] in
                 (tracker, waiting, listed) = (Tracker(), nil, nil)
                 announcer.restart()
-                (recordEnd, recordTold, ranksTold, bannerNoted) = (false, 0, false, false)
+                (recordEnd, recordTold, ranksTold, bannerNoted, askewNoted) = (false, 0, false, false, false)
                 (recordDays, undated) = ([], [])
                 warScreens = []
                 headless = false
@@ -1702,14 +1702,15 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if looks.sync(execute: { reader.waiting }) == 0 { tellRecordRead() }
         }
         if live, !recordSeen, recordVisit.away(seen: seen) { Self.note("record: the page is left") }
-        // The banner sits a fixed way below the row of tabs: measured on a 1206 by 2622 screen, as parts of the width.
-        let tabs = found.filter { ["Achievements", "Player Record", "Leaderboards"].contains($0.text) }
-        if tabs.count == 3, let space = CGColorSpace(name: CGColorSpace.sRGB) {
-            let (width, height) = (image.extent.width, image.extent.height)
-            let top = (1 - tabs[0].box.midY) * height + 0.088 * width
-            let banner = CGRect(x: image.extent.minX + 0.033 * width, y: image.extent.minY + height - top - 0.370 * width,
-                                width: 0.934 * width, height: 0.370 * width)
-            if image.extent.contains(banner),
+        switch Banner.place(found.map { (left: $0.box.minX, right: $0.box.maxX, y: 1 - $0.box.midY, text: $0.text) }, width: image.extent.width, height: image.extent.height) {
+        case .none: break
+        case .askew:
+            if !askewNoted { FrameSink.note("record: banner picture not saved, the page is not in its place") }
+            askewNoted = true
+        case let .at(place):
+            // Core Image counts from the foot.
+            let banner = CGRect(x: image.extent.minX + place.minX, y: image.extent.maxY - place.maxY, width: place.width, height: place.height)
+            if image.extent.contains(banner), let space = CGColorSpace(name: CGColorSpace.sRGB),
                (try? ciContext.writeJPEGRepresentation(of: image.cropped(to: banner), to: RankStore.banner, colorSpace: space)) != nil {
                 if !bannerNoted { FrameSink.note("record: banner picture saved") }
                 bannerNoted = true
@@ -1729,7 +1730,7 @@ final class FrameSink: NSObject, SCStreamOutput, @unchecked Sendable {
             if since != nil { quietPages.insert(.record) } else { quietPages.remove(.record) }
         }
         recordDone = false
-        if let since { return Self.note("no notices or stop signals at this visit: the record was read to its last line \(since) s ago") }
+        if let since { return Self.note("no notices or stop signals at this visit: the record was read to its last line \(Int(since)) s ago") }
         notify(String(localized: "Scanning the player record"), detail: String(localized: "Scroll on to its last line."), kind: .record, id: "rank",
                logged: "that the reading of the record has begun")
     }

@@ -11,7 +11,7 @@ import Vision
 /// The size the screens written as text are drawn at, and where a screen says which it is.
 private let size = CGSize(width: 1206, height: 2622)
 
-struct Row { let x, y, light: Double; let text: String }
+struct Row { let x, y, light: Double; let text: String; var wide = 0.16 }
 
 
 final class Screen: @unchecked Sendable {
@@ -55,7 +55,7 @@ final class Screen: @unchecked Sendable {
     }
 
     /// The box of a row as Vision gives it: parts of the picture, from its foot.
-    private static func box(_ row: Row) -> CGRect { CGRect(x: row.x - 0.08, y: 1 - row.y - 0.006, width: 0.16, height: 0.012) }
+    private static func box(_ row: Row) -> CGRect { CGRect(x: row.x - row.wide / 2, y: 1 - row.y - 0.006, width: row.wide, height: 0.012) }
 
     var recorded: Bool { picture?.path.contains("/local/replay/") == true }
 
@@ -220,6 +220,7 @@ private struct Scenario {
             case "freeze": events.append((Double(word[1])!, .freeze(Double(word[2])!)))
             case "line": current!.lines.append(Double(word[1])!)
             case "plain": current!.plain = true
+            case "wide": current!.rows[current!.rows.count - 1].wide = Double(word[1])!
             case "like": current!.like = named[String(word[1])]!
             case "button": current!.buttons.append((Double(word[1])!, Double(word[2])!, Double(word[3])!))
             case "start": current!.start = (Double(word[1])!, Double(word[2])!)
