@@ -71,6 +71,16 @@
         }
       }
     },
+    "Allow notifications when the phone asks. The results are shown on top of the game." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt notiser när telefonen frågar. Resultaten visas ovanpå spelet."
+          }
+        }
+      }
+    },
     "Alphabetical" : {
       "localizations" : {
         "sv" : {
@@ -201,6 +211,16 @@
         }
       }
     },
+    "Everything is processed and stored on your phone. Nothing is sent to me." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allt behandlas och sparas på din telefon. Ingenting skickas till mig."
+          }
+        }
+      }
+    },
     "First counted" : {
       "localizations" : {
         "sv" : {
@@ -224,12 +244,42 @@
         }
       }
     },
+    "Goggles reads Orna from your screen and tells you how good your items are. It also keeps your player record." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Goggles läser av Orna på din skärm och säger hur bra dina föremål är. Appen håller också reda på din spelarstatistik."
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppfattat"
+          }
+        }
+      }
+    },
     "Headings in Cinzel Decorative, other text in Merriweather Sans." : {
       "localizations" : {
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rubriker i Cinzel Decorative, övrig text i Merriweather Sans."
+          }
+        }
+      }
+    },
+    "Introduction" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Introduktion"
           }
         }
       }
@@ -250,6 +300,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lästa föremål"
+          }
+        }
+      }
+    },
+    "Kingdom war and raids are off. Turn them on behind the gear, under Sections." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kingdom War och raider är av. Slå på dem bakom kugghjulet, under Delar."
           }
         }
       }
@@ -310,6 +370,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "MIT-licens för formlerna"
+          }
+        }
+      }
+    },
+    "More to scan" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mer att skanna"
           }
         }
       }
@@ -484,6 +554,16 @@
         }
       }
     },
+    "Open an item in Orna. The game must be in English." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppna ett föremål i Orna. Spelet måste vara på engelska."
+          }
+        }
+      }
+    },
     "Open iOS Settings" : {
       "localizations" : {
         "sv" : {
@@ -624,6 +704,26 @@
         }
       }
     },
+    "Scan screenshots reads pictures you choose, without sharing the screen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skanna skärmbilder läser bilder som du väljer, utan att du delar skärmen."
+          }
+        }
+      }
+    },
+    "Screenshots" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skärmbilder"
+          }
+        }
+      }
+    },
     "Search by name" : {
       "localizations" : {
         "sv" : {
@@ -670,6 +770,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Värden"
+          }
+        }
+      }
+    },
+    "Tap Start capture and share the screen." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tryck på Starta avläsning och dela skärmen."
           }
         }
       }
@@ -1716,6 +1826,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Auto"
+          }
+        }
+      }
+    },
+    "The Goggles keyboard types the name for you. Add it in Settings › General › Keyboard › Keyboards." : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangentbordet Goggles skriver in namnet åt dig. Lägg till det under Inställningar › Allmänt › Tangentbord › Tangentbord."
           }
         }
       }

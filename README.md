@@ -31,6 +31,7 @@ An item that has been assessed by the loupe shows its rating readily. In that ca
 
 For players:
 
+- [The introduction](docs/user/introduction.md)
 - [Reading items from screenshots](docs/user/items.md)
 - [The player record and regional rank](docs/user/player-record.md)
 - [Wishlists](docs/user/wishlists.md)

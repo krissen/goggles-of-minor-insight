@@ -16,6 +16,7 @@ struct GogglesApp: App {
     init() {
         NoticeActions.shared.register()
         SystemReports.start()
+        if !IntroStore.isDue { IntroStore.seen() }
         // Saved as it stands before anything else is written: it is on where the app was used before, and off in a new installation.
         SharedStore.typesOnTouch = SharedStore.typesOnTouch
         SharedStore.diagnostics = UserDefaults.standard.bool(forKey: FrameSink.diagnosticsKey)
@@ -56,6 +57,7 @@ struct GogglesApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var actions = NoticeActions.shared
     @State private var open = Part.start
+    @State private var showsIntro = IntroStore.isDue
     // Named here so that the tabs follow the switches.
     @AppStorage(Part.inventory.key) private var inventory = Part.inventory.onByDefault
     @AppStorage(Part.record.key) private var record = Part.record.onByDefault
@@ -77,8 +79,13 @@ struct GogglesApp: App {
                     }
                 }
             }
-            // Asked at launch: asked together with the system picker, the prompt never appeared.
-            .task { await capture.requestNotifications() }
+            // Asked at launch, or when the introduction is closed: asked together with the system picker, the prompt never appeared.
+            .task { if !showsIntro { await capture.requestNotifications() } }
+            .sheet(isPresented: $showsIntro, onDismiss: {
+                FrameSink.note("intro: closed")
+                IntroStore.seen()
+                Task { await capture.requestNotifications() }
+            }) { IntroView() }
             .onChange(of: actions.readAgain, initial: true) { _, war in if war != nil { open = .kingdom } }
             .onChange(of: actions.side, initial: true) { _, side in if side != nil { open = .kingdom } }
             .onChange(of: actions.part, initial: true) { _, part in if let part { (open, actions.part) = (part, nil) } }

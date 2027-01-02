@@ -1,6 +1,7 @@
 #!/bin/bash
 # Screenshots of the app's pages in the simulator, in both looks: tools/preview_pages.sh [output folder]
 # The capture does not build for the simulator, so a stand-in takes its place; everything drawn is the app's own code.
+# UI_STYLE=dark sets the simulator dark, which only the system's look follows (default light).
 # TEXT_SIZE=extra-extra-extra-large renders with that text size of the phone (see xcrun simctl ui).
 # PREVIEW_DEVICE=iPhone-13-mini renders on a narrower phone, 375 points (default iPhone-16-Pro, 402).
 # raids-week, -month, -period, -total and -all are the Raids page with all five views on, in that view.
@@ -477,6 +478,8 @@ struct PreviewPage: View {
             case "notice": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Nothing was found in the screenshots."), failed: true)) }
             case "success": StartView(capture: capture).onAppear { Notices.shared.show(Notice(String(localized: "Screenshots read"))) }
             case "sheet": SheetPage(capture: capture)
+            // The introduction over Start, as the first launch shows it.
+            case "intro": StartView(capture: capture).sheet(isPresented: .constant(true)) { IntroView() }
             default: StartView(capture: capture)
             }
         }
@@ -552,6 +555,7 @@ while load=$(load_now); above "$load" "$limit"; do
 done
 [ -z "${PREVIEW_APPEARANCE:-}" ] || xcrun simctl ui "$device" appearance "$PREVIEW_APPEARANCE"
 [ -z "${TEXT_SIZE:-}" ] || xcrun simctl ui "$device" content_size "$TEXT_SIZE"
+[ -z "${UI_STYLE:-}" ] || xcrun simctl ui "$device" appearance "$UI_STYLE"
 step "installing"
 xcrun simctl install "$device" "$work/build/Build/Products/Debug-iphonesimulator/Preview.app"
 # The first launch on a new simulator can be caught before anything is drawn.
@@ -561,7 +565,7 @@ sleep 10
 fi
 for language in ${APP_LANGUAGE:-en}; do
     for look in game system; do
-        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day}; do
+        for page in ${PREVIEW_PAGES:-start inventory inventory-end wishlists wishlist wishlist-end record war war-end raids raids-end names notice success sheet settings settings-end about about-end licences licence licence_fonts notices notices-end stops keyboard calibration diagnostics template day intro}; do
             scroll=top
             [ "${page%-end}" = "$page" ] || scroll=end
             step "page $language $look $page"
