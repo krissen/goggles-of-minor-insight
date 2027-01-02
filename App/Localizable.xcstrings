@@ -594,6 +594,16 @@
         }
       }
     },
+    "War and record" : {
+      "localizations" : {
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Krig och spelarstatistik"
+          }
+        }
+      }
+    },
     "Quiet after reading" : {
       "localizations" : {
         "sv" : {
@@ -2865,7 +2875,7 @@
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Skannar Player Record"
+            "value" : "Skannar spelarstatistiken"
           }
         }
       }

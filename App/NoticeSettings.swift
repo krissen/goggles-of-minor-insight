@@ -86,6 +86,8 @@ struct NoticeSettings: View {
                         }
                         .onChange(of: quiet) { FrameSink.note("setting quiet after reading: \(Int(quiet)) s") }
                     }
+                } header: {
+                    Heading("War and record")
                 }
             }
             if raids {
